@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { useId, useState, useSyncExternalStore } from 'react';
 import { toast } from 'sonner';
 import { slugProblem } from '@/lib/slug';
 import { inputClass } from './fields';
@@ -15,6 +15,7 @@ interface Props {
 /** Link punya tombol simpan sendiri: mengganti link mematikan link yang sudah dibagikan */
 export default function EditorSlug({ invitationId, slug, isActive, onSaved }: Props) {
   const id = useId();
+  const host = useSyncExternalStore(() => () => {}, () => window.location.host, () => '');
   const [value, setValue] = useState(slug);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -44,7 +45,7 @@ export default function EditorSlug({ invitationId, slug, isActive, onSaved }: Pr
 
   return (
     <form onSubmit={save} className='space-y-2'>
-      <label htmlFor={id} className='block text-sm font-medium text-gray-300'>Link undangan: janjikita.art/…</label>
+      <label htmlFor={id} className='block text-sm font-medium text-gray-300'>Link undangan: {host}/…</label>
       <div className='flex gap-2'>
         <input
           id={id}

@@ -1,7 +1,10 @@
 import type { Metadata } from 'next';
 
-/** Alamat resmi situs, dipakai untuk canonical, sitemap, dan gambar saat link dibagikan */
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://janjikita.art').replace(/\/$/, '');
+// Diisi otomatis oleh Vercel: domain produksi proyek ini, tanpa https://
+const vercelDomain = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+
+/** Alamat resmi situs untuk canonical, sitemap, dan gambar saat link dibagikan. Ganti lewat NEXT_PUBLIC_SITE_URL. */
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || (vercelDomain ? `https://${vercelDomain}` : 'http://localhost:3000')).replace(/\/$/, '');
 export const SITE_NAME = 'JanjiKita';
 export const SITE_DESCRIPTION =
   'Bikin undangan digital untuk pernikahan, ulang tahun, khitanan, dan acara lain. Sebar lewat WhatsApp, pantau siapa yang datang, dan check-in tamu pakai QR. Rp150.000 sekali bayar.';

@@ -237,5 +237,5 @@ export function Gifts({ gift }: { gift: InvitationGift }) {
 }
 
 export function MadeBy() {
-  return <p className='k-made'>Dibuat dengan <a href='https://janjikita.art'>Janji Kita</a></p>;
+  return <p className='k-made'>Dibuat dengan <a href='/'>Janji Kita</a></p>;
 }

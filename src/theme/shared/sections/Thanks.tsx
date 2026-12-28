@@ -17,7 +17,7 @@ const WhatsAppIcon = ({ className }: { className?: string }) => (
 export default function Thanks({ view, classes = {} }: ThanksProps) {
   const socialLinks = [
     { name: 'Instagram', icon: Instagram, href: 'https://instagram.com/janjikita.art', color: 'hover:text-pink-400' },
-    { name: 'Website', icon: Globe, href: 'https://janjikita.art', color: 'hover:text-red-400' },
+    { name: 'Website', icon: Globe, href: '/', color: 'hover:text-red-400' },
     { name: 'WhatsApp', icon: WhatsAppIcon, href: 'https://wa.me/6282123436617', color: 'hover:text-green-400' },
   ];
 
