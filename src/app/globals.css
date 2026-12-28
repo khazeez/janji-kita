@@ -506,3 +506,25 @@
     transform: translateY(100%);
   }
 }
+
+/* Deretan tema di beranda berjalan ke kiri. Tanpa animasi, deretannya digeser manual. */
+@media (prefers-reduced-motion: no-preference) {
+  .tema-jalur {
+    animation: tema-jalan 80s linear infinite;
+    will-change: transform;
+  }
+}
+@keyframes tema-jalan {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tema-berjalan {
+    overflow-x: auto;
+  }
+  .tema-salinan,
+  .tema-jeda {
+    display: none;
+  }
+}

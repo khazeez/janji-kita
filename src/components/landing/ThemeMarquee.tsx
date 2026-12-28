@@ -1,0 +1,77 @@
+'use client';
+
+import { useCallback, useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import { Pause, Play } from 'lucide-react';
+
+/** Deretan tema yang berjalan ke kiri tanpa putus. Isinya dua salinan: saat salinan pertama habis, posisinya kembali ke awal. */
+export default function ThemeMarquee({ themes }: { themes: string[] }) {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const frameRef = useRef(0);
+  const [paused, setPaused] = useState(false);
+  const [held, setHeld] = useState(false); // kursor, jari, atau fokus keyboard sedang di atasnya
+
+  // Kecepatannya diubah pelan-pelan supaya tidak berhenti mendadak
+  const easeTo = useCallback((target: number) => {
+    cancelAnimationFrame(frameRef.current);
+    const animation = trackRef.current?.getAnimations?.()[0];
+    if (!animation) return;
+    const from = animation.playbackRate;
+    const start = performance.now();
+    const step = (now: number) => {
+      const t = Math.min(1, (now - start) / 500);
+      animation.playbackRate = from + (target - from) * (1 - (1 - t) ** 3);
+      if (t < 1) frameRef.current = requestAnimationFrame(step);
+    };
+    frameRef.current = requestAnimationFrame(step);
+  }, []);
+
+  useEffect(() => {
+    easeTo(paused || held ? 0 : 1);
+    return () => cancelAnimationFrame(frameRef.current);
+  }, [paused, held, easeTo]);
+
+  return (
+    <div className='mt-4'>
+      <div
+        className='tema-berjalan overflow-hidden pb-10 pt-6'
+        onPointerEnter={(e) => e.pointerType === 'mouse' && setHeld(true)}
+        onPointerLeave={() => setHeld(false)}
+        onPointerDown={() => setHeld(true)}
+        onPointerUp={(e) => e.pointerType !== 'mouse' && setHeld(false)}
+        onPointerCancel={() => setHeld(false)}
+        onFocus={(e) => e.target.matches(':focus-visible') && setHeld(true)}
+        onBlur={(e) => {
+          setHeld(false);
+          e.currentTarget.scrollLeft = 0; // browser menggeser wadahnya saat berpindah dengan Tab
+        }}
+      >
+        <div ref={trackRef} className='tema-jalur flex w-max'>
+          {[false, true].map((copy) => (
+            <ul key={String(copy)} aria-label={copy ? undefined : 'Contoh tema'} aria-hidden={copy} className={`flex flex-shrink-0 ${copy ? 'tema-salinan' : ''}`}>
+              {themes.map((name) => (
+                <li key={name} className='group mr-6 w-[44vw] max-w-[212px] flex-shrink-0 sm:mr-9 sm:w-[212px]'>
+                  <Link href={`/catalogue/${name}`} tabIndex={copy ? -1 : undefined} draggable={false} className='block rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-pink-600'>
+                    <img
+                      src={`/images/tema/${name.toLowerCase()}.webp`} alt='' width={600} height={857} loading='lazy' decoding='async' draggable={false}
+                      className='aspect-[7/10] w-full rounded-xl object-cover shadow-[0_20px_40px_-14px_rgba(42,11,38,.45)] transition-transform duration-300 group-odd:-rotate-2 group-even:translate-y-3 group-even:rotate-2 group-hover:-translate-y-1 group-hover:rotate-0'
+                    />
+                    <span className='mt-7 block font-medium group-hover:underline'>{name}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ))}
+        </div>
+      </div>
+      <div className='tema-jeda mx-auto max-w-6xl px-5 sm:px-8 xl:px-0'>
+        <button
+          type='button' onClick={() => setPaused(!paused)}
+          className='inline-flex min-h-11 items-center gap-2 rounded-full text-sm font-medium text-[#6b5566] hover:text-[#2a0b26] focus-visible:outline-2 focus-visible:outline-pink-600'
+        >
+          {paused ? <Play size={16} aria-hidden='true' /> : <Pause size={16} aria-hidden='true' />} {paused ? 'Jalankan lagi' : 'Jeda'}
+        </button>
+      </div>
+    </div>
+  );
+}
