@@ -17,10 +17,13 @@ const PRODUCT_ID = '55555555-5555-4555-8555-555555555555';
 const user = {
   id: USER_ID,
   email: 'uji@example.com',
+  email_confirmed_at: '2026-01-01T00:00:00Z',
   aud: 'authenticated',
   role: 'authenticated',
   user_metadata: { full_name: 'Akun Uji' },
 };
+// Akun kedua untuk mencoba edit bersama: buka /login?akun=teman
+const friend = { ...user, id: '88888888-8888-4888-8888-888888888888', email: 'teman@example.com', user_metadata: { full_name: 'Teman Uji' } };
 const products = [
   ['Glasses', 'modern', '/images/opt/wedding3.webp'],
   ['Adat', 'adat', '/images/opt/wedding3.webp'],
@@ -136,7 +139,7 @@ await db.exec(`
   CREATE TABLE "GUEST_BOOK" ("GUEST_ID" uuid DEFAULT gen_random_uuid(), "INVITATION_ID" uuid, "GUEST_NAME" text,
     "ATTENDANCE_STATUS" text, "GUEST_COUNT" int, "MESSAGE" text, "IP_ADDRESS" text, "CREATED_AT" timestamptz DEFAULT now());
 `);
-for (const file of ['00003_create_guest_management.sql', '00004_add_event_category.sql']) {
+for (const file of ['00003_create_guest_management.sql', '00004_add_event_category.sql', '00005_create_invitation_collaborator.sql']) {
   await db.exec(readFileSync(new URL(`../supabase/migrations/${file}`, import.meta.url), 'utf8'));
 }
 if (invitations.length) await db.exec(`
@@ -149,14 +152,14 @@ if (invitations.length) await db.exec(`
 `);
 
 const b64 = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
-function sessionCookie() {
+function sessionCookie(user) {
   const exp = Math.floor(Date.now() / 1000) + 7 * 86400;
-  const token = [b64({ alg: 'HS256', typ: 'JWT' }), b64({ sub: USER_ID, exp, role: 'authenticated' }), b64('uji')].join('.');
+  const token = [b64({ alg: 'HS256', typ: 'JWT' }), b64({ sub: user.id, exp, role: 'authenticated' }), b64('uji')].join('.');
   const session = { access_token: token, refresh_token: 'uji', token_type: 'bearer', expires_in: 604800, expires_at: exp, user };
   return `sb-localhost-auth-token=base64-${b64(session)}; Path=/; SameSite=Lax`;
 }
 
-const SQL_TABLES = ['INVITATION', 'INVITATION_GUEST', 'INVITATION_CHECKIN_LINK', 'GUEST_BOOK'];
+const SQL_TABLES = ['INVITATION', 'INVITATION_GUEST', 'INVITATION_CHECKIN_LINK', 'GUEST_BOOK', 'INVITATION_COLLABORATOR'];
 const NOT_FILTERS = ['select', 'order', 'offset', 'limit', 'on_conflict', 'columns'];
 const q = (name) => `"${name.trim().replace(/"/g, '')}"`;
 
@@ -281,7 +284,7 @@ async function getRows(req, table, params, body) {
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, DB_URL);
   if (url.pathname === '/login') {
-    res.writeHead(302, { 'Set-Cookie': sessionCookie(), Location: `${APP_URL}/dashboard` });
+    res.writeHead(302, { 'Set-Cookie': sessionCookie(url.searchParams.get('akun') === 'teman' ? friend : user), Location: `${APP_URL}/dashboard` });
     return res.end();
   }
   const send = (status, data) => {
@@ -299,7 +302,9 @@ const server = http.createServer(async (req, res) => {
     for await (const chunk of req) text += chunk;
     if (url.pathname === '/auth/v1/user') {
       const token = (req.headers.authorization || '').replace('Bearer ', '');
-      return token.split('.').length === 3 ? send(200, user) : send(401, { message: 'Belum login' });
+      if (token.split('.').length !== 3) return send(401, { message: 'Belum login' });
+      const { sub } = JSON.parse(Buffer.from(token.split('.')[1], 'base64url'));
+      return send(200, sub === friend.id ? friend : user);
     }
     if (url.pathname.startsWith('/auth/')) return send(200, {});
     if (!url.pathname.startsWith('/rest/v1/')) return send(404, { message: 'Tidak ada di mode uji' });

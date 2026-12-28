@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { NextResponse } from 'next/server';
+import type { User } from '@supabase/supabase-js';
 import { createClient } from '@/lib/supabase/server';
 import { getAdminClient } from '@/lib/supabase/admin';
 
@@ -27,27 +28,41 @@ export function fail(error: string, status: number) {
   return NextResponse.json({ error }, { status });
 }
 
-/** Mengembalikan respons error kalau user bukan pemilik undangan, null kalau boleh lanjut. */
-export async function denyUnlessOwner(invitationId: string | null | undefined) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return fail('Sesi login habis. Silakan login ulang.', 401);
-  if (!invitationId) return fail('invitationId wajib diisi', 400);
-
-  const { data, error } = await getAdminClient()
-    .from('INVITATION')
-    .select('USER_ID')
-    .eq('INVITATION_ID', invitationId)
-    .eq('IS_DELETED', false)
-    .maybeSingle();
-
-  if (error) {
-    console.error('Error checking invitation owner:', error);
-    return fail('Gagal memeriksa undangan', 500);
-  }
-  if (!data || data.USER_ID !== user.id) return fail('Undangan tidak ditemukan', 404);
-  return null;
+/** Email yang sudah terbukti milik akun ini. Email yang belum dikonfirmasi tidak boleh membuka akses. */
+export function verifiedEmail(user: User) {
+  return user.email_confirmed_at && user.email ? user.email.toLowerCase() : null;
 }
+
+/** Peran akun yang sedang login: pemilik, editor yang diundang, atau null */
+export async function getInvitationRole(invitationId: string): Promise<{ user: User | null; role: 'owner' | 'editor' | null }> {
+  const { data: { user } } = await (await createClient()).auth.getUser();
+  if (!user) return { user: null, role: null };
+  const admin = getAdminClient();
+  const { data, error } = await admin
+    .from('INVITATION').select('USER_ID').eq('INVITATION_ID', invitationId).eq('IS_DELETED', false).maybeSingle();
+  if (error) console.error('Error checking invitation owner:', error);
+  if (!data) return { user, role: null };
+  if (data.USER_ID === user.id) return { user, role: 'owner' };
+
+  const email = verifiedEmail(user);
+  if (!email) return { user, role: null };
+  const collaborator = await admin
+    .from('INVITATION_COLLABORATOR').select('EMAIL').eq('INVITATION_ID', invitationId).eq('EMAIL', email).maybeSingle();
+  if (collaborator.error) console.error('Error checking collaborator:', collaborator.error);
+  return { user, role: collaborator.data ? 'editor' : null };
+}
+
+async function deny(invitationId: string | null | undefined, roles: string[]) {
+  if (!invitationId) return fail('invitationId wajib diisi', 400);
+  const { user, role } = await getInvitationRole(invitationId);
+  if (!user) return fail('Sesi login habis. Silakan login ulang.', 401);
+  return role && roles.includes(role) ? null : fail('Undangan tidak ditemukan', 404);
+}
+
+/** Mengembalikan respons error kalau user bukan pemilik undangan, null kalau boleh lanjut. */
+export const denyUnlessOwner = (invitationId: string | null | undefined) => deny(invitationId, ['owner']);
+/** Sama, tapi editor yang diundang juga boleh. */
+export const denyUnlessEditor = (invitationId: string | null | undefined) => deny(invitationId, ['owner', 'editor']);
 
 export async function getInvitationIdByToken(token: string): Promise<string | null> {
   const { data, error } = await getAdminClient()

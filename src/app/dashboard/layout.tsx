@@ -135,7 +135,7 @@ export default function DashboardLayout({
       <header className='bg-gray-800 border-b border-gray-700 flex-shrink-0 relative'>
         {/* Mobile row: logo + account */}
         <div className='flex items-center justify-between px-4 py-3 lg:hidden'>
-          <Link className='text-xl font-bold text-white' href='/'>
+          <Link className='flex min-h-11 items-center text-xl font-bold text-white' href='/'>
             Janji<span className='text-pink-500'>Kita</span>
           </Link>
           <div className='relative'>

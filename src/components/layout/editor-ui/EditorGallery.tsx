@@ -1,65 +1,92 @@
 'use client';
-import { InvitationDataUser } from '@/types/interface';
-import { Image as ImageIcon, Trash2, Plus } from 'lucide-react';
-import ImageUploadField from './ImageUploadField';
+
+import { useRef, useState } from 'react';
+import { ImagePlus, Loader2, Trash2 } from 'lucide-react';
+import { toast } from 'sonner';
+import { deletePhoto, uploadPhoto } from './ImageUploadField';
+import { EmptyTag, emptyClass, fieldId } from './fields';
+
+const MAX = 30;
 
 interface Props {
-  data: InvitationDataUser;
-  onChange: (data: InvitationDataUser) => void;
-  invitationId: string;
+  photos: string[];
+  folder: string;
+  onChange: (photos: string[]) => void;
 }
 
-export default function EditorGallery({ data, onChange, invitationId }: Props) {
-  const handleAddPhoto = () => {
-    const newGallery = [...(data.galleryPhotos || []), ''];
-    onChange({ ...data, galleryPhotos: newGallery });
-  };
+export default function EditorGallery({ photos: raw, folder, onChange }: Props) {
+  const photos = raw.filter(Boolean);
+  const latest = useRef(photos); // unggahan lama tidak boleh menghapus perubahan yang lebih baru
+  latest.current = photos;
+  const [uploading, setUploading] = useState(0);
 
-  const handleRemovePhoto = (index: number) => {
-    const newGallery = data.galleryPhotos.filter((_, i) => i !== index);
-    onChange({ ...data, galleryPhotos: newGallery });
-  };
-
-  const handleChangePhoto = (index: number, value: string) => {
-    const newGallery = [...data.galleryPhotos];
-    newGallery[index] = value;
-    onChange({ ...data, galleryPhotos: newGallery });
+  const upload = async (files: File[]) => {
+    const picked = files.slice(0, MAX - photos.length);
+    if (picked.length < files.length) toast.info(`Galeri memuat paling banyak ${MAX} foto.`);
+    setUploading(picked.length);
+    let failed = 0;
+    for (const file of picked) {
+      try {
+        const url = await uploadPhoto(file, folder, 'img');
+        latest.current = [...latest.current, url];
+        onChange(latest.current);
+      } catch (error) {
+        console.error('Upload error:', error);
+        failed += 1;
+      }
+      setUploading((n) => n - 1);
+    }
+    if (failed) toast.error(`${failed} foto gagal diunggah. Silakan coba lagi.`);
   };
 
   return (
-    <div className='space-y-6'>
-      <div className="flex items-center justify-between">
-        <h3 className='text-white font-bold flex items-center gap-2 text-lg'>
-          <div className="w-8 h-8 rounded-lg bg-pink-500/10 flex items-center justify-center text-pink-500">
-            <ImageIcon size={18} />
-          </div>
-          Galeri Foto
-        </h3>
-        <span className="text-[10px] bg-white/5 border border-white/10 px-2 py-1 rounded-full text-white/40 font-medium uppercase tracking-wider">
-          {data.galleryPhotos?.length || 0} Foto
-        </span>
+    <div className='space-y-5'>
+      <div className='flex items-center justify-between gap-3'>
+        <h3 className='text-lg font-bold text-white'>Galeri foto</h3>
+        {photos.length ? <span className='text-sm text-gray-400'>{photos.length} foto</span> : <EmptyTag />}
       </div>
-
-      <div className='grid gap-6'>
-        {(data.galleryPhotos || []).map((photo, index) => (
-          <ImageUploadField
-            key={index}
-            label={`Foto #${index + 1}`}
-            value={photo}
-            onChange={(url) => handleChangePhoto(index, url)}
-            invitationId={invitationId}
-            path="gallery"
-          />
+      <ul className='grid grid-cols-3 gap-3'>
+        {photos.map((photo, i) => (
+          <li key={photo} className='relative aspect-square overflow-hidden rounded-xl bg-white/5'>
+            <img src={photo} alt={`Foto ${i + 1}`} loading='lazy' className='h-full w-full object-cover' />
+            <button
+              onClick={() => {
+                onChange(photos.filter((p) => p !== photo));
+                deletePhoto(photo);
+              }}
+              aria-label={`Hapus foto ${i + 1}`}
+              className='absolute right-1 top-1 flex h-11 w-11 items-center justify-center rounded-lg bg-black/70 text-white hover:bg-red-600'
+            >
+              <Trash2 size={18} />
+            </button>
+          </li>
         ))}
-
-        <button
-          onClick={handleAddPhoto}
-          className='w-full flex items-center justify-center gap-2 border border-dashed border-white/10 hover:border-pink-500/30 hover:bg-pink-500/5 hover:text-pink-400 py-4 rounded-xl text-sm text-gray-500 transition-all duration-300 group'
-        >
-          <Plus size={18} className="group-hover:rotate-90 transition-transform duration-300" /> 
-          Tambah Slot Foto
-        </button>
-      </div>
+        {photos.length < MAX && (
+          <li className={photos.length ? 'aspect-square' : 'col-span-3 h-32'}>
+            <label
+              className={`flex h-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed text-center text-sm font-semibold text-white hover:border-pink-500 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-pink-500 ${
+                photos.length ? 'border-white/25' : emptyClass
+              }`}
+            >
+              {uploading ? <Loader2 size={22} className='animate-spin' /> : <ImagePlus size={22} aria-hidden='true' />}
+              {uploading ? `Sisa ${uploading} foto` : 'Tambah foto'}
+              <input
+                id={fieldId('gallery')}
+                type='file'
+                accept='image/*'
+                multiple
+                className='sr-only'
+                disabled={uploading > 0}
+                onChange={(e) => {
+                  const files = [...(e.target.files || [])];
+                  e.target.value = '';
+                  if (files.length) upload(files);
+                }}
+              />
+            </label>
+          </li>
+        )}
+      </ul>
     </div>
   );
 }

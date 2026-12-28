@@ -205,13 +205,13 @@ export default function SendInvitationBulk() {
         <div className="flex items-center gap-3">
           <button 
             onClick={() => router.back()}
-            className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-400 hover:text-white transition-all border border-gray-700 flex-shrink-0"
+            aria-label="Kembali" className="flex h-11 w-11 items-center justify-center rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-400 hover:text-white transition-all border border-gray-700 flex-shrink-0"
           >
             <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5" />
           </button>
           <div>
             <h1 className="text-base sm:text-lg lg:text-xl font-bold text-white tracking-tight">Kirim Undangan</h1>
-            <p className="text-gray-400 text-[10px] sm:text-xs mt-0.5">Kirim undangan ke banyak tamu sekaligus.</p>
+            <p className="text-gray-400 text-sm mt-0.5">Kirim undangan ke banyak tamu sekaligus.</p>
           </div>
         </div>
 
@@ -220,7 +220,7 @@ export default function SendInvitationBulk() {
           <div className="relative">
             <button 
               onClick={() => setShowInvitationDropdown(!showInvitationDropdown)}
-              className="w-full sm:w-auto flex items-center gap-2 px-3 py-2 sm:px-4 sm:py-2.5 bg-gray-800 border border-gray-700 rounded-lg sm:rounded-xl text-white hover:bg-gray-750 transition-all sm:min-w-[200px] justify-between"
+              className="min-h-12 w-full sm:w-auto flex items-center gap-2 px-3 py-2 sm:px-4 sm:py-2.5 bg-gray-800 border border-gray-700 rounded-lg sm:rounded-xl text-white hover:bg-gray-750 transition-all sm:min-w-[200px] justify-between"
             >
               <span className="text-xs sm:text-sm font-medium truncate">
                 {selectedInvitation ? invitationTitle(selectedInvitation) : 'Pilih'}
@@ -237,7 +237,7 @@ export default function SendInvitationBulk() {
                       setSelectedInvitation(inv);
                       setShowInvitationDropdown(false);
                     }}
-                    className={`w-full px-3 py-2.5 sm:px-4 sm:py-3 text-left text-xs sm:text-sm hover:bg-gray-700 transition-colors ${selectedInvitation?.invitationId === inv.invitationId ? 'bg-pink-500/10 text-pink-500' : 'text-gray-300'}`}
+                    className={`min-h-12 w-full px-3 py-2.5 sm:px-4 sm:py-3 text-left text-xs sm:text-sm hover:bg-gray-700 transition-colors ${selectedInvitation?.invitationId === inv.invitationId ? 'bg-pink-500/10 text-pink-500' : 'text-gray-300'}`}
                   >
                     {invitationTitle(inv)}
                   </button>
@@ -255,7 +255,7 @@ export default function SendInvitationBulk() {
           <p className="text-gray-500 text-xs sm:text-sm mb-4 sm:mb-6">Silakan buat dan aktivasi undangan terlebih dahulu.</p>
           <button 
             onClick={() => router.push('/create')}
-            className="bg-pink-600 text-white px-5 py-2 sm:px-6 sm:py-2.5 rounded-lg sm:rounded-xl text-sm font-bold hover:bg-pink-500 transition-all"
+            className="min-h-12 bg-pink-600 text-white px-5 py-2 sm:px-6 sm:py-2.5 rounded-lg sm:rounded-xl text-sm font-bold hover:bg-pink-500 transition-all"
           >
             Buat Undangan
           </button>
@@ -268,7 +268,7 @@ export default function SendInvitationBulk() {
               <div className="flex items-center gap-2.5 sm:gap-3 pb-3 sm:pb-4 border-b border-gray-700/50">
                 <Users className="w-4 h-4 sm:w-5 sm:h-5 text-pink-500" />
                 <h3 className="text-sm sm:text-base lg:text-lg font-bold text-white">Daftar Tamu</h3>
-                <span className="ml-auto text-[10px] sm:text-xs bg-pink-500/10 text-pink-500 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full font-bold">
+                <span className="ml-auto text-sm bg-pink-500/10 text-pink-500 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full font-bold">
                   {contacts.length} Kontak
                 </span>
               </div>
@@ -280,7 +280,7 @@ export default function SendInvitationBulk() {
                   className={`p-2.5 sm:p-4 rounded-lg sm:rounded-xl border-2 transition-all ${inputMode === 'manual' ? 'border-pink-500 bg-pink-500/10' : 'border-gray-700 bg-gray-900/50 hover:border-gray-600'}`}
                 >
                   <UserPlus className={`w-4 h-4 sm:w-5 sm:h-5 mx-auto mb-1 sm:mb-2 ${inputMode === 'manual' ? 'text-pink-500' : 'text-gray-500'}`} />
-                  <p className={`text-[10px] sm:text-xs font-bold ${inputMode === 'manual' ? 'text-pink-500' : 'text-gray-400'}`}>Manual</p>
+                  <p className={`text-sm font-bold ${inputMode === 'manual' ? 'text-pink-500' : 'text-gray-400'}`}>Manual</p>
                 </button>
 
                 <button
@@ -291,7 +291,7 @@ export default function SendInvitationBulk() {
                   className={`p-2.5 sm:p-4 rounded-lg sm:rounded-xl border-2 transition-all ${inputMode === 'phone' ? 'border-pink-500 bg-pink-500/10' : 'border-gray-700 bg-gray-900/50 hover:border-gray-600'}`}
                 >
                   <Smartphone className={`w-4 h-4 sm:w-5 sm:h-5 mx-auto mb-1 sm:mb-2 ${inputMode === 'phone' ? 'text-pink-500' : 'text-gray-500'}`} />
-                  <p className={`text-[10px] sm:text-xs font-bold ${inputMode === 'phone' ? 'text-pink-500' : 'text-gray-400'}`}>Kontak Telephon</p>
+                  <p className={`text-sm font-bold ${inputMode === 'phone' ? 'text-pink-500' : 'text-gray-400'}`}>Kontak Telephon</p>
                 </button>
 
                 <button
@@ -299,7 +299,7 @@ export default function SendInvitationBulk() {
                   className={`p-2.5 sm:p-4 rounded-lg sm:rounded-xl border-2 transition-all ${inputMode === 'excel' ? 'border-pink-500 bg-pink-500/10' : 'border-gray-700 bg-gray-900/50 hover:border-gray-600'}`}
                 >
                   <FileSpreadsheet className={`w-4 h-4 sm:w-5 sm:h-5 mx-auto mb-1 sm:mb-2 ${inputMode === 'excel' ? 'text-pink-500' : 'text-gray-500'}`} />
-                  <p className={`text-[10px] sm:text-xs font-bold ${inputMode === 'excel' ? 'text-pink-500' : 'text-gray-400'}`}>Excel</p>
+                  <p className={`text-sm font-bold ${inputMode === 'excel' ? 'text-pink-500' : 'text-gray-400'}`}>Excel</p>
                 </button>
               </div>
 
@@ -323,7 +323,7 @@ export default function SendInvitationBulk() {
                     />
                     <button
                       onClick={addManualContact}
-                      className="px-3 sm:px-5 py-2.5 sm:py-3 bg-pink-600 hover:bg-pink-500 text-white rounded-lg sm:rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 flex-shrink-0"
+                      aria-label="Tambah kontak" className="min-h-12 min-w-12 justify-center px-3 sm:px-5 bg-pink-600 hover:bg-pink-500 text-white rounded-lg sm:rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 flex-shrink-0"
                     >
                       <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                       <span className="hidden sm:inline">Tambah</span>
@@ -338,14 +338,14 @@ export default function SendInvitationBulk() {
                     <AlertCircle className="w-4 h-4 sm:w-5 sm:h-5 text-blue-500 flex-shrink-0 mt-0.5" />
                     <div>
                       <p className="text-xs sm:text-sm text-blue-400 font-bold mb-0.5">Format Excel</p>
-                      <p className="text-[10px] sm:text-xs text-gray-400">Kolom: <span className="text-white font-bold">Nama</span> dan <span className="text-white font-bold">Telepon</span></p>
+                      <p className="text-sm text-gray-400">Kolom: <span className="text-white font-bold">Nama</span> dan <span className="text-white font-bold">Telepon</span></p>
                     </div>
                   </div>
 
                   <div className="grid grid-cols-2 gap-2 sm:flex sm:gap-3">
                     <button
                       onClick={downloadExcelTemplate}
-                      className="px-3 sm:px-4 py-2.5 sm:py-3 bg-gray-700 hover:bg-gray-600 text-white rounded-lg sm:rounded-xl text-[10px] sm:text-xs font-bold transition-all flex items-center justify-center gap-1.5 sm:gap-2 sm:flex-1"
+                      className="min-h-12 px-3 sm:px-4 py-2.5 sm:py-3 bg-gray-700 hover:bg-gray-600 text-white rounded-lg sm:rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-1.5 sm:gap-2 sm:flex-1"
                     >
                       <Download className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                       Template
@@ -354,7 +354,7 @@ export default function SendInvitationBulk() {
                     <button
                       onClick={() => fileInputRef.current?.click()}
                       disabled={isProcessingExcel}
-                      className="px-3 sm:px-4 py-2.5 sm:py-3 bg-pink-600 hover:bg-pink-500 text-white rounded-lg sm:rounded-xl text-[10px] sm:text-xs font-bold transition-all flex items-center justify-center gap-1.5 sm:gap-2 disabled:opacity-50 sm:flex-1"
+                      className="min-h-12 px-3 sm:px-4 py-2.5 sm:py-3 bg-pink-600 hover:bg-pink-500 text-white rounded-lg sm:rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-1.5 sm:gap-2 disabled:opacity-50 sm:flex-1"
                     >
                       {isProcessingExcel ? (
                         <><Loader2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 animate-spin" /> Proses...</>
@@ -386,11 +386,11 @@ export default function SendInvitationBulk() {
                     <div key={contact.id} className="flex items-center justify-between p-2.5 sm:p-3 bg-gray-900/50 rounded-lg sm:rounded-xl border border-gray-700/50 hover:border-gray-600 transition-all">
                       <div className="min-w-0">
                         <p className="text-white font-medium text-xs sm:text-sm truncate">{contact.name}</p>
-                        <p className="text-gray-500 text-[10px] sm:text-xs">{contact.phone}</p>
+                        <p className="text-gray-500 text-sm">{contact.phone}</p>
                       </div>
                       <button
                         onClick={() => removeContact(contact.id)}
-                        className="p-1.5 sm:p-2 text-red-500 hover:bg-red-500/10 rounded-md sm:rounded-lg transition-all flex-shrink-0 ml-2"
+                        aria-label="Hapus kontak" className="flex h-11 w-11 items-center justify-center text-red-500 hover:bg-red-500/10 rounded-md sm:rounded-lg transition-all flex-shrink-0 ml-2"
                       >
                         <Trash2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                       </button>
@@ -413,7 +413,7 @@ export default function SendInvitationBulk() {
               <div className="relative">
                 <button
                   onClick={() => setShowTemplateDropdown(!showTemplateDropdown)}
-                  className="w-full flex items-center justify-between px-3 sm:px-4 py-2.5 sm:py-3 bg-gray-900/50 border border-gray-700 rounded-lg sm:rounded-xl text-white text-xs sm:text-sm hover:bg-gray-900 transition-all"
+                  className="min-h-12 w-full flex items-center justify-between px-3 sm:px-4 py-2.5 sm:py-3 bg-gray-900/50 border border-gray-700 rounded-lg sm:rounded-xl text-white text-xs sm:text-sm hover:bg-gray-900 transition-all"
                 >
                   <span className="font-medium">{selectedTemplate.name}</span>
                   <ChevronDown className={`w-3.5 h-3.5 sm:w-4 sm:h-4 text-gray-500 transition-transform ${showTemplateDropdown ? 'rotate-180' : ''}`} />
@@ -428,7 +428,7 @@ export default function SendInvitationBulk() {
                           setSelectedTemplate(template);
                           setShowTemplateDropdown(false);
                         }}
-                        className={`w-full px-3 sm:px-4 py-2.5 sm:py-3 text-left text-xs sm:text-sm hover:bg-gray-700 transition-colors ${selectedTemplate.id === template.id ? 'bg-pink-500/10 text-pink-500' : 'text-gray-300'}`}
+                        className={`min-h-12 w-full px-3 sm:px-4 py-2.5 sm:py-3 text-left text-xs sm:text-sm hover:bg-gray-700 transition-colors ${selectedTemplate.id === template.id ? 'bg-pink-500/10 text-pink-500' : 'text-gray-300'}`}
                       >
                         {template.name}
                       </button>
@@ -439,7 +439,7 @@ export default function SendInvitationBulk() {
 
               <div className="p-3 sm:p-4 bg-gray-900/50 border border-gray-700/50 rounded-xl sm:rounded-2xl max-h-[180px] sm:max-h-[240px] overflow-y-auto">
                 <p className="text-gray-500 text-[9px] sm:text-[10px] uppercase font-bold mb-1.5 sm:mb-2">Preview:</p>
-                <p className="text-gray-400 text-[10px] sm:text-xs leading-relaxed whitespace-pre-line">
+                <p className="text-gray-400 text-sm leading-relaxed whitespace-pre-line">
                   {selectedInvitation && selectedTemplate.template(
                     '[Nama Tamu]',
                     invitationTitle(selectedInvitation),
@@ -453,7 +453,7 @@ export default function SendInvitationBulk() {
             <button
               onClick={sendBulkInvitations}
               disabled={contacts.length === 0 || isSending}
-              className="w-full py-3 sm:py-4 bg-gradient-to-r from-green-600 to-green-500 hover:from-green-500 hover:to-green-400 text-white rounded-xl sm:rounded-2xl font-black text-sm sm:text-base lg:text-lg shadow-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 sm:gap-3 group"
+              className="min-h-12 w-full py-3 sm:py-4 bg-gradient-to-r from-green-600 to-green-500 hover:from-green-500 hover:to-green-400 text-white rounded-xl sm:rounded-2xl font-black text-sm sm:text-base lg:text-lg shadow-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 sm:gap-3 group"
             >
               {isSending ? (
                 <>
@@ -469,8 +469,8 @@ export default function SendInvitationBulk() {
             </button>
 
             <div className="bg-yellow-500/5 border border-yellow-500/20 rounded-xl sm:rounded-2xl p-3 sm:p-4">
-              <p className="text-yellow-400 text-[10px] sm:text-xs font-bold mb-0.5 sm:mb-1">⚠️ Perhatian</p>
-              <p className="text-gray-400 text-[10px] sm:text-xs leading-relaxed">
+              <p className="text-yellow-400 text-sm font-bold mb-0.5 sm:mb-1">⚠️ Perhatian</p>
+              <p className="text-gray-400 text-sm leading-relaxed">
                 Setiap kontak akan dibuka di tab WhatsApp terpisah. Pastikan browser mengizinkan popup.
               </p>
             </div>

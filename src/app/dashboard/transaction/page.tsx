@@ -299,7 +299,7 @@ export default function TransactionPage() {
           <p className="text-gray-300 font-medium">{error}</p>
           <button
             onClick={loadTransactions}
-            className="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg text-sm transition-colors"
+            className="min-h-11 px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg text-sm transition-colors"
           >
             Coba Lagi
           </button>
@@ -456,7 +456,7 @@ export default function TransactionPage() {
                             onClick={() => checkStatus(trx.TRANSACTION_ID)}
                             disabled={checkingId === trx.TRANSACTION_ID}
                             aria-label="Cek status pembayaran"
-                            className="w-10 h-10 flex items-center justify-center rounded-lg hover:bg-gray-700 transition-colors text-gray-400 hover:text-gray-300 disabled:opacity-50"
+                            className="w-11 h-11 flex items-center justify-center rounded-lg hover:bg-gray-700 transition-colors text-gray-400 hover:text-gray-300 disabled:opacity-50"
                             title="Cek status terbaru dari Midtrans"
                           >
                             <RefreshCw className={`w-4 h-4 ${checkingId === trx.TRANSACTION_ID ? 'animate-spin' : ''}`} />

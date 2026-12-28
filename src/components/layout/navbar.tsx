@@ -240,7 +240,7 @@ export default function Navbar() {
 
           {/* Hamburger Button (Mobile) */}
           <button
-            className='md:hidden p-2 -mr-2 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 text-white hover:text-pink-300 transition-colors duration-200'
+            className='md:hidden flex h-11 w-11 items-center justify-center -mr-2 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 text-white hover:text-pink-300 transition-colors duration-200'
             onClick={toggleSidebar}
             aria-label={isOpen ? 'Tutup menu' : 'Buka menu'}
             aria-expanded={isOpen}

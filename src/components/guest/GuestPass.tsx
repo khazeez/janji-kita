@@ -138,10 +138,10 @@ export default function GuestPass({ invitationId }: { invitationId: string }) {
                   <span className='text-sm'>Jumlah orang (maks. {guest.maxPax})</span>
                   <div className='flex items-center gap-3'>
                     <button type='button' aria-label='Kurangi' disabled={pax <= 1} onClick={() => setPax(pax - 1)}
-                      className='w-10 h-10 rounded-full border border-gray-300 text-lg disabled:opacity-30'>−</button>
+                      className='w-12 h-12 rounded-full border border-gray-300 text-lg disabled:opacity-30'>−</button>
                     <span className='w-6 text-center font-bold'>{pax}</span>
                     <button type='button' aria-label='Tambah' disabled={pax >= guest.maxPax} onClick={() => setPax(pax + 1)}
-                      className='w-10 h-10 rounded-full border border-gray-300 text-lg disabled:opacity-30'>+</button>
+                      className='w-12 h-12 rounded-full border border-gray-300 text-lg disabled:opacity-30'>+</button>
                   </div>
                 </div>
               )}

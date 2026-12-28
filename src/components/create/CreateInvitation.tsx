@@ -128,6 +128,7 @@ export default function CreateInvitation() {
 
   const goTo = (changes: Record<string, string>) => {
     const query = new URLSearchParams(params);
+    if (chosenTheme) query.set('theme', chosenTheme);
     for (const [key, value] of Object.entries(changes)) query.set(key, value);
     router.push(`/create?${query}`);
   };

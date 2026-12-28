@@ -74,7 +74,7 @@ export default function NotificationsClient({ initialNotifications }: Props) {
         {unreadCount > 0 && (
           <button
             onClick={markAllAsRead}
-            className='text-pink-500 text-sm font-semibold'
+            className='min-h-11 text-pink-500 text-sm font-semibold'
           >
             Tandai Semua Dibaca
           </button>
@@ -104,7 +104,11 @@ export default function NotificationsClient({ initialNotifications }: Props) {
                   <h3 className='text-white font-semibold'>
                     {notification.title}
                   </h3>
-                  <button onClick={() => deleteNotification(notification.id)}>
+                  <button
+                    onClick={() => deleteNotification(notification.id)}
+                    aria-label='Hapus notifikasi'
+                    className='-mr-2 -mt-2 flex h-11 w-11 flex-shrink-0 items-center justify-center'
+                  >
                     <X size={18} />
                   </button>
                 </div>
@@ -114,7 +118,7 @@ export default function NotificationsClient({ initialNotifications }: Props) {
                 {!notification.isRead && (
                   <button
                     onClick={() => markAsRead(notification.id)}
-                    className='text-pink-500 text-xs'
+                    className='min-h-11 text-pink-500 text-xs'
                   >
                     Tandai Dibaca
                   </button>

@@ -190,7 +190,7 @@ export function Countdown({ target }: { target?: string }) {
 
 export function Place({ event }: { event: InvitationEvent }) {
   return (
-    <div className='k-place'>
+    <div className='k-place' data-bagian='event'>
       <p><strong>{event.location || 'Lokasi menyusul'}</strong></p>
       {event.locationDetail && <p>{event.locationDetail}</p>}
       {event.mapsUrl && (
@@ -204,7 +204,7 @@ export function Place({ event }: { event: InvitationEvent }) {
 
 export function Photos({ photos }: { photos: string[] }) {
   return (
-    <ul className='k-photos'>
+    <ul className='k-photos' data-bagian='gallery'>
       {photos.map((photo, i) => (
         <li key={`${photo}-${i}`}><img src={photo} alt={`Foto ${i + 1}`} loading='lazy' decoding='async' /></li>
       ))}
@@ -243,7 +243,7 @@ export function Gifts({ gift }: { gift: InvitationGift }) {
   const accounts = (gift.invitationGiftBank || []).flatMap((b) => b.account || []);
   const wallets = (gift.invitationGiftWallet || []).flatMap((w) => w.address || []);
   return (
-    <ul className='k-gifts'>
+    <ul className='k-gifts' data-bagian='gift'>
       {accounts.map((a, i) => <CopyRow key={`b${i}`} title={a.bankName} number={a.accountNumber || ''} owner={a.accountName} />)}
       {wallets.map((w, i) => <CopyRow key={`w${i}`} title={w.walletName} number={w.walletNumber || ''} owner={w.walletHolder} />)}
       {gift.address && <CopyRow title='Alamat kirim hadiah' number={gift.address} />}

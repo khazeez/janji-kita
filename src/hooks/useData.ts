@@ -28,6 +28,21 @@ export function useUserInvitations(userId: string | undefined) {
   );
 }
 
+export interface SharedInvitation {
+  invitationId: string;
+  title: string;
+  themeName: string;
+}
+
+/** Undangan orang lain yang boleh diedit akun ini */
+export function useSharedInvitations(userId: string | undefined) {
+  return useSWR<SharedInvitation[]>(userId ? ['shared-invitations', userId] : null, async () => {
+    const res = await fetch('/api/invitation/shared');
+    if (!res.ok) throw new Error('Undangan yang dibagikan gagal dimuat.');
+    return (await res.json()).data;
+  });
+}
+
 /** Daftar tamu satu undangan; dipakai bersama oleh kartu undangan dan halaman Tamu */
 export function useGuests(invitationId: string | undefined, refreshInterval = 0) {
   return useSWR<Guest[], Error>(

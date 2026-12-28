@@ -1,12 +1,11 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { ArrowLeft, Calendar, Check, Eye, Gift, Image as ImageIcon, ListChecks, Loader2, Users } from 'lucide-react';
-import ThemePreview from '@/components/invitation/ThemePreview';
+import ThemePreview, { type PreviewPart } from '@/components/invitation/ThemePreview';
 import { useAutosave } from '@/hooks/useAutosave';
-import { useCurrentUser } from '@/hooks/useData';
+import { getMissing, type Missing } from '@/lib/completeness';
 import { toCategory } from '@/lib/eventCategory';
 import { invitationTitle } from '@/lib/invitation';
 import type { AllInvitationData, InvitationDataUser } from '@/types/interface';
@@ -16,8 +15,9 @@ import EditorGallery from '../editor-ui/EditorGallery';
 import EditorGift from '../editor-ui/EditorGift';
 import EditorOverview from '../editor-ui/EditorOverview';
 import EditorSlug from '../editor-ui/EditorSlug';
+import { fieldId } from '../editor-ui/fields';
 
-export type EditorTab = 'overview' | 'basic' | 'event' | 'gallery' | 'gift';
+type EditorTab = 'overview' | Missing['tab'];
 
 // Musik dan cerita belum ada di sini: kolom musik belum ada di database, dan tema belum menampilkan cerita
 const TABS = [
@@ -28,9 +28,13 @@ const TABS = [
   { id: 'gift', label: 'Hadiah', icon: Gift },
 ] as const;
 
-export default function InvitationEditor({ data: initialData, isNew }: { data: AllInvitationData; isNew: boolean }) {
-  const router = useRouter();
-  const { data: user, isLoading: loadingUser } = useCurrentUser();
+const PREVIEW_PART: Record<EditorTab, PreviewPart> = { overview: 'top', basic: 'top', event: 'event', gallery: 'gallery', gift: 'gift' };
+
+export default function InvitationEditor({ data: initialData, isNew, isOwner }: {
+  data: AllInvitationData;
+  isNew: boolean;
+  isOwner: boolean;
+}) {
   const [data, setData] = useState<AllInvitationData>({
     ...initialData,
     invitationGift: initialData.invitationGift ?? {
@@ -41,6 +45,21 @@ export default function InvitationEditor({ data: initialData, isNew }: { data: A
   const [showPreview, setShowPreview] = useState(isNew); // di HP pratinjau menutupi layar
   const [fromCover, setFromCover] = useState(false);
   const save = useAutosave(data);
+  const missing = useMemo(() => getMissing(data), [data]);
+
+  // Dari daftar kelengkapan: buka tab-nya lalu langsung ke isian yang kosong
+  const [target, setTarget] = useState<string>();
+  const open = (next: Missing['tab'], field?: string) => {
+    setTab(next);
+    setTarget(field);
+  };
+  useEffect(() => {
+    if (!target) return;
+    const element = document.getElementById(fieldId(target));
+    element?.focus({ preventScroll: true });
+    element?.scrollIntoView({ block: 'center' });
+    setTarget(undefined);
+  }, [target]);
 
   // Tema berat, jadi dipasang hanya kalau terlihat
   const [isDesktop, setIsDesktop] = useState(false);
@@ -52,25 +71,11 @@ export default function InvitationEditor({ data: initialData, isNew }: { data: A
     return () => mq.removeEventListener('change', update);
   }, []);
 
-  useEffect(() => {
-    if (!loadingUser && !user) router.replace(`/sign-in?next=${encodeURIComponent(window.location.pathname)}`);
-  }, [loadingUser, user, router]);
-
   const patchUser = useCallback(
     (patch: Partial<InvitationDataUser>) =>
       setData((prev) => ({ ...prev, invitationDataUser: { ...prev.invitationDataUser, ...patch } })),
     []
   );
-
-  if (!user) return <div className='min-h-dvh bg-gray-900' />;
-  if (data.userId !== user.id) {
-    return (
-      <div className='flex min-h-dvh flex-col items-center justify-center gap-5 bg-gray-900 px-4 text-center text-white'>
-        <p className='text-xl font-bold'>Undangan ini milik akun lain.</p>
-        <Link href='/dashboard' className='rounded-xl bg-pink-600 px-6 py-3 font-semibold hover:bg-pink-500'>Kembali ke dashboard</Link>
-      </div>
-    );
-  }
 
   const coverToggle = (
     <button
@@ -109,24 +114,38 @@ export default function InvitationEditor({ data: initialData, isNew }: { data: A
           </button>
         </header>
 
-        <nav aria-label='Bagian undangan' className='flex border-b border-white/10'>
-          {TABS.map(({ id, label, icon: Icon }) => (
+        <nav aria-label='Bagian undangan' className='order-last flex border-t border-white/10 bg-gray-900 pb-[env(safe-area-inset-bottom)] md:order-none md:border-b md:border-t-0 md:pb-0'>
+          {TABS.map(({ id, label, icon: Icon }) => {
+            const count = missing.filter((m) => m.tab === id).length;
+            return (
             <button
               key={id}
               onClick={() => setTab(id)}
               aria-current={tab === id ? 'page' : undefined}
-              className={`flex min-h-14 flex-1 flex-col items-center justify-center gap-1 border-b-2 text-xs font-medium ${
+              className={`flex min-h-16 flex-1 flex-col items-center justify-center gap-1 border-t-2 text-xs md:border-b-2 md:border-t-0 font-medium ${
                 tab === id ? 'border-pink-500 text-white' : 'border-transparent text-gray-400 hover:text-white'
               }`}
             >
-              <Icon size={18} aria-hidden='true' /> {label}
+              <span className='relative'>
+                <Icon size={18} aria-hidden='true' />
+                {count > 0 && (
+                  <span className='absolute -right-4 -top-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-amber-400 px-1 text-[11px] font-bold text-gray-900'>
+                    {count}<span className='sr-only'> belum diisi, </span>
+                  </span>
+                )}
+              </span>
+              {label}
             </button>
-          ))}
+            );
+          })}
         </nav>
 
-        <div key={tab} className='flex-1 overflow-y-auto p-4 pb-16 md:p-6'>
+        <div key={tab} className='flex-1 overflow-y-auto p-4 pb-10 md:p-6'>
           {tab === 'overview' && (
-            <EditorOverview data={data} isNew={isNew} onOpenTab={setTab} onPreview={() => setShowPreview(true)} />
+            <EditorOverview
+              data={data} missing={missing} isNew={isNew} isOwner={isOwner}
+              onOpen={open} onPreview={() => setShowPreview(true)}
+            />
           )}
           {tab === 'basic' && (
             <div className='space-y-10'>
@@ -135,12 +154,12 @@ export default function InvitationEditor({ data: initialData, isNew }: { data: A
                 onTitleChange={(eventTitle) => setData((prev) => ({ ...prev, eventTitle }))}
                 onChange={patchUser}
               />
-              <EditorSlug
+              {isOwner && <EditorSlug
                 invitationId={data.invitationId}
                 slug={data.invitationUrl}
                 isActive={data.invitationStatus === 'published'}
                 onSaved={(invitationUrl) => setData((prev) => ({ ...prev, invitationUrl }))}
-              />
+              />}
             </div>
           )}
           {tab === 'event' && (
@@ -151,9 +170,9 @@ export default function InvitationEditor({ data: initialData, isNew }: { data: A
           )}
           {tab === 'gallery' && (
             <EditorGallery
-              data={data.invitationDataUser}
-              invitationId={data.invitationId}
-              onChange={({ galleryPhotos }) => patchUser({ galleryPhotos })}
+              photos={data.invitationDataUser.galleryPhotos || []}
+              folder={`invitations/${data.invitationId}/gallery`}
+              onChange={(galleryPhotos) => patchUser({ galleryPhotos })}
             />
           )}
           {tab === 'gift' && (
@@ -168,7 +187,7 @@ export default function InvitationEditor({ data: initialData, isNew }: { data: A
 
       {isDesktop ? (
         <section aria-label='Pratinjau' className='flex flex-1 flex-col items-center bg-gray-950 py-4'>
-          <div className='min-h-0 w-full flex-1'><ThemePreview data={data} startOpen={!fromCover} /></div>
+          <div className='min-h-0 w-full flex-1'><ThemePreview data={data} startOpen={!fromCover} part={PREVIEW_PART[tab]} /></div>
           {coverToggle}
         </section>
       ) : showPreview && (
@@ -179,7 +198,7 @@ export default function InvitationEditor({ data: initialData, isNew }: { data: A
               {isNew ? 'Lengkapi' : 'Tutup'}
             </button>
           </div>
-          <div className='min-h-0 flex-1'><ThemePreview data={data} startOpen={!fromCover} /></div>
+          <div className='min-h-0 flex-1'><ThemePreview data={data} startOpen={!fromCover} part={PREVIEW_PART[tab]} /></div>
         </div>
       )}
     </div>

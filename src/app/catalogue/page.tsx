@@ -141,12 +141,12 @@ export default function Catalogue() {
           </div>
 
           {/* Segment Filter */}
-          <div className='flex flex-wrap justify-center gap-2 sm:gap-3'>
+          <div className='flex gap-2 overflow-x-auto scrollbar-hide sm:flex-wrap sm:justify-center sm:gap-3'>
             {segments.map((segment) => (
               <button
                 key={segment}
                 onClick={() => setSelectedSegment(segment)}
-                className={`px-4 py-2 sm:px-6 sm:py-2.5 rounded-full font-medium text-xs sm:text-sm transition-all duration-300 ${
+                className={`min-h-11 px-4 sm:px-6 rounded-full font-medium text-sm transition-all duration-300 ${
                   selectedSegment === segment
                     ? 'bg-gradient-to-r from-pink-600 to-pink-500 text-white shadow-lg shadow-pink-500/30'
                     : 'bg-gray-800/60 text-gray-300 hover:bg-gray-700/80 border border-gray-700/50'

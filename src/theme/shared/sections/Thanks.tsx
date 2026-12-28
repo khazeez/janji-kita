@@ -22,7 +22,7 @@ export default function Thanks({ view, classes = {} }: ThanksProps) {
   ];
 
   return (
-    <section className={`relative w-full min-h-screen flex flex-col justify-end text-white overflow-hidden ${classes.container || ''}`}>
+    <section className={`relative w-full min-h-[var(--screen,100dvh)] flex flex-col justify-end text-white overflow-hidden ${classes.container || ''}`}>
       <div className={`relative z-10 flex flex-col items-center text-center px-6 pb-24 space-y-5 ${classes.content || ''}`}>
         <p className={`text-sm tracking-widest opacity-80 ${classes.label || ''}`}>{view.label}</p>
 

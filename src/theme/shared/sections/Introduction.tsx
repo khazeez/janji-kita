@@ -43,7 +43,7 @@ export default function Introduction({ view, children, classes = {} }: Introduct
   }, [startTime]);
 
   return (
-    <div className={`relative min-h-screen flex flex-col justify-center items-center text-center text-white overflow-hidden ${view.photos.length > 0 || view.samplePhotos ? 'mt-80' : ''} ${classes.container || ''}`}>
+    <div className={`relative min-h-[var(--screen,100dvh)] flex flex-col justify-center items-center text-center text-white overflow-hidden ${view.photos.length > 0 || view.samplePhotos ? 'mt-80' : ''} ${classes.container || ''}`}>
       {children || (
         <>
           <p className={`text-sm tracking-widest ${classes.label || ''}`}>{view.label}</p>

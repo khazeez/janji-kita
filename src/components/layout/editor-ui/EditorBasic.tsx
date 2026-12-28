@@ -24,6 +24,8 @@ export default function EditorBasic({ data, onTitleChange, onChange }: Props) {
     const field = (name: 'FullName' | 'NickName' | 'ParentName' | 'Instagram' | 'PhotoUrl') =>
       `${side}${name}` as keyof InvitationDataUser;
     const input = (name: Parameters<typeof field>[0]) => ({
+      // Instagram dan data penyelenggara memang boleh kosong, jadi tidak ditandai
+      name: name === 'Instagram' || (!isWedding && !info.titleFor) ? undefined : `${side}${name}`,
       value: (user[field(name)] as string) || '',
       onChange: (value: string) => onChange({ [field(name)]: value }),
     });
@@ -33,15 +35,14 @@ export default function EditorBasic({ data, onTitleChange, onChange }: Props) {
         {isWedding && <TextField label='Nama panggilan' maxLength={100} {...input('NickName')} />}
         <TextField label={isWedding ? 'Nama lengkap' : 'Nama'} maxLength={100} {...input('FullName')} />
         {category !== 'corporate' && category !== 'other' && category !== 'gathering' && (
-          <TextField label='Nama orang tua (opsional)' placeholder='Bapak Ahmad & Ibu Siti' {...input('ParentName')} />
+          <TextField label='Nama orang tua' placeholder='Bapak Ahmad & Ibu Siti' {...input('ParentName')} />
         )}
         <TextField label='Instagram (opsional)' placeholder='username' {...input('Instagram')} />
         <ImageUploadField
-          label={info.titleFor || isWedding ? 'Foto (opsional)' : 'Foto atau logo (opsional)'}
+          label={info.titleFor || isWedding ? 'Foto' : 'Foto atau logo (opsional)'}
           {...input('PhotoUrl')}
-          invitationId={data.invitationId}
-          path='bride-groom'
-          fileName={`${side}.webp`}
+          folder={`invitations/${data.invitationId}/bride-groom`}
+          prefix={side}
         />
       </section>
     );
@@ -56,7 +57,7 @@ export default function EditorBasic({ data, onTitleChange, onChange }: Props) {
         </>
       ) : (
         <>
-          <TextField label='Nama acara' value={data.eventTitle || ''} onChange={onTitleChange} maxLength={100} />
+          <TextField label='Nama acara' name='eventTitle' value={data.eventTitle || ''} onChange={onTitleChange} maxLength={100} />
           {person('groom', info.personLabel)}
         </>
       )}

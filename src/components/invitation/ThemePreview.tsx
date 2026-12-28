@@ -50,17 +50,13 @@ function DevicePreview({ children }: { children: React.ReactNode }) {
           {/* Side button (right — power) */}
           <div className='absolute -right-[3px] top-[148px] w-[2.5px] h-[44px] bg-gray-600/80 rounded-r-sm' />
 
-          {/* Screen — fullscreen 360×740 */}
-          <div className='w-[360px] h-[740px] rounded-[36px] overflow-hidden bg-black relative'>
+          {/* transform: elemen `fixed` di tema ikut layar HP ini. --screen: tinggi layarnya, pengganti 100vh. */}
+          <div
+            className='w-[360px] h-[740px] rounded-[36px] overflow-hidden bg-black relative'
+            style={{ transform: 'translateZ(0)', '--screen': '740px' } as React.CSSProperties}
+          >
             {children}
 
-            {/* Dynamic Island (floating on screen) */}
-            <div className='absolute top-[10px] left-1/2 -translate-x-1/2 w-[90px] h-[24px] bg-black rounded-full z-30 flex items-center justify-center'>
-              <div className='w-[6px] h-[6px] rounded-full bg-gray-900 ring-1 ring-gray-800' />
-            </div>
-
-            {/* Home Indicator */}
-            <div className='absolute bottom-[6px] left-1/2 -translate-x-1/2 w-[100px] h-[4px] bg-white/40 rounded-full z-30' />
           </div>
         </div>
       </div>
@@ -68,13 +64,44 @@ function DevicePreview({ children }: { children: React.ReactNode }) {
   );
 }
 
+export type PreviewPart = 'top' | 'event' | 'gallery' | 'gift';
+
+interface Props {
+  data: AllInvitationData;
+  startOpen?: boolean;
+  /** Bagian yang sedang diedit; pratinjau bergulir ke sana */
+  part?: PreviewPart;
+}
+
 /** Undangan di dalam bingkai HP. Ukurannya mengikuti wadahnya, jadi wadah harus punya tinggi. */
-export default function ThemePreview({ data, startOpen = true }: { data: AllInvitationData; startOpen?: boolean }) {
+export default function ThemePreview({ data, startOpen = true, part }: Props) {
   const Theme = getTheme(data.product?.productName) || getTheme('Glasses')!;
+  const ref = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    if (!part || !startOpen) return;
+    // Hanya menggulir layar HP-nya. scrollIntoView ikut menggeser halaman editor.
+    const timer = setTimeout(() => {
+      const target = ref.current?.querySelector<HTMLElement>(`[data-bagian='${part}']`);
+      let box = target?.parentElement;
+      while (box && box !== ref.current && !/auto|scroll/.test(getComputedStyle(box).overflowY)) box = box.parentElement;
+      if (part === 'top') {
+        ref.current?.querySelectorAll<HTMLElement>('*').forEach((el) => el.scrollTop > 0 && el.scrollTo({ top: 0, behavior: 'smooth' }));
+      } else if (target && box && box !== ref.current) {
+        const scale = box.getBoundingClientRect().height / box.offsetHeight || 1;
+        const offset = (target.getBoundingClientRect().top - box.getBoundingClientRect().top) / scale;
+        box.scrollTo({ top: box.scrollTop + offset - 90, behavior: 'smooth' });
+      }
+    }, 150);
+    return () => clearTimeout(timer);
+  }, [part, startOpen]);
+
   return (
-    <DevicePreview>
-      {/* key: tema menyimpan posisi pembukanya sendiri, jadi dipasang ulang saat mode berganti */}
-      <Theme key={String(startOpen)} data={data} isEditorMode startOpen={startOpen} />
-    </DevicePreview>
+    <div ref={ref} className='h-full w-full'>
+      <DevicePreview>
+        {/* key: tema menyimpan posisi pembukanya sendiri, jadi dipasang ulang saat mode berganti */}
+        <Theme key={String(startOpen)} data={data} isEditorMode startOpen={startOpen} />
+      </DevicePreview>
+    </div>
   );
 }

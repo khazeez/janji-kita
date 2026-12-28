@@ -81,7 +81,7 @@ export default function GlassesDesign({ data, isEditorMode = false, startOpen = 
     <div
       className={isEditorMode ? 'h-full' : 'min-h-screen flex justify-center'}
     >
-      <div className={`relative w-full max-w-[360px] overflow-hidden bg-black shadow-xl ${isEditorMode ? 'h-full' : 'h-screen'}`}>
+      <div className={`relative w-full max-w-[360px] overflow-hidden bg-black shadow-xl ${isEditorMode ? 'h-full' : 'h-dvh'}`}>
         {/* Background — only render current and next image */}
         {phase === 'main' && (
           <div className='absolute inset-0 z-0' style={{ background: view.info.background }}>
@@ -134,9 +134,9 @@ export default function GlassesDesign({ data, isEditorMode = false, startOpen = 
             <MemoizedIntroduction view={view} />
             {view.isWedding && <MemoizedQuotes />}
             <MemoizedCouple data={data.invitationDataUser} view={view} />
-            <MemoizedGallery view={view} />
-            <MemoizedEvent view={view} />
-            <MemoizedGift data={data.invitationGift} view={view} />
+            <div data-bagian='gallery'><MemoizedGallery view={view} /></div>
+            <div data-bagian='event'><MemoizedEvent view={view} /></div>
+            <div data-bagian='gift'><MemoizedGift data={data.invitationGift} view={view} /></div>
             <MemoizedThanks view={view} />
           </div>
         )}

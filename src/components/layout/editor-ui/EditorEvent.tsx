@@ -85,15 +85,15 @@ export default function EditorEvent({ events, onChange }: Props) {
               </div>
             </div>
             <TextField
-              label='Nama lokasi' placeholder='Gedung Serbaguna Melati' maxLength={200}
+              label='Nama lokasi' name={`${event.eventId}-location`} placeholder='Gedung Serbaguna Melati' maxLength={200}
               value={event.location} onChange={(value) => update(index, { location: value })}
             />
             <TextField
-              label='Alamat lengkap (opsional)' multiline maxLength={500}
+              label='Alamat lengkap' name={`${event.eventId}-detail`} multiline maxLength={500}
               value={event.locationDetail} onChange={(value) => update(index, { locationDetail: value })}
             />
             <TextField
-              label='Link Google Maps (opsional)' placeholder='https://maps.app.goo.gl/…' inputMode='url'
+              label='Link Google Maps' name={`${event.eventId}-maps`} placeholder='https://maps.app.goo.gl/…' inputMode='url'
               value={event.mapsUrl} onChange={(value) => update(index, { mapsUrl: value })}
             />
           </section>

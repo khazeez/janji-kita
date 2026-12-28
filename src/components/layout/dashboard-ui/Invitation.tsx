@@ -11,15 +11,18 @@ import {
   UserPlus,
   CreditCard,
   Send,
+  Pencil,
   Plus,
   ChevronLeft,
   ChevronRight,
 } from 'lucide-react';
+import type { SharedInvitation } from '@/hooks/useData';
 import CategoryPicker from '@/components/create/CategoryPicker';
 import InvitationCard, { getState } from './InvitationCard';
 
 type Props = {
   data: AllInvitationData[];
+  shared: SharedInvitation[];
 };
 
 function FloatingHearts({ count = 12 }: { count?: number }) {
@@ -297,6 +300,31 @@ function InteractiveTutorial() {
   );
 }
 
+function SharedInvitations({ items }: { items: SharedInvitation[] }) {
+  if (items.length === 0) return null;
+  return (
+    <section className='space-y-4'>
+      <h2 className='text-lg font-bold'>Dibagikan ke Anda</h2>
+      <div className='grid gap-5 md:grid-cols-2 xl:grid-cols-3'>
+        {items.map((item) => (
+          <article key={item.invitationId} className='flex items-center justify-between gap-4 rounded-2xl border border-gray-700 bg-gray-800/60 p-5'>
+            <div className='min-w-0'>
+              <h3 className='break-words font-bold'>{item.title}</h3>
+              <p className='text-sm text-gray-400'>Tema {item.themeName}</p>
+            </div>
+            <Link
+              href={`/invitation/${item.invitationId}/preview`}
+              className='flex min-h-11 flex-shrink-0 items-center gap-2 rounded-xl bg-gray-700 px-4 text-sm font-semibold hover:bg-gray-600'
+            >
+              <Pencil size={16} aria-hidden='true' /> Edit
+            </Link>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 /** Pengguna baru langsung mulai dari jenis acara; tutorial dibuka kalau diminta */
 function FirstInvitation() {
   const [showTutorial, setShowTutorial] = useState(false);
@@ -324,7 +352,7 @@ const TABS = [
   { key: 'expired', label: 'Kadaluarsa' },
 ] as const;
 
-export default function InvitationComponents({ data }: Props) {
+export default function InvitationComponents({ data, shared }: Props) {
   const [activatingId, setActivatingId] = useState<string | null>(null);
   const [tab, setTab] = useState<(typeof TABS)[number]['key']>('all');
 
@@ -374,7 +402,14 @@ export default function InvitationComponents({ data }: Props) {
     }
   };
 
-  if (data.length === 0) return <FirstInvitation />;
+  if (data.length === 0) {
+    return (
+      <>
+        <SharedInvitations items={shared} />
+        <FirstInvitation />
+      </>
+    );
+  }
 
   return (
     <div className='space-y-6'>
@@ -395,7 +430,7 @@ export default function InvitationComponents({ data }: Props) {
               key={t.key}
               onClick={() => setTab(t.key)}
               aria-pressed={tab === t.key}
-              className={`min-h-10 px-4 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
+              className={`min-h-11 px-4 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
                 tab === t.key ? 'bg-gray-700 text-white' : 'text-gray-400 hover:text-white'
               }`}
             >
@@ -419,6 +454,7 @@ export default function InvitationComponents({ data }: Props) {
           ))}
         </div>
       )}
+      <SharedInvitations items={shared} />
     </div>
   );
 }

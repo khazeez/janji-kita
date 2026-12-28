@@ -3,7 +3,7 @@
 .wa button { cursor: pointer; }
 .wa :is(button, input, textarea, select, .wa-list):focus-visible { outline: 2px solid #075e54; outline-offset: 2px; }
 .wa-fab {
-  position: fixed; right: max(1rem, calc(50% - 199px)); bottom: 5.25rem; z-index: 60; width: 52px; height: 52px; display: grid; place-items: center;
+  position: fixed; right: max(1rem, calc(50% - 199px)); top: calc(1rem + env(safe-area-inset-top)); z-index: 60; width: 52px; height: 52px; display: grid; place-items: center;
   border-radius: 50%; background: #128c7e; color: #fff; box-shadow: 0 4px 14px rgb(0 0 0 / .35);
 }
 .wa .wa-fab:focus-visible { outline: 3px solid #fff; }

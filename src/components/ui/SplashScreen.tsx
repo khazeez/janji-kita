@@ -82,7 +82,7 @@ const SplashScreen = ({ onComplete, salam = true }: SplashScreenProps) => {
   return (
     <div
       className={`
-        ${courier.className} relative min-h-screen bg-black flex items-center justify-center text-[#f0f0f0]
+        ${courier.className} relative min-h-[var(--screen,100dvh)] bg-black flex items-center justify-center text-[#f0f0f0]
         transition-all duration-[1200ms] ease-in-out origin-bottom
         ${
           isSliding
@@ -112,7 +112,7 @@ const SplashScreen = ({ onComplete, salam = true }: SplashScreenProps) => {
       <button
         type='button'
         onClick={() => onComplete?.()}
-        className='absolute bottom-10 left-1/2 -translate-x-1/2 px-5 py-2.5 rounded-full border border-white/30 text-sm text-white/80 hover:text-white hover:border-white transition-colors'
+        className='absolute bottom-10 left-1/2 -translate-x-1/2 min-h-11 px-5 rounded-full border border-white/30 text-sm text-white/80 hover:text-white hover:border-white transition-colors'
       >
         Lewati
       </button>

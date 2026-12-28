@@ -258,7 +258,7 @@ function Guests() {
       <div className='flex flex-col sm:flex-row sm:items-center justify-between gap-3'>
         <div>
           <h1 className='text-xl lg:text-2xl font-bold'>Tamu</h1>
-          <Link href='/dashboard/attendance' className='inline-flex items-center min-h-10 text-sm text-pink-400 hover:text-pink-300'>Lihat ucapan & RSVP umum</Link>
+          <Link href='/dashboard/attendance' className='inline-flex items-center min-h-11 text-sm text-pink-400 hover:text-pink-300'>Lihat ucapan & RSVP umum</Link>
         </div>
         <select aria-label='Pilih undangan' value={invitationId} onChange={(e) => setPickedId(e.target.value)}
           className='min-h-11 px-4 rounded-xl bg-gray-800 border border-gray-700 text-sm'>
@@ -374,7 +374,7 @@ function Guests() {
           <div className='flex gap-2 overflow-x-auto scrollbar-hide'>
             {FILTERS.map((f) => (
               <button key={f.key} onClick={() => setFilter(f.key)} aria-pressed={filter === f.key}
-                className={`min-h-10 px-3 rounded-lg text-sm whitespace-nowrap ${filter === f.key ? 'bg-gray-700 text-white' : 'text-gray-400 hover:text-white'}`}>
+                className={`min-h-11 px-3 rounded-lg text-sm whitespace-nowrap ${filter === f.key ? 'bg-gray-700 text-white' : 'text-gray-400 hover:text-white'}`}>
                 {f.label} ({guests.filter((g) => matchesFilter(g, f.key)).length})
               </button>
             ))}

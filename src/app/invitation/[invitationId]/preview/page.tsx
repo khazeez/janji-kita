@@ -1,6 +1,8 @@
-import { notFound } from 'next/navigation';
-import { getDataInvitationUserById } from '@/models';
+import Link from 'next/link';
+import { notFound, redirect } from 'next/navigation';
 import InvitationCustomer from '@/components/layout/dashboard-ui/InvitationCustomer';
+import { getInvitationRole } from '@/lib/guests';
+import { getDataInvitationUserById } from '@/models';
 
 interface PageProps {
   params: Promise<{ invitationId: string }>;
@@ -9,7 +11,19 @@ interface PageProps {
 
 export default async function InvitationEditorPage({ params, searchParams }: PageProps) {
   const [{ invitationId }, { baru }] = await Promise.all([params, searchParams]);
-  const data = await getDataInvitationUserById(invitationId);
+  const [{ user, role }, data] = await Promise.all([getInvitationRole(invitationId), getDataInvitationUserById(invitationId)]);
+  if (!user) redirect(`/sign-in?next=${encodeURIComponent(`/invitation/${invitationId}/preview`)}`);
   if (!data) notFound();
-  return <InvitationCustomer data={data} isNew={baru === '1'} />;
+  if (!role) {
+    return (
+      <div className='flex min-h-dvh flex-col items-center justify-center gap-5 bg-gray-900 px-6 text-center text-white'>
+        <p className='text-xl font-bold'>Anda belum bisa mengedit undangan ini</p>
+        <p className='max-w-sm text-gray-300'>
+          Anda masuk sebagai {user.email}. Minta pemilik undangan mengundang email itu, atau masuk dengan akun lain.
+        </p>
+        <Link href='/dashboard' className='rounded-xl bg-pink-600 px-6 py-3 font-semibold hover:bg-pink-500'>Kembali ke dashboard</Link>
+      </div>
+    );
+  }
+  return <InvitationCustomer data={data} isNew={baru === '1'} isOwner={role === 'owner'} />;
 }

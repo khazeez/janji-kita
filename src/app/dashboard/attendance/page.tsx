@@ -125,7 +125,7 @@ export default function GuestManagement() {
       {/* Header */}
       <div className="space-y-3 sm:space-y-0 sm:flex sm:flex-row sm:items-center sm:justify-between sm:gap-4">
         <div>
-          <Link href="/dashboard/guests" className="inline-flex items-center min-h-10 text-sm text-pink-400 hover:text-pink-300">← Kembali ke Tamu</Link>
+          <Link href="/dashboard/guests" className="inline-flex items-center min-h-11 text-sm text-pink-400 hover:text-pink-300">← Kembali ke Tamu</Link>
           <h1 className="text-xl lg:text-2xl font-bold text-white">Ucapan & RSVP umum</h1>
           <p className="text-gray-400 text-sm mt-1">Jawaban dari siapa pun yang mengisi formulir di halaman undangan.</p>
         </div>
@@ -135,7 +135,7 @@ export default function GuestManagement() {
           <div className="relative">
             <button 
               onClick={() => setShowInvitationDropdown(!showInvitationDropdown)}
-              className="w-full sm:w-auto flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2 sm:py-2.5 bg-gray-800 border border-gray-700 rounded-lg sm:rounded-xl text-white hover:bg-gray-750 transition-all sm:min-w-[220px] justify-between"
+              className="min-h-11 w-full sm:w-auto flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2 sm:py-2.5 bg-gray-800 border border-gray-700 rounded-lg sm:rounded-xl text-white hover:bg-gray-750 transition-all sm:min-w-[220px] justify-between"
             >
               <div className="flex items-center gap-2 min-w-0">
                 <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-pink-500 flex-shrink-0" />
@@ -155,7 +155,7 @@ export default function GuestManagement() {
                       setSelectedInvitation(inv);
                       setShowInvitationDropdown(false);
                     }}
-                    className={`w-full px-3 sm:px-4 py-2.5 sm:py-3 text-left text-xs sm:text-sm hover:bg-gray-700 transition-colors flex items-center gap-2 sm:gap-3 ${selectedInvitation?.invitationId === inv.invitationId ? 'bg-pink-500/10 text-pink-500' : 'text-gray-300'}`}
+                    className={`min-h-11 w-full px-3 sm:px-4 py-2.5 sm:py-3 text-left text-sm hover:bg-gray-700 transition-colors flex items-center gap-2 sm:gap-3 ${selectedInvitation?.invitationId === inv.invitationId ? 'bg-pink-500/10 text-pink-500' : 'text-gray-300'}`}
                   >
                     <div className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${selectedInvitation?.invitationId === inv.invitationId ? 'bg-pink-500' : 'bg-gray-600'}`} />
                     <span className="truncate">{invitationTitle(inv)}</span>
@@ -174,7 +174,7 @@ export default function GuestManagement() {
           <p className="text-gray-400 text-xs sm:text-sm mb-4 sm:mb-6">Buat undangan terlebih dahulu untuk mengelola tamu.</p>
           <button 
             onClick={() => window.location.href = '/create'}
-            className="bg-pink-600 text-white px-5 py-2 sm:px-6 sm:py-2.5 rounded-lg sm:rounded-xl text-xs sm:text-sm font-bold hover:bg-pink-500 transition-all"
+            className="min-h-11 bg-pink-600 text-white px-5 py-2 sm:px-6 sm:py-2.5 rounded-lg sm:rounded-xl text-xs sm:text-sm font-bold hover:bg-pink-500 transition-all"
           >
             Buat Undangan Sekarang
           </button>
@@ -236,7 +236,7 @@ export default function GuestManagement() {
                 <div className="relative flex-1 sm:flex-none">
                   <button
                     onClick={() => setShowStatusDropdown(!showStatusDropdown)}
-                    className="w-full sm:w-auto flex items-center gap-2 px-3 sm:px-4 py-2 sm:py-2.5 bg-gray-800 border border-gray-700 rounded-lg sm:rounded-xl text-white hover:bg-gray-750 transition-all sm:min-w-[140px] justify-between text-xs sm:text-sm"
+                    className="min-h-11 w-full sm:w-auto flex items-center gap-2 px-3 sm:px-4 py-2 sm:py-2.5 bg-gray-800 border border-gray-700 rounded-lg sm:rounded-xl text-white hover:bg-gray-750 transition-all sm:min-w-[140px] justify-between text-xs sm:text-sm"
                   >
                     <span>{statusFilter === 'ALL' ? 'Semua Status' : statusFilter === 'ATTENDING' ? 'Hadir' : statusFilter === 'NOT_ATTENDING' ? 'Tidak Hadir' : 'Ragu-ragu'}</span>
                     <ChevronDown className={`w-3.5 h-3.5 text-gray-400 transition-transform flex-shrink-0 ${showStatusDropdown ? 'rotate-180' : ''}`} />
@@ -250,7 +250,7 @@ export default function GuestManagement() {
                             setStatusFilter(val);
                             setShowStatusDropdown(false);
                           }}
-                          className={`w-full px-3 sm:px-4 py-2.5 text-left text-xs sm:text-sm hover:bg-gray-700 transition-colors ${statusFilter === val ? 'bg-pink-500/10 text-pink-500' : 'text-gray-300'}`}
+                          className={`min-h-11 w-full px-3 sm:px-4 py-2.5 text-left text-sm hover:bg-gray-700 transition-colors ${statusFilter === val ? 'bg-pink-500/10 text-pink-500' : 'text-gray-300'}`}
                         >
                           {val === 'ALL' ? 'Semua Status' : val === 'ATTENDING' ? 'Hadir' : val === 'NOT_ATTENDING' ? 'Tidak Hadir' : 'Ragu-ragu'}
                         </button>
@@ -261,7 +261,7 @@ export default function GuestManagement() {
 
                 <button 
                   onClick={exportToCSV}
-                  className="p-2 sm:p-2.5 bg-gray-800 border border-gray-700 rounded-lg sm:rounded-xl text-gray-400 hover:text-white hover:bg-gray-700 transition-colors flex-shrink-0"
+                  className="flex h-12 w-12 items-center justify-center bg-gray-800 border border-gray-700 rounded-lg sm:rounded-xl text-gray-400 hover:text-white hover:bg-gray-700 transition-colors flex-shrink-0"
                   title="Unduh CSV"
                   aria-label="Unduh CSV"
                 >

@@ -74,9 +74,9 @@ export default function AdatDesign({ data, isEditorMode = false, startOpen = fal
           <div className='relative z-10'>
             <Introduction view={view} />
             <Couple data={data.invitationDataUser} view={view} />
-            <Gallery photos={view.photos} />
-            <Event view={view} />
-            <Gift data={data.invitationGift} view={view} />
+            <div data-bagian='gallery'><Gallery photos={view.photos} /></div>
+            <div data-bagian='event'><Event view={view} /></div>
+            <div data-bagian='gift'><Gift data={data.invitationGift} view={view} /></div>
             {view.isWedding && <Quotes />}
             <Thanks view={view} />
             <RSVP />

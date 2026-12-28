@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAdminClient } from '@/lib/supabase/admin';
-import { denyUnlessOwner, fail, toText } from '@/lib/guests';
+import { denyUnlessEditor, fail, toText } from '@/lib/guests';
 import { convertKeysToSnakeCase } from '@/lib/toSnackCase';
 
 /** Error yang pesannya boleh dibaca pengguna */
@@ -36,7 +36,8 @@ function check(result: { error: unknown }) {
 type Json = Record<string, unknown>;
 
 async function saveDataUser(invitationId: string, isWedding: boolean, input: Json) {
-  if (isWedding && (!toText(input.groomNickName, 100) || !toText(input.brideNickName, 100))) {
+  // Yang dikirim hanya kolom yang berubah
+  if (isWedding && [input.groomNickName, input.brideNickName].some((name) => name !== undefined && !toText(name, 100))) {
     throw new InputError('Nama panggilan kedua mempelai wajib diisi.');
   }
   const row: Json = { UPDATED_AT: new Date().toISOString() };
@@ -120,7 +121,7 @@ async function saveGift(invitationId: string, input: Json) {
 /** Menyimpan bagian undangan yang berubah. Dipakai simpan otomatis di editor. */
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ invitationId: string }> }) {
   const { invitationId } = await params;
-  const denied = await denyUnlessOwner(invitationId);
+  const denied = await denyUnlessEditor(invitationId);
   if (denied) return denied;
   const body = await req.json().catch(() => null);
   if (!body) return fail('Data tidak valid', 400);

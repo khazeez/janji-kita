@@ -448,3 +448,18 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Isian di HP: 16px supaya iPhone tidak memperbesar halaman saat diketuk, 48px supaya mudah disentuh.
+   Di luar @layer supaya mengalahkan kelas ukuran di tiap halaman. */
+@media (max-width: 767px) {
+  input:not([type='checkbox'], [type='radio'], [type='file'], [type='range']),
+  select,
+  textarea {
+    font-size: 16px;
+    min-height: 48px;
+  }
+  button,
+  a {
+    touch-action: manipulation;
+  }
+}

@@ -11,6 +11,14 @@ const snapshot = (data: AllInvitationData): Sections => ({
   gift: JSON.stringify(data.invitationGift ?? {}),
 });
 
+/** Hanya kolom yang berubah, supaya dua orang yang mengedit bersamaan tidak saling menimpa */
+function changedKeys(now: string, before: string) {
+  const old = JSON.parse(before);
+  return JSON.stringify(Object.fromEntries(
+    Object.entries(JSON.parse(now)).filter(([key, value]) => JSON.stringify(value) !== JSON.stringify(old[key]))
+  ));
+}
+
 /** Menyimpan bagian undangan yang berubah sekitar satu detik setelah pengguna berhenti mengetik. */
 export function useAutosave(data: AllInvitationData) {
   const [state, setState] = useState<{ status: 'saved' | 'saving' | 'error'; message?: string }>({ status: 'saved' });
@@ -35,7 +43,8 @@ export function useAutosave(data: AllInvitationData) {
     setState({ status: 'saving' });
     let ok = false;
     try {
-      const body = `{${Object.entries(changes).map(([key, value]) => `"${key}":${value}`).join(',')}}`;
+      const body = `{${Object.entries(changes).map(([key, value]) =>
+        `"${key}":${key === 'dataUser' ? changedKeys(value, saved.current.dataUser) : value}`).join(',')}}`;
       const res = await fetch(`/api/invitation/${latest.current.invitationId}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
