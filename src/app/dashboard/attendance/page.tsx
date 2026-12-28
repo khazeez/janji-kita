@@ -155,7 +155,7 @@ export default function GuestManagement() {
                       setSelectedInvitation(inv);
                       setShowInvitationDropdown(false);
                     }}
-                    className={`min-h-11 w-full px-3 sm:px-4 py-2.5 sm:py-3 text-left text-sm hover:bg-gray-700 transition-colors flex items-center gap-2 sm:gap-3 ${selectedInvitation?.invitationId === inv.invitationId ? 'bg-pink-500/10 text-pink-500' : 'text-gray-300'}`}
+                    className={`min-h-11 w-full px-3 sm:px-4 py-2.5 sm:py-3 text-left text-sm hover:bg-gray-700 transition-colors flex items-center gap-2 sm:gap-3 ${selectedInvitation?.invitationId === inv.invitationId ? 'bg-pink-500/10 text-pink-400' : 'text-gray-300'}`}
                   >
                     <div className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${selectedInvitation?.invitationId === inv.invitationId ? 'bg-pink-500' : 'bg-gray-600'}`} />
                     <span className="truncate">{invitationTitle(inv)}</span>
@@ -250,7 +250,7 @@ export default function GuestManagement() {
                             setStatusFilter(val);
                             setShowStatusDropdown(false);
                           }}
-                          className={`min-h-11 w-full px-3 sm:px-4 py-2.5 text-left text-sm hover:bg-gray-700 transition-colors ${statusFilter === val ? 'bg-pink-500/10 text-pink-500' : 'text-gray-300'}`}
+                          className={`min-h-11 w-full px-3 sm:px-4 py-2.5 text-left text-sm hover:bg-gray-700 transition-colors ${statusFilter === val ? 'bg-pink-500/10 text-pink-400' : 'text-gray-300'}`}
                         >
                           {val === 'ALL' ? 'Semua Status' : val === 'ATTENDING' ? 'Hadir' : val === 'NOT_ATTENDING' ? 'Tidak Hadir' : 'Ragu-ragu'}
                         </button>
@@ -290,7 +290,7 @@ export default function GuestManagement() {
                   {filteredGuests.map((guest) => (
                     <div key={guest.guestId} className="p-3 hover:bg-gray-700/20 transition-colors">
                       <div className="flex items-center gap-2.5 mb-2">
-                        <div className="w-8 h-8 rounded-full bg-gradient-to-br from-pink-500/20 to-rose-500/20 flex items-center justify-center text-pink-500 font-bold text-xs flex-shrink-0">
+                        <div className="w-8 h-8 rounded-full bg-gradient-to-br from-pink-500/20 to-rose-500/20 flex items-center justify-center text-pink-400 font-bold text-xs flex-shrink-0">
                           {guest.guestName.charAt(0).toUpperCase()}
                         </div>
                         <div className="min-w-0 flex-1">
@@ -358,7 +358,7 @@ export default function GuestManagement() {
                       <tr key={guest.guestId} className="hover:bg-gray-700/20 transition-colors group">
                         <td className="px-4 lg:px-6 py-3 lg:py-4 whitespace-nowrap">
                           <div className="flex items-center gap-2.5 lg:gap-3">
-                            <div className="w-7 h-7 lg:w-9 lg:h-9 rounded-full bg-gradient-to-br from-pink-500/20 to-rose-500/20 flex items-center justify-center text-pink-500 font-bold text-xs lg:text-sm flex-shrink-0">
+                            <div className="w-7 h-7 lg:w-9 lg:h-9 rounded-full bg-gradient-to-br from-pink-500/20 to-rose-500/20 flex items-center justify-center text-pink-400 font-bold text-xs lg:text-sm flex-shrink-0">
                               {guest.guestName.charAt(0).toUpperCase()}
                             </div>
                             <span className="text-xs lg:text-sm font-semibold text-white">{guest.guestName}</span>

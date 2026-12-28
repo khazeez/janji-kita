@@ -118,19 +118,19 @@ export default function TransactionPage() {
   const getStatusConfig = (status: string) => {
     switch (status) {
       case 'PAID':
-        return { label: 'Berhasil', color: 'text-green-500', bg: 'bg-green-500/10 border-green-500/20', icon: CheckCircle };
+        return { label: 'Berhasil', color: 'text-green-400', bg: 'bg-green-500/10 border-green-500/20', icon: CheckCircle };
       case 'PENDING':
-        return { label: 'Belum dibayar', color: 'text-yellow-500', bg: 'bg-yellow-500/10 border-yellow-500/20', icon: Clock };
+        return { label: 'Belum dibayar', color: 'text-yellow-400', bg: 'bg-yellow-500/10 border-yellow-500/20', icon: Clock };
       case 'INITIATED':
-        return { label: 'Diproses', color: 'text-blue-500', bg: 'bg-blue-500/10 border-blue-500/20', icon: Clock };
+        return { label: 'Diproses', color: 'text-blue-400', bg: 'bg-blue-500/10 border-blue-500/20', icon: Clock };
       case 'FAILED':
-        return { label: 'Gagal', color: 'text-red-500', bg: 'bg-red-500/10 border-red-500/20', icon: XCircle };
+        return { label: 'Gagal', color: 'text-red-400', bg: 'bg-red-500/10 border-red-500/20', icon: XCircle };
       case 'EXPIRED':
         return { label: 'Kadaluarsa', color: 'text-gray-400', bg: 'bg-gray-500/10 border-gray-500/20', icon: AlertTriangle };
       case 'CANCELLED':
-        return { label: 'Dibatalkan', color: 'text-orange-500', bg: 'bg-orange-500/10 border-orange-500/20', icon: XCircle };
+        return { label: 'Dibatalkan', color: 'text-orange-400', bg: 'bg-orange-500/10 border-orange-500/20', icon: XCircle };
       case 'REFUNDED':
-        return { label: 'Dikembalikan', color: 'text-purple-500', bg: 'bg-purple-500/10 border-purple-500/20', icon: RefreshCw };
+        return { label: 'Dikembalikan', color: 'text-purple-400', bg: 'bg-purple-500/10 border-purple-500/20', icon: RefreshCw };
       default:
         return { label: status, color: 'text-gray-400', bg: 'bg-gray-500/10 border-gray-500/20', icon: Clock };
     }

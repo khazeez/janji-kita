@@ -21,8 +21,8 @@ const INCLUDED = [
 ];
 
 const LIGHT = {
-  text: 'text-[#1d2b6b]', muted: 'text-[#47517f]', border: 'coret bg-[#fffefa]',
-  on: 'coret bg-[#1d2b6b] text-white', check: 'text-pink-600', bar: 'border-[#1d2b6b]/40 bg-[#fffdf6]',
+  text: 'text-(--tinta)', muted: 'text-(--redup)', border: 'coret bg-(--lembar)',
+  on: 'coret bg-(--tinta) text-(--kertas)', check: 'text-pink-600', bar: 'border-(--tinta)/40 bg-(--kertas)',
 };
 const DARK = {
   text: 'text-white', muted: 'text-gray-300', border: 'border-gray-600 hover:border-gray-400',

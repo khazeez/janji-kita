@@ -208,9 +208,9 @@ function PlanBoard({ invitation }: { invitation: AllInvitationData }) {
             {daysLeft === null ? (
               <Link href={`/invitation/${invitationId}/preview`} className='inline-flex min-h-11 items-center font-semibold text-pink-400 underline underline-offset-4'>Isi tanggal acaranya dulu</Link>
             ) : daysLeft > 0 ? (
-              <p className='flex items-baseline gap-2'><span className='font-brown-sugar text-6xl leading-none'>{daysLeft}</span> hari lagi</p>
+              <p className='flex items-baseline gap-2'><span className='judul text-7xl leading-none'>{daysLeft}</span> hari lagi</p>
             ) : (
-              <p className='font-brown-sugar text-4xl leading-tight'>{daysLeft === 0 ? 'Hari ini!' : 'Sudah terlaksana'}</p>
+              <p className='judul text-5xl leading-tight'>{daysLeft === 0 ? 'Hari ini!' : 'Sudah terlaksana'}</p>
             )}
           </div>
           <div className='min-w-0 flex-1'>

@@ -32,6 +32,9 @@ const STATES = {
   expired: { label: 'Kadaluarsa', style: 'text-gray-300' },
 };
 
+// Bagian depan amplop dengan lekukan V di atasnya
+const POCKET = 'polygon(0 0, 50% 2.75rem, 100% 0, 100% 100%, 0 100%)';
+
 // Tepi bergerigi seperti perangko
 const STAMP_MASK =
   'linear-gradient(#000 0 0) center / calc(100% - 6px) calc(100% - 6px) no-repeat, radial-gradient(circle 3px, #000 95%, transparent) 0 0 / 8px 8px';
@@ -60,7 +63,7 @@ function EventCountdown({ target }: { target: Date }) {
   return (
     <div role='timer' aria-label='Hitung mundur acara' className='flex items-end justify-center gap-5'>
       <p className='flex items-baseline gap-1.5'>
-        <span className='text-5xl font-bold leading-none tabular-nums'>{Hari}</span> hari
+        <span className='judul text-6xl leading-none'>{Hari}</span> hari
       </p>
       <dl className='flex gap-3 text-center'>
         {Object.entries(rest).map(([label, value]) => (
@@ -106,17 +109,17 @@ export default function InvitationCard({ invitation, activating, onActivate }: {
 
   return (
     <article
-      className={`group flex flex-col overflow-hidden rounded-2xl border border-gray-700 bg-gray-900 text-white ${state === 'expired' ? 'grayscale' : ''}`}
+      className={`group flex flex-col text-white ${state === 'expired' ? 'grayscale' : ''}`}
     >
       {/* Surat yang menyembul dari amplop */}
-      <div className='px-4 pt-5'>
-        <div className='flex min-h-52 md:min-h-62 gap-3 rounded-t-lg bg-gray-700 p-4 pb-16 transition-transform duration-300 motion-safe:group-hover:-translate-y-1.5'>
+      <div className='px-4 pt-3'>
+        <div className='flex min-h-52 md:min-h-62 gap-3 border-2 border-b-0 border-(--tinta) bg-(--lembar) p-4 pb-16 transition-transform duration-300 motion-safe:group-hover:-translate-y-1.5'>
           <div className='min-w-0 flex-1'>
             <p className='text-xs font-semibold'>
               <span className={STATES[state].style}>{STATES[state].label}</span>
               <span className='text-gray-300'> · {CATEGORY_INFO[category].label}</span>
             </p>
-            <h2 className='mt-2 line-clamp-2 break-words font-brown-sugar text-3xl leading-tight'>{title}</h2>
+            <h2 className='mt-2 line-clamp-2 judul break-words text-3xl leading-tight'>{title}</h2>
             {event && (
               <div className='mt-2 text-sm text-gray-200'>
                 <p>{formatEventDate(event.startTime)}</p>
@@ -125,7 +128,7 @@ export default function InvitationCard({ invitation, activating, onActivate }: {
               </div>
             )}
           </div>
-          <div className='h-24 w-[72px] flex-shrink-0 rotate-3 bg-white p-1.5' style={{ mask: STAMP_MASK, WebkitMask: STAMP_MASK }}>
+          <div className='h-24 w-[72px] flex-shrink-0 rotate-3 bg-[#ffc4d8] p-1.5' style={{ mask: STAMP_MASK, WebkitMask: STAMP_MASK }}>
             <ThemeCover name={invitation.product?.productName || ''} src={invitation.product?.coverImage} />
           </div>
         </div>
@@ -133,12 +136,12 @@ export default function InvitationCard({ invitation, activating, onActivate }: {
 
       {/* Bagian depan amplop */}
       <div className='relative -mt-12 flex flex-1 flex-col pt-20'>
-        <div aria-hidden='true' className='absolute inset-0 drop-shadow-[0_-3px_5px_rgba(0,0,0,0.35)]'>
-          <div className='h-full bg-gray-800' style={{ clipPath: 'polygon(0 0, 50% 2.75rem, 100% 0, 100% 100%, 0 100%)' }} />
-        </div>
+        {/* Dua lapis: yang luar jadi garis tepinya */}
+        <div aria-hidden='true' className='absolute inset-0 bg-(--tinta)' style={{ clipPath: POCKET }} />
+        <div aria-hidden='true' className='absolute inset-x-0.5 bottom-0.5 top-[3px] bg-(--amplop)' style={{ clipPath: POCKET }} />
         <div
           aria-hidden='true'
-          className='absolute left-1/2 top-3 flex h-14 w-14 -translate-x-1/2 -rotate-6 items-center justify-center rounded-[48%_52%_55%_45%/52%_46%_54%_48%] bg-pink-600 font-brown-sugar text-lg text-white shadow-[inset_0_0_0_4px_#be185d,0_3px_6px_rgba(0,0,0,0.35)]'
+          className='absolute left-1/2 top-3 flex h-14 w-14 -translate-x-1/2 -rotate-6 items-center justify-center rounded-[48%_52%_55%_45%/52%_46%_54%_48%] bg-pink-600 font-madelyn text-xl text-white shadow-[inset_0_0_0_4px_#be185d,0_3px_6px_rgba(0,0,0,0.35)]'
         >
           {initials.join('&') || title.charAt(0).toUpperCase()}
         </div>
@@ -162,7 +165,7 @@ export default function InvitationCard({ invitation, activating, onActivate }: {
             </button>
           )}
 
-          <div className='mt-auto flex gap-1 border-t border-gray-700 p-1.5'>
+          <div className='mt-auto flex gap-1 border-t border-(--tinta)/25 p-1.5'>
             <Link href={`/dashboard/guests?inv=${invitation.invitationId}`} className={actionStyle}>
               <Users size={20} aria-hidden='true' /> Tamu
             </Link>

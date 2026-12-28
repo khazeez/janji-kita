@@ -38,9 +38,9 @@ const inputClass =
   'w-full min-h-11 px-4 rounded-xl bg-gray-900/50 border border-gray-700 text-sm text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-pink-500/50';
 
 const primaryButton =
-  'flex items-center justify-center gap-2 min-h-11 px-4 rounded-xl bg-pink-600 hover:bg-pink-500 text-sm font-semibold transition-colors disabled:opacity-50';
+  'flex items-center justify-center gap-2 whitespace-nowrap min-h-11 px-3 sm:px-4 rounded-xl bg-pink-600 hover:bg-pink-500 text-sm font-semibold transition-colors disabled:opacity-50';
 const secondaryButton =
-  'flex items-center justify-center gap-2 min-h-11 px-4 rounded-xl bg-gray-700 hover:bg-gray-600 text-sm font-medium transition-colors disabled:opacity-50';
+  'flex items-center justify-center gap-2 whitespace-nowrap min-h-11 px-3 sm:px-4 rounded-xl bg-gray-700 hover:bg-gray-600 text-sm font-medium transition-colors disabled:opacity-50';
 
 export default function GuestsPage() {
   return (

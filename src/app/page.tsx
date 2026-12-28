@@ -13,7 +13,7 @@ import WhatsAppFloating from '@/components/WhatsAppFloating';
 
 export default function Home() {
   return (
-    <div className={`${siteFont} bg-white`}>
+    <div className={siteFont}>
       <Analytics />
       <SpeedInsights />
       <Navbar />

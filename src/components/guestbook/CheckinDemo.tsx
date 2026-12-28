@@ -12,7 +12,7 @@ export interface DemoGuest {
 }
 type Row = Omit<DemoGuest, 'qr' | 'code'> & { arrived: number | null };
 
-const round = 'flex h-12 w-12 items-center justify-center coret bg-[#fffefa] disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-pink-600';
+const round = 'flex h-12 w-12 items-center justify-center coret bg-(--lembar) disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-pink-600';
 
 /** Tiruan halaman check-in penerima tamu. Datanya contoh dan tidak dikirim ke mana pun. */
 export default function CheckinDemo({ guests }: { guests: DemoGuest[] }) {
@@ -54,10 +54,10 @@ export default function CheckinDemo({ guests }: { guests: DemoGuest[] }) {
   return (
     <div className='relative mx-auto w-full max-w-[540px] lg:h-[640px]'>
       {/* Kartu QR tamu berikutnya */}
-      <div className='relative z-10 mx-auto -mb-6 w-60 foto -rotate-3 px-4! pb-4! pt-6! text-center text-[#1d2b6b] lg:absolute lg:-left-2 lg:top-24 lg:mb-0 lg:w-52 lg:-rotate-6'>
+      <div className='relative z-10 mx-auto -mb-6 w-60 foto -rotate-3 px-4! pb-4! pt-6! text-center text-(--tinta) lg:absolute lg:-left-2 lg:top-24 lg:mb-0 lg:w-52 lg:-rotate-6'>
         {next ? (
           <>
-            <p className='text-sm text-[#47517f]'>Di depan meja sekarang</p>
+            <p className='text-sm text-(--redup)'>Di depan meja sekarang</p>
             <p className='judul mt-1 text-2xl'>{next.name}</p>
             <div aria-hidden='true' className='mx-auto my-3 w-32' dangerouslySetInnerHTML={{ __html: next.qr }} />
             <button type='button' disabled={!!selected} onClick={() => open(next)} className='flex min-h-12 w-full items-center justify-center gap-2 tombol bg-pink-600 font-semibold text-white transition-colors hover:bg-pink-700 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-600'>
@@ -75,21 +75,21 @@ export default function CheckinDemo({ guests }: { guests: DemoGuest[] }) {
       </div>
 
       {/* HP penerima tamu */}
-      <div className='relative mx-auto h-[600px] w-full max-w-[310px] overflow-hidden rounded-[36px] border-[3px] border-[#1d2b6b] bg-[#fffefa] shadow-[0_20px_36px_-16px_rgba(29,43,107,.55)] lg:absolute lg:right-0 lg:top-0 lg:mx-0 lg:h-[640px]'>
+      <div className='kertas-asli relative mx-auto h-[600px] w-full max-w-[310px] overflow-hidden rounded-[36px] border-[3px] border-(--tinta) bg-(--lembar) shadow-[0_20px_36px_-16px_rgba(29,43,107,.55)] lg:absolute lg:right-0 lg:top-0 lg:mx-0 lg:h-[640px]'>
         <div className='flex h-full flex-col gap-3 px-4 pt-10 lg:pt-6'>
           <div className='flex items-end justify-between'>
             <p className='font-semibold'>Check-in Tamu</p>
-            <p className='text-right text-xs text-[#47517f]'>
+            <p className='text-right text-xs text-(--redup)'>
               <span className='judul text-4xl text-pink-700'>{people}</span> orang datang
               <br />{arrived.length} dari {rows.length} undangan
             </p>
           </div>
           <p role='status' className={notice ? 'coret bg-[#cdebc9] p-3 text-sm font-semibold' : 'sr-only'}>{notice}</p>
           <div className='relative'>
-            <Search size={16} aria-hidden='true' className='absolute left-3.5 top-1/2 -translate-y-1/2 text-[#47517f]' />
+            <Search size={16} aria-hidden='true' className='absolute left-3.5 top-1/2 -translate-y-1/2 text-(--redup)' />
             <input
               value={query} onChange={(e) => setQuery(e.target.value)} maxLength={30} placeholder='Lupa QR? Cari namanya' aria-label='Cari tamu contoh'
-              className='min-h-12 w-full coret bg-white pl-10 pr-3 text-sm placeholder:text-[#47517f] focus:outline-2 focus:outline-pink-500'
+              className='min-h-12 w-full coret bg-white pl-10 pr-3 text-sm placeholder:text-(--redup) focus:outline-2 focus:outline-pink-500'
             />
           </div>
           <ul className='min-h-0 flex-1 baris overflow-y-auto'>
@@ -98,7 +98,7 @@ export default function CheckinDemo({ guests }: { guests: DemoGuest[] }) {
                 <button type='button' disabled={!!r.arrived || !!selected} onClick={() => open(r)} className='flex min-h-14 w-full items-center justify-between gap-2 text-left focus-visible:outline-2 focus-visible:outline-pink-500'>
                   <span className='min-w-0'>
                     <span className='block truncate font-medium'>{r.name}</span>
-                    <span className='block text-xs text-[#47517f]'>{r.group}</span>
+                    <span className='block text-xs text-(--redup)'>{r.group}</span>
                   </span>
                   {r.arrived && <span className='flex flex-shrink-0 items-center gap-1 text-sm text-green-800'><CheckCircle size={15} aria-hidden='true' /> {r.arrived} orang</span>}
                 </button>
@@ -115,16 +115,16 @@ export default function CheckinDemo({ guests }: { guests: DemoGuest[] }) {
         </div>
 
         {selected && (
-          <div role='group' aria-label={`Check-in ${selected.name}`} className='absolute inset-x-0 bottom-0 kertas-kuning border-t-2 border-[#1d2b6b] p-5 text-center'>
+          <div role='group' aria-label={`Check-in ${selected.name}`} className='absolute inset-x-0 bottom-0 kertas-kuning border-t-2 border-(--tinta) p-5 text-center'>
             <p className='truncate text-xl font-semibold'>{selected.name}</p>
-            <p className='text-sm text-[#47517f]'>Datang berapa orang?</p>
+            <p className='text-sm text-(--redup)'>Datang berapa orang?</p>
             <div className='my-4 flex items-center justify-center gap-5'>
               <button type='button' aria-label='Kurangi orang' disabled={pax <= 1} onClick={() => setPax(pax - 1)} className={round}><Minus size={18} /></button>
               <span className='w-10 text-4xl font-semibold tabular-nums'>{pax}</span>
               <button type='button' aria-label='Tambah orang' disabled={pax >= 9} onClick={() => setPax(pax + 1)} className={round}><Plus size={18} /></button>
             </div>
             <button type='button' onClick={checkIn} className='min-h-12 w-full tombol bg-green-700 font-semibold text-white hover:bg-green-800 focus-visible:outline-2 focus-visible:outline-pink-600'>Check-in</button>
-            <button type='button' onClick={() => setSelected(null)} className='mt-1 min-h-11 w-full text-sm text-[#47517f]'>Batal</button>
+            <button type='button' onClick={() => setSelected(null)} className='mt-1 min-h-11 w-full text-sm text-(--redup)'>Batal</button>
           </div>
         )}
       </div>

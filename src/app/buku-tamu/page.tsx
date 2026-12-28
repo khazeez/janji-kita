@@ -67,14 +67,14 @@ export default async function GuestbookPage() {
           <div className='mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] items-center gap-x-10 gap-y-12 lg:grid-cols-[minmax(0,1fr)_540px]'>
             <div>
               <h1 className='judul text-balance text-5xl leading-[1.05] sm:text-6xl xl:text-[4.25rem]'>Tamunya disambut, <span className='stabilo'>bukan disuruh antre.</span></h1>
-              <p className='mt-5 max-w-md text-lg leading-relaxed text-[#47517f]'>
+              <p className='mt-5 max-w-md text-lg leading-relaxed text-(--redup)'>
                 Rina baru sampai, QR-nya sudah siap di HP. Coba kamu yang jaga meja tamunya: pindai, isi datang berapa orang, lalu persilakan masuk.
               </p>
               <Link href='/create' className='mt-8 inline-flex min-h-14 items-center tombol bg-pink-600 px-8 text-lg font-semibold text-white transition-colors hover:bg-pink-700'>
                 Bikin undangan gratis
               </Link>
-              <p className='mt-4 max-w-md text-[#47517f]'>
-                Buku tamu ini sudah termasuk di undangan. <strong className='stabilo font-semibold text-[#1d2b6b]'>Nggak ada biaya tambahan.</strong>
+              <p className='mt-4 max-w-md text-(--redup)'>
+                Buku tamu ini sudah termasuk di undangan. <strong className='stabilo font-semibold text-(--tinta)'>Nggak ada biaya tambahan.</strong>
               </p>
             </div>
             <CheckinDemo guests={guests} />
@@ -86,9 +86,9 @@ export default async function GuestbookPage() {
             <h2 className='judul max-w-3xl text-balance text-4xl leading-[1.1] md:text-6xl'>Kamu urus bahagianya, daftar tamunya biar kami</h2>
             <div className='mt-12 grid gap-8 md:grid-cols-3'>
               {STAGES.map((stage) => (
-                <div key={stage.title} className='coret bg-[#fffefa] p-6 even:rotate-1 odd:-rotate-1'>
+                <div key={stage.title} className='coret bg-(--lembar) p-6 even:rotate-1 odd:-rotate-1'>
                   <h3 className='judul text-3xl text-pink-700'>{stage.title}</h3>
-                  <ul className='mt-4 space-y-3 leading-relaxed text-[#47517f]'>
+                  <ul className='mt-4 space-y-3 leading-relaxed text-(--redup)'>
                     {stage.points.map((point) => <li key={point}>{point}</li>)}
                   </ul>
                 </div>
@@ -101,7 +101,7 @@ export default async function GuestbookPage() {
           <div className='mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] items-center gap-x-16 gap-y-12 lg:grid-cols-[1fr_1.5fr]'>
             <div>
               <h2 className='judul text-balance text-4xl leading-[1.1] md:text-6xl'>Siapa yang nggak senang disapa namanya?</h2>
-              <p className='mt-5 max-w-md text-lg leading-relaxed text-[#47517f]'>
+              <p className='mt-5 max-w-md text-lg leading-relaxed text-(--redup)'>
                 Bu Rina masuk, dan beberapa detik kemudian namanya tampil besar di layar dekat pintu. Cukup pakai TV atau laptop. Coba ketik namamu.
               </p>
             </div>
@@ -113,21 +113,21 @@ export default async function GuestbookPage() {
           <div className='mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] items-center gap-x-16 gap-y-12 lg:grid-cols-[1fr_1.25fr]'>
             <div>
               <h2 className='judul text-balance text-4xl leading-[1.1] md:text-6xl'>“Eh, Pak Slamet kemarin datang nggak, ya?”</h2>
-              <p className='mt-5 max-w-md text-lg leading-relaxed text-[#47517f]'>
+              <p className='mt-5 max-w-md text-lg leading-relaxed text-(--redup)'>
                 Datang, jam 11.30, berdua. Semuanya tercatat, termasuk tamu yang namanya baru ditulis di tempat.
               </p>
             </div>
             <div className='relative'>
-              <div aria-hidden='true' className='absolute inset-0 translate-y-3 rotate-2 border-2 border-[#1d2b6b]/50 bg-white' />
-              <div className='relative overflow-hidden border-2 border-[#1d2b6b] bg-[#fffefa]'>
+              <div aria-hidden='true' className='absolute inset-0 translate-y-3 rotate-2 border-2 border-(--tinta)/50 bg-(--lembar)' />
+              <div className='kertas-asli relative overflow-hidden border-2 border-(--tinta) bg-(--lembar)'>
                 <table className='w-full text-left text-sm sm:text-base'>
                   <caption className='sr-only'>Contoh rekap tamu</caption>
                   <thead className='bg-[#cdebc9]'>
                     <tr>{['Nama', 'Grup', 'Orang', 'Jam'].map((h) => <th key={h} scope='col' className='px-3 py-3 font-semibold sm:px-5'>{h}</th>)}</tr>
                   </thead>
-                  <tbody className='divide-y divide-[#1d2b6b]/30'>
+                  <tbody className='divide-y divide-(--tinta)/30'>
                     {REPORT.map((row) => (
-                      <tr key={row[0]}>{row.map((cell, i) => <td key={i} className={`px-3 py-4 tabular-nums sm:px-5 ${i ? 'text-[#47517f]' : 'font-semibold'}`}>{cell}</td>)}</tr>
+                      <tr key={row[0]}>{row.map((cell, i) => <td key={i} className={`px-3 py-4 tabular-nums sm:px-5 ${i ? 'text-(--redup)' : 'font-semibold'}`}>{cell}</td>)}</tr>
                     ))}
                   </tbody>
                 </table>

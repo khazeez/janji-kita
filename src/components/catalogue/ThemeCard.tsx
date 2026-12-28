@@ -20,7 +20,7 @@ export default function ThemeCard({ theme, basePath, light, action }: { theme: P
           {theme.productName}
         </Link>
       </h3>
-      {theme.description && <p className={`mt-1 line-clamp-2 text-sm leading-relaxed ${light ? 'text-[#47517f]' : 'text-gray-400'}`}>{theme.description}</p>}
+      {theme.description && <p className={`mt-1 line-clamp-2 text-sm leading-relaxed ${light ? 'text-(--redup)' : 'text-gray-400'}`}>{theme.description}</p>}
       <p className='mt-1.5 text-sm font-medium'>{formatPrice(theme.basePriceNoPhoto)}</p>
     </li>
   );

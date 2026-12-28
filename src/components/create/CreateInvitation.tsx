@@ -9,6 +9,8 @@ import CategoryPicker from './CategoryPicker';
 import ThemeCover from '@/components/catalogue/ThemeCover';
 import ThemePreview from '@/components/invitation/ThemePreview';
 import LoadError from '@/components/layout/dashboard-ui/LoadError';
+import ModeSwitch from '@/components/layout/ModeSwitch';
+import { appFont } from '@/lib/siteFont';
 import { useCurrentUser, useProducts, useUserInvitations } from '@/hooks/useData';
 import { CATEGORY_INFO, EVENT_CATEGORIES, type EventCategory } from '@/lib/eventCategory';
 import { fromWibInput, toWibInput } from '@/lib/eventTime';
@@ -179,7 +181,7 @@ export default function CreateInvitation() {
     } catch (error) {
       setSubmitError(
         error instanceof TypeError
-          ? 'Koneksi terputus. Isian Anda masih tersimpan, silakan coba lagi.'
+          ? 'Koneksi terputus. Isianmu masih tersimpan, silakan coba lagi.'
           : (error as Error).message
       );
       setSubmitting(false);
@@ -188,7 +190,7 @@ export default function CreateInvitation() {
 
   if (loadingUser || !user || !fields || loadingInvitations) {
     return (
-      <div className='flex min-h-dvh items-center justify-center bg-gray-900'>
+      <div className={`${appFont} flex min-h-dvh items-center justify-center bg-gray-900`}>
         <Loader2 aria-label='Memuat' className='h-8 w-8 animate-spin text-pink-500' />
       </div>
     );
@@ -196,10 +198,10 @@ export default function CreateInvitation() {
 
   const drafts = (invitations || []).filter((i) => i.invitationStatus === 'draft').length;
   const info = category && CATEGORY_INFO[category];
-  const titles = ['Acara apa yang Anda buat?', `Isi data ${info?.label.toLowerCase()}`, showThemes ? 'Pilih tema' : 'Cek undangan Anda'];
+  const titles = ['Mau bikin acara apa?', isWedding ? 'Siapa yang mau nikah?' : 'Ceritakan acaranya', showThemes ? 'Pilih tema' : 'Ini dia undanganmu'];
 
   return (
-    <div className='min-h-dvh bg-gray-900 text-white'>
+    <div className={`${appFont} kertas-kotak min-h-dvh text-white`}>
       <header className='mx-auto flex max-w-5xl items-center justify-between px-4 py-4'>
         {step === 1 ? (
           <Link
@@ -216,12 +218,15 @@ export default function CreateInvitation() {
             <ArrowLeft size={18} /> Kembali
           </button>
         )}
-        <p className='text-sm text-gray-400'>Langkah {step} dari 3</p>
+        <div className='flex items-center gap-2'>
+          <p className='text-sm text-gray-400'>Langkah {step} dari 3</p>
+          <ModeSwitch />
+        </div>
       </header>
 
       <main className={`mx-auto px-4 pb-32 pt-4 ${step === 2 ? 'max-w-lg' : 'max-w-5xl'}`}>
         <div className='mb-6'>
-          <h1 className='text-2xl font-bold md:text-3xl'>{titles[step - 1]}</h1>
+          <h1 className='text-balance'>{titles[step - 1]}</h1>
           {pickedTheme && !showThemes && step < 3 && (
             <p className='mt-2 flex items-center gap-2 text-gray-300'>
               <Palette size={18} className='text-pink-400' aria-hidden='true' /> Memakai tema {pickedTheme.productName}
@@ -230,9 +235,9 @@ export default function CreateInvitation() {
         </div>
 
         {drafts >= 3 ? (
-          <div className='max-w-lg rounded-2xl border border-gray-700 bg-gray-800/60 p-5'>
+          <div className='max-w-lg rounded-2xl border border-gray-700 bg-gray-800 p-5'>
             <p className='text-gray-200'>
-              Anda sudah punya {drafts} undangan yang belum aktif. Aktifkan salah satu dulu sebelum membuat yang baru.
+              Kamu sudah punya {drafts} undangan yang belum aktif. Aktifkan salah satu dulu, baru bikin yang baru.
             </p>
             <Link href='/dashboard' className={`${mainButton} mt-5`}>Lihat undangan saya</Link>
           </div>
@@ -259,7 +264,7 @@ export default function CreateInvitation() {
               value={fields.location} onChange={change('location')}
             />
             <button type='submit' className={mainButton}>{showThemes ? 'Lanjut pilih tema' : 'Lihat undangan'}</button>
-            <p className='text-center text-sm text-gray-400'>Foto, peta, dan hadiah bisa ditambahkan setelah undangan jadi.</p>
+            <p className='text-center text-sm text-gray-400'>Foto, peta, dan info kado bisa menyusul setelah undangannya jadi.</p>
           </form>
         ) : products.isLoading ? (
           <Loader2 aria-label='Memuat tema' className='mx-auto my-24 h-8 w-8 animate-spin text-pink-500' />
@@ -269,7 +274,7 @@ export default function CreateInvitation() {
           <div className='grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-[minmax(0,1fr)_380px]'>
             <div className='flex flex-col gap-6'>
               {!showThemes && (
-                <div className='flex items-center justify-between gap-3 rounded-2xl border border-gray-700 bg-gray-800/60 p-4'>
+                <div className='flex items-center justify-between gap-3 rounded-2xl border border-gray-700 bg-gray-800 p-4'>
                   <span>
                     <span className='block font-semibold'>Tema {theme.productName}</span>
                     <span className='block text-sm text-gray-400'>{formatPrice(theme.basePriceNoPhoto)}</span>
@@ -291,8 +296,8 @@ export default function CreateInvitation() {
                       role='radio'
                       aria-checked={selected}
                       onClick={() => chooseTheme(item.productId)}
-                      className={`w-28 flex-shrink-0 overflow-hidden rounded-2xl border-2 text-left transition-colors md:w-auto ${
-                        selected ? 'border-pink-500 bg-pink-500/10' : 'border-gray-700 bg-gray-800/60 hover:border-gray-500'
+                      className={`w-28 flex-shrink-0 overflow-hidden rounded-xl border-2 text-left transition-colors md:w-auto ${
+                        selected ? 'border-pink-500 bg-pink-500/10' : 'border-gray-700 bg-gray-800 hover:border-gray-500'
                       }`}
                     >
                       <span className='relative block aspect-[4/5]'>
@@ -317,7 +322,7 @@ export default function CreateInvitation() {
                   {submitting && <Loader2 size={18} className='animate-spin' />}
                   {submitting ? 'Membuat undangan…' : 'Buat undangan'}
                 </button>
-                <p className='mt-2 text-center text-sm text-gray-400'>Belum perlu bayar. Bayar saat undangan diaktifkan.</p>
+                <p className='mt-2 text-center text-sm text-gray-400'>Belum perlu bayar. Nanti saja, kalau sudah mau disebar.</p>
               </div>
             </div>
             <div className='h-[560px] md:h-[720px]'>

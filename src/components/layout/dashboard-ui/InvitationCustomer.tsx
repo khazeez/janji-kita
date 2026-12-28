@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Calendar, Check, Eye, Gift, Image as ImageIcon, ListChecks, Loader2, Users } from 'lucide-react';
+import { appFont } from '@/lib/siteFont';
 import ThemePreview, { type PreviewPart } from '@/components/invitation/ThemePreview';
 import { useAutosave } from '@/hooks/useAutosave';
 import { getMissing, type Missing } from '@/lib/completeness';
@@ -87,7 +88,7 @@ export default function InvitationEditor({ data: initialData, isNew, isOwner }: 
   );
 
   return (
-    <div className='flex h-dvh flex-col bg-gray-900 text-white [color-scheme:dark] md:flex-row'>
+    <div className={`${appFont} flex h-dvh flex-col bg-gray-900 text-white md:flex-row`}>
       <div inert={showPreview && !isDesktop} className='flex min-h-0 flex-1 flex-col md:max-w-xl md:border-r md:border-white/10'>
         <header className='flex items-center gap-3 border-b border-white/10 px-4 py-3'>
           <Link href='/dashboard' aria-label='Kembali ke dashboard' className='flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-white/5 hover:bg-white/10'>
@@ -129,7 +130,7 @@ export default function InvitationEditor({ data: initialData, isNew, isOwner }: 
               <span className='relative'>
                 <Icon size={18} aria-hidden='true' />
                 {count > 0 && (
-                  <span className='absolute -right-4 -top-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-amber-400 px-1 text-[11px] font-bold text-gray-900'>
+                  <span className='absolute -right-4 -top-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-amber-400 px-1 text-[11px] font-bold text-[#1d2b6b]'>
                     {count}<span className='sr-only'> belum diisi, </span>
                   </span>
                 )}

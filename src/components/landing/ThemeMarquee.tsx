@@ -67,7 +67,7 @@ export default function ThemeMarquee({ themes }: { themes: string[] }) {
       <div className='tema-jeda mx-auto max-w-6xl px-5 sm:px-8 xl:px-0'>
         <button
           type='button' onClick={() => setPaused(!paused)}
-          className='inline-flex min-h-11 items-center gap-2 rounded-full text-sm font-medium text-[#47517f] hover:text-[#1d2b6b] focus-visible:outline-2 focus-visible:outline-pink-600'
+          className='inline-flex min-h-11 items-center gap-2 rounded-full text-sm font-medium text-(--redup) hover:text-(--tinta) focus-visible:outline-2 focus-visible:outline-pink-600'
         >
           {paused ? <Play size={16} aria-hidden='true' /> : <Pause size={16} aria-hidden='true' />} {paused ? 'Jalankan lagi' : 'Jeda'}
         </button>

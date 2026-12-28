@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Geist, Geist_Mono, Poppins, Merriweather } from 'next/font/google';
 import Script from 'next/script';
 import './globals.css';
+import { MODE_SCRIPT } from '@/lib/mode';
 import { Toaster } from 'sonner';
 
 const geistSans = Geist({
@@ -66,8 +67,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang='id'>
+    <html lang='id' suppressHydrationWarning>
       <head>
+        {/* Sebelum halaman digambar, supaya mode gelap tidak didahului kilatan terang */}
+        <script dangerouslySetInnerHTML={{ __html: MODE_SCRIPT }} />
         <Script
           src='https://www.googletagmanager.com/gtag/js?id=G-TX735CEGWH'
           strategy='afterInteractive'

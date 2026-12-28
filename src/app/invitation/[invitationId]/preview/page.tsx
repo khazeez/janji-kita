@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { appFont } from '@/lib/siteFont';
 import { notFound, redirect } from 'next/navigation';
 import InvitationCustomer from '@/components/layout/dashboard-ui/InvitationCustomer';
 import { getInvitationRole } from '@/lib/guests';
@@ -16,7 +17,7 @@ export default async function InvitationEditorPage({ params, searchParams }: Pag
   if (!data) notFound();
   if (!role) {
     return (
-      <div className='flex min-h-dvh flex-col items-center justify-center gap-5 bg-gray-900 px-6 text-center text-white'>
+      <div className={`${appFont} flex min-h-dvh flex-col items-center justify-center gap-5 bg-gray-900 px-6 text-center text-white`}>
         <p className='text-xl font-bold'>Anda belum bisa mengedit undangan ini</p>
         <p className='max-w-sm text-gray-300'>
           Anda masuk sebagai {user.email}. Minta pemilik undangan mengundang email itu, atau masuk dengan akun lain.

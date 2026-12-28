@@ -109,7 +109,7 @@ export default function GreetingScreen({ greetingKey, title, isWedding }: { gree
 
   if (state === 'invalid') {
     return (
-      <div role='alert' className='flex h-dvh flex-col items-center justify-center gap-3 bg-[#1d2b6b] p-6 text-center text-[#fffdf6]'>
+      <div role='alert' className='kertas-asli flex h-dvh flex-col items-center justify-center gap-3 bg-[#1d2b6b] p-6 text-center text-[#fffdf6]'>
         <p className='judul text-4xl'>Link layar sapa sudah diganti</p>
         <p className='max-w-md text-lg'>Buka link terbaru dari halaman Tamu di dashboard, bagian Check-in QR.</p>
       </div>
@@ -117,7 +117,7 @@ export default function GreetingScreen({ greetingKey, title, isWedding }: { gree
   }
 
   return (
-    <main className={`relative h-dvh ${controls ? '' : 'cursor-none'}`}>
+    <main className={`kertas-asli relative h-dvh ${controls ? '' : 'cursor-none'}`}>
       <p role='status' className='sr-only'>{current ? `Selamat datang, ${current.name}` : ''}</p>
       <GreetingView title={title} isWedding={isWedding} guest={current} recent={recent.slice(0, 4).map((a) => a.guestName)} />
       {state === 'offline' && (

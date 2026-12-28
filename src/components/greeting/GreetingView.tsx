@@ -16,7 +16,7 @@ interface Props {
 /** Isi layar sapa. Ukurannya mengikuti wadahnya, jadi dipakai di TV dan di contoh pada halaman buku tamu. */
 export default function GreetingView({ title, isWedding, guest, recent = [] }: Props) {
   return (
-    <div className='relative h-full w-full overflow-hidden bg-[#1d2b6b] text-center text-[#fffdf6] [container-type:size]'>
+    <div className='kertas-asli relative h-full w-full overflow-hidden bg-[#1d2b6b] text-center text-[#fffdf6] [container-type:size]'>
       <div aria-hidden={!!guest} className='flex h-full flex-col items-center justify-center px-[6cqw]'>
         <p style={{ fontSize: 'min(2.6cqw, 5cqh)' }}>{isWedding ? 'Selamat datang di pernikahan' : 'Selamat datang di'}</p>
         <p className='judul mt-[2cqh] max-w-full text-balance break-words leading-[1.08]' style={{ fontSize: `min(${nameSize(title)}cqw, 34cqh)` }}>{title}</p>

@@ -17,6 +17,8 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import supabase from '@/lib/supabase/client';
+import ModeSwitch from '@/components/layout/ModeSwitch';
+import { appFont } from '@/lib/siteFont';
 import type { User as SupabaseUser } from '@supabase/supabase-js';
 
 export default function DashboardLayout({
@@ -121,7 +123,7 @@ export default function DashboardLayout({
 
   if (loading) {
     return (
-      <div className='min-h-dvh bg-gray-900 flex items-center justify-center'>
+      <div className={`${appFont} flex min-h-dvh items-center justify-center bg-gray-900`}>
         <Loader2 aria-label='Memuat dashboard' className='w-8 h-8 text-pink-500 animate-spin' />
       </div>
     );
@@ -132,15 +134,16 @@ export default function DashboardLayout({
   }
 
   return (
-    <div className='flex flex-col h-dvh bg-gray-900 text-white overflow-hidden'>
+    <div className={`${appFont} flex h-dvh flex-col overflow-hidden bg-gray-900 text-white`}>
       {/* Header Desktop & Mobile */}
-      <header className='bg-gray-800 border-b border-gray-700 flex-shrink-0 relative'>
+      <header className='border-b-2 border-(--tinta) bg-gray-900 flex-shrink-0 relative'>
         {/* Mobile row: logo + account */}
         <div className='flex items-center justify-between px-4 py-3 lg:hidden'>
-          <Link className='flex min-h-11 items-center text-xl font-bold text-white' href='/'>
-            Janji<span className='text-pink-500'>Kita</span>
+          <Link className='flex min-h-11 flex-shrink-0 items-center' href='/'>
+            <img src='/janjiKitaPutih.png' alt='JanjiKita' width={2000} height={917} className='logo h-10 w-auto' />
           </Link>
-          <div className='relative'>
+          <div className='relative flex items-center gap-1'>
+            <ModeSwitch />
             <button
               data-profile-toggle
               aria-label='Menu profil'
@@ -148,7 +151,7 @@ export default function DashboardLayout({
               onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
               className='flex items-center gap-2 px-3 min-h-11 rounded-xl bg-gray-700 hover:bg-gray-600 transition-all border border-gray-600'
             >
-              <div className='w-7 h-7 rounded-full bg-pink-500/20 flex items-center justify-center text-pink-400 text-xs font-bold'>
+              <div className='w-7 h-7 rounded-full bg-pink-600 flex items-center justify-center text-xs font-bold'>
                 {getFirstName()[0]}
               </div>
               <ChevronDown size={14} className={`text-gray-400 transition-transform ${profileDropdownOpen ? 'rotate-180' : ''}`} />
@@ -158,8 +161,8 @@ export default function DashboardLayout({
 
         {/* Desktop row: logo + nav + account */}
         <div className='hidden lg:flex items-center justify-between px-8 py-3'>
-          <Link className='text-2xl font-bold text-white flex-shrink-0' href='/'>
-            Janji<span className='text-pink-500'>Kita</span>
+          <Link className='flex min-h-11 flex-shrink-0 items-center' href='/'>
+            <img src='/janjiKitaPutih.png' alt='JanjiKita' width={2000} height={917} className='logo h-10 w-auto' />
           </Link>
           <nav aria-label='Menu utama' className='flex items-center gap-1'>
             {menuItems.map((item) => {
@@ -183,7 +186,8 @@ export default function DashboardLayout({
               );
             })}
           </nav>
-          <div className='relative flex-shrink-0'>
+          <div className='relative flex flex-shrink-0 items-center gap-1'>
+            <ModeSwitch />
             <button
               data-profile-toggle
               aria-label='Menu profil'
@@ -191,7 +195,7 @@ export default function DashboardLayout({
               onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
               className='flex items-center gap-2 px-3 min-h-11 rounded-xl bg-gray-700 hover:bg-gray-600 transition-all border border-gray-600'
             >
-              <div className='w-7 h-7 rounded-full bg-pink-500/20 flex items-center justify-center text-pink-400 text-xs font-bold'>
+              <div className='w-7 h-7 rounded-full bg-pink-600 flex items-center justify-center text-xs font-bold'>
                 {getFirstName()[0]}
               </div>
               <div className='hidden sm:block text-left'>
@@ -239,7 +243,7 @@ export default function DashboardLayout({
       </main>
 
       {/* Bottom Nav Mobile */}
-      <nav aria-label='Menu utama' className='lg:hidden flex-shrink-0 bg-gray-900 border-t border-gray-700 px-2 pb-[env(safe-area-inset-bottom)] z-40'>
+      <nav aria-label='Menu utama' className='lg:hidden flex-shrink-0 border-t-2 border-(--tinta) bg-gray-900 px-2 pb-[env(safe-area-inset-bottom)] z-40'>
         <div className='grid grid-cols-5'>
           {menuItems.map((item) => {
             const Icon = item.icon;

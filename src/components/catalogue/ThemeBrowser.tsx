@@ -12,11 +12,11 @@ import type { Product } from '@/types/interface';
 export const segmentLabel = (segment: string) => ({ elegant: 'Elegan', rustic: 'Kertas & kriya' })[segment.toLowerCase()] || segment;
 
 const LIGHT = {
-  muted: 'text-[#47517f]',
-  field: 'coret bg-[#fffefa] placeholder:text-[#47517f]',
-  chip: 'coret bg-[#fffefa]',
-  chipOn: 'coret bg-[#1d2b6b] text-white',
-  skeleton: 'bg-[#1d2b6b]/5',
+  muted: 'text-(--redup)',
+  field: 'coret bg-(--lembar) placeholder:text-(--redup)',
+  chip: 'coret bg-(--lembar)',
+  chipOn: 'coret bg-(--tinta) text-(--kertas)',
+  skeleton: 'bg-(--tinta)/5',
   link: 'text-pink-700',
 };
 const DARK = {

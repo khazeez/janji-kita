@@ -16,6 +16,7 @@ import {
   LayoutDashboardIcon
 } from 'lucide-react';
 import Link from 'next/link';
+import ModeSwitch from './ModeSwitch';
 import clsx from 'clsx';
 import type { User as SupabaseUser } from '@supabase/supabase-js';
 import { useRouter } from 'next/navigation';
@@ -123,14 +124,14 @@ export default function Navbar() {
   return (
     <>
       {/* Navbar */}
-      <header className='fixed top-0 left-0 w-full z-50 border-b-2 border-[#1d2b6b] bg-[#fffdf6] text-[#1d2b6b]'>
+      <header className='fixed top-0 left-0 w-full z-50 border-b-2 border-(--tinta) bg-(--kertas) text-(--tinta)'>
         <div className='max-w-6xl mx-auto px-5 sm:px-8 xl:px-0 py-3 flex items-center justify-between'>
           <Link
             href='/'
           >
             <img
               src='/janjiKitaPutih.png'
-              className='w-auto h-10 brightness-0'
+              className='w-auto h-10 logo'
               alt='JanjiKita Logo'
             />
           </Link>
@@ -150,16 +151,17 @@ export default function Navbar() {
 
           {/* Right Side - Desktop */}
           <div className='hidden md:flex items-center space-x-1'>
+            <ModeSwitch />
             {loading ? (
               // Loading state
-              <div className='w-32 h-10 bg-black/5 rounded-lg animate-pulse'></div>
+              <div className='w-32 h-10 bg-(--tinta)/5 rounded-lg animate-pulse'></div>
             ) : user ? (
               // Logged in state
               <>
                 <Link
                   href='/dashboard'
                   aria-label='Dashboard'
-                  className='h-11 w-11 rounded-lg hover:bg-black/5 transition-colors flex items-center justify-center'
+                  className='h-11 w-11 rounded-lg hover:bg-(--tinta)/5 transition-colors flex items-center justify-center'
                 >
                   <LayoutDashboardIcon size={18} />
                   {/* Dashboard */}
@@ -171,7 +173,7 @@ export default function Navbar() {
                     onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
                     aria-label='Menu profil'
                     aria-expanded={profileDropdownOpen}
-                    className='flex items-center gap-2 hover:bg-black/5 rounded-lg px-2 py-2 transition-colors'
+                    className='flex items-center gap-2 hover:bg-(--tinta)/5 rounded-lg px-2 py-2 transition-colors'
                   >
                     {user.user_metadata?.avatar_url ? (
                       <img
@@ -193,19 +195,19 @@ export default function Navbar() {
                         className='fixed inset-0 z-10'
                         onClick={() => setProfileDropdownOpen(false)}
                       />
-                      <div className='absolute right-0 mt-2 w-56 bg-white border border-gray-200 z-20 rounded-lg shadow-lg py-2'>
-                        <div className='px-4 py-3 border-b border-gray-200'>
+                      <div className='absolute right-0 mt-2 w-56 bg-(--lembar) border border-(--garis) z-20 rounded-lg shadow-lg py-2'>
+                        <div className='px-4 py-3 border-b border-(--garis)'>
                           <p className='font-medium text-sm truncate'>
                             {user.user_metadata?.full_name || 'User'}
                           </p>
-                          <p className='text-gray-600 text-xs truncate'>
+                          <p className='text-(--redup) text-xs truncate'>
                             {user.email}
                           </p>
                         </div>
                       
                         <button
                           onClick={handleLogout}
-                          className='w-full flex items-center gap-3 px-4 py-2 text-red-600 hover:bg-red-50 transition-colors'
+                          className='w-full flex items-center gap-3 px-4 py-2 text-red-600 hover:bg-red-500/10 transition-colors'
                         >
                           <LogOut size={18} />
                           <span className='text-sm'>Logout</span>
@@ -235,6 +237,7 @@ export default function Navbar() {
           </div>
 
           {/* Hamburger Button (Mobile) */}
+          <ModeSwitch className='ml-auto mr-1 md:hidden' />
           <button
             className='md:hidden flex h-11 w-11 items-center justify-center -mr-2 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-pink-600 hover:text-pink-600 transition-colors duration-200'
             onClick={toggleSidebar}
@@ -268,21 +271,21 @@ export default function Navbar() {
         {/* Sidebar */}
         <div
           className={clsx(
-            'absolute top-0 left-0 h-full w-80 max-w-[85vw] bg-white text-gray-800 shadow-2xl transition-transform duration-300 ease-in-out',
+            'absolute top-0 left-0 h-full w-80 max-w-[85vw] bg-(--kertas) text-(--tinta) shadow-2xl transition-transform duration-300 ease-in-out',
             isOpen ? 'translate-x-0' : '-translate-x-full'
           )}
         >
           {/* Sidebar Header */}
-          <div className='flex items-center justify-between p-6 border-b border-gray-200 bg-white'>
+          <div className='flex items-center justify-between p-6 border-b border-(--garis)'>
             <Link
               href='/'
               onClick={closeSidebar}
-              className='font-bold text-2xl text-gray-800'
+              className='font-bold text-2xl text-(--tinta)'
             >
               Janji<span className='text-pink-500'>Kita</span>
             </Link>
             <button
-              className='text-gray-600 hover:text-gray-800 transition-colors duration-200 p-1'
+              className='text-(--redup) hover:text-(--tinta) transition-colors duration-200 p-1'
               onClick={closeSidebar}
               aria-label='Close Menu'
             >
@@ -300,9 +303,9 @@ export default function Navbar() {
                     key={item.name}
                     href={item.href}
                     onClick={closeSidebar}
-                    className='relative group flex items-center space-x-4 p-3 rounded-xl hover:bg-pink-50 hover:text-pink-600 transition-all duration-200 overflow-hidden'
+                    className='relative group flex items-center space-x-4 p-3 rounded-xl hover:bg-(--tinta)/5 hover:text-pink-600 transition-all duration-200 overflow-hidden'
                   >
-                    <IconComponent className='w-5 h-5 text-gray-500 group-hover:text-pink-500 transition-colors duration-200' />
+                    <IconComponent className='w-5 h-5 text-(--redup) group-hover:text-pink-500 transition-colors duration-200' />
                     <span className='font-medium'>{item.name}</span>
                     <span className='absolute bottom-2 left-3 w-0 h-0.5 bg-gradient-to-r from-pink-400 to-pink-600 group-hover:w-[calc(100%-24px)] transition-all duration-300 ease-out'></span>
                   </Link>
@@ -310,19 +313,19 @@ export default function Navbar() {
               })}
             </div>
 
-            <div className='my-6 border-t border-gray-200'></div>
+            <div className='my-6 border-t border-(--garis)'></div>
 
             {/* Auth Section - Mobile */}
             {loading ? (
               <div className='space-y-3'>
-                <div className='h-12 bg-gray-100 rounded-xl animate-pulse'></div>
-                <div className='h-12 bg-gray-100 rounded-xl animate-pulse'></div>
+                <div className='h-12 bg-(--tinta)/5 rounded-xl animate-pulse'></div>
+                <div className='h-12 bg-(--tinta)/5 rounded-xl animate-pulse'></div>
               </div>
             ) : user ? (
               // Logged in state - Mobile
               <div className='space-y-3'>
                 {/* User Info */}
-                <div className='flex items-center space-x-3 p-3 bg-pink-50 rounded-xl'>
+                <div className='flex items-center space-x-3 p-3 bg-(--lembar) rounded-xl'>
                   {user.user_metadata?.avatar_url ? (
                     <img
                       src={user.user_metadata.avatar_url}
@@ -331,14 +334,14 @@ export default function Navbar() {
                     />
                   ) : (
                     <div className='w-10 h-10 rounded-full border-2 border-pink-500 bg-gray-200 flex items-center justify-center'>
-                      <User className='text-gray-500' size={20} />
+                      <User className='text-(--redup)' size={20} />
                     </div>
                   )}
                   <div className='flex-1 min-w-0'>
-                    <p className='text-sm font-medium text-gray-800 truncate'>
+                    <p className='text-sm font-medium text-(--tinta) truncate'>
                       {user.user_metadata?.full_name || 'User'}
                     </p>
-                    <p className='text-xs text-gray-500 truncate'>
+                    <p className='text-xs text-(--redup) truncate'>
                       {user.email}
                     </p>
                   </div>
@@ -358,7 +361,7 @@ export default function Navbar() {
                     handleLogout();
                     closeSidebar();
                   }}
-                  className='w-full flex items-center space-x-4 p-3 border border-red-200 text-red-600 rounded-xl hover:bg-red-50 transition-all duration-200'
+                  className='w-full flex items-center space-x-4 p-3 border border-red-200 text-red-600 rounded-xl hover:bg-red-500/10 transition-all duration-200'
                 >
                   <LogOut className='w-5 h-5' />
                   <span className='font-medium'>Logout</span>
@@ -370,9 +373,9 @@ export default function Navbar() {
                 <Link
                   href='/sign-in'
                   onClick={closeSidebar}
-                  className='relative group flex items-center space-x-4 p-3 rounded-xl hover:bg-gray-50 transition-all duration-200 overflow-hidden w-full text-left'
+                  className='relative group flex items-center space-x-4 p-3 rounded-xl hover:bg-(--tinta)/5 transition-all duration-200 overflow-hidden w-full text-left'
                 >
-                  <LogIn className='w-5 h-5 text-gray-500 group-hover:text-gray-700 transition-colors duration-200' />
+                  <LogIn className='w-5 h-5 text-(--redup) group-hover:text-(--redup) transition-colors duration-200' />
                   <span className='font-medium'>Masuk</span>
                   <span className='absolute bottom-2 left-3 w-0 h-0.5 bg-gradient-to-r from-gray-400 to-gray-600 group-hover:w-[calc(100%-24px)] transition-all duration-300 ease-out'></span>
                 </Link>

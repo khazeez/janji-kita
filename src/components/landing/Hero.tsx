@@ -22,7 +22,7 @@ const Placeholder = ({ theme }: { theme: string }) => (
 const LivePreview = dynamic(() => import('./LivePreview'), { ssr: false });
 
 const arrow =
-  'flex h-12 w-12 items-center justify-center coret bg-[#fffefa] transition-transform hover:-rotate-6 focus-visible:outline-2 focus-visible:outline-pink-600';
+  'flex h-12 w-12 items-center justify-center coret bg-(--lembar) transition-transform hover:-rotate-6 focus-visible:outline-2 focus-visible:outline-pink-600';
 
 /** Nama yang ditulis langsung di dalam judul. Lebarnya mengikuti tulisan lewat salinan tak terlihat di belakangnya. */
 function NameField({ label, placeholder, value, onChange }: { label: string; placeholder: string; value: string; onChange: (e: React.ChangeEvent<HTMLInputElement>) => void }) {
@@ -41,7 +41,7 @@ function NameField({ label, placeholder, value, onChange }: { label: string; pla
 }
 
 /** Jawaban tamu yang menempel di sekitar HP */
-const note = 'pointer-events-none absolute coret z-20 bg-[#fffefa] px-4 py-3 text-left text-[15px] leading-snug';
+const note = 'pointer-events-none absolute coret z-20 bg-(--lembar) px-4 py-3 text-left text-[15px] leading-snug';
 
 /** Nama yang diketik langsung muncul di undangan di sebelahnya */
 export default function Hero() {
@@ -97,15 +97,15 @@ export default function Hero() {
             <p aria-hidden='true' className='judul text-5xl leading-[1.05] sm:text-7xl'>tinggal disebar.</p>
           </div>
 
-          <p className='mt-6 max-w-md text-lg leading-relaxed text-[#47517f]'>
+          <p className='mt-6 max-w-md text-lg leading-relaxed text-(--redup)'>
             Coba ketuk namanya, ganti pakai nama kalian. Sudah mulai deg-degan? Tinggal kirim lewat WhatsApp, terus tunggu siapa saja yang bilang mau datang.
           </p>
           <button type='submit' className='mt-7 inline-flex min-h-14 max-w-full items-center gap-3 tombol bg-pink-600 px-6 py-2 text-left font-semibold sm:px-7 sm:text-lg text-white hover:bg-pink-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-600'>
             {names.name.trim() && names.partnerName.trim() ? `Bikin undangan ${names.name.trim()} & ${names.partnerName.trim()}` : 'Bikin undangan kami'}
             <ArrowRight size={20} className='flex-shrink-0' aria-hidden='true' />
           </button>
-          <p className='mt-4 max-w-md pr-16 text-[#47517f] sm:pr-0'>
-            Bikinnya gratis. <strong className='stabilo font-semibold text-[#1d2b6b]'>Rp150.000 sekali bayar</strong>, nanti kalau sudah mau disebar.
+          <p className='mt-4 max-w-md pr-16 text-(--redup) sm:pr-0'>
+            Bikinnya gratis. <strong className='stabilo font-semibold text-(--tinta)'>Rp150.000 sekali bayar</strong>, nanti kalau sudah mau disebar.
           </p>
         </form>
 

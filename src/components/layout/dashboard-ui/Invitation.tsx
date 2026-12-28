@@ -303,7 +303,7 @@ function SharedInvitations({ items }: { items: SharedInvitation[] }) {
   if (items.length === 0) return null;
   return (
     <section className='space-y-4'>
-      <h2 className='text-lg font-bold'>Dibagikan ke Anda</h2>
+      <h2 className='text-lg font-bold'>Dibagikan ke kamu</h2>
       <div className='grid gap-5 md:grid-cols-2 xl:grid-cols-3'>
         {items.map((item) => (
           <article key={item.invitationId} className='flex items-center justify-between gap-4 rounded-2xl border border-gray-700 bg-gray-800/60 p-5'>
@@ -329,7 +329,7 @@ function FirstInvitation() {
   const [showTutorial, setShowTutorial] = useState(false);
   return (
     <div className='mx-auto max-w-3xl py-4 md:py-10'>
-      <h1 className='text-2xl md:text-3xl font-bold'>Acara apa yang Anda buat?</h1>
+      <h1>Mau bikin acara apa?</h1>
       <p className='mt-2 mb-6 text-gray-300'>Isi nama, tanggal, dan lokasi. Undangannya langsung jadi.</p>
       <CategoryPicker />
       <button

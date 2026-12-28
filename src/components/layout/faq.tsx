@@ -35,14 +35,14 @@ export default function FAQ({ items = faqs }: { items?: typeof faqs }) {
     <section id='faq' className='scroll-mt-16 kertas-kotak px-5 py-16 sm:px-8 lg:py-28'>
       <div className='mx-auto grid max-w-6xl gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-20'>
         <h2 className='judul text-balance text-4xl leading-[1.1] md:text-6xl'>Pasti ada yang mau ditanyakan</h2>
-        <div className='baris coret bg-[#fffefa] px-5 py-1 sm:px-8'>
+        <div className='baris coret bg-(--lembar) px-5 py-1 sm:px-8'>
           {items.map((f) => (
             <details key={f.question} className='group'>
               <summary className='flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-lg font-semibold [&::-webkit-details-marker]:hidden'>
                 {f.question}
                 <Plus size={22} aria-hidden='true' className='flex-shrink-0 text-pink-600 transition-transform group-open:rotate-45' />
               </summary>
-              <p className='max-w-2xl pb-6 pr-8 leading-relaxed text-[#47517f]'>{f.answer}</p>
+              <p className='max-w-2xl pb-6 pr-8 leading-relaxed text-(--redup)'>{f.answer}</p>
             </details>
           ))}
         </div>

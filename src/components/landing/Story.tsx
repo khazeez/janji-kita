@@ -29,7 +29,7 @@ export default function Story() {
         <h2 className='judul max-w-3xl text-balance text-4xl leading-[1.1] md:text-6xl'>
           Nikahnya sehari. <span className='stabilo'>Pusingnya berbulan-bulan.</span>
         </h2>
-        <p className='mt-5 max-w-xl text-lg leading-relaxed text-[#47517f]'>
+        <p className='mt-5 max-w-xl text-lg leading-relaxed text-(--redup)'>
           Bayangkan Budi dan Siti. Gedung sudah dapat, baju sudah pas. Terus mereka sampai di urusan tamu.
         </p>
         <ol className='baris mt-10'>
@@ -37,10 +37,10 @@ export default function Story() {
             <li key={day.when} className='grid gap-x-10 gap-y-5 py-9 lg:grid-cols-[9rem_1fr_24rem] lg:items-center'>
               <div>
                 <h3 className='judul text-4xl leading-none text-pink-700'>{day.when}</h3>
-                <p className='mt-2 text-sm text-[#47517f]'>{day.time}</p>
+                <p className='mt-2 text-sm text-(--redup)'>{day.time}</p>
               </div>
               <p className='max-w-lg text-xl leading-relaxed'>{day.trouble}</p>
-              <div className={`relative ml-8 coret bg-[#fff3ae] p-5 lg:ml-0 ${i % 2 ? '-rotate-1' : 'rotate-1'}`}>
+              <div className={`kertas-asli relative ml-8 coret bg-[#fff3ae] p-5 lg:ml-0 ${i % 2 ? '-rotate-1' : 'rotate-1'}`}>
                 <Doodle name='panah' className='absolute -left-9 top-5 h-6 w-8 text-pink-600 lg:-left-11 lg:h-7 lg:w-10' />
                 <p className='font-semibold'>Kalau pakai JanjiKita</p>
                 <p className='mt-1 leading-relaxed'>{day.better}</p>
