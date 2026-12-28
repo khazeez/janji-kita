@@ -1,5 +1,5 @@
 import { useState, useEffect, type ReactNode } from 'react';
-import { FaEnvelopeOpen } from 'react-icons/fa';
+import { MailOpen } from 'lucide-react';
 import type { CoverClasses } from '../types';
 
 export interface CoverProps {
@@ -18,7 +18,7 @@ export default function Cover({ guestName, isOpen, onOpen, bridePhoto, groomPhot
   useEffect(() => {
     const img = new Image();
     img.onload = () => setLoaded(true);
-    img.src = bridePhoto || '/images/imam73.webp';
+    img.src = bridePhoto || '/images/opt/imam73.webp';
   }, [bridePhoto]);
 
   return (
@@ -31,9 +31,9 @@ export default function Cover({ guestName, isOpen, onOpen, bridePhoto, groomPhot
         <>
           <div className={classes.overlay || 'absolute inset-0'}>
             <img
-              src={bridePhoto || '/images/imam73.webp'}
+              src={bridePhoto || '/images/opt/imam73.webp'}
               alt='Background'
-              loading='lazy'
+              fetchPriority='high'
               className={`w-full h-full object-cover object-center brightness-75 scale-105 animate-slow-zoom ${classes.image || ''}`}
             />
             <div className={classes.gradient || 'absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black via-black/80 to-transparent'} />
@@ -61,7 +61,7 @@ export default function Cover({ guestName, isOpen, onOpen, bridePhoto, groomPhot
                 className={`relative px-6 py-3 border border-white rounded-full text-white overflow-hidden hover:scale-105 active:scale-95 transition-transform duration-200 ${classes.button || ''}`}
               >
                 <span className={`relative z-10 flex items-center gap-2 ${classes.buttonIcon || ''}`}>
-                  <FaEnvelopeOpen />
+                  <MailOpen size={18} />
                   Buka Undangan
                 </span>
               </button>

@@ -4,24 +4,23 @@ import { useState, useEffect } from 'react';
 import {
   X,
   BookOpen,
-  Info,
-  FileText,
-  Package,
+  CircleHelp,
+  ListChecks,
   LogIn,
   UserPlus,
   Home,
   User,
   LayoutDashboard,
   LogOut,
-  Settings,
-  ChevronDown,
   LayoutDashboardIcon
 } from 'lucide-react';
 import Link from 'next/link';
 import clsx from 'clsx';
-import supabase from '@/lib/supabase/client';
 import type { User as SupabaseUser } from '@supabase/supabase-js';
 import { useRouter } from 'next/navigation';
+
+// Dimuat setelah halaman tampil supaya beranda tidak menunggu pustaka Supabase
+const loadSupabase = () => import('@/lib/supabase/client').then((m) => m.default);
 
 export default function Navbar() {
   const router = useRouter();
@@ -32,31 +31,35 @@ export default function Navbar() {
 
   const navigation = [
     { name: 'Home', href: '/', icon: Home },
-    { name: 'Catalogue', href: '/catalogue', icon: BookOpen },
-    { name: 'About', href: '/about', icon: Info },
-    { name: 'Blog', href: '/blog', icon: FileText },
-    { name: 'Product', href: '/product', icon: Package },
+    { name: 'Fitur', href: '/#fitur', icon: ListChecks },
+    { name: 'Tema', href: '/catalogue', icon: BookOpen },
+    { name: 'FAQ', href: '/#faq', icon: CircleHelp },
   ];
 
   // Get user on mount
   useEffect(() => {
-    const getUser = async () => {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      setUser(user);
-      setLoading(false);
-    };
+    let cancelled = false;
+    let unsubscribe = () => {};
 
-    getUser();
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((event, session) => {
-      setUser(session?.user ?? null);
-    });
+    (async () => {
+      try {
+        const supabase = await loadSupabase();
+        if (cancelled) return;
+        // Langsung memanggil balik dengan sesi saat ini
+        const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+          setUser(session?.user ?? null);
+          setLoading(false);
+        });
+        unsubscribe = () => data.subscription.unsubscribe();
+      } catch (error) {
+        console.error('Gagal memuat sesi:', error);
+        if (!cancelled) setLoading(false);
+      }
+    })();
 
     return () => {
-      subscription.unsubscribe();
+      cancelled = true;
+      unsubscribe();
     };
   }, []);
 
@@ -64,6 +67,7 @@ export default function Navbar() {
   const closeSidebar = () => setIsOpen(false);
 
   const handleLogout = async () => {
+    const supabase = await loadSupabase();
     await supabase.auth.signOut();
     setProfileDropdownOpen(false);
     router.push('/');
@@ -157,6 +161,7 @@ export default function Navbar() {
               <>
                 <Link
                   href='/dashboard'
+                  aria-label='Dashboard'
                   className='p-2 text-sm border-1   text-white rounded-lg hover:text-pink-400 transition-all duration-200 font-medium shadow-lg flex items-center gap-2'
                 >
                   <LayoutDashboardIcon size={18} />
@@ -167,6 +172,8 @@ export default function Navbar() {
                 <div className='relative'>
                   <button
                     onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
+                    aria-label='Menu profil'
+                    aria-expanded={profileDropdownOpen}
                     className='flex items-center gap-2 hover:bg-white/10 rounded-lg px-2 py-2 transition-colors'
                   >
                     {user.user_metadata?.avatar_url ? (
@@ -218,14 +225,14 @@ export default function Navbar() {
                   href='/sign-in'
                   className='relative group px-4 py-2 font-medium transition-all duration-300 ease-out border border-pink-400/60 rounded-lg hover:border-transparent'
                 >
-                  Sign in
+                  Masuk
                   <span className='absolute bottom-1 left-4 right-4 h-0.5 bg-gradient-to-r from-pink-400 to-pink-600 scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out origin-left'></span>
                 </Link>
                 <Link
                   href='/sign-up'
                   className='px-2 py-2 bg-gradient-to-r from-pink-500 to-pink-600 text-white rounded-lg hover:from-pink-600 hover:to-pink-700 transition-all duration-200 font-medium shadow-lg'
                 >
-                  Get Started
+                  Coba gratis
                 </Link>
               </>
             )}
@@ -233,9 +240,10 @@ export default function Navbar() {
 
           {/* Hamburger Button (Mobile) */}
           <button
-            className='md:hidden focus:outline-none text-white hover:text-pink-300 transition-colors duration-200'
+            className='md:hidden p-2 -mr-2 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 text-white hover:text-pink-300 transition-colors duration-200'
             onClick={toggleSidebar}
-            aria-label='Toggle Menu'
+            aria-label={isOpen ? 'Tutup menu' : 'Buka menu'}
+            aria-expanded={isOpen}
           >
             {isOpen ? (
               <X className='w-6 h-6' />
@@ -369,7 +377,7 @@ export default function Navbar() {
                   className='relative group flex items-center space-x-4 p-3 rounded-xl hover:bg-gray-50 transition-all duration-200 overflow-hidden w-full text-left'
                 >
                   <LogIn className='w-5 h-5 text-gray-500 group-hover:text-gray-700 transition-colors duration-200' />
-                  <span className='font-medium'>Sign in</span>
+                  <span className='font-medium'>Masuk</span>
                   <span className='absolute bottom-2 left-3 w-0 h-0.5 bg-gradient-to-r from-gray-400 to-gray-600 group-hover:w-[calc(100%-24px)] transition-all duration-300 ease-out'></span>
                 </Link>
 
@@ -379,7 +387,7 @@ export default function Navbar() {
                   className='flex items-center space-x-4 p-3 bg-gradient-to-r from-pink-500 to-pink-600 text-white rounded-xl hover:from-pink-600 hover:to-pink-700 transition-all duration-200 shadow-lg group'
                 >
                   <UserPlus className='w-5 h-5 text-white transition-colors duration-200' />
-                  <span className='font-medium'>Sign up</span>
+                  <span className='font-medium'>Daftar</span>
                 </Link>
               </div>
             )}

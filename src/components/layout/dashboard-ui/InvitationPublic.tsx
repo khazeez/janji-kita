@@ -1,8 +1,12 @@
 'use client';
 
-import GlassesDesign from '@/theme/gold/elegan/glasses/main';
-import AdatDesign from '@/theme/gold/traditional/main';
+import dynamic from 'next/dynamic';
+import GuestPass from '@/components/guest/GuestPass';
 import { AllInvitationData } from '@/types/interface';
+
+// Tamu hanya mengunduh kode tema yang dipakai undangannya
+const GlassesDesign = dynamic(() => import('@/theme/gold/elegan/glasses/main'));
+const AdatDesign = dynamic(() => import('@/theme/gold/traditional/main'));
 
 interface Props {
   data: AllInvitationData;
@@ -110,11 +114,21 @@ export default function InvitationPublic({ data }: Props) {
 
   switch (product.productName) {
     case 'Glasses':
-      return <GlassesDesign data={data} />;
+      return (
+        <>
+          <GlassesDesign data={data} />
+          <GuestPass invitationId={data.invitationId} />
+        </>
+      );
 
     case 'Adat':
     case 'Traditional':
-      return <AdatDesign data={data} />;
+      return (
+        <>
+          <AdatDesign data={data} />
+          <GuestPass invitationId={data.invitationId} />
+        </>
+      );
 
     default:
       return (

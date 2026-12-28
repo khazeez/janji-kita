@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import dynamic from 'next/dynamic';
 import { AllInvitationData } from '@/types/interface';
 import {
@@ -144,6 +144,25 @@ export default function InvitationEditorLayout({ data: initialData }: Props) {
   const [slugValue, setSlugValue] = useState(initialData.invitationUrl || '');
   const [slugChecking, setSlugChecking] = useState(false);
   const [slugError, setSlugError] = useState<string | null>(null);
+  const slugTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const latestSlugRef = useRef(slugValue);
+
+  // Preview hanya dipasang di desktop; di HP tema disembunyikan CSS tapi tetap berjalan
+  const [isDesktop, setIsDesktop] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 768px)');
+    const update = () => setIsDesktop(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
+
+  useEffect(
+    () => () => {
+      if (slugTimerRef.current) clearTimeout(slugTimerRef.current);
+    },
+    []
+  );
 
   useEffect(() => {
     supabase.auth
@@ -159,24 +178,30 @@ export default function InvitationEditorLayout({ data: initialData }: Props) {
       .toLowerCase()
       .replace(/[^a-z0-9-]/g, '-')
       .replace(/-+/g, '-')
-      .replace(/^-|-$/g, '');
+      .replace(/^-/, '');
+    // Tanda hubung di akhir dibiarkan saat mengetik, dibuang saat dicek/disimpan
+    const finalSlug = formatted.replace(/-$/, '');
+    latestSlugRef.current = finalSlug;
+    if (slugTimerRef.current) clearTimeout(slugTimerRef.current);
     setSlugValue(formatted);
     setSlugError(null);
 
-    if (formatted === initialData.invitationUrl || !formatted) {
-      setSlugError(null);
+    if (finalSlug === initialData.invitationUrl || !finalSlug) {
+      setSlugChecking(false);
       return;
     }
 
     setSlugChecking(true);
-    EditorModels.isSlugTaken(formatted, initialData.invitationId).then(
-      (taken) => {
-        setSlugChecking(false);
-        if (taken) {
-          setSlugError('Slug sudah digunakan undangan lain.');
-        }
-      }
-    );
+    slugTimerRef.current = setTimeout(async () => {
+      const taken = await EditorModels.isSlugTaken(
+        finalSlug,
+        initialData.invitationId
+      );
+      // Abaikan jawaban untuk slug yang sudah diganti lagi
+      if (latestSlugRef.current !== finalSlug) return;
+      setSlugChecking(false);
+      if (taken) setSlugError('Slug sudah digunakan undangan lain.');
+    }, 400);
   };
 
   const renderTheme = (themeData: AllInvitationData, isEditor: boolean) => {
@@ -228,13 +253,14 @@ export default function InvitationEditorLayout({ data: initialData }: Props) {
       if (!updateWallets.success) throw new Error('Gagal update e-wallet');
 
       // 6. Update slug if changed
-      if (slugValue !== initialData.invitationUrl && slugValue && !slugError) {
+      const finalSlug = slugValue.replace(/-$/, '');
+      if (finalSlug !== data.invitationUrl && finalSlug && !slugError) {
         const res = await fetch('/api/invitation/slug', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             invitationId: data.invitationId,
-            newUrl: slugValue,
+            newUrl: finalSlug,
           }),
         });
         if (!res.ok) {
@@ -243,7 +269,8 @@ export default function InvitationEditorLayout({ data: initialData }: Props) {
             .catch(() => ({ error: 'Gagal update slug' }));
           throw new Error(err.error);
         }
-        setData((prev) => ({ ...prev, invitationUrl: slugValue }));
+        setData((prev) => ({ ...prev, invitationUrl: finalSlug }));
+        setSlugValue(finalSlug);
       }
 
       toast.success('Perubahan berhasil disimpan!');
@@ -492,7 +519,9 @@ export default function InvitationEditorLayout({ data: initialData }: Props) {
                   'radial-gradient(circle at 50% 50%, rgba(236,72,153,0.04) 0%, transparent 70%)',
               }}
             />
-            <DevicePreview>{renderTheme(data, true)}</DevicePreview>
+            {isDesktop && (
+              <DevicePreview>{renderTheme(data, true)}</DevicePreview>
+            )}
           </section>
         </div>
       </div>

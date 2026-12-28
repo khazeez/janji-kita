@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { FaMusic, FaVolumeMute } from 'react-icons/fa';
+import { Music, VolumeX } from 'lucide-react';
 
 import {
   Cover,
@@ -36,7 +36,7 @@ export default function AdatDesign({ data, isEditorMode = false }: Props) {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const name = params.get('to');
-    if (name) setGuestName(decodeURIComponent(name));
+    if (name) setGuestName(name);
   }, []);
 
   useEffect(() => {
@@ -80,13 +80,14 @@ export default function AdatDesign({ data, isEditorMode = false }: Props) {
         {phase === 'main' && (
           <button
             onClick={() => setIsPlaying((p) => !p)}
+            aria-label={isPlaying ? 'Matikan musik' : 'Putar musik'}
             className='fixed bottom-6 right-4 z-50 w-10 h-10 rounded-full bg-[#c9a96e] text-white flex items-center justify-center shadow-lg'
           >
-            {isPlaying ? <FaMusic className='animate-pulse' /> : <FaVolumeMute />}
+            {isPlaying ? <Music size={18} className='animate-pulse' /> : <VolumeX size={18} />}
           </button>
         )}
 
-        <audio ref={audioRef} src={data.invitationDataUser.audioUrl || '/audio/anugerah-terindah.mp3'} loop />
+        <audio ref={audioRef} src={data.invitationDataUser.audioUrl || '/audio/anugerah-terindah.mp3'} preload='none' loop />
       </div>
     </div>
   );

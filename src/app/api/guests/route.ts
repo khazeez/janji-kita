@@ -1,0 +1,58 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { getAdminClient } from '@/lib/supabase/admin';
+import { transformKeys } from '@/lib/utils';
+import { createGuestCode, denyUnlessOwner, fail, toPax, toText } from '@/lib/guests';
+
+const PAGE = 1000; // batas baris per permintaan di Supabase
+
+export async function GET(req: NextRequest) {
+  const invitationId = req.nextUrl.searchParams.get('invitationId');
+  const denied = await denyUnlessOwner(invitationId);
+  if (denied) return denied;
+
+  const rows: unknown[] = [];
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await getAdminClient()
+      .from('INVITATION_GUEST')
+      .select('*')
+      .eq('INVITATION_ID', invitationId)
+      .order('CREATED_AT')
+      .order('GUEST_ID')
+      .range(from, from + PAGE - 1);
+    if (error) {
+      console.error('Error fetching guests:', error);
+      return fail('Gagal memuat daftar tamu', 500);
+    }
+    rows.push(...data);
+    if (data.length < PAGE) break;
+  }
+  return NextResponse.json({ data: transformKeys(rows) });
+}
+
+export async function POST(req: NextRequest) {
+  const body = await req.json().catch(() => null);
+  const denied = await denyUnlessOwner(body?.invitationId);
+  if (denied) return denied;
+
+  if (!Array.isArray(body.guests)) return fail('Daftar tamu tidak valid', 400);
+  if (body.guests.length > 2000) return fail('Maksimal 2000 tamu sekali impor', 400);
+
+  const rows = body.guests
+    .map((g: Record<string, unknown> | null) => ({
+      INVITATION_ID: body.invitationId,
+      GUEST_CODE: createGuestCode(),
+      GUEST_NAME: toText(g?.name, 120),
+      PHONE: toText(g?.phone, 30) || null,
+      GUEST_GROUP: toText(g?.group, 60) || null,
+      MAX_PAX: toPax(g?.maxPax, 50, 2),
+    }))
+    .filter((g: { GUEST_NAME: string }) => g.GUEST_NAME);
+  if (rows.length === 0) return fail('Nama tamu wajib diisi', 400);
+
+  const { error } = await getAdminClient().from('INVITATION_GUEST').insert(rows);
+  if (error) {
+    console.error('Error inserting guests:', error);
+    return fail('Gagal menyimpan tamu', 500);
+  }
+  return NextResponse.json({ count: rows.length }, { status: 201 });
+}

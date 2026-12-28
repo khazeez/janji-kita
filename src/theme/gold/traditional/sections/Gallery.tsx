@@ -18,7 +18,7 @@ export default function Gallery({ photos }: Props) {
         <div className='grid grid-cols-2 gap-3'>
           {validPhotos.map((photo, i) => (
             <div key={i} className='aspect-square rounded-xl overflow-hidden border-2 border-[#c9a96e]/30 shadow-md'>
-              <img src={photo} alt='' className='w-full h-full object-cover hover:scale-110 transition-transform duration-500' />
+              <img src={photo} alt={`Foto galeri ${i + 1}`} loading='lazy' decoding='async' className='w-full h-full object-cover hover:scale-110 transition-transform duration-500' />
             </div>
           ))}
         </div>

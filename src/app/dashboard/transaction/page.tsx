@@ -2,6 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
+import { toast } from 'sonner';
+import { loadSnap } from '@/lib/midtrans';
 import { useCurrentUser } from '@/hooks/useData';
 import {
   CreditCard,
@@ -118,8 +120,8 @@ export default function TransactionPage() {
         throw new Error(err.message);
       }
       const { snapToken, invitationId } = await res.json();
-      // @ts-ignore
-      window.snap.pay(snapToken, {
+      const snap = await loadSnap();
+      snap.pay(snapToken, {
         onSuccess: async () => {
           await fetch('/api/midtrans/success', {
             method: 'POST',
@@ -134,6 +136,7 @@ export default function TransactionPage() {
       });
     } catch (error) {
       console.error('Retry payment error:', error);
+      toast.error(error instanceof Error ? error.message : 'Gagal memproses pembayaran');
       setRetryingId(null);
     }
   }

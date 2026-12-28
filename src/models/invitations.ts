@@ -76,16 +76,6 @@ const INVITATION_DETAIL_SELECT = `
       ADDRESS,
       OWNER
     )
-  ),
-  GUEST_BOOK!GUEST_BOOK_INVITATION_ID_fkey(
-    GUEST_ID,
-    INVITATION_ID,
-    GUEST_NAME,
-    ATTENDANCE_STATUS,
-    GUEST_COUNT,
-    MESSAGE,
-    IP_ADDRESS,
-    CREATED_AT
   )
 `;
 
@@ -94,7 +84,7 @@ export async function getProductInvitation() {
 
   if (error) {
     console.error('Error fetching data product:', error);
-    return [];
+    throw new Error('Gagal memuat produk');
   }
 
   const transformedData = transformKeys(data);

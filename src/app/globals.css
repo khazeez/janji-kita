@@ -6,8 +6,7 @@
 
 @font-face {
   font-family: 'Brown Sugar';
-  src: url('/fonts/Brown-Sugar.otf') format('opentype'),
-       url('/fonts/Brown-Sugar.ttf') format('truetype');
+  src: url('/fonts/Brown-Sugar.woff2') format('woff2');
   font-weight: normal;
   font-style: normal;
   font-display: swap;
@@ -15,7 +14,7 @@
 
 @font-face {
   font-family: 'amalfi';
-  src: url('/fonts/Amalfi-Coast.ttf') format('truetype');
+  src: url('/fonts/Amalfi-Coast.woff2') format('woff2');
   font-weight: normal;
   font-style: normal;
   font-display: swap;
@@ -23,7 +22,7 @@
 
 @font-face {
   font-family: 'Madelyn';
-  src: url('/fonts/MadelynFill.ttf') format('truetype');
+  src: url('/fonts/MadelynFill.woff2') format('woff2');
   font-weight: normal;
   font-style: normal;
   font-display: swap;
@@ -31,7 +30,7 @@
 
 @font-face {
   font-family: 'Rumble Brave';
-  src: url('/fonts/Rumble-Brave.ttf') format('truetype');
+  src: url('/fonts/Rumble-Brave.woff2') format('woff2');
   font-weight: normal;
   font-style: normal;
   font-display: swap;
@@ -435,5 +434,17 @@
 
   .scrollbar-hide::-webkit-scrollbar {
     display: none;
+  }
+}
+
+/* Hormati pengaturan "kurangi gerakan" di perangkat pengguna */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

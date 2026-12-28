@@ -1,4 +1,12 @@
 import { useState, useEffect } from 'react';
+import { Courier_Prime } from 'next/font/google';
+
+const courier = Courier_Prime({
+  weight: '400',
+  style: 'italic',
+  subsets: ['latin'],
+  preload: false,
+});
 
 interface SplashScreenProps {
   onComplete?: () => void;
@@ -72,7 +80,7 @@ const SplashScreen = ({ onComplete }: SplashScreenProps) => {
   return (
     <div
       className={`
-        min-h-screen bg-black flex items-center justify-center text-[#f0f0f0]
+        ${courier.className} relative min-h-screen bg-black flex items-center justify-center text-[#f0f0f0]
         transition-all duration-[1200ms] ease-in-out origin-bottom
         ${
           isSliding
@@ -89,7 +97,7 @@ const SplashScreen = ({ onComplete }: SplashScreenProps) => {
           className={`
             text-sm leading-relaxed italic min-h-[1.5em] mb-8
             transition-opacity duration-[500ms]
-            ${isFadingOut ? 'opacity-100' : 'opacity-100'}
+            ${isFadingOut ? 'opacity-0' : 'opacity-100'}
           `}
         >
           {displayText}
@@ -99,13 +107,15 @@ const SplashScreen = ({ onComplete }: SplashScreenProps) => {
         </div>
       </div>
 
+      <button
+        type='button'
+        onClick={() => onComplete?.()}
+        className='absolute bottom-10 left-1/2 -translate-x-1/2 px-5 py-2.5 rounded-full border border-white/30 text-sm text-white/80 hover:text-white hover:border-white transition-colors'
+      >
+        Lewati
+      </button>
+
       <style jsx>{`
-        @import url('https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap');
-
-        * {
-          font-family: 'Courier Prime', 'Courier New', Courier, monospace;
-        }
-
         @keyframes blink {
           0%,
           50% {
@@ -118,12 +128,6 @@ const SplashScreen = ({ onComplete }: SplashScreenProps) => {
         }
         .animate-blink {
           animation: blink 0.7s infinite;
-        }
-
-        @media (max-width: 768px) {
-          .text-xl {
-            font-size: 1rem;
-          }
         }
       `}</style>
     </div>

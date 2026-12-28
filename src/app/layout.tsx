@@ -7,16 +7,18 @@ import { Toaster } from 'sonner';
 const geistSans = Geist({
   variable: '--font-geist-sans',
   subsets: ['latin'],
+  preload: false,
 });
 
 const geistMono = Geist_Mono({
   variable: '--font-geist-mono',
   subsets: ['latin'],
+  preload: false,
 });
 
 const poppins = Poppins({
   variable: '--font-poppins',
-  weight: ['100', '200', '300', '400', '500', '600', '700', '800', '900'],
+  weight: ['300', '400', '500', '600', '700', '900'],
   subsets: ['latin'],
 });
 
@@ -25,17 +27,18 @@ const merriweather = Merriweather({
   weight: ['300', '400', '700', '900'],
   subsets: ['latin'],
   style: ['normal', 'italic'],
+  preload: false,
 });
 
 export const metadata: Metadata = {
-  title: 'Janjikita Art - Wedding Invitation',
-  description: 'Pilihan terbaik untuk moment spesial anda',
+  title: 'JanjiKita - Undangan Digital & Manajemen Tamu Nikahan',
+  description: 'Kirim undangan, pantau konfirmasi hadir, dan scan QR tamu di hari H. Semua di satu tempat.',
   icons: {
-    icon: '/wedding3.jpg',
+    icon: '/icon-96.png',
   },
   openGraph: {
-    title: 'Janjikita Art - Wedding Invitation',
-    description: 'Pilihan terbaik untuk moment spesial anda',
+    title: 'JanjiKita - Undangan Digital & Manajemen Tamu Nikahan',
+    description: 'Kirim undangan, pantau konfirmasi hadir, dan scan QR tamu di hari H. Semua di satu tempat.',
     url: 'https://janjikita.art',
     siteName: 'JanjiKita',
     images: [
@@ -52,7 +55,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Janjikita Art',
-    description: 'Pilihan terbaik untuk moment spesial anda',
+    description: 'Kirim undangan, pantau konfirmasi hadir, dan scan QR tamu di hari H. Semua di satu tempat.',
     images: ['https://janjikita.art/wedding3.jpg'],
   },
 };
@@ -74,18 +77,12 @@ export default function RootLayout({
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
             gtag('js', new Date());
-            gtag('config', 'G-TX735CEGWH');
+            // URL check-in berisi token rahasia, jangan dikirim ke Analytics
+            if (location.pathname.indexOf('/checkin/') !== 0) {
+              gtag('config', 'G-TX735CEGWH');
+            }
           `}
         </Script>
-
-        <script
-          src={
-            process.env.NEXT_PUBLIC_IS_PRODUCTION === 'true'
-              ? 'https://app.midtrans.com/snap/snap.js'
-              : 'https://app.sandbox.midtrans.com/snap/snap.js'
-          }
-          data-client-key={process.env.NEXT_PUBLIC_MIDTRANS_CLIENT_KEY}
-        />
       </head>
 
       <body

@@ -1,6 +1,6 @@
 'use client';
 import React, { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { Search, X, Heart, Star, Loader2 } from 'lucide-react';
 import { getProductInvitation } from '@/models/invitations';
 import { Product } from '@/types/interface';
@@ -12,24 +12,26 @@ interface CatalogueItem {
 const segments: string[] = ['All', 'Platinum', 'Gold', 'Silver', 'Bronze'];
 
 export default function Catalogue() {
-  const router = useRouter();
   const [selectedSegment, setSelectedSegment] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [isHeaderFixed, setIsHeaderFixed] = useState<boolean>(false);
   
   const [catalogues, setCatalogues] = useState<CatalogueItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   const [navigatingId, setNavigatingId] = useState<string | null>(null);
 
   useEffect(() => {
     const handleScroll = () => setIsHeaderFixed(window.scrollY > 300);
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   useEffect(() => {
     const fetchData = async () => {
       setLoading(true);
+      setLoadError(false);
       try {
         const data: Product[] = await getProductInvitation();
 
@@ -38,15 +40,17 @@ export default function Catalogue() {
           .map((item) => ({ data: item }));
 
         setCatalogues(wrappedData);
-        setLoading(false);
       } catch (error) {
         console.error(error);
         setCatalogues([]);
+        setLoadError(true);
+      } finally {
+        setLoading(false);
       }
     };
 
     fetchData();
-  }, []);
+  }, [reloadKey]);
 
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat('id-ID', {
@@ -55,12 +59,6 @@ export default function Catalogue() {
       minimumFractionDigits: 0,
       maximumFractionDigits: 0,
     }).format(price);
-  };
-
-  const handleNavigation = (url: string, id: string) => {
-    if (navigatingId) return;
-    setNavigatingId(id);
-    router.push(url);
   };
 
   const filteredCatalogues = catalogues.filter((item) => {
@@ -102,7 +100,7 @@ export default function Catalogue() {
           className='absolute inset-0 bg-cover bg-center bg-no-repeat'
           style={{
             backgroundImage:
-              'url(https://images.unsplash.com/photo-1519741497674-611481863552?w=1920&h=1080&fit=crop&crop=center)',
+              'url(https://images.unsplash.com/photo-1519741497674-611481863552?w=1280&h=720&fit=crop&crop=center&auto=format&q=60)',
           }}
         ></div>
         <div className='absolute inset-0 bg-gradient-to-br from-pink-700/80 to-pink-200/40'></div>
@@ -154,6 +152,7 @@ export default function Catalogue() {
             <Search className='absolute left-3 sm:left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4 sm:w-5 sm:h-5' />
             <input
               type='text'
+              aria-label='Cari undangan'
               placeholder='Cari nama atau tema undangan...'
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -162,6 +161,7 @@ export default function Catalogue() {
             {searchQuery && (
               <button
                 onClick={clearSearch}
+                aria-label='Hapus pencarian'
                 className='absolute right-3 sm:right-4 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-pink-400 transition-colors'
               >
                 <X className='w-4 h-4 sm:w-5 sm:h-5' />
@@ -195,9 +195,21 @@ export default function Catalogue() {
              <div className='flex items-center justify-center min-h-[400px]'>
                <div className='text-center'>
                  <div className='animate-spin rounded-full h-16 w-16 border-b-2 border-pink-500 mx-auto mb-4'></div>
-                 <p className='text-white'>Loading experiences...</p>
+                 <p className='text-white'>Memuat tema...</p>
                </div>
              </div>
+          ) : loadError ? (
+            <div className='text-center py-16' role='alert'>
+              <h3 className='text-lg sm:text-xl font-semibold text-gray-300 mb-4'>
+                Tema gagal dimuat
+              </h3>
+              <button
+                onClick={() => setReloadKey((k) => k + 1)}
+                className='px-6 py-2.5 rounded-xl bg-pink-600 hover:bg-pink-500 text-white font-medium transition-colors'
+              >
+                Coba lagi
+              </button>
+            </div>
           ) : filteredCatalogues.length === 0 ? (
             <div className='text-center py-16'>
               <Search className='w-12 h-12 sm:w-16 sm:h-16 mx-auto mb-4 text-gray-500 opacity-50' />
@@ -208,9 +220,13 @@ export default function Catalogue() {
           ) : (
             <div className='grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6'>
               {filteredCatalogues.map((item) => (
-                <div
+                <Link
                   key={item.data.productId}
-                  onClick={() => handleNavigation(`/catalogue/${item.data.productName}`, item.data.productId)}
+                  href={`/catalogue/${encodeURIComponent(item.data.productName)}`}
+                  onClick={(e) => {
+                    // Buka di tab baru tidak meninggalkan halaman ini
+                    if (!e.ctrlKey && !e.metaKey && !e.shiftKey) setNavigatingId(item.data.productId);
+                  }}
                   className='group relative bg-gray-800/50 backdrop-blur-sm rounded-2xl shadow-lg hover:shadow-2xl hover:shadow-pink-500/10 transition-all duration-300 overflow-hidden border border-gray-700/50 hover:-translate-y-1 cursor-pointer'
                 >
                   {/* Loading Overlay */}
@@ -224,6 +240,8 @@ export default function Catalogue() {
                     <img
                       src={item.data.coverImage}
                       alt={item.data.productName}
+                      loading='lazy'
+                      decoding='async'
                       className='w-full h-full object-cover group-hover:scale-110 transition-transform duration-500'
                     />
                     <div className='absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20'></div>
@@ -253,7 +271,7 @@ export default function Catalogue() {
                       {formatPrice(item.data.basePriceNoPhoto)}
                     </span>
                   </div>
-                </div>
+                </Link>
               ))}
             </div>
           )}

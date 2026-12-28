@@ -8,11 +8,18 @@ export interface CoupleProps {
   classes?: CoupleClasses;
 }
 
+const defaultMarqueePhotos = ['22', '31', '39', '53', '73', '81', '110'].map(
+  (n) => `/images/opt/imam${n}-sm.webp`
+);
+
 export default function Couple({ data, classes = {} }: CoupleProps) {
-  const photos = [
-    '/images/imam22.webp', '/images/imam31.webp', '/images/imam39.png',
-    '/images/imam53.webp', '/images/imam73.webp', '/images/imam81.webp', '/images/imam110.webp',
-  ];
+  const userPhotos = (data.galleryPhotos || []).filter((p) => p && p.trim() !== '');
+  const source = userPhotos.length > 0 ? userPhotos : defaultMarqueePhotos;
+  // Ulangi sampai cukup lebar supaya marquee tidak menyisakan celah kosong
+  const photos = Array.from(
+    { length: Math.max(source.length, 7) },
+    (_, i) => source[i % source.length]
+  );
 
   return (
     <div className={`relative py-16 bg-transparent mx-2 ${classes.container || ''}`}>
@@ -24,10 +31,10 @@ export default function Couple({ data, classes = {} }: CoupleProps) {
         <div className={`absolute right-0 top-0 bottom-0 w-32 z-10 pointer-events-none ${classes.marqueeOverlayRight || ''}`}>
           <div className='w-full h-full bg-gradient-to-l from-black/60 via-black/20 to-transparent' />
         </div>
-        <div className={`flex gap-0 animate-[scroll_30s_linear_infinite] hover:[animation-play-state:paused] ${classes.marquee || ''}`}>
+        <div className={`flex w-max gap-0 animate-[scroll_30s_linear_infinite] hover:[animation-play-state:paused] ${classes.marquee || ''}`}>
           {[...photos, ...photos].map((photo, index) => (
             <div key={index} className={`flex-shrink-0 w-20 h-30 border-2 border-white overflow-hidden shadow-lg ${classes.marqueeImage || ''}`}>
-              <img src={photo} alt={`Photo ${index + 1}`} className='w-full h-full object-cover' />
+              <img src={photo} alt='' loading='lazy' decoding='async' className='w-full h-full object-cover' />
             </div>
           ))}
         </div>
@@ -38,7 +45,7 @@ export default function Couple({ data, classes = {} }: CoupleProps) {
         <div className='w-full'>
           <div className='groom flex items-start gap-4 justify-start'>
             <div className='flex-shrink-0'>
-              <img src={'/images/groom.webp'} alt={data.brideNickName} className={`w-68 h-88 border-4 border-b-30 border-white object-cover shadow-xl ${classes.groomPhoto || ''}`} />
+              <img src={data.groomPhotoUrl || '/images/groom.webp'} alt={data.groomNickName} loading='lazy' decoding='async' className={`w-68 h-88 border-4 border-b-30 border-white object-cover shadow-xl ${classes.groomPhoto || ''}`} />
             </div>
             <div className='flex'>
               <p className={`text-5xl font-bold ml-8 text-white tracking-widest font-brown-sugar whitespace-nowrap origin-left rotate-90 ${classes.groomRole || ''}`}>THE GROOM</p>
@@ -70,7 +77,7 @@ export default function Couple({ data, classes = {} }: CoupleProps) {
               <p className={`text-5xl font-bold mr-8 text-white tracking-widest font-brown-sugar whitespace-nowrap origin-right -rotate-90 ${classes.brideRole || ''}`}>THE BRIDE</p>
             </div>
             <div className='flex-shrink-0'>
-              <img src={'/images/bride.webp'} alt={data.brideNickName} className={`w-68 h-88 border-4 border-b-30 border-white object-cover shadow-xl ${classes.bridePhoto || ''}`} />
+              <img src={data.bridePhotoUrl || '/images/bride.webp'} alt={data.brideNickName} loading='lazy' decoding='async' className={`w-68 h-88 border-4 border-b-30 border-white object-cover shadow-xl ${classes.bridePhoto || ''}`} />
             </div>
           </div>
           <div className='detail text-right mt-4'>

@@ -20,7 +20,7 @@ export default function EditorBasic({ data, onChange, invitationId, invitationUr
   };
 
   const formatSlug = (val: string) =>
-    val.toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+    val.toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-').replace(/^-/, '');
 
   return (
     <div className='space-y-10'>

@@ -1,174 +1,59 @@
-'use client';
-import React, { useState } from 'react';
-import { MessageCircle, User } from 'lucide-react';
+import Link from 'next/link';
+import { ChevronDown } from 'lucide-react';
 
-interface FAQItem {
-  question: string;
-  answer: string;
-}
+const faqs = [
+  {
+    question: 'Apakah tamu harus memasang aplikasi?',
+    answer: 'Tidak. Tamu membuka undangan, mengisi konfirmasi, dan menunjukkan QR langsung dari browser HP.',
+  },
+  {
+    question: 'Bagaimana kalau tamu lupa membawa QR?',
+    answer: 'Penerima tamu bisa mencari namanya. Tamu yang tidak ada di daftar juga bisa dicatat di tempat.',
+  },
+  {
+    question: 'Bagaimana kalau sinyal di gedung jelek?',
+    answer:
+      'Selama halaman check-in sudah terbuka, check-in tamu di daftar tetap tercatat di HP dan dikirim saat koneksi kembali. Buka halamannya sebelum acara mulai.',
+  },
+  {
+    question: 'Seberapa akurat perkiraan porsinya?',
+    answer:
+      'Angkanya dihitung dari jawaban tamu, jadi anggap sebagai perkiraan. Kamu juga bisa melihat siapa yang belum menjawab untuk dihubungi lagi.',
+  },
+  {
+    question: 'Siapa yang bisa melihat daftar tamu?',
+    answer:
+      'Kamu lewat akunmu, dan penerima tamu lewat link check-in. Nomor telepon tamu tidak tampil di halaman check-in, dan link-nya bisa kamu ganti kapan saja.',
+  },
+  {
+    question: 'Kapan saya harus membayar?',
+    answer: 'Membuat undangan dan mencatat tamu gratis. Kamu membayar saat mengaktifkan undangan supaya bisa dibagikan.',
+  },
+];
 
-const FAQ: React.FC = () => {
-  const faqData: FAQItem[] = [
-    {
-      question: 'Apa yang membuat website undangan digital ini unik?',
-      answer:
-        'Kami menggabungkan desain elegan dengan teknologi modern untuk menciptakan undangan digital yang interaktif, mudah dibagikan, dan berkesan.',
-    },
-    {
-      question: 'Bagaimana proses pembuatan undangannya?',
-      answer:
-        'Sangat mudah! Anda hanya perlu memilih template, mengisi data acara, dan undangan siap dibagikan dalam hitungan menit.',
-    },
-    {
-      question: 'Apakah layanan ini sepadan dengan harganya?',
-      answer:
-        'Tentu. Banyak pengguna kami menghemat waktu dan biaya cetak, sekaligus mendapatkan hasil yang lebih modern dan menarik.',
-    },
-    {
-      question: 'Seberapa aman data tamu dan informasi acara saya?',
-      answer:
-        'Keamanan adalah prioritas kami. Semua data terenkripsi dan hanya dapat diakses oleh Anda dan penerima undangan yang dituju.',
-    },
-    {
-      question: 'Apakah ada dukungan jika saya mengalami kendala?',
-      answer:
-        'Ya! Tim support kami siap membantu Anda 24/7 melalui chat, email, atau WhatsApp.',
-    },
-    {
-      question:
-        'Bisakah undangan digital ini diintegrasikan dengan fitur lain?',
-      answer:
-        'Bisa. Undangan kami dapat dilengkapi dengan galeri foto, RSVP online, peta lokasi, hingga playlist musik.',
-    },
-    {
-      question: 'Bagaimana jika saya ingin berhenti atau menghapus undangan?',
-      answer:
-        'Anda dapat menghapus atau menonaktifkan undangan kapan saja langsung dari dashboard pengguna.',
-    },
-    {
-      question: 'Apakah ada panduan untuk membuat undangan?',
-      answer:
-        'Kami menyediakan panduan lengkap, video tutorial, dan template yang mudah digunakan untuk membantu Anda membuat undangan sempurna.',
-    },
-  ];
-
-  const [showAll, setShowAll] = useState(false);
-
-  const displayedFAQs = showAll ? faqData : [faqData[0]];
-
+export default function FAQ() {
   return (
-    <section className='bg-black min-h-screen py-24 px-6 text-white'>
-      <div className='max-w-4xl mx-auto'>
-        {/* Header */}
-        <div className='text-center mb-16'>
-          <p className='text-xl uppercase text-slate-400 tracking-widest'>
-            FAQ
-          </p>
-          <h2 className='lg:text-4xl text-2xl font-semibold mb-4 text-white rounded-xl inline-block'>
-            Pertanyaan Umum
-          </h2>
-          <p className='text-slate-400 max-w-xl mx-auto'>
-            Jawaban atas pertanyaan yang sering diajukan tentang platform kami.
-          </p>
-        </div>
-
-        {/* FAQ Items - Chat Style */}
-        <div className='space-y-8 relative'>
-          {displayedFAQs.map((item, index) => (
-            <div key={index} className='space-y-4'>
-              {/* Question - Right Side (User) */}
-              <div className='flex justify-end items-start gap-3'>
-                <div className='max-w-[75%] bg-gradient-to-r from-pink-700 to-pink-500 rounded-2xl rounded-tr-sm px-6 py-4 shadow-lg'>
-                  <p className='text-base font-medium'>{item.question}</p>
-                </div>
-                {/* User Avatar */}
-                <div className='w-10 h-10 rounded-full bg-pink-600 flex items-center justify-center flex-shrink-0'>
-                  <User className='w-5 h-5 text-white' />
-                </div>
-              </div>
-
-              {/* Answer - Left Side (Bot) */}
-              <div className='flex justify-start items-start gap-3'>
-                {/* Bot Avatar */}
-                <div className='w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center flex-shrink-0'>
-                  <MessageCircle className='w-5 h-5 text-white' />
-                </div>
-                <div className='max-w-[75%] bg-slate-800 border border-slate-700 rounded-2xl rounded-tl-sm px-6 py-4 shadow-lg'>
-                  <p className='text-slate-300 text-base leading-relaxed'>
-                    {item.answer}
-                  </p>
-                </div>
-              </div>
-            </div>
+    <section id='faq' className='px-6 py-20 lg:py-28 text-white scroll-mt-16'>
+      <div className='max-w-3xl mx-auto'>
+        <h2 className='text-3xl md:text-5xl font-bold text-center'>Pertanyaan umum</h2>
+        <div className='mt-12 divide-y divide-white/15 border-y border-white/15'>
+          {faqs.map((f) => (
+            <details key={f.question} className='group'>
+              <summary className='flex items-center justify-between gap-4 py-5 cursor-pointer list-none [&::-webkit-details-marker]:hidden font-semibold'>
+                {f.question}
+                <ChevronDown size={20} aria-hidden='true' className='flex-shrink-0 text-pink-400 transition-transform group-open:rotate-180' />
+              </summary>
+              <p className='pb-5 pr-8 text-white/70 leading-relaxed'>{f.answer}</p>
+            </details>
           ))}
-
-          {/* Blurred Preview */}
-          {!showAll && (
-            <div className='relative'>
-              {/* Blur overlay */}
-              <div className='pointer-events-none'>
-                {faqData.slice(1, 3).map((item, index) => (
-                  <div
-                    key={index}
-                    className='space-y-4 mb-8 blur-sm opacity-40'
-                  >
-                    {/* Question */}
-                    <div className='flex justify-end items-start gap-3'>
-                      <div className='max-w-[75%] bg-gradient-to-r from-pink-700 to-pink-500 rounded-2xl rounded-tr-sm px-6 py-4 shadow-lg'>
-                        <p className='text-base font-medium'>{item.question}</p>
-                      </div>
-                      <div className='w-10 h-10 rounded-full bg-pink-600 flex items-center justify-center flex-shrink-0'>
-                        <User className='w-5 h-5 text-white' />
-                      </div>
-                    </div>
-
-                    {/* Answer */}
-                    <div className='flex justify-start items-start gap-3'>
-                      <div className='w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center flex-shrink-0'>
-                        <MessageCircle className='w-5 h-5 text-white' />
-                      </div>
-                      <div className='max-w-[75%] bg-slate-800 border border-slate-700 rounded-2xl rounded-tl-sm px-6 py-4 shadow-lg'>
-                        <p className='text-slate-300 text-base leading-relaxed'>
-                          {item.answer}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Gradient overlay at bottom */}
-              <div className='absolute inset-0 bg-gradient-to-b from-transparent via-black/50 to-black pointer-events-none'></div>
-            </div>
-          )}
         </div>
-
-        {/* Show All Button */}
-        {!showAll && (
-          <div className='flex justify-center mt-12'>
-            <button
-              onClick={() => setShowAll(true)}
-              className='px-8 py-4 bg-gradient-to-r from-pink-700 to-pink-500 hover:from-pink-600 hover:to-pink-400 rounded-xl text-white font-semibold transition-all shadow-lg hover:shadow-pink-500/50 transform hover:scale-105'
-            >
-              Lihat Semua Pertanyaan ({faqData.length})
-            </button>
-          </div>
-        )}
-
-        {/* Show Less Button */}
-        {showAll && (
-          <div className='flex justify-center mt-12'>
-            <button
-              onClick={() => setShowAll(false)}
-              className='px-8 py-4 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-pink-400 font-semibold transition-all'
-            >
-              Tampilkan Lebih Sedikit
-            </button>
-          </div>
-        )}
+        <div className='mt-16 text-center'>
+          <p className='text-xl font-semibold'>Mulai dari daftar tamumu</p>
+          <Link href='/sign-up' className='mt-5 inline-flex px-7 py-4 rounded-xl bg-pink-600 hover:bg-pink-500 font-semibold transition-colors'>
+            Coba gratis
+          </Link>
+        </div>
       </div>
     </section>
   );
-};
-
-export default FAQ;
+}

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState, memo } from 'react';
-import { FaMusic, FaVolumeMute } from 'react-icons/fa';
+import { Music, VolumeX } from 'lucide-react';
 
 import {
   Cover,
@@ -21,10 +21,10 @@ import { AllInvitationData } from '@/types/interface';
 type Phase = 'cover' | 'splash' | 'main';
 
 const defaultBackgroundImages = [
-  '/images/imam81.webp',
-  '/images/imam22.webp',
-  '/images/imam53.webp',
-  '/images/imam73.webp',
+  '/images/opt/imam81.webp',
+  '/images/opt/imam22.webp',
+  '/images/opt/imam53.webp',
+  '/images/opt/imam73.webp',
 ];
 
 interface Props {
@@ -62,7 +62,7 @@ export default function GlassesDesign({ data, isEditorMode = false }: Props) {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const name = params.get('to');
-    if (name) setGuestName(decodeURIComponent(name));
+    if (name) setGuestName(name);
   }, []);
 
   useEffect(() => {
@@ -87,27 +87,29 @@ export default function GlassesDesign({ data, isEditorMode = false }: Props) {
         {/* Background — only render current and next image */}
         {phase === 'main' && (
           <div className='absolute inset-0 z-0'>
-            {(() => {
-              const len = backgroundImagesRef.current.length;
-              const imagesToShow = len <= 2 ? backgroundImagesRef.current : [
-                backgroundImagesRef.current[currentImage],
-                backgroundImagesRef.current[(currentImage + 1) % len],
-              ];
-              return imagesToShow.map((img, i) => (
+            {/* Gambar sebelumnya ikut dirender supaya crossfade-nya mulus */}
+            {backgroundImages.map((img, i) => {
+              const len = backgroundImages.length;
+              const active = currentImage % len;
+              const isNear =
+                i === active ||
+                i === (active + 1) % len ||
+                i === (active - 1 + len) % len;
+              if (!isNear) return null;
+              return (
                 <img
                   key={`${img}-${i}`}
                   src={img}
                   alt=''
-                  loading='lazy'
                   decoding='async'
                   className={`
                     absolute inset-0 w-full h-full object-cover
                     transition-opacity duration-[2000ms]
-                    ${i === 0 ? 'opacity-100' : 'opacity-0'}
+                    ${i === active ? 'opacity-100' : 'opacity-0'}
                   `}
                 />
-              ));
-            })()}
+              );
+            })}
             <div className='absolute inset-0 bg-black/40' />
           </div>
         )}
@@ -149,6 +151,7 @@ export default function GlassesDesign({ data, isEditorMode = false }: Props) {
         {phase === 'main' && (
           <button
             onClick={() => setIsPlaying((p) => !p)}
+            aria-label={isPlaying ? 'Matikan musik' : 'Putar musik'}
             className='
               absolute bottom-6 right-4 z-50
               w-10 h-10 rounded-full
@@ -158,14 +161,14 @@ export default function GlassesDesign({ data, isEditorMode = false }: Props) {
             '
           >
             {isPlaying ? (
-              <FaMusic className='text-white animate-pulse' />
+              <Music size={18} className='text-white animate-pulse' />
             ) : (
-              <FaVolumeMute className='text-white' />
+              <VolumeX size={18} className='text-white' />
             )}
           </button>
         )}
 
-        <audio ref={audioRef} src={data.invitationDataUser.audioUrl || '/audio/anugerah-terindah.mp3'} loop />
+        <audio ref={audioRef} src={data.invitationDataUser.audioUrl || '/audio/anugerah-terindah.mp3'} preload='none' loop />
       </div>
     </div>
   );

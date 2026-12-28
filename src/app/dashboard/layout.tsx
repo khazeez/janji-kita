@@ -20,6 +20,7 @@ import {
   ChevronDown,
   LayoutDashboard,
 } from 'lucide-react';
+import { toast } from 'sonner';
 import supabase from '@/lib/supabase/client';
 import { useFavorites } from '@/hooks/useData';
 import type { User as SupabaseUser } from '@supabase/supabase-js';
@@ -70,6 +71,8 @@ export default function DashboardLayout({
   // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
+      // Tombol profil punya toggle sendiri; tanpa ini klik kedua malah membuka lagi
+      if ((event.target as Element).closest?.('[data-profile-toggle]')) return;
       if (
         dropdownRef.current &&
         !dropdownRef.current.contains(event.target as Node)
@@ -87,13 +90,13 @@ export default function DashboardLayout({
       const { error } = await supabase.auth.signOut();
       if (error) {
         console.error('Error logging out:', error);
-        alert('Gagal logout. Silakan coba lagi.');
+        toast.error('Gagal logout. Silakan coba lagi.');
       } else {
         router.replace('/sign-in');
       }
     } catch (err) {
       console.error('Logout error:', err);
-      alert('Terjadi kesalahan saat logout.');
+      toast.error('Terjadi kesalahan saat logout.');
     }
   };
 
@@ -133,10 +136,10 @@ export default function DashboardLayout({
       badge: transactionCount,
     },
     {
-      id: 'attendance',
-      label: 'Data Kehadiran',
+      id: 'guests',
+      label: 'Tamu',
       icon: Users,
-      href: '/dashboard/attendance',
+      href: '/dashboard/guests',
     },
   ];
 
@@ -172,6 +175,9 @@ export default function DashboardLayout({
           </Link>
           <div className='relative'>
             <button
+              data-profile-toggle
+              aria-label='Menu profil'
+              aria-expanded={profileDropdownOpen}
               onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
               className='flex items-center gap-2 px-3 py-1.5 rounded-xl bg-gray-700 hover:bg-gray-600 transition-all border border-gray-600'
             >
@@ -216,6 +222,9 @@ export default function DashboardLayout({
           </nav>
           <div className='relative flex-shrink-0'>
             <button
+              data-profile-toggle
+              aria-label='Menu profil'
+              aria-expanded={profileDropdownOpen}
               onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
               className='flex items-center gap-2 px-3 py-1.5 rounded-xl bg-gray-700 hover:bg-gray-600 transition-all border border-gray-600'
             >

@@ -9,27 +9,52 @@ interface Props {
 export default function RSVP({ invitationId }: Props) {
   const [name, setName] = useState('');
   const [attendance, setAttendance] = useState<'hadir' | 'tidak hadir' | ''>('');
+  const [pax, setPax] = useState('1');
   const [message, setMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [error, setError] = useState('');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !attendance) return;
     setSubmitting(true);
+    setError('');
     try {
-      const res = await fetch('/api/guest-book', {
+      const res = await fetch(`/api/guest-book/${invitationId}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ invitationId, name: name.trim(), attendance, message: message.trim() }),
+        body: JSON.stringify({
+          guestName: name.trim(),
+          attendanceStatus: attendance === 'hadir' ? 'ATTENDING' : 'NOT_ATTENDING',
+          guestCount: attendance === 'hadir' ? Number(pax) : 0,
+          message: message.trim(),
+        }),
       });
       if (res.ok) {
+        // Link personal: samakan juga status di daftar tamu pemilik acara
+        const code = new URLSearchParams(window.location.search).get('g');
+        if (code) {
+          const sync = await fetch(`/api/rsvp/${encodeURIComponent(code)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              status: attendance === 'hadir' ? 'ATTENDING' : 'NOT_ATTENDING',
+              pax: Number(pax),
+            }),
+          });
+          if (!sync.ok && sync.status !== 404) throw new Error('RSVP sync failed');
+        }
         setSuccess(true);
         setName('');
         setAttendance('');
         setMessage('');
+      } else {
+        setError('Konfirmasi gagal dikirim. Silakan coba lagi.');
       }
-    } catch {} finally {
+    } catch {
+      setError('Konfirmasi gagal dikirim. Periksa koneksi internet Anda.');
+    } finally {
       setSubmitting(false);
     }
   };
@@ -75,6 +100,15 @@ export default function RSVP({ invitationId }: Props) {
                 </button>
               ))}
             </div>
+            {attendance === 'hadir' && (
+              <label className='flex items-center justify-between text-sm text-[#6b5b4e]'>
+                Jumlah orang
+                <select value={pax} onChange={(e) => setPax(e.target.value)}
+                  className='px-4 py-2 rounded-xl bg-[#f5f0e8] border border-[#c9a96e]/30 text-[#3d2b1f]'>
+                  {[1, 2, 3, 4, 5, 6].map((n) => <option key={n} value={n}>{n}</option>)}
+                </select>
+              </label>
+            )}
             <textarea
               placeholder='Ucapan & doa (opsional)'
               value={message}
@@ -82,6 +116,7 @@ export default function RSVP({ invitationId }: Props) {
               rows={3}
               className='w-full px-4 py-3 rounded-xl bg-[#f5f0e8] border border-[#c9a96e]/30 text-[#3d2b1f] placeholder:text-[#6b5b4e]/50 focus:outline-none focus:border-[#c9a96e] text-sm resize-none'
             />
+            {error && <p role='alert' className='text-sm text-red-600 text-center'>{error}</p>}
             <button
               type='submit'
               disabled={submitting || !name.trim() || !attendance}

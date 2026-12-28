@@ -23,7 +23,7 @@ import {
 import { useRouter } from 'next/navigation';
 import { useUserInvitations, useCurrentUser } from '@/hooks/useData';
 import { AllInvitationData } from '@/types/interface';
-import * as XLSX from 'xlsx';
+import { MESSAGE_TEMPLATES, toWhatsAppNumber } from '@/lib/messageTemplates';
 
 interface Contact {
   id: string;
@@ -32,73 +32,6 @@ interface Contact {
 }
 
 type InputMode = 'manual' | 'phone' | 'excel';
-
-const MESSAGE_TEMPLATES = [
-  {
-    id: 'formal',
-    name: 'Formal & Resmi',
-    template: (name: string, groom: string, bride: string, link: string) => 
-`Assalamualaikum Wr. Wb.
-Kepada Yth. ${name}
-
-Tanpa mengurangi rasa hormat, perkenankan kami mengundang Bapak/Ibu/Saudara/i untuk hadir di acara pernikahan kami:
-
-*${groom} & ${bride}*
-
-Informasi lengkap acara dapat dilihat melalui undangan digital berikut:
-${link}
-
-Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.
-
-Terima kasih.
-Wassalamualaikum Wr. Wb.`
-  },
-  {
-    id: 'casual',
-    name: 'Santai & Friendly',
-    template: (name: string, groom: string, bride: string, link: string) =>
-`Halo ${name}! 👋
-
-Kabar gembira nih! Kami ${groom} & ${bride} akan menikah dan kami ingin kamu hadir di momen spesial kami! 💕
-
-Cek info lengkap acaranya di sini ya:
-${link}
-
-Ditunggu kehadirannya! 🎉
-See you! ✨`
-  },
-  {
-    id: 'elegant',
-    name: 'Elegan & Modern',
-    template: (name: string, groom: string, bride: string, link: string) =>
-`Dear ${name},
-
-We are delighted to invite you to celebrate our wedding:
-
-✨ *${groom} & ${bride}* ✨
-
-Please visit our digital invitation for complete details:
-${link}
-
-Your presence and blessing would mean the world to us.
-
-With love,
-${groom} & ${bride}`
-  },
-  {
-    id: 'simple',
-    name: 'Singkat & Padat',
-    template: (name: string, groom: string, bride: string, link: string) =>
-`Hi ${name},
-
-Kami ${groom} & ${bride} menikah!
-
-Undangan digital:
-${link}
-
-Ditunggu ya! 🙏💕`
-  }
-];
 
 export default function SendInvitationBulk() {
   const router = useRouter();
@@ -186,8 +119,9 @@ export default function SendInvitationBulk() {
     setIsProcessingExcel(true);
     
     const reader = new FileReader();
-    reader.onload = (e) => {
+    reader.onload = async (e) => {
       try {
+        const XLSX = await import('xlsx');
         const data = new Uint8Array(e.target?.result as ArrayBuffer);
         const workbook = XLSX.read(data, { type: 'array' });
         const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
@@ -211,7 +145,8 @@ export default function SendInvitationBulk() {
     event.target.value = '';
   };
 
-  const downloadExcelTemplate = () => {
+  const downloadExcelTemplate = async () => {
+    const XLSX = await import('xlsx');
     const template = [
       { Nama: 'Bpk. Ahmad Setiawan', Telepon: '081234567890' },
       { Nama: 'Ibu. Siti Rahmawati', Telepon: '081234567891' },
@@ -238,8 +173,7 @@ export default function SendInvitationBulk() {
       const link = generateLink(contact.name);
       const message = selectedTemplate.template(contact.name, groom, bride, link);
       
-      const cleanPhone = contact.phone.replace(/\D/g, '');
-      const finalPhone = cleanPhone.startsWith('0') ? '62' + cleanPhone.slice(1) : cleanPhone;
+      const finalPhone = toWhatsAppNumber(contact.phone);
       const waUrl = `https://wa.me/${finalPhone}?text=${encodeURIComponent(message)}`;
       
       window.open(waUrl, '_blank');

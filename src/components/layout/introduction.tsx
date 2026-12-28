@@ -1,72 +1,80 @@
-import Device from '../ui/device';
 import Link from 'next/link';
+import { ArrowRight, CheckCircle } from 'lucide-react';
+
+const stats = [
+  { label: 'Diundang', value: '320', note: 'undangan' },
+  { label: 'Perkiraan porsi', value: '486', note: 'orang akan hadir' },
+  { label: 'Belum jawab', value: '41', note: 'undangan' },
+  { label: 'Sudah datang', value: '212', note: 'orang' },
+];
+const guests = [
+  { name: 'Ahmad Setiawan', group: 'Keluarga pria', status: 'Datang (3)', style: 'bg-pink-500/15 text-pink-300' },
+  { name: 'Rina Wijaya', group: 'Kantor', status: 'Hadir (2)', style: 'bg-green-500/15 text-green-300' },
+  { name: 'Dewi Lestari', group: 'Teman kuliah', status: 'Belum jawab', style: 'bg-gray-500/20 text-gray-300' },
+];
 
 export default function Introduction() {
   return (
-    <div className='w-full'>
-      {/* Device sebagai background */}
-      <div className='absolute inset-0 z-0 pt-30'>
-        <Device />
-      </div>
-
-      {/* Konten di tengah, di atas device */}
-      <div className='absolute inset-0 z-10 flex items-center justify-center text-white'>
-        <div className='text-center md:px-20 px-5 lg:pt-80 pt-30'>
-          <h1 className='md:text-5xl text-3xl font-bold'>
-            Buat undangan,{' '}
-            <span className='relative inline-block text-pink-500'>
-              15 detik
-              <svg
-                className='absolute left-0 -bottom-1 w-full h-4 pt-2 text-pink-300'
-                viewBox='0 0 100 20'
-                preserveAspectRatio='none'
-              >
-                <path
-                  d='M 2 15 Q 50 2, 98 12'
-                  fill='none'
-                  stroke='currentColor'
-                  strokeWidth='10'
-                  strokeLinecap='round'
-                  opacity='0.8'
-                />
-              </svg>
-            </span>{' '}
-            langsung jadi!
+    <section className='relative overflow-hidden px-6 pt-32 pb-20 lg:pt-44 lg:pb-28 text-white'>
+      <div
+        aria-hidden='true'
+        className='absolute inset-0 bg-[radial-gradient(60%_50%_at_70%_20%,rgba(236,72,153,0.22),transparent)]'
+      />
+      <div className='relative max-w-6xl mx-auto grid lg:grid-cols-2 gap-14 items-center'>
+        <div className='text-center lg:text-left'>
+          <h1 className='text-4xl md:text-5xl lg:text-6xl font-bold leading-tight text-balance'>
+            Urus semua <span className='text-pink-500'>tamu nikahan</span> di satu tempat
           </h1>
-          <p className='text-center text-sm lg:text-xl text-white/80 mt-2'>
-            Ga perlu ngerti koding, ga perlu paham design, cuman modal niat &
-            kuota internet.
+          <p className='mt-5 text-base md:text-lg text-white/75 max-w-xl mx-auto lg:mx-0'>
+            Dari kirim undangan digital, konfirmasi hadir, sampai scan QR di hari H.
+            Kamu tahu siapa yang datang sebelum pesan katering.
           </p>
-          <div className='flex flex-row items-center justify-center gap-4 md:gap-6 mt-10'>
-            {/* Primary Button */}
-
+          <div className='mt-8 flex flex-col sm:flex-row gap-3 justify-center lg:justify-start'>
             <Link
               href='/sign-up'
-              className='group p-4 md:px-8 md:py-5  bg-gradient-to-r from-pink-500 to-pink-600 hover:from-pink-600 hover:to-pink-700 rounded-xl font-bold text-lg md:text-xl transition-all duration-300 transform shadow-lg shadow-pink-500/25 w-full sm:w-auto'
+              className='inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl bg-pink-600 hover:bg-pink-500 font-semibold transition-colors'
             >
-              <span className='flex items-center text-sm md:text-xl justify-center gap-2'>
-                Cobain sendiri
-                <span className='group-hover:translate-x-1 transition-transform duration-300'>
-                  →
-                </span>
-              </span>
+              Coba gratis <ArrowRight size={18} />
             </Link>
-
-            {/* Secondary Button */}
-            <Link
-              href='/catalogue'
-              className='group p-4 md:px-8 md:py-5 text-pink-100 border-2 border-pink-400/70 hover:border-pink-400 backdrop-blur-md bg-black/10 rounded-xl font-bold text-sm md:text-xl transition-all duration-300 transform w-full sm:w-auto hover:text-white'
+            <a
+              href='#fitur'
+              className='inline-flex items-center justify-center px-7 py-4 rounded-xl border border-white/25 hover:border-white/60 font-semibold transition-colors'
             >
-              <span className='flex items-center justify-center gap-2'>
-                Lihat tema
-                <span className='group-hover:rotate-45 transition-transform duration-300'>
-                  ↗
-                </span>
-              </span>
-            </Link>
+              Lihat cara kerjanya
+            </a>
           </div>
+          <p className='mt-4 text-sm text-white/60'>Bayar hanya saat undangan diaktifkan.</p>
         </div>
+
+        <figure>
+          <div className='rounded-3xl border border-white/10 bg-gray-900 p-4 sm:p-6 shadow-2xl shadow-pink-500/10'>
+            <div className='grid grid-cols-2 gap-3'>
+              {stats.map((s) => (
+                <div key={s.label} className='rounded-2xl bg-gray-800/70 p-4'>
+                  <p className='text-xs text-gray-400'>{s.label}</p>
+                  <p className='text-2xl sm:text-3xl font-bold'>{s.value}</p>
+                  <p className='text-xs text-gray-400'>{s.note}</p>
+                </div>
+              ))}
+            </div>
+            <ul className='mt-4 divide-y divide-white/10'>
+              {guests.map((g) => (
+                <li key={g.name} className='flex items-center justify-between gap-3 py-3'>
+                  <div className='min-w-0'>
+                    <p className='text-sm font-medium truncate'>{g.name}</p>
+                    <p className='text-xs text-gray-400'>{g.group}</p>
+                  </div>
+                  <span className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium whitespace-nowrap ${g.style}`}>
+                    {g.status.startsWith('Datang') && <CheckCircle size={12} />}
+                    {g.status}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <figcaption className='mt-3 text-center text-xs text-white/50'>Contoh tampilan dashboard tamu</figcaption>
+        </figure>
       </div>
-    </div>
+    </section>
   );
 }

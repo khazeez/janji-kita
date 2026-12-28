@@ -11,16 +11,16 @@ export default function Gallery({ photos, classes = {} }: GalleryProps) {
   const [selectedImage, setSelectedImage] = useState<number | null>(null);
 
   const defaultImages = [
-    { id: 1, src: '/images/imam105.webp', alt: 'Wedding Photo 1' },
-    { id: 2, src: '/images/imam110.webp', alt: 'Wedding Photo 2' },
-    { id: 3, src: '/images/imam31.webp', alt: 'Wedding Photo 3' },
-    { id: 4, src: '/images/imam53.webp', alt: 'Wedding Photo 4' },
-    { id: 5, src: '/images/imam22.webp', alt: 'Wedding Photo 5' },
-    { id: 6, src: '/images/imam39.png', alt: 'Wedding Photo 6' },
-    { id: 7, src: '/images/imam81.webp', alt: 'Wedding Photo 7' },
-    { id: 8, src: '/images/imam22.webp', alt: 'Wedding Photo 8' },
-    { id: 9, src: '/images/imam73.webp', alt: 'Wedding Photo 9' },
-    { id: 10, src: '/images/imam77.webp', alt: 'Wedding Photo 10' },
+    { id: 1, src: '/images/opt/imam105.webp', alt: 'Wedding Photo 1' },
+    { id: 2, src: '/images/opt/imam110.webp', alt: 'Wedding Photo 2' },
+    { id: 3, src: '/images/opt/imam31.webp', alt: 'Wedding Photo 3' },
+    { id: 4, src: '/images/opt/imam53.webp', alt: 'Wedding Photo 4' },
+    { id: 5, src: '/images/opt/imam22.webp', alt: 'Wedding Photo 5' },
+    { id: 6, src: '/images/opt/imam39.webp', alt: 'Wedding Photo 6' },
+    { id: 7, src: '/images/opt/imam81.webp', alt: 'Wedding Photo 7' },
+    { id: 8, src: '/images/opt/imam22.webp', alt: 'Wedding Photo 8' },
+    { id: 9, src: '/images/opt/imam73.webp', alt: 'Wedding Photo 9' },
+    { id: 10, src: '/images/opt/imam77.webp', alt: 'Wedding Photo 10' },
   ];
 
   const images = photos && photos.length > 0

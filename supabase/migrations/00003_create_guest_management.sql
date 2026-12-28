@@ -1,0 +1,44 @@
+-- Daftar tamu per undangan: link/QR personal, RSVP, dan check-in hari H.
+CREATE TABLE IF NOT EXISTS public."INVITATION_GUEST" (
+  "GUEST_ID" uuid NOT NULL DEFAULT gen_random_uuid(),
+  "INVITATION_ID" uuid NOT NULL,
+  "GUEST_CODE" text NOT NULL,
+  "GUEST_NAME" text NOT NULL,
+  "PHONE" text,
+  "GUEST_GROUP" text,
+  "MAX_PAX" integer NOT NULL DEFAULT 2,
+  "RSVP_STATUS" text NOT NULL DEFAULT 'PENDING',
+  "RSVP_PAX" integer,
+  "RSVP_AT" timestamp with time zone,
+  "SENT_AT" timestamp with time zone,
+  "CHECKED_IN_AT" timestamp with time zone,
+  "CHECKED_IN_PAX" integer,
+  "IS_WALK_IN" boolean NOT NULL DEFAULT false,
+  "CREATED_AT" timestamp with time zone NOT NULL DEFAULT now(),
+  CONSTRAINT "INVITATION_GUEST_pkey" PRIMARY KEY ("GUEST_ID"),
+  CONSTRAINT "INVITATION_GUEST_INVITATION_ID_fkey" FOREIGN KEY ("INVITATION_ID")
+    REFERENCES public."INVITATION"("INVITATION_ID") ON DELETE CASCADE,
+  CONSTRAINT "INVITATION_GUEST_CODE_unique" UNIQUE ("GUEST_CODE"),
+  CONSTRAINT "INVITATION_GUEST_MAX_PAX_check" CHECK ("MAX_PAX" BETWEEN 1 AND 50),
+  CONSTRAINT "INVITATION_GUEST_RSVP_STATUS_check"
+    CHECK ("RSVP_STATUS" IN ('PENDING', 'ATTENDING', 'NOT_ATTENDING', 'MAYBE'))
+);
+
+CREATE INDEX IF NOT EXISTS "INVITATION_GUEST_INVITATION_ID_idx"
+  ON public."INVITATION_GUEST" ("INVITATION_ID");
+
+-- Link rahasia untuk penerima tamu. Satu per undangan; mengganti token mematikan link lama.
+CREATE TABLE IF NOT EXISTS public."INVITATION_CHECKIN_LINK" (
+  "INVITATION_ID" uuid NOT NULL,
+  "TOKEN" text NOT NULL,
+  "CREATED_AT" timestamp with time zone NOT NULL DEFAULT now(),
+  CONSTRAINT "INVITATION_CHECKIN_LINK_pkey" PRIMARY KEY ("INVITATION_ID"),
+  CONSTRAINT "INVITATION_CHECKIN_LINK_INVITATION_ID_fkey" FOREIGN KEY ("INVITATION_ID")
+    REFERENCES public."INVITATION"("INVITATION_ID") ON DELETE CASCADE,
+  CONSTRAINT "INVITATION_CHECKIN_LINK_TOKEN_unique" UNIQUE ("TOKEN")
+);
+
+-- RLS aktif tanpa policy: tabel ini berisi nomor telepon dan token, jadi hanya
+-- bisa diakses lewat API server (service role) yang memeriksa kepemilikan.
+ALTER TABLE public."INVITATION_GUEST" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."INVITATION_CHECKIN_LINK" ENABLE ROW LEVEL SECURITY;

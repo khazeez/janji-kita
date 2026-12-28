@@ -103,6 +103,8 @@ const DateSeparator = React.memo(function DateSeparator({ date }: { date: string
 
 export default function RSVP({ invitationId, classes = {} }: RSVPProps) {
   const [message, setMessage] = useState('');
+  const [typedName, setTypedName] = useState('');
+  const [error, setError] = useState('');
   const [messages, setMessages] = useState<GuestBookMessage[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -122,13 +124,16 @@ export default function RSVP({ invitationId, classes = {} }: RSVPProps) {
   useEffect(() => {
     if (!invitationId) return;
     fetchMessages();
-    const interval = setInterval(fetchMessages, 5000);
+    // Cepat saat chat dibuka, jarang saat tertutup, berhenti saat tab tersembunyi
+    const interval = setInterval(() => {
+      if (!document.hidden) fetchMessages();
+    }, isOpen ? 5000 : 30000);
     return () => clearInterval(interval);
-  }, [invitationId, fetchMessages]);
+  }, [invitationId, fetchMessages, isOpen]);
 
   useEffect(() => {
     if (isOpen) messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages, isOpen]);
+  }, [messages.length, isOpen]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -141,9 +146,10 @@ export default function RSVP({ invitationId, classes = {} }: RSVPProps) {
   }, [isOpen]);
 
   const handleSubmit = async () => {
-    const guestName = getNameFromURL();
+    const guestName = getNameFromURL() || typedName;
     if (!guestName.trim() || !message.trim() || isLoading) return;
     setIsLoading(true);
+    setError('');
     try {
       const res = await fetch(`/api/guest-book/${invitationId}`, {
         method: 'POST',
@@ -151,8 +157,16 @@ export default function RSVP({ invitationId, classes = {} }: RSVPProps) {
         body: JSON.stringify({ guestName: guestName.trim(), attendanceStatus: 'ATTENDING', guestCount: 1, message: message.trim() }),
       });
       const result = await res.json();
-      if (result.success) setMessage('');
-    } catch (err) { console.error('Error sending message:', err); }
+      if (result.success) {
+        setMessage('');
+        fetchMessages();
+      } else {
+        setError('Pesan gagal dikirim. Silakan coba lagi.');
+      }
+    } catch (err) {
+      console.error('Error sending message:', err);
+      setError('Pesan gagal dikirim. Periksa koneksi internet Anda.');
+    }
     finally { setIsLoading(false); }
   };
 
@@ -170,7 +184,8 @@ export default function RSVP({ invitationId, classes = {} }: RSVPProps) {
     return groups;
   }, [messages]);
 
-  const guestName = getNameFromURL();
+  const nameFromURL = getNameFromURL();
+  const guestName = nameFromURL || typedName;
 
   return (
     <>
@@ -229,8 +244,14 @@ export default function RSVP({ invitationId, classes = {} }: RSVPProps) {
           </div>
 
           <div ref={inputAreaRef} className={`bg-[#F0F0F0] border-t border-gray-300 p-3 flex-shrink-0 ${classes.inputContainer || ''}`}>
+            {error && <p role='alert' className='text-xs text-red-600 mb-2 px-2'>{error}</p>}
+            {!nameFromURL && (
+              <input type='text' value={typedName} onChange={(e) => setTypedName(e.target.value)}
+                placeholder='Nama Anda' aria-label='Nama Anda' maxLength={80}
+                className='w-full mb-2 px-4 py-2.5 bg-white border border-gray-300 rounded-full text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#075E54] text-sm shadow-sm' />
+            )}
             <div className='flex gap-2 items-end'>
-              <textarea value={message} onChange={(e) => setMessage(e.target.value)} onKeyPress={handleKeyPress}
+              <textarea aria-label='Pesan' value={message} onChange={(e) => setMessage(e.target.value)} onKeyPress={handleKeyPress}
                 placeholder='Tulis pesan...' rows={1} disabled={isLoading}
                 className={`flex-1 px-4 py-2.5 bg-white border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-[#075E54] resize-none text-sm shadow-sm max-h-32 disabled:opacity-50 disabled:cursor-not-allowed ${classes.inputField || ''}`}
                 style={{ minHeight: '44px' }} />

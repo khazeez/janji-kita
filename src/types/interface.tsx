@@ -263,11 +263,12 @@ export interface NotificationType {
 }
 
 
-export interface AllInvitationData extends Omit<Invitation, 'productId'> {
+export interface AllInvitationData extends Omit<Invitation, 'productId' | 'guestBook'> {
     product: Product;
     invitationDataUser: InvitationDataUser;
     invitationGift: InvitationGift;
     invitationEvent: InvitationEvent[];
-    guestBook: GuestBook[];
+    /** Tidak ikut di query detail undangan; ambil lewat useGuestBook */
+    guestBook?: GuestBook[];
 
 }

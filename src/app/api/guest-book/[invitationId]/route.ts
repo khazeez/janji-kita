@@ -70,7 +70,7 @@ export async function POST(
           INVITATION_ID: invitationId,
           GUEST_NAME: guestName.trim(),
           ATTENDANCE_STATUS: attendanceStatus || 'ATTENDING',
-          GUEST_COUNT: guestCount || 1,
+          GUEST_COUNT: guestCount ?? 1,
           MESSAGE: message?.trim() || null,
           IP_ADDRESS: ipAddress || null,
         },

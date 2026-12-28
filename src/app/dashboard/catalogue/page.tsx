@@ -204,6 +204,8 @@ export default function DashboardCatalogue() {
                 <img
                   src={item.coverImage}
                   alt={item.productName}
+                  loading='lazy'
+                  decoding='async'
                   className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-gray-950 via-gray-950/20 to-transparent opacity-60 group-hover:opacity-80 transition-opacity" />
@@ -216,9 +218,10 @@ export default function DashboardCatalogue() {
                 </div>
 
                 {/* Favorite Button */}
-                <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity translate-y-2 group-hover:translate-y-0 duration-300">
+                <div className="absolute top-3 right-3 transition-all duration-300 lg:opacity-0 lg:translate-y-2 lg:group-hover:opacity-100 lg:group-hover:translate-y-0 lg:focus-within:opacity-100 lg:focus-within:translate-y-0">
                   <button
                     onClick={(e) => handleToggleFavorite(e, item.productId)}
+                    aria-label={favoriteIds.has(item.productId) ? 'Hapus dari favorit' : 'Tambah ke favorit'}
                     disabled={togglingId === item.productId}
                     className={`p-2 rounded-xl border transition-all ${
                       favoriteIds.has(item.productId)

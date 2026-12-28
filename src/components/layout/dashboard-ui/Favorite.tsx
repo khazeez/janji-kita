@@ -152,6 +152,8 @@ export default function Saved() {
                   <img
                     src={p.COVER_IMAGE}
                     alt={p.PRODUCT_NAME}
+                    loading='lazy'
+                    decoding='async'
                     className='w-full h-full object-cover'
                   />
                 ) : (
