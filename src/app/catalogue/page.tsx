@@ -1,4 +1,12 @@
+import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/site';
 import ThemeBrowser from '@/components/catalogue/ThemeBrowser';
+
+export const metadata: Metadata = pageMetadata({
+  title: 'Tema Undangan Digital: Adat, Islami, Modern | JanjiKita',
+  description: 'Lihat semua tema undangan digital JanjiKita langsung di layar HP: adat Jawa, Minang, Bali, islami, minimalis, sampai yang bisa dimainkan. Coba gratis.',
+  path: '/catalogue',
+});
 
 export default async function Catalogue({ searchParams }: { searchParams: Promise<{ gaya?: string | string[] }> }) {
   const { gaya } = await searchParams;
@@ -7,7 +15,7 @@ export default async function Catalogue({ searchParams }: { searchParams: Promis
     <div className='mx-auto max-w-6xl'>
       <h1 className='judul text-balance text-5xl leading-[1.05] sm:text-7xl'>Pilih yang <span className='stabilo'>kalian banget</span></h1>
       <p className='mb-10 mt-4 max-w-xl text-lg leading-relaxed text-(--redup)'>
-        Ada yang dibuka seperti tirai panggung. Ada yang bikin tamu main gim dulu sebelum tahu alamatnya. Santai, buka saja semuanya.
+        Tema undangan digital di sini nggak ada yang kembar. Ada yang dibuka seperti tirai panggung. Ada yang bikin tamu main gim dulu sebelum tahu alamatnya. Santai, buka saja semuanya.
       </p>
       <ThemeBrowser key={segment} light basePath='/catalogue' initialSegment={segment} />
     </div>

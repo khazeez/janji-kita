@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Check, Heart, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -10,6 +10,7 @@ import { toggleFavoriteProduct, useCurrentUser, useFavorites, useProducts } from
 import { demoInvitation } from '@/lib/demoInvitation';
 import { CATEGORY_INFO, EVENT_CATEGORIES, type EventCategory } from '@/lib/eventCategory';
 import ThemeCard from './ThemeCard';
+import ThemeCover from './ThemeCover';
 import { formatPrice } from '@/lib/price';
 
 const INCLUDED = [
@@ -46,13 +47,16 @@ export default function ThemeDetail({ productName, backTo, light = false }: { pr
   const [fromCover, setFromCover] = useState(false);
   const [togglingFavorite, setTogglingFavorite] = useState(false);
 
+  // Undangan contohnya memakai jam sekarang, jadi baru dipasang di browser
+  const inBrowser = useSyncExternalStore(() => () => {}, () => true, () => false);
+
   const tone = light ? LIGHT : DARK;
 
   const theme = products?.find((p) => p.productName === decode(productName));
   const shown = category || 'wedding';
   const demo = useMemo(() => (theme ? demoInvitation(theme, shown) : null), [theme, shown]);
 
-  if (isLoading) {
+  if (isLoading && !products) {
     return <Loader2 aria-label='Memuat tema' className='mx-auto my-32 h-8 w-8 animate-spin text-pink-500' />;
   }
   if (!products) return <LoadError light={light} message='Tema gagal dimuat.' busy={isValidating} onRetry={() => mutate()} />;
@@ -145,7 +149,9 @@ export default function ThemeDetail({ productName, backTo, light = false }: { pr
 
         <div className='lg:row-span-2'>
           <div className={`h-[560px] lg:h-[700px] ${light ? '[&_[data-frame]]:shadow-none' : ''}`}>
-            <ThemePreview key={shown} data={demo} startOpen={!fromCover} />
+            {inBrowser
+              ? <ThemePreview key={shown} data={demo} startOpen={!fromCover} />
+              : <div className='mx-auto aspect-[366/746] h-[calc(100%-24px)] overflow-hidden rounded-[36px]'><ThemeCover src={theme.coverImage} name={theme.productName} /></div>}
           </div>
           <button
             onClick={() => setFromCover(!fromCover)}

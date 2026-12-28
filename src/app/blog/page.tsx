@@ -1,8 +1,6 @@
-export default function Blog() {
-  return (
-    <>
-    
-    <h1>BLOG LIST</h1>
-    </>
-  );
+import { redirect } from 'next/navigation';
+
+// Belum ada isinya; diarahkan ke beranda supaya halaman kosong tidak masuk hasil pencarian
+export default function Page() {
+  redirect('/');
 }

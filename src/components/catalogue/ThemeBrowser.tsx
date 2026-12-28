@@ -71,7 +71,7 @@ export default function ThemeBrowser({ basePath, light = false, initialSegment =
         </div>
       </div>
 
-      {isLoading ? (
+      {isLoading && !data ? (
         <div role='status' aria-label='Memuat tema' className={grid}>
           {Array.from({ length: 8 }, (_, i) => <div key={i} className={`aspect-[7/10] animate-pulse rounded-xl ${tone.skeleton}`} />)}
         </div>

@@ -9,7 +9,7 @@ import { getAdminClient } from '@/lib/supabase/admin';
 import { transformKeys } from '@/lib/utils';
 
 export const metadata: Metadata = {
-  title: 'Layar sapa - JanjiKita',
+  title: 'Layar sapa',
   robots: { index: false, follow: false },
   referrer: 'no-referrer',
 };

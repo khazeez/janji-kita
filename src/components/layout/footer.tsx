@@ -1,8 +1,14 @@
 import Link from 'next/link';
+import { EVENT_PAGES } from '@/lib/eventPages';
 
 export default function Footer() {
   return (
     <footer className='garis-atas px-5 py-10 text-sm text-(--redup) sm:px-8'>
+      <nav aria-label='Undangan per acara' className='mx-auto mb-6 flex max-w-6xl flex-wrap justify-center gap-x-6 md:justify-start'>
+        {EVENT_PAGES.map((page) => (
+          <Link key={page.slug} href={`/undangan/${page.slug}`} className='flex min-h-11 items-center hover:text-(--tinta)'>{page.label}</Link>
+        ))}
+      </nav>
       <div className='max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6'>
         <img src='/janjiKitaPutih.png' alt='JanjiKita' width={2000} height={917} loading='lazy' className='h-10 w-auto logo' />
         <nav aria-label='Footer' className='flex gap-6'>

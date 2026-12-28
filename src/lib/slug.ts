@@ -1,7 +1,7 @@
 // Undangan tampil di janjikita.art/<slug>, jadi nama halaman aplikasi tidak boleh dipakai
 const RESERVED = [
   'about', 'api', 'auth', 'blog', 'buku-tamu', 'catalogue', 'checkin', 'create', 'dashboard', 'invitation', 'payment', 'sapa',
-  'sign-in', 'sign-up', 'audio', 'images', 'fonts', 'admin',
+  'sign-in', 'sign-up', 'undangan', 'audio', 'images', 'fonts', 'admin',
 ];
 
 export function slugify(text: string) {

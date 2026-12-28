@@ -3,6 +3,7 @@ import { Geist, Geist_Mono, Poppins, Merriweather } from 'next/font/google';
 import Script from 'next/script';
 import './globals.css';
 import { MODE_SCRIPT } from '@/lib/mode';
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site';
 import { Toaster } from 'sonner';
 
 const geistSans = Geist({
@@ -32,33 +33,11 @@ const merriweather = Merriweather({
 });
 
 export const metadata: Metadata = {
-  title: 'JanjiKita - Undangan Digital & Manajemen Tamu',
-  description: 'Kirim undangan, pantau konfirmasi hadir, dan scan QR tamu di hari H. Semua di satu tempat.',
-  icons: {
-    icon: '/icon-96.png',
-  },
-  openGraph: {
-    title: 'JanjiKita - Undangan Digital & Manajemen Tamu',
-    description: 'Kirim undangan, pantau konfirmasi hadir, dan scan QR tamu di hari H. Semua di satu tempat.',
-    url: 'https://janjikita.art',
-    siteName: 'JanjiKita',
-    images: [
-      {
-        url: 'https://janjikita.art/wedding3.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'Undangan digital JanjiKita',
-      },
-    ],
-    locale: 'id_ID',
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Janjikita Art',
-    description: 'Kirim undangan, pantau konfirmasi hadir, dan scan QR tamu di hari H. Semua di satu tempat.',
-    images: ['https://janjikita.art/wedding3.jpg'],
-  },
+  metadataBase: new URL(SITE_URL),
+  title: { default: 'JanjiKita - Undangan Digital & Buku Tamu QR', template: '%s | JanjiKita' },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  icons: { icon: '/icon-96.png', apple: '/logo.png' },
 };
 
 export default function RootLayout({

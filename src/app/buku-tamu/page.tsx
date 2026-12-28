@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import QRCode from 'qrcode';
+import { pageMetadata } from '@/lib/site';
 import { siteFont } from '@/lib/siteFont';
 import Navbar from '@/components/layout/navbar';
 import Footer from '@/components/layout/footer';
@@ -10,10 +11,11 @@ import GreetingDemo from '@/components/greeting/GreetingDemo';
 import CheckinDemo from '@/components/guestbook/CheckinDemo';
 import WhatsAppFloating from '@/components/WhatsAppFloating';
 
-export const metadata: Metadata = {
-  title: 'Buku tamu digital - JanjiKita',
-  description: 'Tamu tinggal tunjukkan QR, lalu masuk. Yang lupa bawa QR tinggal dicari namanya. Sudah termasuk di undangan JanjiKita.',
-};
+export const metadata: Metadata = pageMetadata({
+  title: 'Buku Tamu Digital dengan QR & Layar Sapa | JanjiKita',
+  description: 'Buku tamu digital untuk pernikahan dan acara lain. Tamu menunjukkan QR lalu masuk, namanya tampil di layar, dan rekapnya jadi Excel. Sudah termasuk di undangan.',
+  path: '/buku-tamu',
+});
 
 const GUESTS = [
   { name: 'Rina Wijaya', group: 'Kantor', pax: 2, code: 'RINA7KWJYA' },
@@ -74,7 +76,7 @@ export default async function GuestbookPage() {
                 Bikin undangan gratis
               </Link>
               <p className='mt-4 max-w-md text-(--redup)'>
-                Buku tamu ini sudah termasuk di undangan. <strong className='stabilo font-semibold text-(--tinta)'>Nggak ada biaya tambahan.</strong>
+                Buku tamu digital ini sudah termasuk di undangan. <strong className='stabilo font-semibold text-(--tinta)'>Nggak ada biaya tambahan.</strong>
               </p>
             </div>
             <CheckinDemo guests={guests} />

@@ -24,7 +24,7 @@ export async function generateMetadata({
 
   if (!data) {
     return {
-      title: 'Undangan tidak ditemukan',
+      title: { absolute: 'Undangan tidak ditemukan' },
       description: 'Periksa lagi link undangan Anda.',
     };
   }
@@ -38,8 +38,10 @@ export async function generateMetadata({
     firstEvent?.location,
   ].filter(Boolean).join(' · ');
   return {
-    title: `Undangan ${title}`,
+    title: { absolute: `Undangan ${title}` },
     description,
+    // Berisi nama, alamat, dan rekening pemiliknya: cukup lewat link, jangan muncul di Google
+    robots: { index: false, follow: true },
     openGraph: { title: `Undangan ${title}`, description, images: photo ? [photo] : [] },
   };
 }

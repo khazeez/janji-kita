@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import CheckinStation from '@/components/guest/CheckinStation';
 
 export const metadata: Metadata = {
-  title: 'Check-in Tamu - JanjiKita',
+  title: 'Check-in Tamu',
   robots: { index: false, follow: false },
   referrer: 'no-referrer',
 };
