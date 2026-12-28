@@ -26,6 +26,8 @@ export async function GET() {
 
     const data = transactions.map(t => ({
       ...t,
+      // Link bayar yang lewat batas waktu tidak bisa dipakai lagi
+      PAYMENT_STATUS: t.PAYMENT_STATUS === 'PENDING' && t.EXPIRED_AT && new Date(t.EXPIRED_AT) < new Date() ? 'EXPIRED' : t.PAYMENT_STATUS,
       PRODUCT: t.PRODUCT_ID ? { PRODUCT_NAME: productMap.get(t.PRODUCT_ID) || null } : null,
     }));
 

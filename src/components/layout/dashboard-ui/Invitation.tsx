@@ -1,8 +1,7 @@
 'use client';
 import { useState } from 'react';
 import Link from 'next/link';
-import { toast } from 'sonner';
-import { loadSnap } from '@/lib/midtrans';
+import { usePayment } from '@/hooks/usePayment';
 import { AllInvitationData } from '@/types/interface';
 import {
   Sparkles,
@@ -123,7 +122,7 @@ function AnimeCharacter({ step }: { step: number }) {
 const tutorialMessages = [
   'Pilih jenis acara, lalu isi nama, tanggal, dan lokasinya. Cepat kok! ✨',
   'Pilih tema favoritmu. Contohnya sudah memakai nama acaramu 💖',
-  'Aktivasi pakai Midtrans yang aman. Undangan kamu jadi official! 💳',
+  'Bayar pakai QRIS, lalu undanganmu langsung aktif! 💳',
   'Bagikan link undangan ke semua orang! Siap-siap dapat banyak tamu 🎉',
 ];
 
@@ -353,54 +352,12 @@ const TABS = [
 ] as const;
 
 export default function InvitationComponents({ data, shared }: Props) {
-  const [activatingId, setActivatingId] = useState<string | null>(null);
+  const { payingId, pay } = usePayment();
   const [tab, setTab] = useState<(typeof TABS)[number]['key']>('all');
 
   const count = (key: (typeof TABS)[number]['key']) =>
     key === 'all' ? data.length : data.filter((inv) => getState(inv) === key).length;
   const visible = tab === 'all' ? data : data.filter((inv) => getState(inv) === tab);
-
-  const handleActivation = async (invitationId: string) => {
-    setActivatingId(invitationId);
-    try {
-      const res = await fetch('/api/midtrans/token', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ invitationId }),
-      });
-
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        throw new Error(err.message || 'Pembayaran gagal dibuka. Silakan coba lagi.');
-      }
-
-      const { snapToken } = await res.json();
-
-      const snap = await loadSnap();
-      snap.pay(snapToken, {
-        onSuccess: async () => {
-          await fetch('/api/midtrans/success', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ invitationId }),
-          });
-          window.location.reload();
-        },
-        onPending: () => {
-          setActivatingId(null);
-          toast.info('Menunggu pembayaran. Cek statusnya di menu Transaksi.');
-        },
-        onError: () => {
-          setActivatingId(null);
-          toast.error('Pembayaran gagal. Silakan coba lagi.');
-        },
-        onClose: () => setActivatingId(null),
-      });
-    } catch (error) {
-      setActivatingId(null);
-      toast.error(error instanceof Error ? error.message : 'Pembayaran gagal dibuka.');
-    }
-  };
 
   if (data.length === 0) {
     return (
@@ -419,11 +376,11 @@ export default function InvitationComponents({ data, shared }: Props) {
           href='/create'
           className='flex items-center gap-2 min-h-11 px-4 rounded-xl border border-gray-600 hover:border-pink-500 text-sm font-semibold transition-colors'
         >
-          <Plus size={16} /> Buat undangan
+          <Plus size={18} aria-hidden='true' /> Buat
         </Link>
       </div>
 
-      {data.length > 1 && (
+      {data.length > 3 && (
         <div className='flex gap-2 overflow-x-auto scrollbar-hide'>
           {TABS.map((t) => (
             <button
@@ -448,8 +405,8 @@ export default function InvitationComponents({ data, shared }: Props) {
             <InvitationCard
               key={invitation.invitationId}
               invitation={invitation}
-              activating={activatingId === invitation.invitationId}
-              onActivate={() => handleActivation(invitation.invitationId)}
+              activating={payingId === invitation.invitationId}
+              onActivate={() => pay(invitation.invitationId)}
             />
           ))}
         </div>

@@ -1,10 +1,9 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { toast } from 'sonner';
-import { loadSnap } from '@/lib/midtrans';
+import { usePayment } from '@/hooks/usePayment';
 import { useCurrentUser } from '@/hooks/useData';
 import {
   CreditCard,
@@ -20,11 +19,6 @@ import {
   RefreshCw,
   AlertCircle,
 } from 'lucide-react';
-
-const PaymentDetailModal = dynamic(
-  () => import('@/components/payment/PaymentDetailModal'),
-  { ssr: false }
-);
 
 interface TransactionData {
   TRANSACTION_ID: string;
@@ -49,17 +43,6 @@ interface TransactionData {
   PRODUCT: { PRODUCT_NAME: string } | null;
 }
 
-interface PaymentDetailData {
-  type: string;
-  vaNumbers?: { bank: string; va_number: string }[];
-  billKey?: string;
-  billerCode?: string;
-  actions?: { name: string; url: string }[];
-  bank?: string;
-  maskedCard?: string;
-  rawType?: string;
-}
-
 type StatusFilter = 'ALL' | 'PAID' | 'PENDING' | 'INITIATED' | 'FAILED' | 'EXPIRED' | 'CANCELLED' | 'REFUNDED';
 
 export default function TransactionPage() {
@@ -70,118 +53,12 @@ export default function TransactionPage() {
   const [loading, setLoading] = useState(true);
   const [transactions, setTransactions] = useState<TransactionData[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const [checkingId, setCheckingId] = useState<string | null>(null);
-  const [retryingId, setRetryingId] = useState<string | null>(null);
-  const [detailTid, setDetailTid] = useState<string | null>(null);
-  const [detailData, setDetailData] = useState<{
-    transactionId: string;
-    paymentMethod: string | null;
-    paymentDetails: PaymentDetailData | null;
-    grossAmount: string | null;
-    transactionTime: string | null;
-    currentStatus: string;
-  } | null>(null);
-  const [detailLoading, setDetailLoading] = useState(false);
-  const [autoChecked, setAutoChecked] = useState(false);
+  const { payingId, pay } = usePayment();
+  const [confirming, setConfirming] = useState(false);
 
-  async function checkStatus(transactionId: string, silent = false) {
-    setCheckingId(transactionId);
-    try {
-      const res = await fetch('/api/midtrans/status', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ transactionId }),
-      });
-      const result = await res.json();
-      if (!res.ok) throw new Error(result.error || 'Gagal cek status');
-      setTransactions(prev =>
-        prev.map(t =>
-          t.TRANSACTION_ID === transactionId
-            ? { ...t, PAYMENT_STATUS: result.currentStatus, PAYMENT_METHOD: result.paymentMethod || t.PAYMENT_METHOD }
-            : t
-        )
-      );
-    } catch (error) {
-      console.error('Check status error:', error);
-      if (!silent) toast.error('Status belum bisa dicek. Silakan coba lagi.');
-    } finally {
-      setCheckingId(null);
-    }
-  }
-
-  async function retryPayment(trx: TransactionData) {
-    setRetryingId(trx.TRANSACTION_ID);
-    try {
-      const res = await fetch('/api/midtrans/retry', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ transactionId: trx.TRANSACTION_ID }),
-      });
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({ message: 'Gagal memproses pembayaran' }));
-        throw new Error(err.message);
-      }
-      const { snapToken, invitationId } = await res.json();
-      const snap = await loadSnap();
-      snap.pay(snapToken, {
-        onSuccess: async () => {
-          await fetch('/api/midtrans/success', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ invitationId }),
-          });
-          window.location.reload();
-        },
-        onPending: () => setRetryingId(null),
-        onError: () => setRetryingId(null),
-        onClose: () => setRetryingId(null),
-      });
-    } catch (error) {
-      console.error('Retry payment error:', error);
-      toast.error(error instanceof Error ? error.message : 'Gagal memproses pembayaran');
-      setRetryingId(null);
-    }
-  }
-
-  async function showPaymentDetail(trx: TransactionData) {
-    setDetailTid(trx.TRANSACTION_ID);
-    setDetailLoading(true);
-    try {
-      const res = await fetch('/api/midtrans/status', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ transactionId: trx.TRANSACTION_ID }),
-      });
-      const result = await res.json();
-      if (!res.ok) throw new Error(result.error || 'Gagal memuat detail');
-      {
-        setDetailData({
-          transactionId: result.transactionId,
-          paymentMethod: result.paymentMethod,
-          paymentDetails: result.paymentDetails,
-          grossAmount: result.grossAmount,
-          transactionTime: result.transactionTime,
-          currentStatus: result.currentStatus,
-        });
-        setTransactions(prev =>
-          prev.map(t =>
-            t.TRANSACTION_ID === trx.TRANSACTION_ID
-              ? { ...t, PAYMENT_STATUS: result.currentStatus, PAYMENT_METHOD: result.paymentMethod || t.PAYMENT_METHOD }
-              : t
-          )
-        );
-      }
-    } catch (error) {
-      console.error('Fetch payment detail error:', error);
-      toast.error('Detail pembayaran gagal dimuat. Silakan coba lagi.');
-    } finally {
-      setDetailLoading(false);
-    }
-  }
-
-  async function loadTransactions() {
+  async function loadTransactions(silent = false) {
     if (!user?.id) return;
-    setLoading(true);
+    if (!silent) setLoading(true);
     setError(null);
     try {
       const res = await fetch('/api/transactions');
@@ -209,13 +86,26 @@ export default function TransactionPage() {
     if (user) loadTransactions();
   }, [user]);
 
+  // Kembali dari halaman bayar: status datang dari Sumopod beberapa detik kemudian
   useEffect(() => {
-    if (transactions.length === 0 || autoChecked) return;
-    const pending = transactions.filter(t => t.PAYMENT_STATUS === 'PENDING');
-    if (pending.length === 0) return;
-    setAutoChecked(true);
-    pending.forEach(trx => checkStatus(trx.TRANSACTION_ID, true));
-  }, [transactions, autoChecked]);
+    if (new URLSearchParams(window.location.search).get('bayar') !== '1') return;
+    window.history.replaceState(null, '', window.location.pathname);
+    setConfirming(true);
+  }, []);
+  useEffect(() => {
+    if (!confirming || transactions.length === 0) return;
+    if (!transactions.some((t) => t.PAYMENT_STATUS === 'PENDING')) {
+      setConfirming(false);
+      if (transactions[0].PAYMENT_STATUS === 'PAID') toast.success('Pembayaran diterima. Undangan sudah aktif.');
+      return;
+    }
+    const poll = setInterval(() => loadTransactions(true), 3000);
+    const stop = setTimeout(() => setConfirming(false), 60000);
+    return () => {
+      clearInterval(poll);
+      clearTimeout(stop);
+    };
+  }, [confirming, transactions.some((t) => t.PAYMENT_STATUS === 'PENDING'), transactions.length]);
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('id-ID', {
@@ -230,9 +120,9 @@ export default function TransactionPage() {
       case 'PAID':
         return { label: 'Berhasil', color: 'text-green-500', bg: 'bg-green-500/10 border-green-500/20', icon: CheckCircle };
       case 'PENDING':
-        return { label: 'Menunggu pembayaran', color: 'text-yellow-500', bg: 'bg-yellow-500/10 border-yellow-500/20', icon: Clock };
+        return { label: 'Belum dibayar', color: 'text-yellow-500', bg: 'bg-yellow-500/10 border-yellow-500/20', icon: Clock };
       case 'INITIATED':
-        return { label: 'Belum dibayar', color: 'text-blue-500', bg: 'bg-blue-500/10 border-blue-500/20', icon: Clock };
+        return { label: 'Diproses', color: 'text-blue-500', bg: 'bg-blue-500/10 border-blue-500/20', icon: Clock };
       case 'FAILED':
         return { label: 'Gagal', color: 'text-red-500', bg: 'bg-red-500/10 border-red-500/20', icon: XCircle };
       case 'EXPIRED':
@@ -298,7 +188,7 @@ export default function TransactionPage() {
           <AlertCircle className="w-10 h-10 text-red-400 mx-auto" />
           <p className="text-gray-300 font-medium">{error}</p>
           <button
-            onClick={loadTransactions}
+            onClick={() => loadTransactions()}
             className="min-h-11 px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg text-sm transition-colors"
           >
             Coba Lagi
@@ -326,6 +216,11 @@ export default function TransactionPage() {
       <div>
         <h1 className="text-lg sm:text-xl lg:text-2xl font-bold text-white tracking-tight">Transaksi</h1>
         <p className="text-gray-400 text-xs lg:text-sm mt-0.5 sm:mt-1">Pembayaran untuk mengaktifkan undangan.</p>
+        {confirming && (
+          <p role="status" className="mt-4 flex items-center gap-2 rounded-xl bg-blue-500/10 px-4 py-3 text-sm text-blue-200">
+            <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> Menunggu konfirmasi pembayaran…
+          </p>
+        )}
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
@@ -381,12 +276,12 @@ export default function TransactionPage() {
               aria-label="Filter status"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
-              className="flex-1 sm:flex-none px-3 sm:px-4 py-2 sm:py-2.5 bg-gray-900/50 border border-gray-700/50 rounded-lg sm:rounded-xl text-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-pink-500/50"
+              className="min-w-0 flex-1 sm:flex-none px-3 sm:px-4 py-2 sm:py-2.5 bg-gray-900/50 border border-gray-700/50 rounded-lg sm:rounded-xl text-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-pink-500/50"
             >
               <option value="ALL">Semua Status</option>
               <option value="PAID">Berhasil</option>
-              <option value="PENDING">Menunggu pembayaran</option>
-              <option value="INITIATED">Belum dibayar</option>
+              <option value="PENDING">Belum dibayar</option>
+              <option value="INITIATED">Diproses</option>
               <option value="FAILED">Gagal</option>
               <option value="EXPIRED">Kadaluarsa</option>
               <option value="CANCELLED">Dibatalkan</option>
@@ -403,7 +298,7 @@ export default function TransactionPage() {
             </button>
 
             <button
-              onClick={loadTransactions}
+              onClick={() => loadTransactions()}
               className="w-11 h-11 flex items-center justify-center bg-gray-900/50 border border-gray-700/50 rounded-lg sm:rounded-xl text-gray-400 hover:text-white hover:bg-gray-800 transition-colors flex-shrink-0"
               title="Muat ulang"
               aria-label="Muat ulang"
@@ -452,15 +347,6 @@ export default function TransactionPage() {
                             <StatusIcon className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
                             {statusConfig.label}
                           </span>
-                          <button
-                            onClick={() => checkStatus(trx.TRANSACTION_ID)}
-                            disabled={checkingId === trx.TRANSACTION_ID}
-                            aria-label="Cek status pembayaran"
-                            className="w-11 h-11 flex items-center justify-center rounded-lg hover:bg-gray-700 transition-colors text-gray-400 hover:text-gray-300 disabled:opacity-50"
-                            title="Cek status terbaru dari Midtrans"
-                          >
-                            <RefreshCw className={`w-4 h-4 ${checkingId === trx.TRANSACTION_ID ? 'animate-spin' : ''}`} />
-                          </button>
                         </div>
                       </div>
 
@@ -498,36 +384,19 @@ export default function TransactionPage() {
                       </div>
 
 
-                      {trx.PAYMENT_STATUS === 'INITIATED' && (
+                      {trx.PAYMENT_STATUS === 'PENDING' && (
                         <div className="mt-3">
                           <button
-                            onClick={() => retryPayment(trx)}
-                            disabled={retryingId === trx.TRANSACTION_ID}
-                            className="inline-flex items-center gap-2 px-4 min-h-11 bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/30 text-blue-400 rounded-lg text-xs font-medium transition-all disabled:opacity-50"
+                            onClick={() => pay(trx.INVITATION_ID)}
+                            disabled={payingId === trx.INVITATION_ID}
+                            className="inline-flex items-center gap-2 px-4 min-h-11 bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/30 text-blue-400 rounded-lg text-sm font-medium transition-all disabled:opacity-50"
                           >
-                            {retryingId === trx.TRANSACTION_ID ? (
+                            {payingId === trx.INVITATION_ID ? (
                               <Loader2 className="w-3 h-3 animate-spin" />
                             ) : (
                               <CreditCard className="w-3 h-3" />
                             )}
-                            {retryingId === trx.TRANSACTION_ID ? 'Memproses...' : 'Lanjutkan pembayaran'}
-                          </button>
-                        </div>
-                      )}
-
-                      {(trx.PAYMENT_STATUS === 'PENDING') && (
-                        <div className="mt-3">
-                          <button
-                            onClick={() => showPaymentDetail(trx)}
-                            disabled={detailLoading && detailTid === trx.TRANSACTION_ID}
-                            className="inline-flex items-center gap-2 px-4 min-h-11 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 rounded-lg text-xs font-medium transition-all disabled:opacity-50"
-                          >
-                            {detailLoading && detailTid === trx.TRANSACTION_ID ? (
-                              <Loader2 className="w-3 h-3 animate-spin" />
-                            ) : (
-                              <Receipt className="w-3 h-3" />
-                            )}
-                            {detailLoading && detailTid === trx.TRANSACTION_ID ? 'Memuat...' : 'Lihat Detail Pembayaran'}
+                            {payingId === trx.INVITATION_ID ? 'Membuka…' : 'Lanjutkan pembayaran'}
                           </button>
                         </div>
                       )}
@@ -548,12 +417,6 @@ export default function TransactionPage() {
         )}
       </div>
 
-      {detailData && (
-        <PaymentDetailModal
-          data={detailData}
-          onClose={() => setDetailData(null)}
-        />
-      )}
     </div>
   );
 }

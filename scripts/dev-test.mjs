@@ -4,6 +4,7 @@
 import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import http from 'node:http';
+import { createHmac, randomUUID } from 'node:crypto';
 import { PGlite } from '@electric-sql/pglite';
 
 const APP_PORT = 3100;
@@ -122,7 +123,6 @@ const transaction = (n, inv, status, days) => ({
   PAYMENT_STATUS: status, PAYMENT_METHOD: status === 'PAID' ? 'QRIS' : null, GATEWAY_ORDER_ID: `UJI-ORDER-000${n}`,
   CREATED_AT: inDays(days), UPDATED_AT: inDays(days),
 });
-// Tanpa PENDING: status itu membuat halaman Transaksi menghubungi Midtrans
 const transactions = invitations.length === 0 ? [] : [
   transaction(1, invitations[1], 'INITIATED', -1),
   transaction(2, invitations[0], 'PAID', -3),
@@ -133,7 +133,8 @@ let favorites = [];
 const db = new PGlite();
 await db.exec(`
   CREATE TABLE "INVITATION" ("INVITATION_ID" uuid PRIMARY KEY, "USER_ID" uuid, "INVITATION_URL" text,
-    "IS_DELETED" boolean DEFAULT false, "UPDATED_AT" timestamptz);
+    "IS_DELETED" boolean DEFAULT false, "UPDATED_AT" timestamptz,
+    "INVITATION_STATUS" text, "PUBLISHED_AT" timestamptz, "EXPIRED_AT" timestamptz);
   ALTER TABLE "INVITATION" ADD UNIQUE ("INVITATION_URL");
   ${invitations.map((i) => `INSERT INTO "INVITATION" VALUES ('${i.INVITATION_ID}', '${USER_ID}', '${i.INVITATION_URL}');`).join('\n')}
   CREATE TABLE "GUEST_BOOK" ("GUEST_ID" uuid DEFAULT gen_random_uuid(), "INVITATION_ID" uuid, "GUEST_NAME" text,
@@ -249,7 +250,17 @@ async function getRows(req, table, params, body) {
       matches('PRODUCT_NAME', p.PRODUCT_NAME) && matches('PRODUCT_ID', p.PRODUCT_ID) && matches('SEGMENTATION', p.SEGMENTATION) &&
       p.PRODUCT_NAME.toLowerCase().includes(search));
   }
-  if (table === 'TRANSACTIONS' && req.method === 'GET') return transactions;
+  if (table === 'TRANSACTIONS') {
+    if (req.method === 'POST') {
+      const at = new Date().toISOString();
+      transactions.unshift({ TRANSACTION_ID: randomUUID(), CREATED_AT: at, UPDATED_AT: at, ...body });
+      return [transactions[0]];
+    }
+    const found = transactions.filter((t) => [...params].every(([k, v]) =>
+      NOT_FILTERS.includes(k) || (v.startsWith('in.') ? v.slice(4, -1).split(',').includes(t[k]) : v === `eq.${t[k]}`)));
+    if (req.method === 'PATCH') found.forEach((t) => Object.assign(t, body));
+    return found;
+  }
   if (table === 'USER_FAVORITES') {
     const id = body?.PRODUCT_ID || params.get('PRODUCT_ID')?.slice(3);
     if (req.method !== 'GET') favorites = favorites.filter((f) => f.PRODUCT.PRODUCT_ID !== id);
@@ -281,6 +292,45 @@ async function getRows(req, table, params, body) {
   return rows;
 }
 
+// Sumopod tiruan: halaman bayar dengan tombol, lalu webhook bertanda tangan seperti aslinya
+const WEBHOOK_SECRET = `whsec_${Buffer.from('rahasia-mode-uji').toString('base64')}`;
+const payments = new Map();
+async function sumopod(req, res, path, text) {
+  if (path === '/api/v1/payments') {
+    const order = JSON.parse(text);
+    const id = randomUUID();
+    payments.set(id, order);
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify({
+      payment_id: id, order_id: order.order_id, amount: order.amount, status: 'pending',
+      payment_link_url: `${DB_URL}/sumopod/pay/${id}`, expires_at: inDays(1),
+    }));
+  }
+  const id = path.split('/').pop();
+  const order = payments.get(id);
+  if (!order) return res.writeHead(404).end();
+  if (req.method === 'POST') {
+    const body = JSON.stringify({
+      event_type: 'payment.completed',
+      data: { payment_id: id, order_id: order.order_id, amount: order.amount, status: 'completed', payment_method: 'qris', paid_at: new Date().toISOString() },
+    });
+    const at = String(Math.floor(Date.now() / 1000));
+    const signature = createHmac('sha256', Buffer.from(WEBHOOK_SECRET.slice(6), 'base64')).update(`${id}.${at}.${body}`).digest('base64');
+    const sent = await fetch(`${APP_URL}/api/payment/webhook`, {
+      method: 'POST', body,
+      headers: { 'Content-Type': 'application/json', 'svix-id': id, 'svix-timestamp': at, 'svix-signature': `v1,${signature}` },
+    });
+    console.log('[mode uji] webhook pembayaran:', sent.status);
+    return res.writeHead(303, { Location: order.success_return_url }).end();
+  }
+  res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+  res.end(`<!doctype html><meta name="viewport" content="width=device-width"><title>Pembayaran uji</title>
+    <body style="font:18px sans-serif;max-width:360px;margin:15vh auto;padding:0 16px;text-align:center">
+    <h1>Pembayaran uji</h1><p>Rp${order.amount.toLocaleString('id-ID')}. Tidak ada uang yang ditagih.</p>
+    <form method="post"><button style="font:inherit;width:100%;padding:14px">Anggap sudah dibayar</button></form>
+    <p><a href="${order.cancel_return_url}">Batal</a></p>`);
+}
+
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, DB_URL);
   if (url.pathname === '/login') {
@@ -300,6 +350,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'OPTIONS') return send(200, {});
     let text = '';
     for await (const chunk of req) text += chunk;
+    if (url.pathname.startsWith('/sumopod/')) return await sumopod(req, res, url.pathname.slice('/sumopod'.length), text);
     if (url.pathname === '/auth/v1/user') {
       const token = (req.headers.authorization || '').replace('Bearer ', '');
       if (token.split('.').length !== 3) return send(401, { message: 'Belum login' });
@@ -335,9 +386,9 @@ server.listen(DB_PORT, 'localhost', () => {
       SUPABASE_SERVICE_ROLE_KEY: 'uji',
       // Kosongkan layanan asli supaya mode uji tidak bisa menagih atau mengunggah
       NEXT_PUBLIC_IS_PRODUCTION: 'false',
-      NEXT_PUBLIC_MIDTRANS_CLIENT_KEY: 'uji',
-      MIDTRANS_CLIENT_KEY: 'uji',
-      MIDTRANS_SERVER_KEY: 'uji',
+      SUMOPOD_API_URL: `${DB_URL}/sumopod`,
+      SUMOPOD_API_KEY: 'uji',
+      SUMOPOD_WEBHOOK_SECRET: WEBHOOK_SECRET,
       R2_ACCOUNT_ID: 'uji',
       R2_ACCESS_KEY_ID: 'uji',
       R2_SECRET_ACCESS_KEY: 'uji',

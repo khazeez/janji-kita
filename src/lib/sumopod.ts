@@ -1,0 +1,64 @@
+import { createHmac, timingSafeEqual } from 'node:crypto';
+
+// https://docs.sumopod.com/api/managed-payment
+// Sandbox dan live memakai server dan API key yang berbeda.
+const apiUrl = () =>
+  process.env.SUMOPOD_API_URL ||
+  (process.env.NEXT_PUBLIC_IS_PRODUCTION === 'true' ? 'https://api-pay.sumopod.com' : 'https://api-pay-sandbox.sumopod.com');
+
+interface CreatePayment {
+  orderId: string;
+  amount: number;
+  successUrl: string;
+  cancelUrl: string;
+}
+
+export interface SumopodPayment {
+  payment_id: string;
+  payment_link_url: string;
+  expires_at: string;
+}
+
+export async function createPayment({ orderId, amount, successUrl, cancelUrl }: CreatePayment): Promise<SumopodPayment> {
+  const key = process.env.SUMOPOD_API_KEY;
+  if (!key) throw new Error('SUMOPOD_API_KEY belum diisi');
+  const res = await fetch(`${apiUrl()}/api/v1/payments`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Api-Key': key },
+    body: JSON.stringify({
+      order_id: orderId,
+      amount,
+      currency: 'IDR',
+      expires_in_hours: 24,
+      success_return_url: successUrl,
+      cancel_return_url: cancelUrl,
+    }),
+    signal: AbortSignal.timeout(15000),
+  });
+  const body = await res.json().catch(() => null);
+  if (!res.ok || !body?.payment_link_url) {
+    throw new Error(`Sumopod ${res.status}: ${body?.message || 'balasan tidak dikenal'}`);
+  }
+  return body;
+}
+
+/** Tanda tangan Svix: HMAC-SHA256 dari "id.timestamp.isi mentah", kuncinya base64 setelah "whsec_" */
+export function verifyWebhook(headers: Headers, rawBody: string) {
+  const secret = process.env.SUMOPOD_WEBHOOK_SECRET;
+  const id = headers.get('svix-id');
+  const timestamp = headers.get('svix-timestamp');
+  const signatures = headers.get('svix-signature');
+  if (!secret || !id || !timestamp || !signatures) return false;
+  // Kiriman lama tidak diterima, supaya webhook yang disadap tidak bisa dikirim ulang
+  if (!(Math.abs(Date.now() / 1000 - Number(timestamp)) < 300)) return false;
+
+  const expected = createHmac('sha256', Buffer.from(secret.replace(/^whsec_/, ''), 'base64'))
+    .update(`${id}.${timestamp}.${rawBody}`)
+    .digest();
+  // Bisa lebih dari satu selama 24 jam setelah secret diganti
+  return signatures.split(' ').some((entry) => {
+    const [version, value] = entry.split(',');
+    const given = Buffer.from(value || '', 'base64');
+    return version === 'v1' && given.length === expected.length && timingSafeEqual(given, expected);
+  });
+}
