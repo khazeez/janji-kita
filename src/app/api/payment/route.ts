@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { getAdminClient } from '@/lib/supabase/admin';
 import { fail } from '@/lib/guests';
+import { SITE_URL } from '@/lib/site';
 import { createPayment } from '@/lib/sumopod';
 import { getDataInvitationUserById } from '@/models/invitations';
 import { createTransaction } from '@/models/transactions';
@@ -54,7 +55,7 @@ export async function POST(req: NextRequest) {
       },
     });
     transactionId = trx.TRANSACTION_ID;
-    const origin = req.headers.get('origin') || process.env.NEXT_PUBLIC_JANJIKITA_URL || req.nextUrl.origin;
+    const origin = req.headers.get('origin') || SITE_URL;
     const payment = await createPayment({
       orderId,
       amount,
