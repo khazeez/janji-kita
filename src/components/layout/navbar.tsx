@@ -6,6 +6,7 @@ import {
   BookOpen,
   CircleHelp,
   ListChecks,
+  Tag,
   LogIn,
   UserPlus,
   Home,
@@ -33,6 +34,7 @@ export default function Navbar() {
     { name: 'Home', href: '/', icon: Home },
     { name: 'Fitur', href: '/#fitur', icon: ListChecks },
     { name: 'Tema', href: '/catalogue', icon: BookOpen },
+    { name: 'Harga', href: '/#harga', icon: Tag },
     { name: 'FAQ', href: '/#faq', icon: CircleHelp },
   ];
 
@@ -121,18 +123,14 @@ export default function Navbar() {
   return (
     <>
       {/* Navbar */}
-      <header className='fixed top-0 left-0 w-full z-50 bg-[#2a0b26] text-white'>
-        <div className='max-w-7xl mx-auto px-5 sm:px-8 py-3 flex items-center justify-between'>
+      <header className='fixed top-0 left-0 w-full z-50 border-b border-[#2a0b26]/10 bg-white text-[#2a0b26]'>
+        <div className='max-w-6xl mx-auto px-5 sm:px-8 xl:px-0 py-3 flex items-center justify-between'>
           <Link
             href='/'
-            className={clsx(
-              'font-bold text-2xl transition-colors duration-200',
-              isOpen ? 'text-black' : 'text-white'
-            )}
           >
             <img
               src='/janjiKitaPutih.png'
-              className='w-auto h-10'
+              className='w-auto h-10 brightness-0'
               alt='JanjiKita Logo'
             />
           </Link>
@@ -154,14 +152,14 @@ export default function Navbar() {
           <div className='hidden md:flex items-center space-x-1'>
             {loading ? (
               // Loading state
-              <div className='w-32 h-10 bg-white/10 rounded-lg animate-pulse'></div>
+              <div className='w-32 h-10 bg-black/5 rounded-lg animate-pulse'></div>
             ) : user ? (
               // Logged in state
               <>
                 <Link
                   href='/dashboard'
                   aria-label='Dashboard'
-                  className='p-2 text-sm border-1   text-white rounded-lg hover:text-pink-400 transition-all duration-200 font-medium shadow-lg flex items-center gap-2'
+                  className='h-11 w-11 rounded-lg hover:bg-black/5 transition-colors flex items-center justify-center'
                 >
                   <LayoutDashboardIcon size={18} />
                   {/* Dashboard */}
@@ -173,7 +171,7 @@ export default function Navbar() {
                     onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
                     aria-label='Menu profil'
                     aria-expanded={profileDropdownOpen}
-                    className='flex items-center gap-2 hover:bg-white/10 rounded-lg px-2 py-2 transition-colors'
+                    className='flex items-center gap-2 hover:bg-black/5 rounded-lg px-2 py-2 transition-colors'
                   >
                     {user.user_metadata?.avatar_url ? (
                       <img
@@ -195,19 +193,19 @@ export default function Navbar() {
                         className='fixed inset-0 z-10'
                         onClick={() => setProfileDropdownOpen(false)}
                       />
-                      <div className='absolute right-0 mt-2 w-56 bg-black border border-l-4 z-20 rounded-lg shadow-lg py-2'>
-                        <div className='px-4 py-3 border-b border-gray-700'>
-                          <p className='text-white font-medium text-sm truncate'>
+                      <div className='absolute right-0 mt-2 w-56 bg-white border border-gray-200 z-20 rounded-lg shadow-lg py-2'>
+                        <div className='px-4 py-3 border-b border-gray-200'>
+                          <p className='font-medium text-sm truncate'>
                             {user.user_metadata?.full_name || 'User'}
                           </p>
-                          <p className='text-gray-400 text-xs truncate'>
+                          <p className='text-gray-600 text-xs truncate'>
                             {user.email}
                           </p>
                         </div>
                       
                         <button
                           onClick={handleLogout}
-                          className='w-full flex items-center gap-3 px-4 py-2 text-red-400 hover:bg-gray-700 hover:text-red-300 transition-colors'
+                          className='w-full flex items-center gap-3 px-4 py-2 text-red-600 hover:bg-red-50 transition-colors'
                         >
                           <LogOut size={18} />
                           <span className='text-sm'>Logout</span>
@@ -228,7 +226,7 @@ export default function Navbar() {
                 </Link>
                 <Link
                   href='/create'
-                  className='px-5 py-2.5 bg-white text-[#2a0b26] rounded-full hover:bg-pink-100 transition-colors font-semibold'
+                  className='px-5 py-2.5 bg-pink-600 text-white rounded-xl hover:bg-pink-700 transition-colors font-semibold'
                 >
                   Coba gratis
                 </Link>
@@ -238,7 +236,7 @@ export default function Navbar() {
 
           {/* Hamburger Button (Mobile) */}
           <button
-            className='md:hidden flex h-11 w-11 items-center justify-center -mr-2 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 text-white hover:text-pink-300 transition-colors duration-200'
+            className='md:hidden flex h-11 w-11 items-center justify-center -mr-2 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-pink-600 hover:text-pink-600 transition-colors duration-200'
             onClick={toggleSidebar}
             aria-label={isOpen ? 'Tutup menu' : 'Buka menu'}
             aria-expanded={isOpen}

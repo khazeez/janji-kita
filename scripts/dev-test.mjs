@@ -26,8 +26,8 @@ const user = {
 // Akun kedua untuk mencoba edit bersama: buka /login?akun=teman
 const friend = { ...user, id: '88888888-8888-4888-8888-888888888888', email: 'teman@example.com', user_metadata: { full_name: 'Teman Uji' } };
 const products = [
-  ['Glasses', 'modern', '/images/opt/wedding3.webp'],
-  ['Adat', 'adat', '/images/opt/wedding3.webp'],
+  ['Glasses', 'modern', '/tidak-ada.webp'],
+  ['Traditional', 'adat', '/tidak-ada.webp'],
   ['Aurora', 'modern', '/images/tema/aurora.webp'],
   ['Beludru', 'elegant', '/images/tema/beludru.webp'],
   ['Coretan', 'rustic', '/images/tema/coretan.webp'],

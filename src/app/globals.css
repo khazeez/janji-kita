@@ -463,3 +463,18 @@
     touch-action: manipulation;
   }
 }
+
+/* Beranda dan katalog publik: serif satu ketebalan untuk judul (.judul), sans untuk isi.
+   Di luar @layer supaya mengalahkan kelas tebal yang dipakai dashboard. */
+.situs {
+  font-family: var(--font-isi), sans-serif;
+}
+.situs .judul {
+  font-family: var(--font-judul), Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.025em;
+}
+/* Undangan di dalam bingkai HP tetap memakai huruf aslinya */
+.situs [data-frame] {
+  font-family: 'Poppins', sans-serif;
+}

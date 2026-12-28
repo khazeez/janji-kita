@@ -2,10 +2,12 @@
 
 import { useState } from 'react';
 
-/** Gambar sampul tema; kalau gambarnya rusak, tampilkan nama temanya */
+/** Gambar sampul tema; kalau rusak, coba sampul lokal, lalu nama temanya */
 export default function ThemeCover({ src, name, className = '' }: { src?: string; name: string; className?: string }) {
-  const [broken, setBroken] = useState(!src);
-  if (broken) {
+  const local = `/images/tema/${encodeURIComponent(name.toLowerCase())}.webp`;
+  const sources = [...new Set([src, local].filter(Boolean))];
+  const [failed, setFailed] = useState(0);
+  if (failed >= sources.length) {
     return (
       <div className='flex h-full w-full items-center justify-center bg-gradient-to-br from-gray-700 to-gray-800 p-4 text-center font-brown-sugar text-2xl text-white/80'>
         {name}
@@ -14,11 +16,12 @@ export default function ThemeCover({ src, name, className = '' }: { src?: string
   }
   return (
     <img
-      src={src}
+      key={sources[failed]}
+      src={sources[failed]}
       alt={name}
       loading='lazy'
       decoding='async'
-      onError={() => setBroken(true)}
+      onError={() => setFailed(failed + 1)}
       className={`h-full w-full object-cover ${className}`}
     />
   );

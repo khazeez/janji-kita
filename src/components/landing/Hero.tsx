@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
-import { ArrowRight } from 'lucide-react';
 
 const THEMES = ['Lorong', 'Jawa', 'Samudra', 'Islami', 'Kinetik', 'Monokrom'];
 const cover = (theme: string) => `/images/tema/${theme.toLowerCase()}.webp`;
@@ -17,9 +16,9 @@ const Placeholder = ({ theme }: { theme: string }) => (
 const LivePreview = dynamic(() => import('./LivePreview'), { ssr: false });
 
 const nameInput =
-  'block w-full min-w-0 border-b-2 border-white/60 bg-transparent font-brown-sugar text-[clamp(3.5rem,8.5vw,8rem)]! leading-[1.15] text-white caret-white placeholder:text-white/50 focus:border-white focus:outline-none';
+  'block min-h-14 w-full min-w-0 rounded-xl border border-[#2a0b26]/25 bg-white px-4 text-lg! placeholder:text-[#2a0b26]/55 focus:border-pink-600 focus:outline-2 focus:outline-pink-600';
 
-/** Judulnya adalah formulir: nama yang diketik langsung muncul di undangan */
+/** Nama yang diketik langsung muncul di undangan di sebelahnya */
 export default function Hero() {
   const router = useRouter();
   const [names, setNames] = useState({ name: '', partnerName: '' });
@@ -50,54 +49,54 @@ export default function Hero() {
   };
 
   return (
-    <section className='bg-pink-600 px-5 pt-28 text-white sm:px-8 lg:pt-32'>
-      <div className='mx-auto grid max-w-7xl gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_380px]'>
-        <form onSubmit={create} className='min-w-0 lg:pb-20'>
-          <h1 className='max-w-2xl text-balance text-3xl font-semibold leading-tight sm:text-4xl'>
-            Ketik nama kalian. Undangannya langsung jadi.
+    <section className='bg-white px-5 pb-16 pt-28 text-[#2a0b26] sm:px-8 lg:pb-24 lg:pt-32'>
+      <div className='mx-auto grid max-w-6xl items-center gap-x-16 gap-y-14 lg:grid-cols-[minmax(0,1fr)_440px]'>
+        <div className='min-w-0'>
+          <h1 className='judul max-w-xl text-balance text-5xl leading-[1.05] sm:text-7xl'>
+            Ketik nama kalian, lihat undangannya jadi.
           </h1>
-          <div className='mt-8'>
-            <input
-              aria-label='Nama mempelai pria' placeholder='Budi' maxLength={12} autoComplete='off' spellCheck={false}
-              value={names.name} onChange={change('name')} className={nameInput}
-            />
-            <div className='mt-3 flex items-end gap-4 sm:gap-6'>
-              <span aria-hidden='true' className='font-brown-sugar text-[clamp(3rem,7vw,6.5rem)] leading-[1.3]'>&amp;</span>
+          <p className='mt-5 max-w-md text-lg leading-relaxed text-[#6b5566]'>
+            Pilih tema, isi tanggalnya, lalu sebar lewat WhatsApp. Siapa yang datang dan berapa orang, langsung kelihatan di layarmu.
+          </p>
+
+          <form onSubmit={create} className='mt-8 max-w-md'>
+            <p id='nama-mempelai' className='mb-3 font-medium'>Siapa yang mau menikah?</p>
+            <div role='group' aria-labelledby='nama-mempelai' className='grid grid-cols-2 gap-3'>
+              <input
+                aria-label='Nama mempelai pria' placeholder='Budi' maxLength={12} autoComplete='off' spellCheck={false}
+                value={names.name} onChange={change('name')} className={nameInput}
+              />
               <input
                 aria-label='Nama mempelai wanita' placeholder='Siti' maxLength={12} autoComplete='off' spellCheck={false}
                 value={names.partnerName} onChange={change('partnerName')} className={nameInput}
               />
             </div>
-          </div>
-
-          <fieldset className='mt-10 min-w-0'>
-            <legend className='text-sm font-medium'>Ganti temanya</legend>
-            <div className='mt-3 grid max-w-md grid-cols-6 gap-2 sm:gap-3'>
-              {THEMES.map((name) => (
-                <button
-                  key={name} type='button' aria-label={`Tema ${name}`} aria-pressed={theme === name}
-                  onClick={() => { setTheme(name); setLive(true); }}
-                  className={`overflow-hidden rounded-lg outline-offset-2 transition-transform focus-visible:outline-3 focus-visible:outline-white ${
-                    theme === name ? '-translate-y-2 ring-3 ring-white' : 'hover:-translate-y-1'
-                  }`}
-                >
-                  <img src={cover(name)} alt='' width={600} height={857} className='aspect-[7/10] w-full object-cover' />
-                </button>
-              ))}
-            </div>
-          </fieldset>
-
-          <div className='mt-10 flex flex-wrap items-center gap-x-6 gap-y-3'>
-            <button type='submit' className='inline-flex min-h-14 items-center gap-3 rounded-full bg-[#2a0b26] px-8 text-lg font-semibold transition-colors hover:bg-black'>
-              Pakai undangan ini <ArrowRight size={20} aria-hidden='true' />
+            <button type='submit' className='mt-3 min-h-14 w-full rounded-xl bg-pink-600 px-5 py-2 text-lg font-semibold text-white transition-colors hover:bg-pink-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-600'>
+              {names.name.trim() && names.partnerName.trim() ? `Buat undangan ${names.name.trim()} & ${names.partnerName.trim()}` : 'Buat undangan gratis'}
             </button>
-            <p>Gratis dibuat. Bayar saat mau dibagikan.</p>
-          </div>
-        </form>
+          </form>
+          <p className='mt-4 max-w-md pr-16 text-[#6b5566] sm:pr-0'>
+            Gratis sampai kamu puas. <strong className='font-semibold text-[#2a0b26]'>Rp150.000 sekali bayar</strong> saat siap disebar.
+          </p>
+        </div>
 
-        {/* Undangannya menjulur ke bagian berikutnya */}
-        <div className='relative z-10 -mb-24 h-[640px] min-w-0 lg:-mb-32 lg:h-[770px] [&_.rounded-\[40px\]]:shadow-none'>
-          {live ? <LivePreview theme={theme} names={[names.name.trim() || 'Budi', names.partnerName.trim() || 'Siti']} /> : <Placeholder theme={theme} />}
+        <div className='flex min-w-0 flex-col items-center gap-4 lg:flex-row'>
+          <div className='h-[600px] w-full min-w-0 lg:h-[700px] lg:flex-1 [&_[data-frame]]:shadow-none'>
+            {live ? <LivePreview theme={theme} names={[names.name.trim() || 'Budi', names.partnerName.trim() || 'Siti']} /> : <Placeholder theme={theme} />}
+          </div>
+          <div role='group' aria-label='Ganti tema contoh' className='flex gap-2 lg:flex-col'>
+            {THEMES.map((name) => (
+              <button
+                key={name} type='button' aria-label={`Tema ${name}`} aria-pressed={theme === name}
+                onClick={() => { setTheme(name); setLive(true); }}
+                className={`w-11 overflow-hidden rounded-lg outline-offset-2 transition-opacity focus-visible:outline-2 focus-visible:outline-pink-600 ${
+                  theme === name ? 'ring-2 ring-pink-600 ring-offset-2' : 'opacity-60 hover:opacity-100'
+                }`}
+              >
+                <img src={cover(name)} alt='' width={600} height={857} className='aspect-[7/10] w-full object-cover' />
+              </button>
+            ))}
+          </div>
         </div>
       </div>
     </section>
