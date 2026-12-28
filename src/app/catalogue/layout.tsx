@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function CatalogueLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className={`${siteFont} bg-white text-[#2a0b26]`}>
+    <div className={`${siteFont} kertas-kotak`}>
       <Navbar />
       <main className='min-h-dvh px-5 pb-16 pt-24 sm:px-8 lg:pt-28'>{children}</main>
       <Footer />

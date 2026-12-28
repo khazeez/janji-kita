@@ -51,12 +51,12 @@ export default function ThemeMarquee({ themes }: { themes: string[] }) {
             <ul key={String(copy)} aria-label={copy ? undefined : 'Contoh tema'} aria-hidden={copy} className={`flex flex-shrink-0 ${copy ? 'tema-salinan' : ''}`}>
               {themes.map((name) => (
                 <li key={name} className='group mr-6 w-[44vw] max-w-[212px] flex-shrink-0 sm:mr-9 sm:w-[212px]'>
-                  <Link href={`/catalogue/${name}`} tabIndex={copy ? -1 : undefined} draggable={false} className='block rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-pink-600'>
+                  <Link href={`/catalogue/${name}`} tabIndex={copy ? -1 : undefined} draggable={false} className='foto relative block transition-transform duration-300 group-odd:-rotate-2 group-even:translate-y-3 group-even:rotate-2 group-hover:-translate-y-1 group-hover:rotate-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-pink-600'>
                     <img
                       src={`/images/tema/${name.toLowerCase()}.webp`} alt='' width={600} height={857} loading='lazy' decoding='async' draggable={false}
-                      className='aspect-[7/10] w-full rounded-xl object-cover shadow-[0_20px_40px_-14px_rgba(42,11,38,.45)] transition-transform duration-300 group-odd:-rotate-2 group-even:translate-y-3 group-even:rotate-2 group-hover:-translate-y-1 group-hover:rotate-0'
+                      className='aspect-[7/10] w-full object-cover'
                     />
-                    <span className='mt-7 block font-medium group-hover:underline'>{name}</span>
+                    <span className='judul block pb-1 pt-3 text-center text-2xl'>{name}</span>
                   </Link>
                 </li>
               ))}
@@ -67,7 +67,7 @@ export default function ThemeMarquee({ themes }: { themes: string[] }) {
       <div className='tema-jeda mx-auto max-w-6xl px-5 sm:px-8 xl:px-0'>
         <button
           type='button' onClick={() => setPaused(!paused)}
-          className='inline-flex min-h-11 items-center gap-2 rounded-full text-sm font-medium text-[#6b5566] hover:text-[#2a0b26] focus-visible:outline-2 focus-visible:outline-pink-600'
+          className='inline-flex min-h-11 items-center gap-2 rounded-full text-sm font-medium text-[#47517f] hover:text-[#1d2b6b] focus-visible:outline-2 focus-visible:outline-pink-600'
         >
           {paused ? <Play size={16} aria-hidden='true' /> : <Pause size={16} aria-hidden='true' />} {paused ? 'Jalankan lagi' : 'Jeda'}
         </button>

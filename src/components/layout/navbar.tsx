@@ -123,7 +123,7 @@ export default function Navbar() {
   return (
     <>
       {/* Navbar */}
-      <header className='fixed top-0 left-0 w-full z-50 border-b border-[#2a0b26]/10 bg-white text-[#2a0b26]'>
+      <header className='fixed top-0 left-0 w-full z-50 border-b-2 border-[#1d2b6b] bg-[#fffdf6] text-[#1d2b6b]'>
         <div className='max-w-6xl mx-auto px-5 sm:px-8 xl:px-0 py-3 flex items-center justify-between'>
           <Link
             href='/'
@@ -226,7 +226,7 @@ export default function Navbar() {
                 </Link>
                 <Link
                   href='/create'
-                  className='px-5 py-2.5 bg-pink-600 text-white rounded-xl hover:bg-pink-700 transition-colors font-semibold'
+                  className='px-5 py-2.5 tombol bg-pink-600 text-white hover:bg-pink-700 font-semibold'
                 >
                   Coba gratis
                 </Link>

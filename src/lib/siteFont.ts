@@ -1,7 +1,8 @@
-import { Figtree, Hedvig_Letters_Serif } from 'next/font/google';
+import { Mynerve, Shantell_Sans } from 'next/font/google';
+import '@/app/situs.css';
 
-const isi = Figtree({ variable: '--font-isi', subsets: ['latin'] });
-const judul = Hedvig_Letters_Serif({ variable: '--font-judul', weight: '400', subsets: ['latin'] });
+const isi = Shantell_Sans({ variable: '--font-isi', subsets: ['latin'] });
+const judul = Mynerve({ variable: '--font-judul', weight: '400', subsets: ['latin'] });
 
-/** Huruf beranda dan katalog publik. Dashboard dan tema undangan tidak ikut berubah. */
+/** Huruf dan gaya "coretan di kertas" untuk halaman publik. Dashboard dan tema undangan tidak ikut berubah. */
 export const siteFont = `situs ${isi.variable} ${judul.variable}`;

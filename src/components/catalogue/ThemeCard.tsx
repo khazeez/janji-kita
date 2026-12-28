@@ -8,17 +8,19 @@ import type { Product } from '@/types/interface';
 export default function ThemeCard({ theme, basePath, light, action }: { theme: Product; basePath: string; light?: boolean; action?: ReactNode }) {
   return (
     <li className='group relative'>
-      <div className='aspect-[7/10] overflow-hidden rounded-xl'>
-        <ThemeCover src={theme.coverImage} name={theme.productName} />
+      <div className={light ? 'foto relative transition-transform duration-300 group-odd:-rotate-1 group-even:rotate-1 group-hover:rotate-0' : ''}>
+        <div className={`aspect-[7/10] overflow-hidden ${light ? '' : 'rounded-xl'}`}>
+          <ThemeCover src={theme.coverImage} name={theme.productName} />
+        </div>
       </div>
       {action && <div className='absolute right-2 top-2 z-10'>{action}</div>}
-      <h3 className='judul mt-3 text-lg font-semibold group-hover:underline'>
+      <h3 className='judul mt-4 text-2xl leading-tight font-semibold group-hover:underline'>
         {/* after: seluruh kartu bisa diklik */}
         <Link href={`${basePath}/${encodeURIComponent(theme.productName)}`} className='after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-pink-600'>
           {theme.productName}
         </Link>
       </h3>
-      {theme.description && <p className={`mt-1 line-clamp-2 text-sm leading-relaxed ${light ? 'text-[#6b5566]' : 'text-gray-400'}`}>{theme.description}</p>}
+      {theme.description && <p className={`mt-1 line-clamp-2 text-sm leading-relaxed ${light ? 'text-[#47517f]' : 'text-gray-400'}`}>{theme.description}</p>}
       <p className='mt-1.5 text-sm font-medium'>{formatPrice(theme.basePriceNoPhoto)}</p>
     </li>
   );

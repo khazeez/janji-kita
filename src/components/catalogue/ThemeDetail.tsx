@@ -21,8 +21,8 @@ const INCLUDED = [
 ];
 
 const LIGHT = {
-  text: 'text-[#2a0b26]', muted: 'text-[#6b5566]', border: 'border-[#2a0b26]/20 hover:border-[#2a0b26]',
-  on: 'border-[#2a0b26] bg-[#2a0b26] text-white', check: 'text-pink-600', bar: 'border-[#2a0b26]/10 bg-white',
+  text: 'text-[#1d2b6b]', muted: 'text-[#47517f]', border: 'coret bg-[#fffefa]',
+  on: 'coret bg-[#1d2b6b] text-white', check: 'text-pink-600', bar: 'border-[#1d2b6b]/40 bg-[#fffdf6]',
 };
 const DARK = {
   text: 'text-white', muted: 'text-gray-300', border: 'border-gray-600 hover:border-gray-400',
@@ -94,7 +94,7 @@ export default function ThemeDetail({ productName, backTo, light = false }: { pr
       </div>
       <Link
         href={createUrl}
-        className='flex min-h-12 flex-shrink-0 items-center rounded-xl bg-pink-600 px-6 font-semibold text-white transition-colors hover:bg-pink-700'
+        className='flex min-h-12 flex-shrink-0 items-center rounded-xl tombol bg-pink-600 px-6 font-semibold text-white transition-colors hover:bg-pink-700'
       >
         Pakai tema ini
       </Link>

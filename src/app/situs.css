@@ -1,0 +1,92 @@
+/* Halaman publik: coretan pulpen di buku tulis.
+   Sengaja di luar @layer supaya mengalahkan kelas Tailwind. Tanpa filter dan gambar besar, jadi ringan di HP lama. */
+.situs {
+  --tinta: #1d2b6b;
+  --garis: #d9e2f1;
+  --kertas: #fffdf6;
+  --coret: 255px 18px 225px 18px / 18px 225px 18px 255px;
+  font-family: var(--font-isi), 'Comic Sans MS', cursive;
+  background-color: var(--kertas);
+  color: var(--tinta);
+}
+.situs .judul {
+  font-family: var(--font-judul), var(--font-isi), cursive;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+/* Undangan di dalam bingkai HP tetap memakai huruf aslinya */
+.situs [data-frame] {
+  font-family: 'Poppins', sans-serif;
+  border-color: var(--tinta);
+}
+
+/* Kertas */
+.situs .kertas-kotak {
+  background:
+    linear-gradient(var(--garis) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(90deg, var(--garis) 1px, transparent 1px) 0 0 / 28px 28px,
+    var(--kertas);
+}
+.situs .kertas-garis {
+  background:
+    repeating-linear-gradient(transparent 0 31px, var(--garis) 31px 32px),
+    var(--kertas);
+}
+.situs .kertas-kuning {
+  background:
+    repeating-linear-gradient(transparent 0 31px, #ecdc8c 31px 32px),
+    #fff5b8;
+}
+
+/* Kotak, tombol, dan pilihan yang digambar tangan */
+.situs .coret {
+  border: 2px solid var(--tinta);
+  border-radius: var(--coret);
+}
+.situs .tombol {
+  border: 2px solid var(--tinta);
+  border-radius: var(--coret);
+  box-shadow: none;
+  transition: transform 0.2s, background-color 0.2s;
+}
+.situs .tombol:hover {
+  transform: rotate(-1.5deg) scale(1.02);
+}
+.situs .stabilo {
+  background: linear-gradient(100deg, transparent 1%, #ffe75e 3% 97%, transparent 99%) 0 85% / 100% 55% no-repeat;
+  padding: 0 0.2em;
+  margin: 0 -0.2em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* Garis pemisah yang tidak lurus sempurna */
+.situs .baris > * + *,
+.situs .garis-atas {
+  border-top: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 6' fill='none' stroke='%231d2b6b' stroke-opacity='.45' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M0 3C50 1 90 5 150 3s90-2 140 0 70 2 110 0'/%3E%3C/svg%3E")
+    0 0 / 400px 6px repeat-x;
+}
+
+/* Foto yang ditempel selotip */
+.situs .foto {
+  background: #fff;
+  padding: 8px;
+  box-shadow: 0 6px 16px -6px rgb(29 43 107 / 0.4);
+}
+.situs .foto::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: -11px;
+  left: 50%;
+  width: 78px;
+  height: 24px;
+  margin-left: -39px;
+  background: rgb(255 226 110 / 0.8);
+  transform: rotate(-4deg);
+  pointer-events: none;
+}
+.situs .foto img {
+  border-radius: 2px;
+}

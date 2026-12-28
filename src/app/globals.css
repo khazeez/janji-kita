@@ -464,21 +464,6 @@
   }
 }
 
-/* Beranda dan katalog publik: serif satu ketebalan untuk judul (.judul), sans untuk isi.
-   Di luar @layer supaya mengalahkan kelas tebal yang dipakai dashboard. */
-.situs {
-  font-family: var(--font-isi), sans-serif;
-}
-.situs .judul {
-  font-family: var(--font-judul), Georgia, serif;
-  font-weight: 400;
-  letter-spacing: -0.025em;
-}
-/* Undangan di dalam bingkai HP tetap memakai huruf aslinya */
-.situs [data-frame] {
-  font-family: 'Poppins', sans-serif;
-}
-
 /* Kartu harga naik dari amplop mengikuti gulungan. Browser lama langsung menampilkan kartunya. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
@@ -526,5 +511,26 @@
   .tema-salinan,
   .tema-jeda {
     display: none;
+  }
+}
+
+/* Bagian pertama beranda: catatan yang melayang pelan dan sampul yang bergeser masuk */
+@media (prefers-reduced-motion: no-preference) {
+  .melayang {
+    animation: melayang 6s ease-in-out infinite;
+  }
+  .sampul-masuk {
+    animation: sampul-masuk 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+@keyframes melayang {
+  50% {
+    transform: translateY(-10px);
+  }
+}
+@keyframes sampul-masuk {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
   }
 }

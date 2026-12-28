@@ -12,7 +12,7 @@ import WhatsAppFloating from '@/components/WhatsAppFloating';
 
 export const metadata: Metadata = {
   title: 'Buku tamu digital - JanjiKita',
-  description: 'Pindai QR tamu dari HP, cari nama yang lupa bawa QR, lalu unduh rekap kedatangan sebagai Excel. Sudah termasuk di undangan JanjiKita.',
+  description: 'Tamu tinggal tunjukkan QR, lalu masuk. Yang lupa bawa QR tinggal dicari namanya. Sudah termasuk di undangan JanjiKita.',
 };
 
 const GUESTS = [
@@ -27,15 +27,15 @@ const GUESTS = [
 const STAGES = [
   {
     title: 'Sebelum acara',
-    points: ['Masukkan tamu satu per satu, atau sekaligus dari Excel.', 'Tiap tamu dapat link dan QR dengan namanya sendiri.', 'Kirim undangannya lewat WhatsApp, pesannya sudah disiapkan.'],
+    points: ['Sudah punya daftar tamu di Excel? Unggah saja, nggak usah ketik ulang.', 'Tiap tamu dapat undangan dan QR dengan namanya sendiri.', 'Kirim lewat WhatsApp. Pesannya sudah kami siapkan, kamu nggak perlu mikir kata-katanya.'],
   },
   {
     title: 'Di hari H',
-    points: ['Bagikan satu link check-in ke penerima tamu. Mereka tidak perlu akun.', 'Buka di beberapa HP sekaligus, daftarnya tetap sama.', 'QR yang sudah dipakai langsung ketahuan.', 'Nama tamu muncul di layar sapa.'],
+    points: ['Kirim satu link ke sepupu yang jaga meja tamu. Dia nggak perlu bikin akun.', 'Tamunya ramai? Buka di beberapa HP sekaligus, daftarnya tetap sama.', 'QR yang sudah pernah dipakai langsung ketahuan.', 'Nama tamu muncul besar di layar dekat pintu.'],
   },
   {
     title: 'Setelah acara',
-    points: ['Lihat siapa yang datang dan berapa orang yang dibawa.', 'Unduh rekapnya sebagai Excel.', 'Tinggal kirim ucapan terima kasih.'],
+    points: ['Akhirnya bisa duduk. Buka daftarnya, lihat siapa saja yang datang.', 'Unduh rekapnya sebagai Excel, buat kenang-kenangan atau buat Ibu.', 'Kirim terima kasih, dan nggak ada nama yang kelewat.'],
   },
 ];
 
@@ -47,48 +47,48 @@ const REPORT = [
 ];
 
 const QUESTIONS = [
-  { question: 'Perlu beli alat khusus?', answer: 'Tidak. HP dengan kamera dan browser sudah cukup untuk memindai QR tamu.' },
-  { question: 'Kalau tamu lupa bawa QR?', answer: 'Cari namanya, lalu check-in seperti biasa. Kalau namanya belum ada di daftar, catat langsung di tempat.' },
-  { question: 'Kalau sinyal di gedung jelek?', answer: 'Check-in tamu di daftar tetap tercatat di HP, lalu terkirim saat sinyal kembali. Syaratnya, buka halaman check-in sebelum acara mulai. Mencatat tamu tambahan tetap butuh sinyal.' },
-  { question: 'Layar sapa butuh apa?', answer: 'Cukup TV atau laptop yang bisa membuka browser dan terhubung ke internet. Buka link layar sapa dari dashboard, lalu tekan Layar penuh.' },
-  { question: 'Kalau QR yang sama dipindai dua kali?', answer: 'Penerima tamu akan melihat bahwa tamu itu sudah masuk, lengkap dengan jam dan jumlah orangnya.' },
-  { question: 'Apakah nomor telepon tamu aman?', answer: 'Nomor telepon tidak ditampilkan di halaman check-in. Link-nya juga bisa kamu ganti kapan saja.' },
+  { question: 'Perlu beli alat khusus?', answer: 'Nggak perlu. HP yang ada kameranya sudah cukup buat memindai QR tamu.' },
+  { question: 'Kalau ada yang lupa bawa QR?', answer: 'Cari saja namanya, lalu check-in seperti biasa. Kalau namanya belum ada di daftar, catat langsung di tempat.' },
+  { question: 'Kalau sinyal di gedung jelek?', answer: 'Tamu yang ada di daftar tetap bisa check-in. Catatannya disimpan di HP, lalu terkirim begitu sinyal balik. Yang penting, buka halaman check-in sebelum acara mulai. Khusus mencatat tamu tambahan, tetap butuh sinyal.' },
+  { question: 'Layar sapanya butuh apa?', answer: 'Cukup TV atau laptop yang punya browser dan internet. Buka link layar sapa dari dashboard, lalu tekan Layar penuh.' },
+  { question: 'Kalau satu QR dipakai dua kali?', answer: 'Ketahuan. Di HP penerima tamu tertulis bahwa tamu itu sudah masuk, jam berapa, dan datang berapa orang.' },
+  { question: 'Nomor telepon tamu aman?', answer: 'Penerima tamu nggak bisa melihatnya di halaman check-in. Link-nya juga bisa kamu ganti kapan saja.' },
 ];
 
 export default async function GuestbookPage() {
   const guests = await Promise.all(
-    GUESTS.map(async (g) => ({ ...g, qr: await QRCode.toString(g.code, { type: 'svg', margin: 0, color: { dark: '#2a0b26', light: '#0000' } }) }))
+    GUESTS.map(async (g) => ({ ...g, qr: await QRCode.toString(g.code, { type: 'svg', margin: 0, color: { dark: '#1d2b6b', light: '#0000' } }) }))
   );
   return (
     <div className={siteFont}>
       <Navbar />
-      <main className='text-[#2a0b26]'>
-        <section className='overflow-hidden bg-[#fde0cc] px-5 pb-20 pt-24 sm:px-8 lg:pb-24 lg:pt-28'>
+      <main>
+        <section className='kertas-kotak overflow-hidden px-5 pb-20 pt-24 sm:px-8 lg:pb-24 lg:pt-28'>
           <div className='mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] items-center gap-x-10 gap-y-12 lg:grid-cols-[minmax(0,1fr)_540px]'>
             <div>
-              <h1 className='judul text-balance text-5xl leading-[1.05] sm:text-6xl xl:text-[4.25rem]'>Tamu datang, langsung tercatat.</h1>
-              <p className='mt-5 max-w-md text-lg leading-relaxed text-[#5a4455]'>
-                Buku tamu digital di HP penerima tamu. Pindai QR, isi datang berapa orang, lalu persilakan masuk. Coba sendiri di contoh ini.
+              <h1 className='judul text-balance text-5xl leading-[1.05] sm:text-6xl xl:text-[4.25rem]'>Tamunya disambut, <span className='stabilo'>bukan disuruh antre.</span></h1>
+              <p className='mt-5 max-w-md text-lg leading-relaxed text-[#47517f]'>
+                Rina baru sampai, QR-nya sudah siap di HP. Coba kamu yang jaga meja tamunya: pindai, isi datang berapa orang, lalu persilakan masuk.
               </p>
-              <Link href='/create' className='mt-8 inline-flex min-h-14 items-center rounded-xl bg-pink-600 px-8 text-lg font-semibold text-white transition-colors hover:bg-pink-700'>
-                Buat undangan gratis
+              <Link href='/create' className='mt-8 inline-flex min-h-14 items-center tombol bg-pink-600 px-8 text-lg font-semibold text-white transition-colors hover:bg-pink-700'>
+                Bikin undangan gratis
               </Link>
-              <p className='mt-4 max-w-md text-[#5a4455]'>
-                Sudah termasuk di undangan. <strong className='font-semibold text-[#2a0b26]'>Tidak ada biaya tambahan.</strong>
+              <p className='mt-4 max-w-md text-[#47517f]'>
+                Buku tamu ini sudah termasuk di undangan. <strong className='stabilo font-semibold text-[#1d2b6b]'>Nggak ada biaya tambahan.</strong>
               </p>
             </div>
             <CheckinDemo guests={guests} />
           </div>
         </section>
 
-        <section className='bg-white px-5 py-20 sm:px-8 lg:py-28'>
+        <section className='px-5 py-20 sm:px-8 lg:py-28'>
           <div className='mx-auto max-w-6xl'>
-            <h2 className='judul max-w-3xl text-balance text-4xl leading-[1.1] md:text-6xl'>Dari daftar nama sampai ucapan terima kasih</h2>
-            <div className='mt-12 grid gap-x-12 gap-y-12 md:grid-cols-3'>
+            <h2 className='judul max-w-3xl text-balance text-4xl leading-[1.1] md:text-6xl'>Kamu urus bahagianya, daftar tamunya biar kami</h2>
+            <div className='mt-12 grid gap-8 md:grid-cols-3'>
               {STAGES.map((stage) => (
-                <div key={stage.title} className='border-t-4 border-pink-600 pt-5'>
-                  <h3 className='judul text-3xl'>{stage.title}</h3>
-                  <ul className='mt-4 space-y-3 leading-relaxed text-[#6b5566]'>
+                <div key={stage.title} className='coret bg-[#fffefa] p-6 even:rotate-1 odd:-rotate-1'>
+                  <h3 className='judul text-3xl text-pink-700'>{stage.title}</h3>
+                  <ul className='mt-4 space-y-3 leading-relaxed text-[#47517f]'>
                     {stage.points.map((point) => <li key={point}>{point}</li>)}
                   </ul>
                 </div>
@@ -97,37 +97,37 @@ export default async function GuestbookPage() {
           </div>
         </section>
 
-        <section className='overflow-hidden bg-[#ffe8b3] px-5 py-20 sm:px-8 lg:py-28'>
+        <section className='kertas-kuning overflow-hidden px-5 py-20 sm:px-8 lg:py-28'>
           <div className='mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] items-center gap-x-16 gap-y-12 lg:grid-cols-[1fr_1.5fr]'>
             <div>
-              <h2 className='judul text-balance text-4xl leading-[1.1] md:text-6xl'>Disapa dengan nama sendiri</h2>
-              <p className='mt-5 max-w-md text-lg leading-relaxed text-[#5a4455]'>
-                Pasang TV atau laptop di dekat pintu. Beberapa detik setelah tamu check-in, namanya muncul sebesar layar.
+              <h2 className='judul text-balance text-4xl leading-[1.1] md:text-6xl'>Siapa yang nggak senang disapa namanya?</h2>
+              <p className='mt-5 max-w-md text-lg leading-relaxed text-[#47517f]'>
+                Bu Rina masuk, dan beberapa detik kemudian namanya tampil besar di layar dekat pintu. Cukup pakai TV atau laptop. Coba ketik namamu.
               </p>
             </div>
             <GreetingDemo />
           </div>
         </section>
 
-        <section className='overflow-hidden bg-pink-100 px-5 py-20 sm:px-8 lg:py-28'>
+        <section className='kertas-garis overflow-hidden px-5 py-20 sm:px-8 lg:py-28'>
           <div className='mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] items-center gap-x-16 gap-y-12 lg:grid-cols-[1fr_1.25fr]'>
             <div>
-              <h2 className='judul text-balance text-4xl leading-[1.1] md:text-6xl'>Siapa saja yang datang? Buka Excel-nya.</h2>
-              <p className='mt-5 max-w-md text-lg leading-relaxed text-[#5a4455]'>
-                Nama, grup, jumlah orang, dan jam datang tersusun rapi. Tamu yang dicatat di tempat juga ikut masuk.
+              <h2 className='judul text-balance text-4xl leading-[1.1] md:text-6xl'>“Eh, Pak Slamet kemarin datang nggak, ya?”</h2>
+              <p className='mt-5 max-w-md text-lg leading-relaxed text-[#47517f]'>
+                Datang, jam 11.30, berdua. Semuanya tercatat, termasuk tamu yang namanya baru ditulis di tempat.
               </p>
             </div>
             <div className='relative'>
-              <div aria-hidden='true' className='absolute inset-0 translate-y-3 rotate-2 rounded-2xl bg-pink-300' />
-              <div className='relative overflow-hidden rounded-2xl bg-white shadow-[0_30px_60px_-24px_rgba(42,11,38,.45)]'>
+              <div aria-hidden='true' className='absolute inset-0 translate-y-3 rotate-2 border-2 border-[#1d2b6b]/50 bg-white' />
+              <div className='relative overflow-hidden border-2 border-[#1d2b6b] bg-[#fffefa]'>
                 <table className='w-full text-left text-sm sm:text-base'>
                   <caption className='sr-only'>Contoh rekap tamu</caption>
-                  <thead className='bg-[#1d6f42] text-white'>
+                  <thead className='bg-[#cdebc9]'>
                     <tr>{['Nama', 'Grup', 'Orang', 'Jam'].map((h) => <th key={h} scope='col' className='px-3 py-3 font-semibold sm:px-5'>{h}</th>)}</tr>
                   </thead>
-                  <tbody className='divide-y divide-[#2a0b26]/10'>
+                  <tbody className='divide-y divide-[#1d2b6b]/30'>
                     {REPORT.map((row) => (
-                      <tr key={row[0]}>{row.map((cell, i) => <td key={i} className={`px-3 py-4 tabular-nums sm:px-5 ${i ? 'text-[#6b5566]' : 'font-semibold'}`}>{cell}</td>)}</tr>
+                      <tr key={row[0]}>{row.map((cell, i) => <td key={i} className={`px-3 py-4 tabular-nums sm:px-5 ${i ? 'text-[#47517f]' : 'font-semibold'}`}>{cell}</td>)}</tr>
                     ))}
                   </tbody>
                 </table>

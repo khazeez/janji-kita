@@ -5,7 +5,7 @@ export default function LoadError({ message, busy, onRetry, light }: { light?: b
     <div role='alert' className='py-24 text-center'>
       <AlertCircle className='w-10 h-10 mx-auto text-red-400' aria-hidden='true' />
       <p className={`mt-4 font-medium ${light ? '' : 'text-gray-200'}`}>{message}</p>
-      <p className={`mt-1 text-sm ${light ? 'text-[#6b5566]' : 'text-gray-400'}`}>Periksa koneksi internet, lalu coba lagi.</p>
+      <p className={`mt-1 text-sm ${light ? 'text-[#47517f]' : 'text-gray-400'}`}>Periksa koneksi internet, lalu coba lagi.</p>
       <button
         onClick={onRetry}
         disabled={busy}
