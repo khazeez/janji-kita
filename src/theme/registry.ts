@@ -11,6 +11,21 @@ const THEMES: Record<string, ComponentType<ThemeProps>> = {
   Coretan: dynamic(() => import('./coretan/main')),
   Petualangan: dynamic(() => import('./petualangan/main')),
   Poster: dynamic(() => import('./poster/main')),
+  Samudra: dynamic(() => import('./samudra/main')),
+  Monokrom: dynamic(() => import('./monokrom/main')),
+  Shinobi: dynamic(() => import('./shinobi/main')),
+  Gulungan: dynamic(() => import('./gulungan/main')),
+  Robotika: dynamic(() => import('./robotika/main')),
+  Origami: dynamic(() => import('./origami/main')),
+  Lorong: dynamic(() => import('./lorong/main')),
+  Jawa: dynamic(() => import('./jawa/main')),
+  Minang: dynamic(() => import('./minang/main')),
+  Bali: dynamic(() => import('./bali/main')),
+  Islami: dynamic(() => import('./islami/main')),
+  Hindu: dynamic(() => import('./hindu/main')),
+  Katolik: dynamic(() => import('./katolik/main')),
+  Pahlawan: dynamic(() => import('./pahlawan/main')),
+  Kinetik: dynamic(() => import('./kinetik/main')),
 };
 THEMES.Adat = THEMES.Traditional;
 

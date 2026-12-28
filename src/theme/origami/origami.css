@@ -1,0 +1,35 @@
+.tema-origami {
+  --ink: #23403f; --paper: #f4eee3; --accent: #23605e; --on-accent: #fff; --line: #23605e55; --radius: 0px;
+  font-family: var(--f-body), sans-serif; line-height: 1.6; text-align: center;
+}
+.tema-origami :is(h1, h2, h3) { font-weight: 500; letter-spacing: -.02em; }
+.tema-origami h1 { font-size: 3.8rem; line-height: .95; }
+.tema-origami h1 em { color: #c9523f; }
+.or-pack { position: absolute; inset: 0; perspective: 1100px; }
+.or-pack > i { position: absolute; inset: 0; transition: transform 1.3s cubic-bezier(.6, 0, .3, 1), opacity .3s 1.1s; backface-visibility: hidden; }
+.or-pack > i:nth-child(1) { background: linear-gradient(#ffe0a3, #f2bd5b); clip-path: polygon(0 0, 100% 0, 50% 50%); transform-origin: top; }
+.or-pack > i:nth-child(2) { background: linear-gradient(270deg, #f9ddd2, #efb5a6); clip-path: polygon(100% 0, 100% 100%, 50% 50%); transform-origin: right; }
+.or-pack > i:nth-child(3) { background: linear-gradient(0deg, #8cc4bd, #b6dcd5); clip-path: polygon(0 100%, 100% 100%, 50% 50%); transform-origin: bottom; }
+.or-pack > i:nth-child(4) { background: linear-gradient(90deg, #fbeee0, #ecd6bf); clip-path: polygon(0 0, 50% 50%, 0 100%); transform-origin: left; }
+[data-phase='opening'] .or-pack > i { opacity: 0; }
+[data-phase='opening'] .or-pack > i:nth-child(1) { transform: rotateX(110deg); }
+[data-phase='opening'] .or-pack > i:nth-child(2) { transform: rotateY(110deg); }
+[data-phase='opening'] .or-pack > i:nth-child(3) { transform: rotateX(-110deg); }
+[data-phase='opening'] .or-pack > i:nth-child(4) { transform: rotateY(-110deg); }
+.or-crane { width: 210px; animation: or-fly 5s ease-in-out infinite alternate; }
+@keyframes or-fly { to { transform: translateY(-16px) rotate(-3deg); } }
+.tema-origami .s-hero { background: linear-gradient(155deg, #b6dcd5 38%, transparent 38.2%), linear-gradient(25deg, #f2bd5b 24%, transparent 24.2%), #f9ddd2; }
+.tema-origami .s-hero .or-crane { position: absolute; }
+.or-one { top: 9%; left: 8%; } .or-two { bottom: 8%; right: 6%; width: 130px; animation-delay: -2s; } .or-three { top: 30%; right: 4%; width: 74px; animation-delay: -3.5s; }
+.tema-origami .s-hero-text { margin-top: 5rem; }
+.or-fold { height: 90px; background: linear-gradient(to bottom right, #ecdcc6 49.8%, transparent 50.2%), linear-gradient(to bottom left, #f2bd5b 49.8%, transparent 50.2%); }
+.tema-origami .s-salam { font-size: 1.6rem; }
+.tema-origami .s-open { font-size: 1.15rem; }
+.tema-origami .s-person img { clip-path: polygon(50% 0, 100% 28%, 100% 72%, 50% 100%, 0 72%, 0 28%); width: 200px; height: 220px; }
+.tema-origami .s-event { background: linear-gradient(225deg, transparent 34px, #fff 34.5px); padding: 2.25rem 1.25rem 1.75rem; position: relative; }
+.tema-origami .s-event::after { content: ''; position: absolute; top: 0; right: 0; width: 48px; height: 48px; background: linear-gradient(45deg, #ef7b6c 50%, transparent 50.5%); }
+.tema-origami .s-count { background: linear-gradient(115deg, #23605e 55%, #1b4e4c 55.2%); color: #fff; }
+.tema-origami .k-count dd { font-size: 2.4rem; font-weight: 500; }
+.tema-origami .s-photo img { clip-path: polygon(0 0, 88% 0, 100% 10%, 100% 100%, 12% 100%, 0 90%); }
+.tema-origami .k-gift { background: #fff; }
+.tema-origami .k-button { clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }

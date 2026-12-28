@@ -1,0 +1,29 @@
+.tema-islami {
+  --ink: #17324a; --paper: #fbf8ef; --accent: #0b5f68; --on-accent: #fff; --line: #0b5f6855; --radius: 12px;
+  --tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Crect width='72' height='72' fill='%230b5f68'/%3E%3Cg fill='none' stroke='%235fb3b0' stroke-width='2'%3E%3Cpath d='M36 10l7.6 7.6H54.400v10.800L62 36l-7.600 7.600v10.800H43.600L36 62l-7.600-7.600H17.600V43.600L10 36l7.600-7.600V17.600h10.800z'/%3E%3Cpath d='M36 0v10M36 62v10M0 36h10M62 36h10M0 0l17.600 17.600M72 0L54.400 17.600M0 72l17.600-17.600M72 72L54.400 54.400'/%3E%3C/g%3E%3Cpath d='M36 26l3 7 7 3-7 3-3 7-3-7-7-3 7-3z' fill='%23e2b75a'/%3E%3C/svg%3E");
+  font-family: var(--f-body), sans-serif; line-height: 1.75; text-align: center;
+}
+.tema-islami :is(h1, h2, h3) { font-family: var(--f-display), serif; font-weight: 700; }
+.tema-islami h1 { font-size: 3.6rem; line-height: 1; }
+.tema-islami h2 { font-size: 2.3rem; }
+.is-bismillah { font-family: var(--f-display), serif; font-size: 1.75rem; line-height: 1.9; }
+.is-gate { position: absolute; inset: 0; perspective: 1000px; }
+.is-door { position: absolute; inset: 0 50% 0 0; background: var(--tile) 100% 50%; border-right: 3px solid #e2b75a; transform-origin: left; transition: transform 1.5s cubic-bezier(.6, 0, .3, 1); }
+.is-right { inset: 0 0 0 50%; background-position: 0 50%; transform-origin: right; border: 0; border-left: 3px solid #e2b75a; }
+[data-phase='opening'] .is-door { transform: rotateY(-100deg); }
+[data-phase='opening'] .is-right { transform: rotateY(100deg); }
+.is-gate .s-cover { position: absolute; inset: 11% 1.75rem; height: auto; padding: 4.5rem 1.25rem 1.5rem; gap: .9rem; background: #fbf8ef; border: 3px solid #e2b75a; border-radius: 50% 50% 12px 12px / 34% 34% 12px 12px; }
+.is-gate .s-cover h1 { font-size: 3rem; }
+.is-gate .is-bismillah { font-size: 1.45rem; }
+.is-arch { position: absolute; top: 0; left: 0; width: 100%; height: 210px; }
+.tema-islami .s-hero { gap: 1.5rem; padding-top: 9rem; border: 0; }
+.is-tile { height: 72px; background: var(--tile) 50% 0; border-block: 3px solid #e2b75a; }
+.tema-islami .s-salam { font-family: var(--f-display), serif; font-size: 1.6rem; }
+.tema-islami .s-open { background: #e3f0ec; }
+.tema-islami .s-person img { width: 180px; height: 230px; border-radius: 90px 90px 12px 12px; outline: 3px solid #e2b75a; outline-offset: 5px; }
+.tema-islami .s-photo img { border-radius: 50% 50% 0 0 / 30% 30% 0 0; }
+.tema-islami .s-event { background: #fff; border: 1px solid var(--line); border-radius: 110px 110px 12px 12px; padding: 3.25rem 1.25rem 1.75rem; }
+.tema-islami .s-count { background: #17324a; color: #fff; }
+.tema-islami .k-count dd { font-family: var(--f-display), serif; font-size: 2.5rem; color: #f0cd80; }
+.tema-islami .k-photos li { border-radius: 12px; }
+.tema-islami .k-gift { background: #fff; }

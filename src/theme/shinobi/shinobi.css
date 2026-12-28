@@ -1,0 +1,29 @@
+.tema-shinobi {
+  --ink: #f6ead0; --paper: #15173a; --accent: #d62c33; --on-accent: #fff; --line: #5a5d9c; --radius: 0px;
+  font-family: var(--f-body), sans-serif; line-height: 1.65;
+}
+.tema-shinobi :is(h1, h2, h3) { font-family: var(--f-display), sans-serif; font-weight: 400; }
+.tema-shinobi h1 { font-size: 2.6rem; line-height: 1.1; }
+.tema-shinobi h2 { font-size: 2rem; }
+.sh-half { position: absolute; inset: 0; clip-path: polygon(0 0, 100% 0, 100% 40%, 0 62%); transition: transform 1s .25s cubic-bezier(.7, 0, .3, 1); }
+.sh-low { clip-path: polygon(0 62%, 100% 40%, 100% 100%, 0 100%); }
+[data-phase='opening'] .sh-half { transform: translate(-30%, -110%); }
+[data-phase='opening'] .sh-low { transform: translate(30%, 110%); }
+.tema-cover .sh-slash { position: absolute; left: -10%; top: 51%; width: 120%; height: 8px; margin: 0; background: #fff; rotate: -23.5deg; transform: scaleX(0); transform-origin: left; z-index: 7; clip-path: polygon(0 50%, 50% 0, 100% 50%, 50% 100%); }
+[data-phase='opening'] .sh-slash { transform: scaleX(1); transition: transform .25s; }
+.tema-shinobi .s-cover { color: #15173a; justify-content: flex-start; padding-top: 6rem; gap: .8rem; }
+.tema-shinobi .s-cover .k-button { position: absolute; bottom: 3rem; }
+.tema-shinobi .s-cover .k-guest { position: absolute; bottom: 7.25rem; color: #f6ead0; }
+.sh-star { width: 44px; color: #d62c33; animation: sh-spin 7s linear infinite; }
+@keyframes sh-spin { to { rotate: 360deg; } }
+.tema-shinobi .s-hero { min-height: 640px; justify-content: flex-start; padding-top: 10rem; text-align: center; color: #15173a; }
+.tema-shinobi .s-open { background: #d62c33; color: #fff; clip-path: polygon(0 0, 100% 2.5rem, 100% 100%, 0 calc(100% - 2.5rem)); padding-block: 5rem; margin-block: -2.5rem 0; z-index: 3; font-weight: 700; }
+.tema-main .sh-slash { height: 14px; margin: 1rem -1rem; background: #d62c33; clip-path: polygon(0 60%, 100% 0, 70% 100%); }
+.tema-shinobi .s-person { display: grid; justify-items: start; border-left: 6px solid #d62c33; padding-left: 1.25rem; }
+.tema-shinobi .s-person:nth-child(even) { justify-items: end; text-align: right; border-left: 0; border-right: 6px solid #d62c33; padding: 0 1.25rem 0 0; }
+.tema-shinobi .s-person img { margin: 0 0 1rem; clip-path: polygon(12% 0, 100% 0, 88% 100%, 0 100%); }
+.tema-shinobi .s-photo img { clip-path: polygon(0 6%, 100% 0, 100% 94%, 0 100%); }
+.tema-shinobi .s-event { background: #23265a; padding: 1.5rem; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 24px), calc(100% - 24px) 100%, 0 100%); }
+.tema-shinobi .s-count { background: #f3e3bd; color: #15173a; }
+.tema-shinobi .k-count dd { font-family: var(--f-display), sans-serif; font-size: 2.1rem; }
+.tema-shinobi .k-photos li:nth-child(odd) { clip-path: polygon(6% 0, 100% 0, 94% 100%, 0 100%); }

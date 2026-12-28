@@ -1,0 +1,36 @@
+.tema-lorong {
+  --ink: #fbe9d2; --paper: #1d1230; --accent: #ffb27a; --on-accent: #2a1540; --line: #fbe9d255; --radius: 999px;
+  font-family: var(--f-body), sans-serif; line-height: 1.6; text-align: center;
+}
+.tema-lorong :is(h1, h2, h3) { font-family: var(--f-display), serif; font-weight: 400; }
+.tema-lorong h2 { font-size: 2.6rem; }
+.lr-tunnel { position: absolute; inset: 0; overflow: hidden; perspective: 600px; background: radial-gradient(circle at 50% 60%, #fff1d8, #ffc793 60%); }
+.lr-tunnel > div { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 1.8s cubic-bezier(.6, 0, .8, .4); }
+.lr-tunnel svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lr-tunnel svg:nth-child(5) { transform: translateZ(0); }
+.lr-tunnel svg:nth-child(4) { transform: translateZ(-45px); }
+.lr-tunnel svg:nth-child(3) { transform: translateZ(-95px); }
+.lr-tunnel svg:nth-child(2) { transform: translateZ(-150px); }
+.lr-tunnel svg:nth-child(1) { transform: translateZ(-210px); }
+[data-phase='opening'] .lr-tunnel > div { transform: translateZ(850px); }
+.tema-lorong .s-cover, .tema-lorong .s-hero { color: #2a1540; }
+.tema-lorong .s-cover { padding-inline: 5rem; }
+.tema-lorong .s-cover h1, .tema-lorong .s-hero h1 { font-size: 2.6rem; }
+.tema-lorong .s-cover .k-button { background: #2a1540; color: #ffe3c4; }
+.tema-lorong .s-hero { min-height: var(--screen); padding-inline: 5rem; }
+.tema-lorong .s-salam { font-family: var(--f-display), serif; font-size: 1.9rem; }
+.tema-lorong .s-open { font-size: 1.2rem; }
+.tema-lorong .s-person img { width: 230px; height: 290px; border-radius: 999px 999px 0 0; }
+.tema-lorong .s-photo { padding-inline: 0; }
+.tema-lorong .s-event { background: #54255e; padding: 3.5rem 1.5rem 2rem; border-radius: 180px 180px 24px 24px; }
+.tema-lorong .s-event:nth-of-type(even) { background: #8d2f60; }
+.tema-lorong .k-count dd { font-family: var(--f-display), serif; font-size: 2.8rem; color: #ffb27a; }
+.tema-lorong .k-gift { border-radius: 24px; }
+.tema-lorong .k-photos li { border-radius: 18px; }
+/* Perambah tanpa animasi gulir tetap melihat isi seperti biasa */
+@supports (animation-timeline: view()) {
+  .tema-lorong :is(.s-open, .s-person, .s-photo img, .s-event, .s-count, .k-photos li, .k-gifts, .s-rsvp) { animation: lr-near linear both; animation-timeline: view(); animation-range: entry 0% cover 38%; }
+  .tema-lorong .s-hero .lr-tunnel > div { animation: lr-fly linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
+}
+@keyframes lr-near { from { transform: perspective(600px) translateZ(-700px); opacity: 0; } }
+@keyframes lr-fly { to { transform: translateZ(420px); } }

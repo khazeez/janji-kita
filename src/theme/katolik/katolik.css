@@ -1,0 +1,29 @@
+.tema-katolik {
+  --ink: #23253f; --paper: #f5f2ea; --accent: #8c1c33; --on-accent: #fff; --line: #23253f44; --radius: 3px;
+  font-family: var(--f-body), serif; font-size: 1.08rem; line-height: 1.7; text-align: center;
+}
+.tema-katolik :is(h1, h2, h3) { font-family: var(--f-display), serif; font-weight: 500; }
+.tema-katolik h1 { font-size: 4.2rem; line-height: .9; }
+.tema-katolik h2 { font-size: 2.9rem; line-height: 1; }
+.tema-katolik h3 { font-size: 2.1rem; line-height: 1; }
+.ka-nave { position: absolute; inset: 0; background: radial-gradient(circle at 50% 23%, #6f6aa8, #2c2d58 45%, #14152b 80%); color: #f7eed6; transition: opacity .5s 1s; }
+[data-phase='opening'] .ka-nave { opacity: 0; }
+.ka-rose { width: 290px; margin: 0 auto; flex-shrink: 0; }
+.ka-nave .ka-rose { position: absolute; top: 23%; left: 50%; --m: min(236px, 33dvh); width: var(--m); margin: calc(var(--m) / -2); transition: transform 1.5s cubic-bezier(.5, 0, .8, .3); }
+[data-phase='opening'] .ka-rose { transform: scale(7); }
+.ka-nave .s-cover { justify-content: flex-end; padding-bottom: 2.25rem; gap: .6rem; }
+.ka-nave .k-button { background: #f4d58a; color: #23253f; margin-top: .5rem; }
+.tema-katolik .s-hero { background: #23253f; color: #f7eed6; gap: 2rem; padding-bottom: 6rem; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 60px), 50% 100%, 0 calc(100% - 60px)); }
+.ka-glass {
+  height: 64px; border-block: 5px solid #1a1c33;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='54'%3E%3Cg stroke='%231a1c33' stroke-width='4'%3E%3Cpath d='M0 0h64L32 54H0z' fill='%231f5fae'/%3E%3Cpath d='M0 0l32 54H0z' fill='%23b3203a'/%3E%3Cpath d='M64 0L32 54h64z' fill='%23e3a02b'/%3E%3Cpath d='M64 0h64L96 54z' fill='%232a7d57'/%3E%3Cpath d='M128 0v54H96z' fill='%236a3a9c'/%3E%3C/g%3E%3C/svg%3E") 50% 0;
+}
+.tema-katolik .s-salam { font-family: var(--f-display), serif; font-size: 2rem; }
+/* Lengkung lancip gotik */
+.tema-katolik .s-person img { width: 200px; height: 270px; clip-path: path('M0 270V130Q0 45 100 0q100 45 100 130v140z'); }
+.tema-katolik .s-event { background: #fff; padding: 4rem 1.25rem 2rem; clip-path: polygon(0 60px, 50% 0, 100% 60px, 100% 100%, 0 100%); }
+.tema-katolik .s-events { background: #dcd8ea; }
+.tema-katolik .s-count { background: #8c1c33; color: #fff; }
+.tema-katolik .k-count dd { font-family: var(--f-display), serif; font-size: 3rem; }
+.tema-katolik .k-gift { background: #fff; }
+.tema-katolik .s-photo img { border: 6px solid #1a1c33; }

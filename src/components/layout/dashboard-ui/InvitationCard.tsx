@@ -6,7 +6,7 @@ import { Copy, ExternalLink, Loader2, Pencil, Users, Zap } from 'lucide-react';
 import ThemeCover from '@/components/catalogue/ThemeCover';
 import { useCountdown } from '@/hooks/useCountdown';
 import { useGuests } from '@/hooks/useData';
-import { CATEGORY_INFO, toCategory, type EventCategory } from '@/lib/eventCategory';
+import { CATEGORY_INFO, toCategory } from '@/lib/eventCategory';
 import { formatEventDate, formatEventTime } from '@/lib/eventTime';
 import { invitationTitle } from '@/lib/invitation';
 import type { AllInvitationData } from '@/types/interface';
@@ -27,19 +27,9 @@ export function getState(invitation: AllInvitationData): InvitationState {
 }
 
 const STATES = {
-  active: { label: 'Aktif', style: 'text-green-800' },
-  draft: { label: 'Belum aktif', style: 'text-amber-800' },
-  expired: { label: 'Kadaluarsa', style: 'text-stone-600' },
-};
-
-/** Warna amplop: [bagian depan, bagian dalam] */
-const ENVELOPE: Record<EventCategory, [string, string]> = {
-  wedding: ['#8e3b52', '#54202f'],
-  birthday: ['#a84a18', '#632809'],
-  circumcision: ['#1f6b5a', '#0f3d33'],
-  gathering: ['#6b6526', '#3d3a12'],
-  corporate: ['#2f5487', '#182f50'],
-  other: ['#5b4a8a', '#332852'],
+  active: { label: 'Aktif', style: 'text-green-400' },
+  draft: { label: 'Belum aktif', style: 'text-yellow-300' },
+  expired: { label: 'Kadaluarsa', style: 'text-gray-300' },
 };
 
 // Tepi bergerigi seperti perangko
@@ -55,14 +45,14 @@ function daysUntil(date: Date) {
 }
 
 const actionStyle =
-  'flex min-h-14 flex-1 flex-col items-center justify-center gap-1 rounded-xl text-xs font-medium text-white/85 transition-colors hover:bg-white/10 hover:text-white';
+  'flex min-h-14 flex-1 flex-col items-center justify-center gap-1 rounded-xl text-xs font-medium text-gray-300 transition-colors hover:bg-white/10 hover:text-white';
 
 function GuestSummary({ invitationId }: { invitationId: string }) {
   const { data: guests } = useGuests(invitationId);
   const invited = guests?.filter((g) => !g.isWalkIn) || [];
   if (!invited.length) return null;
   const coming = invited.reduce((sum, g) => sum + (g.rsvpStatus === 'ATTENDING' ? g.rsvpPax || 0 : 0), 0);
-  return <p className='text-sm text-white/85'>{invited.length} tamu · {coming} orang hadir</p>;
+  return <p className='text-sm text-gray-300'>{invited.length} tamu · {coming} orang hadir</p>;
 }
 
 function EventCountdown({ target }: { target: Date }) {
@@ -75,7 +65,7 @@ function EventCountdown({ target }: { target: Date }) {
       <dl className='flex gap-3 text-center'>
         {Object.entries(rest).map(([label, value]) => (
           <div key={label} className='flex flex-col-reverse'>
-            <dt className='text-xs text-white/85'>{label.toLowerCase()}</dt>
+            <dt className='text-xs text-gray-300'>{label.toLowerCase()}</dt>
             <dd className='text-lg font-semibold leading-tight tabular-nums'>{String(value).padStart(2, '0')}</dd>
           </div>
         ))}
@@ -93,7 +83,6 @@ export default function InvitationCard({ invitation, activating, onActivate }: {
   const title = invitationTitle(invitation);
   const editor = `/invitation/${invitation.invitationId}/preview`;
   const category = toCategory(invitation.eventCategory);
-  const [front, inside] = ENVELOPE[category];
   const user = invitation.invitationDataUser;
   const initials = [user?.groomNickName, category === 'wedding' && user?.brideNickName]
     .map((name) => (name || '').trim().charAt(0).toUpperCase())
@@ -117,20 +106,19 @@ export default function InvitationCard({ invitation, activating, onActivate }: {
 
   return (
     <article
-      className={`group flex flex-col overflow-hidden rounded-3xl text-white ${state === 'expired' ? 'grayscale' : ''}`}
-      style={{ background: inside }}
+      className={`group flex flex-col overflow-hidden rounded-2xl border border-gray-700 bg-gray-900 text-white ${state === 'expired' ? 'grayscale' : ''}`}
     >
       {/* Surat yang menyembul dari amplop */}
       <div className='px-4 pt-5'>
-        <div className='flex min-h-52 md:min-h-62 gap-3 rounded-t-lg bg-[#fbf3e6] p-4 pb-16 text-stone-900 transition-transform duration-300 motion-safe:group-hover:-translate-y-1.5'>
+        <div className='flex min-h-52 md:min-h-62 gap-3 rounded-t-lg bg-gray-700 p-4 pb-16 transition-transform duration-300 motion-safe:group-hover:-translate-y-1.5'>
           <div className='min-w-0 flex-1'>
             <p className='text-xs font-semibold'>
               <span className={STATES[state].style}>{STATES[state].label}</span>
-              <span className='text-stone-600'> · {CATEGORY_INFO[category].label}</span>
+              <span className='text-gray-300'> · {CATEGORY_INFO[category].label}</span>
             </p>
             <h2 className='mt-2 line-clamp-2 break-words font-brown-sugar text-3xl leading-tight'>{title}</h2>
             {event && (
-              <div className='mt-2 text-sm text-stone-700'>
+              <div className='mt-2 text-sm text-gray-200'>
                 <p>{formatEventDate(event.startTime)}</p>
                 <p>{formatEventTime(event.startTime, event.endTime)}</p>
                 {event.location && <p className='truncate'>{event.location}</p>}
@@ -146,11 +134,11 @@ export default function InvitationCard({ invitation, activating, onActivate }: {
       {/* Bagian depan amplop */}
       <div className='relative -mt-12 flex flex-1 flex-col pt-20'>
         <div aria-hidden='true' className='absolute inset-0 drop-shadow-[0_-3px_5px_rgba(0,0,0,0.35)]'>
-          <div className='h-full' style={{ background: front, clipPath: 'polygon(0 0, 50% 2.75rem, 100% 0, 100% 100%, 0 100%)' }} />
+          <div className='h-full bg-gray-800' style={{ clipPath: 'polygon(0 0, 50% 2.75rem, 100% 0, 100% 100%, 0 100%)' }} />
         </div>
         <div
           aria-hidden='true'
-          className='absolute left-1/2 top-3 flex h-14 w-14 -translate-x-1/2 -rotate-6 items-center justify-center rounded-[48%_52%_55%_45%/52%_46%_54%_48%] bg-[#d9a441] font-brown-sugar text-lg text-[#4a2f06] shadow-[inset_0_0_0_4px_#c28d2c,0_3px_6px_rgba(0,0,0,0.35)]'
+          className='absolute left-1/2 top-3 flex h-14 w-14 -translate-x-1/2 -rotate-6 items-center justify-center rounded-[48%_52%_55%_45%/52%_46%_54%_48%] bg-pink-600 font-brown-sugar text-lg text-white shadow-[inset_0_0_0_4px_#be185d,0_3px_6px_rgba(0,0,0,0.35)]'
         >
           {initials.join('&') || title.charAt(0).toUpperCase()}
         </div>
@@ -167,14 +155,14 @@ export default function InvitationCard({ invitation, activating, onActivate }: {
             <button
               onClick={onActivate}
               disabled={activating}
-              className='mx-4 mb-3 flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#fbf3e6] text-sm font-semibold text-stone-900 transition-colors hover:bg-white disabled:opacity-50'
+              className='mx-4 mb-3 flex min-h-12 items-center justify-center gap-2 rounded-xl bg-pink-600 text-sm font-semibold transition-colors hover:bg-pink-500 disabled:opacity-50'
             >
               {activating ? <Loader2 size={18} className='animate-spin' /> : <Zap size={18} aria-hidden='true' />}
               {activating ? 'Membuka…' : 'Aktifkan'}
             </button>
           )}
 
-          <div className='mt-auto flex gap-1 border-t border-white/20 p-1.5'>
+          <div className='mt-auto flex gap-1 border-t border-gray-700 p-1.5'>
             <Link href={`/dashboard/guests?inv=${invitation.invitationId}`} className={actionStyle}>
               <Users size={20} aria-hidden='true' /> Tamu
             </Link>
