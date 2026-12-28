@@ -4,7 +4,7 @@ import { Suspense, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
-import { Copy, Download, ExternalLink, Loader2, Plus, QrCode, RefreshCw, Search, Send, Trash2, Upload, Users, X } from 'lucide-react';
+import { Copy, Download, ExternalLink, Loader2, Monitor, Plus, QrCode, RefreshCw, Search, Send, Trash2, Upload, Users, X } from 'lucide-react';
 import { useCurrentUser, useGuests, useUserInvitations } from '@/hooks/useData';
 import LoadError from '@/components/layout/dashboard-ui/LoadError';
 import { invitationTitle } from '@/lib/invitation';
@@ -78,7 +78,7 @@ function Guests() {
   const [filter, setFilter] = useState<Filter>('ALL');
   const [templateId, setTemplateId] = useState(MESSAGE_TEMPLATES[0].id);
   const [busy, setBusy] = useState(false);
-  const [checkinUrl, setCheckinUrl] = useState<{ invitationId: string; url: string } | null>(null);
+  const [checkinUrl, setCheckinUrl] = useState<{ invitationId: string; url: string; greetingUrl: string } | null>(null);
   const [panel, setPanel] = useState<'add' | 'checkin' | 'none' | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const nameRef = useRef<HTMLInputElement>(null);
@@ -232,11 +232,11 @@ function Guests() {
   };
 
   const prepareCheckin = async (rotate: boolean) => {
-    if (rotate && !window.confirm('Ganti link check-in? Link lama langsung tidak bisa dipakai.')) return;
+    if (rotate && !window.confirm('Ganti link check-in? Link check-in dan layar sapa yang lama langsung tidak bisa dipakai.')) return;
     setBusy(true);
     try {
-      const { token } = await api<{ token: string }>('/api/checkin-link', 'POST', { invitationId, rotate });
-      setCheckinUrl({ invitationId: invitationId!, url: `${window.location.origin}/checkin/${token}` });
+      const { token, greetingKey } = await api<{ token: string; greetingKey: string }>('/api/checkin-link', 'POST', { invitationId, rotate });
+      setCheckinUrl({ invitationId: invitationId!, url: `${window.location.origin}/checkin/${token}`, greetingUrl: `${window.location.origin}/sapa/${greetingKey}` });
       if (rotate) toast.success('Link check-in diganti');
     } catch (err) {
       showError(err);
@@ -251,7 +251,7 @@ function Guests() {
     { label: 'Belum jawab', value: pending.length, note: 'undangan' },
     { label: 'Sudah datang', value: sumPax(arrived, 'checkedInPax'), note: 'orang' },
   ];
-  const activeCheckin = checkinUrl?.invitationId === invitationId ? checkinUrl!.url : null;
+  const activeCheckin = checkinUrl?.invitationId === invitationId ? checkinUrl : null;
 
   return (
     <div className='space-y-6 pb-8'>
@@ -302,15 +302,28 @@ function Guests() {
             Kirim link ini ke penerima tamu. Mereka bisa scan QR tanpa login. Siapa pun yang memegang link bisa melihat nama tamu.
           </p>
           {activeCheckin ? (
+            <>
             <div className='flex flex-wrap gap-2'>
-              <input readOnly value={activeCheckin} aria-label='Link check-in' className={`${inputClass} sm:flex-1 sm:w-auto`} />
-              <button onClick={() => copy(activeCheckin)} className='flex items-center gap-2 px-4 py-2.5 rounded-xl bg-pink-600 text-sm font-semibold'><Copy size={16} /> Salin</button>
-              <a href={activeCheckin} target='_blank' rel='noreferrer' className='flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gray-700 text-sm'><ExternalLink size={16} /> Buka</a>
+              <input readOnly value={activeCheckin.url} aria-label='Link check-in' className={`${inputClass} sm:flex-1 sm:w-auto`} />
+              <button onClick={() => copy(activeCheckin.url)} className='flex items-center gap-2 px-4 py-2.5 rounded-xl bg-pink-600 text-sm font-semibold'><Copy size={16} /> Salin</button>
+              <a href={activeCheckin.url} target='_blank' rel='noreferrer' className='flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gray-700 text-sm'><ExternalLink size={16} /> Buka</a>
               <button disabled={busy} onClick={() => prepareCheckin(true)} className='flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gray-700 text-sm disabled:opacity-50'><RefreshCw size={16} /> Ganti link</button>
             </div>
+            <div className='border-t border-gray-700/50 pt-4 space-y-3'>
+              <h3 className='font-bold flex items-center gap-2'><Monitor size={18} className='text-pink-500' /> Layar sapa</h3>
+              <p className='text-sm text-gray-400'>
+                Buka di TV atau laptop dekat pintu masuk. Nama tamu muncul begitu check-in. Link ini hanya menampilkan nama yang baru datang, tidak bisa dipakai untuk check-in.
+              </p>
+              <div className='flex flex-wrap gap-2'>
+                <input readOnly value={activeCheckin.greetingUrl} aria-label='Link layar sapa' className={`${inputClass} sm:flex-1 sm:w-auto`} />
+                <button onClick={() => copy(activeCheckin.greetingUrl)} className='flex items-center gap-2 px-4 py-2.5 rounded-xl bg-pink-600 text-sm font-semibold'><Copy size={16} /> Salin</button>
+                <a href={activeCheckin.greetingUrl} target='_blank' rel='noreferrer' className='flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gray-700 text-sm'><ExternalLink size={16} /> Buka</a>
+              </div>
+            </div>
+            </>
           ) : (
             <button disabled={busy} onClick={() => prepareCheckin(false)} className='px-5 py-2.5 rounded-xl bg-pink-600 text-sm font-semibold disabled:opacity-50'>
-              Tampilkan link check-in
+              Tampilkan link check-in dan layar sapa
             </button>
           )}
         </section>

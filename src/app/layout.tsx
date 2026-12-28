@@ -77,8 +77,8 @@ export default function RootLayout({
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
             gtag('js', new Date());
-            // URL check-in berisi token rahasia, jangan dikirim ke Analytics
-            if (location.pathname.indexOf('/checkin/') !== 0) {
+            // URL check-in dan layar sapa berisi token rahasia, jangan dikirim ke Analytics
+            if (!/^\\/(checkin|sapa)\\//.test(location.pathname)) {
               gtag('config', 'G-TX735CEGWH');
             }
           `}

@@ -494,3 +494,15 @@
     transform: translateY(70px);
   }
 }
+
+/* Layar sapa: sapaan menyapu dari bawah supaya terlihat dari jauh */
+@media (prefers-reduced-motion: no-preference) {
+  .sapa-masuk {
+    animation: sapa-masuk 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+@keyframes sapa-masuk {
+  from {
+    transform: translateY(100%);
+  }
+}

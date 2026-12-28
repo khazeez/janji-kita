@@ -1,6 +1,6 @@
 // Undangan tampil di janjikita.art/<slug>, jadi nama halaman aplikasi tidak boleh dipakai
 const RESERVED = [
-  'about', 'api', 'auth', 'blog', 'catalogue', 'checkin', 'create', 'dashboard', 'invitation', 'payment',
+  'about', 'api', 'auth', 'blog', 'buku-tamu', 'catalogue', 'checkin', 'create', 'dashboard', 'invitation', 'payment', 'sapa',
   'sign-in', 'sign-up', 'audio', 'images', 'fonts', 'admin',
 ];
 

@@ -1,4 +1,4 @@
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import type { User } from '@supabase/supabase-js';
 import { createClient } from '@/lib/supabase/server';
@@ -72,4 +72,27 @@ export async function getInvitationIdByToken(token: string): Promise<string | nu
     .maybeSingle();
   if (error) throw new Error(error.message);
   return data?.INVITATION_ID ?? null;
+}
+
+/**
+ * Kunci layar sapa, diturunkan dari token check-in. Layar ini dilihat umum, jadi kuncinya hanya bisa membaca
+ * nama yang baru datang dan tidak bisa dibalik menjadi token check-in. Ganti link check-in = kunci ini ikut mati.
+ */
+export function createGreetingKey(invitationId: string, token: string) {
+  return `${invitationId}.${createHash('sha256').update(`sapa:${token}`).digest('base64url')}`;
+}
+
+export async function getInvitationIdByGreetingKey(key: string): Promise<string | null> {
+  const invitationId = key.split('.')[0];
+  if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(invitationId)) return null;
+  const { data, error } = await getAdminClient()
+    .from('INVITATION_CHECKIN_LINK')
+    .select('TOKEN')
+    .eq('INVITATION_ID', invitationId)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!data) return null;
+  const expected = Buffer.from(createGreetingKey(invitationId, data.TOKEN));
+  const given = Buffer.from(key);
+  return expected.length === given.length && timingSafeEqual(expected, given) ? invitationId : null;
 }

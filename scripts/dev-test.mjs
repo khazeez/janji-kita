@@ -190,6 +190,7 @@ async function queryTable(req, table, params, body) {
       if (v.startsWith('eq.')) return `${q(k)} = ${bind(v.slice(3))}`;
       if (v.startsWith('neq.')) return `${q(k)} <> ${bind(v.slice(4))}`;
       if (v === 'is.null') return `${q(k)} IS NULL`;
+      if (v === 'not.is.null') return `${q(k)} IS NOT NULL`;
       throw new Error(`Filter belum didukung di mode uji: ${k}=${v}`);
     });
     return parts.length ? ` WHERE ${parts.join(' AND ')}` : '';

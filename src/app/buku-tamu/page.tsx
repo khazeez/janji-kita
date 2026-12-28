@@ -6,6 +6,7 @@ import Navbar from '@/components/layout/navbar';
 import Footer from '@/components/layout/footer';
 import FAQ from '@/components/layout/faq';
 import Price from '@/components/landing/Price';
+import GreetingDemo from '@/components/greeting/GreetingDemo';
 import CheckinDemo from '@/components/guestbook/CheckinDemo';
 import WhatsAppFloating from '@/components/WhatsAppFloating';
 
@@ -30,7 +31,7 @@ const STAGES = [
   },
   {
     title: 'Di hari H',
-    points: ['Bagikan satu link check-in ke penerima tamu. Mereka tidak perlu akun.', 'Buka di beberapa HP sekaligus, daftarnya tetap sama.', 'QR yang sudah dipakai langsung ketahuan.'],
+    points: ['Bagikan satu link check-in ke penerima tamu. Mereka tidak perlu akun.', 'Buka di beberapa HP sekaligus, daftarnya tetap sama.', 'QR yang sudah dipakai langsung ketahuan.', 'Nama tamu muncul di layar sapa.'],
   },
   {
     title: 'Setelah acara',
@@ -49,6 +50,7 @@ const QUESTIONS = [
   { question: 'Perlu beli alat khusus?', answer: 'Tidak. HP dengan kamera dan browser sudah cukup untuk memindai QR tamu.' },
   { question: 'Kalau tamu lupa bawa QR?', answer: 'Cari namanya, lalu check-in seperti biasa. Kalau namanya belum ada di daftar, catat langsung di tempat.' },
   { question: 'Kalau sinyal di gedung jelek?', answer: 'Check-in tamu di daftar tetap tercatat di HP, lalu terkirim saat sinyal kembali. Syaratnya, buka halaman check-in sebelum acara mulai. Mencatat tamu tambahan tetap butuh sinyal.' },
+  { question: 'Layar sapa butuh apa?', answer: 'Cukup TV atau laptop yang bisa membuka browser dan terhubung ke internet. Buka link layar sapa dari dashboard, lalu tekan Layar penuh.' },
   { question: 'Kalau QR yang sama dipindai dua kali?', answer: 'Penerima tamu akan melihat bahwa tamu itu sudah masuk, lengkap dengan jam dan jumlah orangnya.' },
   { question: 'Apakah nomor telepon tamu aman?', answer: 'Nomor telepon tidak ditampilkan di halaman check-in. Link-nya juga bisa kamu ganti kapan saja.' },
 ];
@@ -92,6 +94,18 @@ export default async function GuestbookPage() {
                 </div>
               ))}
             </div>
+          </div>
+        </section>
+
+        <section className='overflow-hidden bg-[#ffe8b3] px-5 py-20 sm:px-8 lg:py-28'>
+          <div className='mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] items-center gap-x-16 gap-y-12 lg:grid-cols-[1fr_1.5fr]'>
+            <div>
+              <h2 className='judul text-balance text-4xl leading-[1.1] md:text-6xl'>Disapa dengan nama sendiri</h2>
+              <p className='mt-5 max-w-md text-lg leading-relaxed text-[#5a4455]'>
+                Pasang TV atau laptop di dekat pintu. Beberapa detik setelah tamu check-in, namanya muncul sebesar layar.
+              </p>
+            </div>
+            <GreetingDemo />
           </div>
         </section>
 
