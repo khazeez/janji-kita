@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { toast } from 'sonner';
-import { Copy, ExternalLink, Loader2, Pencil, Users, Zap } from 'lucide-react';
+import { ClipboardList, Copy, ExternalLink, Loader2, Pencil, Users, Zap } from 'lucide-react';
 import ThemeCover from '@/components/catalogue/ThemeCover';
 import { useCountdown } from '@/hooks/useCountdown';
 import { useGuests } from '@/hooks/useData';
@@ -165,6 +165,9 @@ export default function InvitationCard({ invitation, activating, onActivate }: {
           <div className='mt-auto flex gap-1 border-t border-gray-700 p-1.5'>
             <Link href={`/dashboard/guests?inv=${invitation.invitationId}`} className={actionStyle}>
               <Users size={20} aria-hidden='true' /> Tamu
+            </Link>
+            <Link href={`/dashboard/planner?inv=${invitation.invitationId}`} className={actionStyle}>
+              <ClipboardList size={20} aria-hidden='true' /> Planner
             </Link>
             {state !== 'expired' && (
               <Link href={editor} className={actionStyle}><Pencil size={20} aria-hidden='true' /> Edit</Link>

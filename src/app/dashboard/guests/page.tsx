@@ -9,6 +9,7 @@ import { useCurrentUser, useGuests, useUserInvitations } from '@/hooks/useData';
 import LoadError from '@/components/layout/dashboard-ui/LoadError';
 import { invitationTitle } from '@/lib/invitation';
 import { MESSAGE_TEMPLATES, toWhatsAppNumber } from '@/lib/messageTemplates';
+import { requestJson as api, showError } from '@/lib/requestJson';
 import type { Guest, RsvpStatus } from '@/types/guest';
 
 const RSVP: Record<RsvpStatus, { label: string; style: string }> = {
@@ -40,19 +41,6 @@ const primaryButton =
   'flex items-center justify-center gap-2 min-h-11 px-4 rounded-xl bg-pink-600 hover:bg-pink-500 text-sm font-semibold transition-colors disabled:opacity-50';
 const secondaryButton =
   'flex items-center justify-center gap-2 min-h-11 px-4 rounded-xl bg-gray-700 hover:bg-gray-600 text-sm font-medium transition-colors disabled:opacity-50';
-
-async function api<T>(url: string, method = 'GET', body?: unknown): Promise<T> {
-  const res = await fetch(url, {
-    method,
-    headers: body ? { 'Content-Type': 'application/json' } : undefined,
-    body: body ? JSON.stringify(body) : undefined,
-  });
-  const result = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(result.error || 'Terjadi kesalahan. Silakan coba lagi.');
-  return result;
-}
-const showError = (error: unknown) =>
-  toast.error(error instanceof Error ? error.message : 'Terjadi kesalahan');
 
 export default function GuestsPage() {
   return (

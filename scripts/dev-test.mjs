@@ -145,7 +145,7 @@ const transactions = invitations.length === 0 ? [] : [
 ];
 let favorites = [];
 
-const db = new PGlite();
+const db = new PGlite({ parsers: { 1082: (value) => value } }); // tanggal tetap teks, sama seperti Supabase
 await db.exec(`
   CREATE TABLE "INVITATION" ("INVITATION_ID" uuid PRIMARY KEY, "USER_ID" uuid, "INVITATION_URL" text,
     "IS_DELETED" boolean DEFAULT false, "UPDATED_AT" timestamptz,
@@ -155,7 +155,7 @@ await db.exec(`
   CREATE TABLE "GUEST_BOOK" ("GUEST_ID" uuid DEFAULT gen_random_uuid(), "INVITATION_ID" uuid, "GUEST_NAME" text,
     "ATTENDANCE_STATUS" text, "GUEST_COUNT" int, "MESSAGE" text, "IP_ADDRESS" text, "CREATED_AT" timestamptz DEFAULT now());
 `);
-for (const file of ['00003_create_guest_management.sql', '00004_add_event_category.sql', '00005_create_invitation_collaborator.sql']) {
+for (const file of ['00003_create_guest_management.sql', '00004_add_event_category.sql', '00005_create_invitation_collaborator.sql', '00007_create_invitation_plan.sql']) {
   await db.exec(readFileSync(new URL(`../supabase/migrations/${file}`, import.meta.url), 'utf8'));
 }
 if (invitations.length) await db.exec(`
@@ -175,7 +175,7 @@ function sessionCookie(user) {
   return `sb-localhost-auth-token=base64-${b64(session)}; Path=/; SameSite=Lax`;
 }
 
-const SQL_TABLES = ['INVITATION', 'INVITATION_GUEST', 'INVITATION_CHECKIN_LINK', 'GUEST_BOOK', 'INVITATION_COLLABORATOR'];
+const SQL_TABLES = ['INVITATION', 'INVITATION_GUEST', 'INVITATION_CHECKIN_LINK', 'GUEST_BOOK', 'INVITATION_COLLABORATOR', 'INVITATION_PLAN'];
 const NOT_FILTERS = ['select', 'order', 'offset', 'limit', 'on_conflict', 'columns'];
 const q = (name) => `"${name.trim().replace(/"/g, '')}"`;
 

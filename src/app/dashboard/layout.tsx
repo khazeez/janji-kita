@@ -13,6 +13,7 @@ import {
   LayoutDashboard,
   Loader2,
   MessageCircle,
+  ClipboardList,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import supabase from '@/lib/supabase/client';
@@ -109,6 +110,7 @@ export default function DashboardLayout({
   const menuItems = [
     { label: 'Undangan', icon: LayoutDashboard, href: '/dashboard', also: [] },
     { label: 'Tamu', icon: Users, href: '/dashboard/guests', also: ['/dashboard/attendance'] },
+    { label: 'Planner', icon: ClipboardList, href: '/dashboard/planner', also: [] },
     { label: 'Tema', icon: Palette, href: '/dashboard/catalogue', also: ['/dashboard/favorite'] },
     { label: 'Transaksi', icon: CreditCard, href: '/dashboard/transaction', also: [] },
   ];
@@ -238,7 +240,7 @@ export default function DashboardLayout({
 
       {/* Bottom Nav Mobile */}
       <nav aria-label='Menu utama' className='lg:hidden flex-shrink-0 bg-gray-900 border-t border-gray-700 px-2 pb-[env(safe-area-inset-bottom)] z-40'>
-        <div className='grid grid-cols-4'>
+        <div className='grid grid-cols-5'>
           {menuItems.map((item) => {
             const Icon = item.icon;
             const isActive = isActiveMenu(item);

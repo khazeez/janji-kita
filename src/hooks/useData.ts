@@ -9,6 +9,8 @@ import {
 import supabase from '@/lib/supabase/client';
 import { AllInvitationData, Product, GuestBook } from '@/types/interface';
 import type { Guest } from '@/types/guest';
+import type { PlanItem } from '@/types/plan';
+import { requestJson } from '@/lib/requestJson';
 
 export function useProducts() {
   return useSWR<Product[]>('products', async () => (await getProductInvitation()).filter((p: Product) => p.isActive && !p.isDeleted), {
@@ -54,6 +56,13 @@ export function useGuests(invitationId: string | undefined, refreshInterval = 0)
       return result.data;
     },
     { refreshInterval }
+  );
+}
+
+/** Tugas, anggaran, dan susunan acara satu undangan */
+export function usePlan(invitationId: string | undefined) {
+  return useSWR<PlanItem[], Error>(invitationId ? ['plan', invitationId] : null, async () =>
+    (await requestJson<{ data: PlanItem[] }>(`/api/planner?invitationId=${invitationId}`)).data
   );
 }
 
