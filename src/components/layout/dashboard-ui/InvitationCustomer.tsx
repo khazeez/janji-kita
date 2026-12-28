@@ -140,7 +140,8 @@ export default function InvitationEditor({ data: initialData, isNew, isOwner }: 
           })}
         </nav>
 
-        <div key={tab} className='flex-1 overflow-y-auto p-4 pb-10 md:p-6'>
+        {/* relative: input foto yang tersembunyi (sr-only) ikut area ini. Tanpa itu, fokus ke sana menggeser seluruh halaman. */}
+        <div key={tab} className='relative flex-1 overflow-y-auto p-4 pb-10 md:p-6'>
           {tab === 'overview' && (
             <EditorOverview
               data={data} missing={missing} isNew={isNew} isOwner={isOwner}

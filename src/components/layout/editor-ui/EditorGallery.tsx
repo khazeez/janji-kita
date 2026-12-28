@@ -64,7 +64,7 @@ export default function EditorGallery({ photos: raw, folder, onChange }: Props) 
         {photos.length < MAX && (
           <li className={photos.length ? 'aspect-square' : 'col-span-3 h-32'}>
             <label
-              className={`flex h-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed text-center text-sm font-semibold text-white hover:border-pink-500 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-pink-500 ${
+              className={`relative flex h-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed text-center text-sm font-semibold text-white hover:border-pink-500 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-pink-500 ${
                 photos.length ? 'border-white/25' : emptyClass
               }`}
             >

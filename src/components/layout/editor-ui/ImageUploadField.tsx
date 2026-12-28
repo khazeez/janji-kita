@@ -57,7 +57,7 @@ export default function ImageUploadField({ label, value, onChange, folder, prefi
       </div>
       <div className={`flex items-center gap-4 rounded-xl border border-white/15 p-3 ${isEmpty ? emptyClass : 'bg-white/[0.05]'}`}>
         {value && <img src={value} alt={label} className='h-20 w-20 flex-shrink-0 rounded-lg object-cover' />}
-        <label className='flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg bg-white/10 px-4 text-sm font-semibold text-white hover:bg-white/20 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-pink-500'>
+        <label className='relative flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg bg-white/10 px-4 text-sm font-semibold text-white hover:bg-white/20 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-pink-500'>
           {uploading ? <Loader2 size={18} className='animate-spin' /> : <Upload size={18} aria-hidden='true' />}
           {uploading ? 'Mengunggah…' : value ? 'Ganti foto' : 'Pilih foto'}
           <input
