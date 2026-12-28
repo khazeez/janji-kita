@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState, memo } from 'react';
+import React, { useEffect, useRef, useState, memo, useMemo } from 'react';
 import { Music, VolumeX } from 'lucide-react';
 
 import {
@@ -11,12 +11,13 @@ import {
   Introduction,
   Quotes,
   Thanks,
-  RSVP,
   Gallery,
 } from '@/theme/shared';
 
 import SplashScreen from '@/components/ui/SplashScreen';
+import GuestChat from '@/theme/kit/GuestChat';
 import { AllInvitationData } from '@/types/interface';
+import { getInvitationView } from '@/lib/invitation';
 
 type Phase = 'cover' | 'splash' | 'main';
 
@@ -30,6 +31,8 @@ const defaultBackgroundImages = [
 interface Props {
   data: AllInvitationData;
   isEditorMode?: boolean;
+  /** Langsung ke isi undangan tanpa halaman pembuka */
+  startOpen?: boolean;
 }
 
 const MemoizedIntroduction = memo(Introduction);
@@ -39,20 +42,15 @@ const MemoizedGallery = memo(Gallery);
 const MemoizedEvent = memo(Event);
 const MemoizedGift = memo(Gift);
 const MemoizedThanks = memo(Thanks);
-const MemoizedRSVP = memo(RSVP);
 
-export default function GlassesDesign({ data, isEditorMode = false }: Props) {
-  const [phase, setPhase] = useState<Phase>('cover');
+export default function GlassesDesign({ data, isEditorMode = false, startOpen = false }: Props) {
+  const [phase, setPhase] = useState<Phase>(startOpen ? 'main' : 'cover');
   const [isPlaying, setIsPlaying] = useState(false);
   const [guestName, setGuestName] = useState('');
   const [currentImage, setCurrentImage] = useState(0);
 
-  const validUserPhotos = (data.invitationDataUser.galleryPhotos || []).filter(
-    (p) => p && p.trim() !== ''
-  );
-
-  const backgroundImages =
-    validUserPhotos.length > 0 ? validUserPhotos : defaultBackgroundImages;
+  const view = useMemo(() => getInvitationView(data), [data]);
+  const backgroundImages = view.photos.length > 0 ? view.photos : view.samplePhotos ? defaultBackgroundImages : [];
 
   const backgroundImagesRef = useRef(backgroundImages);
   backgroundImagesRef.current = backgroundImages;
@@ -68,7 +66,7 @@ export default function GlassesDesign({ data, isEditorMode = false }: Props) {
   useEffect(() => {
     if (phase !== 'main') return;
     const timer = setInterval(() => {
-      setCurrentImage((p) => (p + 1) % backgroundImagesRef.current.length);
+      setCurrentImage((p) => (p + 1) % (backgroundImagesRef.current.length || 1));
     }, 6000);
     return () => clearInterval(timer);
   }, [phase]);
@@ -81,12 +79,12 @@ export default function GlassesDesign({ data, isEditorMode = false }: Props) {
 
   return (
     <div
-      className={`min-h-screen ${isEditorMode ? '' : 'flex justify-center'}`}
+      className={isEditorMode ? 'h-full' : 'min-h-screen flex justify-center'}
     >
-      <div className='relative w-full max-w-[360px] h-screen overflow-hidden bg-black shadow-xl'>
+      <div className={`relative w-full max-w-[360px] overflow-hidden bg-black shadow-xl ${isEditorMode ? 'h-full' : 'h-screen'}`}>
         {/* Background — only render current and next image */}
         {phase === 'main' && (
-          <div className='absolute inset-0 z-0'>
+          <div className='absolute inset-0 z-0' style={{ background: view.info.background }}>
             {/* Gambar sebelumnya ikut dirender supaya crossfade-nya mulus */}
             {backgroundImages.map((img, i) => {
               const len = backgroundImages.length;
@@ -117,7 +115,8 @@ export default function GlassesDesign({ data, isEditorMode = false }: Props) {
         <Cover
           isOpen={phase !== 'cover'}
           guestName={guestName}
-          bridePhoto={data.invitationDataUser.bridePhotoUrl}
+          photo={data.invitationDataUser.bridePhotoUrl || view.photos[0] || data.invitationDataUser.groomPhotoUrl || (view.samplePhotos ? '/images/opt/imam73.webp' : '')}
+          view={view}
           onOpen={() => {
             setIsPlaying(true);
             setPhase('splash');
@@ -126,26 +125,24 @@ export default function GlassesDesign({ data, isEditorMode = false }: Props) {
 
         {phase === 'splash' && (
           <div className='absolute inset-0 z-40'>
-            <SplashScreen onComplete={() => setPhase('main')} />
+            <SplashScreen salam={view.info.salam} onComplete={() => setPhase('main')} />
           </div>
         )}
 
         {phase === 'main' && (
           <div className='relative z-10 h-full overflow-x-hidden scrollbar-hide'>
-            <MemoizedIntroduction data={data} />
-            <MemoizedQuotes />
-            <MemoizedCouple data={data.invitationDataUser} />
-            <MemoizedGallery photos={data.invitationDataUser.galleryPhotos} />
-            <MemoizedEvent data={data.invitationEvent} />
-            <MemoizedGift data={data.invitationGift} />
-            <MemoizedThanks data={data.invitationDataUser} />
+            <MemoizedIntroduction view={view} />
+            {view.isWedding && <MemoizedQuotes />}
+            <MemoizedCouple data={data.invitationDataUser} view={view} />
+            <MemoizedGallery view={view} />
+            <MemoizedEvent view={view} />
+            <MemoizedGift data={data.invitationGift} view={view} />
+            <MemoizedThanks view={view} />
           </div>
         )}
 
         {phase === 'main' && (
-          <div className='fixed top-6 right-6 z-50'>
-            <MemoizedRSVP invitationId={data.invitationId} />
-          </div>
+          <GuestChat invitationId={data.invitationId} isDemo={view.isSample || isEditorMode} guestName={guestName} />
         )}
 
         {phase === 'main' && (

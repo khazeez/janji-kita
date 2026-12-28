@@ -7,14 +7,18 @@ type GiftTab = 'address' | 'bank' | 'wallet';
 
 interface Props {
   data: InvitationGift;
+  /** Pernikahan: rekening bisa milik mempelai pria atau wanita */
+  hasTwoOwners: boolean;
   onChange: (data: InvitationGift) => void;
 }
 
 function BankAccountEditor({
   bank,
+  hasTwoOwners,
   onChange,
   onDelete,
 }: {
+  hasTwoOwners: boolean;
   bank: InvitationGiftBank;
   onChange: (b: InvitationGiftBank) => void;
   onDelete: () => void;
@@ -40,30 +44,34 @@ function BankAccountEditor({
   return (
     <div className="bg-white/[0.03] border border-white/5 rounded-xl p-4 space-y-3">
       <div className="flex items-center justify-between">
-        <label className="text-xs font-medium text-white/50">Pemilik Rekening</label>
+        <label className="text-xs font-medium text-white/70">{hasTwoOwners ? 'Pemilik Rekening' : 'Rekening'}</label>
         <div className="flex gap-2">
-          <button
-            type="button"
-            onClick={() => onChange({ ...bank, owner: 'GROOM' })}
-            className={`text-[11px] px-3 py-1 rounded-full transition-colors ${
-              bank.owner === 'GROOM'
-                ? 'bg-blue-500/20 text-blue-300 border border-blue-500/30'
-                : 'bg-white/5 text-white/40 border border-white/10'
-            }`}
-          >
-            Mempelai Pria
-          </button>
-          <button
-            type="button"
-            onClick={() => onChange({ ...bank, owner: 'BRIDE' })}
-            className={`text-[11px] px-3 py-1 rounded-full transition-colors ${
-              bank.owner === 'BRIDE'
-                ? 'bg-pink-500/20 text-pink-300 border border-pink-500/30'
-                : 'bg-white/5 text-white/40 border border-white/10'
-            }`}
-          >
-            Mempelai Wanita
-          </button>
+          {hasTwoOwners && (
+            <>
+              <button
+                type="button"
+                onClick={() => onChange({ ...bank, owner: 'GROOM' })}
+                className={`text-xs px-3 py-1 rounded-full transition-colors ${
+                  bank.owner === 'GROOM'
+                    ? 'bg-blue-500/20 text-blue-300 border border-blue-500/30'
+                    : 'bg-white/5 text-white/60 border border-white/10'
+                }`}
+              >
+                Mempelai Pria
+              </button>
+              <button
+                type="button"
+                onClick={() => onChange({ ...bank, owner: 'BRIDE' })}
+                className={`text-xs px-3 py-1 rounded-full transition-colors ${
+                  bank.owner === 'BRIDE'
+                    ? 'bg-pink-500/20 text-pink-300 border border-pink-500/30'
+                    : 'bg-white/5 text-white/60 border border-white/10'
+                }`}
+              >
+                Mempelai Wanita
+              </button>
+            </>
+          )}
           <button
             type="button"
             onClick={onDelete}
@@ -77,7 +85,7 @@ function BankAccountEditor({
       {(bank.account || []).map((acc, i) => (
         <div key={i} className="grid grid-cols-3 gap-2 items-start bg-black/20 rounded-lg p-3 relative">
           <div className="col-span-3 flex justify-between items-center mb-1">
-            <span className="text-[10px] text-white/30 uppercase tracking-wider">Rekening #{i + 1}</span>
+            <span className="text-xs text-white/60 uppercase tracking-wider">Rekening #{i + 1}</span>
             <button
               type="button"
               onClick={() => removeAccount(i)}
@@ -87,7 +95,7 @@ function BankAccountEditor({
             </button>
           </div>
           <div className="space-y-1">
-            <label className="text-[10px] text-white/30">Nama Bank</label>
+            <label className="text-xs text-white/60">Nama Bank</label>
             <input
               type="text"
               value={acc.bankName || ''}
@@ -97,7 +105,7 @@ function BankAccountEditor({
             />
           </div>
           <div className="space-y-1">
-            <label className="text-[10px] text-white/30">No. Rekening</label>
+            <label className="text-xs text-white/60">No. Rekening</label>
             <input
               type="text"
               value={acc.accountNumber || ''}
@@ -107,7 +115,7 @@ function BankAccountEditor({
             />
           </div>
           <div className="space-y-1">
-            <label className="text-[10px] text-white/30">Atas Nama</label>
+            <label className="text-xs text-white/60">Atas Nama</label>
             <input
               type="text"
               value={acc.accountName || ''}
@@ -122,7 +130,7 @@ function BankAccountEditor({
       <button
         type="button"
         onClick={addAccount}
-        className="w-full flex items-center justify-center gap-1.5 border border-dashed border-white/10 hover:border-pink-500/30 rounded-lg py-2 text-xs text-white/30 hover:text-pink-400 transition-all"
+        className="w-full flex items-center justify-center gap-1.5 border border-dashed border-white/10 hover:border-pink-500/30 rounded-lg py-2 text-xs text-white/60 hover:text-pink-400 transition-all"
       >
         <Plus size={14} /> Tambah Rekening
       </button>
@@ -132,9 +140,11 @@ function BankAccountEditor({
 
 function WalletEditor({
   wallet,
+  hasTwoOwners,
   onChange,
   onDelete,
 }: {
+  hasTwoOwners: boolean;
   wallet: InvitationGiftWallet;
   onChange: (w: InvitationGiftWallet) => void;
   onDelete: () => void;
@@ -160,30 +170,34 @@ function WalletEditor({
   return (
     <div className="bg-white/[0.03] border border-white/5 rounded-xl p-4 space-y-3">
       <div className="flex items-center justify-between">
-        <label className="text-xs font-medium text-white/50">Pemilik E-Wallet</label>
+        <label className="text-xs font-medium text-white/70">{hasTwoOwners ? 'Pemilik E-Wallet' : 'E-Wallet'}</label>
         <div className="flex gap-2">
-          <button
-            type="button"
-            onClick={() => onChange({ ...wallet, owner: 'GROOM' })}
-            className={`text-[11px] px-3 py-1 rounded-full transition-colors ${
-              wallet.owner === 'GROOM'
-                ? 'bg-blue-500/20 text-blue-300 border border-blue-500/30'
-                : 'bg-white/5 text-white/40 border border-white/10'
-            }`}
-          >
-            Mempelai Pria
-          </button>
-          <button
-            type="button"
-            onClick={() => onChange({ ...wallet, owner: 'BRIDE' })}
-            className={`text-[11px] px-3 py-1 rounded-full transition-colors ${
-              wallet.owner === 'BRIDE'
-                ? 'bg-pink-500/20 text-pink-300 border border-pink-500/30'
-                : 'bg-white/5 text-white/40 border border-white/10'
-            }`}
-          >
-            Mempelai Wanita
-          </button>
+          {hasTwoOwners && (
+            <>
+              <button
+                type="button"
+                onClick={() => onChange({ ...wallet, owner: 'GROOM' })}
+                className={`text-xs px-3 py-1 rounded-full transition-colors ${
+                  wallet.owner === 'GROOM'
+                    ? 'bg-blue-500/20 text-blue-300 border border-blue-500/30'
+                    : 'bg-white/5 text-white/60 border border-white/10'
+                }`}
+              >
+                Mempelai Pria
+              </button>
+              <button
+                type="button"
+                onClick={() => onChange({ ...wallet, owner: 'BRIDE' })}
+                className={`text-xs px-3 py-1 rounded-full transition-colors ${
+                  wallet.owner === 'BRIDE'
+                    ? 'bg-pink-500/20 text-pink-300 border border-pink-500/30'
+                    : 'bg-white/5 text-white/60 border border-white/10'
+                }`}
+              >
+                Mempelai Wanita
+              </button>
+            </>
+          )}
           <button
             type="button"
             onClick={onDelete}
@@ -197,7 +211,7 @@ function WalletEditor({
       {(wallet.address || []).map((addr, i) => (
         <div key={i} className="grid grid-cols-3 gap-2 items-start bg-black/20 rounded-lg p-3 relative">
           <div className="col-span-3 flex justify-between items-center mb-1">
-            <span className="text-[10px] text-white/30 uppercase tracking-wider">Dompet #{i + 1}</span>
+            <span className="text-xs text-white/60 uppercase tracking-wider">Dompet #{i + 1}</span>
             <button
               type="button"
               onClick={() => removeAddress(i)}
@@ -207,7 +221,7 @@ function WalletEditor({
             </button>
           </div>
           <div className="space-y-1">
-            <label className="text-[10px] text-white/30">Nama E-Wallet</label>
+            <label className="text-xs text-white/60">Nama E-Wallet</label>
             <input
               type="text"
               value={addr.walletName || ''}
@@ -217,7 +231,7 @@ function WalletEditor({
             />
           </div>
           <div className="space-y-1">
-            <label className="text-[10px] text-white/30">Nomor</label>
+            <label className="text-xs text-white/60">Nomor</label>
             <input
               type="text"
               value={addr.walletNumber || ''}
@@ -227,7 +241,7 @@ function WalletEditor({
             />
           </div>
           <div className="space-y-1">
-            <label className="text-[10px] text-white/30">Atas Nama</label>
+            <label className="text-xs text-white/60">Atas Nama</label>
             <input
               type="text"
               value={addr.walletHolder || ''}
@@ -242,7 +256,7 @@ function WalletEditor({
       <button
         type="button"
         onClick={addAddress}
-        className="w-full flex items-center justify-center gap-1.5 border border-dashed border-white/10 hover:border-pink-500/30 rounded-lg py-2 text-xs text-white/30 hover:text-pink-400 transition-all"
+        className="w-full flex items-center justify-center gap-1.5 border border-dashed border-white/10 hover:border-pink-500/30 rounded-lg py-2 text-xs text-white/60 hover:text-pink-400 transition-all"
       >
         <Plus size={14} /> Tambah Dompet Digital
       </button>
@@ -250,7 +264,7 @@ function WalletEditor({
   );
 }
 
-export default function EditorGift({ data, onChange }: Props) {
+export default function EditorGift({ data, hasTwoOwners, onChange }: Props) {
   const [tab, setTab] = useState<GiftTab>('address');
 
   const handleAddressChange = (value: string) => {
@@ -327,7 +341,7 @@ export default function EditorGift({ data, onChange }: Props) {
               className={`flex-1 flex items-center justify-center gap-1.5 py-2 text-xs font-medium rounded-lg transition-all ${
                 tab === t.id
                   ? 'bg-pink-500/10 text-pink-300 shadow-sm'
-                  : 'text-white/30 hover:text-white/60'
+                  : 'text-white/60 hover:text-white/60'
               }`}
             >
               <Icon size={14} />
@@ -339,7 +353,7 @@ export default function EditorGift({ data, onChange }: Props) {
 
       {tab === 'address' && (
         <div className="space-y-1.5">
-          <label className="block text-xs font-medium text-white/50">Alamat Kirim Hadiah</label>
+          <label className="block text-xs font-medium text-white/70">Alamat Kirim Hadiah</label>
           <div className="relative">
             <MapPin size={14} className="absolute left-3 top-2.5 text-gray-500" />
             <textarea
@@ -354,13 +368,14 @@ export default function EditorGift({ data, onChange }: Props) {
 
       {tab === 'bank' && (
         <div className="space-y-4">
-          <p className="text-xs text-white/40 leading-relaxed">
+          <p className="text-xs text-white/60 leading-relaxed">
             Kelola rekening bank untuk menerima hadiah transfer. Tamu dapat melihat informasi ini di halaman undangan.
           </p>
           {(data.invitationGiftBank || []).map((bank, i) => (
             <BankAccountEditor
               key={bank.giftBankId || i}
               bank={bank}
+              hasTwoOwners={hasTwoOwners}
               onChange={(b) => updateBank(i, b)}
               onDelete={() => removeBank(i)}
             />
@@ -368,7 +383,7 @@ export default function EditorGift({ data, onChange }: Props) {
           <button
             type="button"
             onClick={addBank}
-            className="w-full flex items-center justify-center gap-1.5 border border-dashed border-white/10 hover:border-pink-500/30 hover:bg-pink-500/5 hover:text-pink-400 py-3 rounded-xl text-sm text-white/30 transition-all"
+            className="w-full flex items-center justify-center gap-1.5 border border-dashed border-white/10 hover:border-pink-500/30 hover:bg-pink-500/5 hover:text-pink-400 py-3 rounded-xl text-sm text-white/60 transition-all"
           >
             <Plus size={18} /> Tambah Grup Rekening
           </button>
@@ -377,13 +392,14 @@ export default function EditorGift({ data, onChange }: Props) {
 
       {tab === 'wallet' && (
         <div className="space-y-4">
-          <p className="text-xs text-white/40 leading-relaxed">
+          <p className="text-xs text-white/60 leading-relaxed">
             Kelola dompet digital (GoPay, OVO, Dana, dll) untuk menerima hadiah transfer.
           </p>
           {(data.invitationGiftWallet || []).map((wallet, i) => (
             <WalletEditor
               key={wallet.giftWalletId || i}
               wallet={wallet}
+              hasTwoOwners={hasTwoOwners}
               onChange={(w) => updateWallet(i, w)}
               onDelete={() => removeWallet(i)}
             />
@@ -391,7 +407,7 @@ export default function EditorGift({ data, onChange }: Props) {
           <button
             type="button"
             onClick={addWallet}
-            className="w-full flex items-center justify-center gap-1.5 border border-dashed border-white/10 hover:border-pink-500/30 hover:bg-pink-500/5 hover:text-pink-400 py-3 rounded-xl text-sm text-white/30 transition-all"
+            className="w-full flex items-center justify-center gap-1.5 border border-dashed border-white/10 hover:border-pink-500/30 hover:bg-pink-500/5 hover:text-pink-400 py-3 rounded-xl text-sm text-white/60 transition-all"
           >
             <Plus size={18} /> Tambah Grup E-Wallet
           </button>

@@ -1,44 +1,27 @@
 'use client';
 import { useState, useEffect } from 'react';
-import { AllInvitationData } from '@/types/interface';
+import type { InvitationView } from '@/lib/invitation';
+import { formatEventDate } from '@/lib/eventTime';
 import type { IntroductionClasses } from '../types';
 
 export interface IntroductionProps {
-  data: AllInvitationData;
+  view: InvitationView;
   children?: React.ReactNode;
   classes?: IntroductionClasses;
 }
 
-export default function Introduction({ data, children, classes = {} }: IntroductionProps) {
-  const akadEvent = data?.invitationEvent?.find(
-    (event) => event.eventType === 'AKAD'
-  );
-
-  const akadDate = akadEvent
-    ? new Date(akadEvent.startTime).toLocaleDateString('id-ID', {
-        weekday: 'long',
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-      })
-    : 'Tanggal belum ditentukan';
-
-  const akadTime = akadEvent
-    ? new Date(akadEvent.startTime).toLocaleTimeString('id-ID', {
-        hour: '2-digit',
-        minute: '2-digit',
-      }) + ' WIB'
-    : '-';
-
-  const akadLocation = akadEvent?.location || '-';
+export default function Introduction({ view, children, classes = {} }: IntroductionProps) {
+  const firstEvent = view.events[0];
+  const startTime = firstEvent?.startTime;
+  const date = (startTime && formatEventDate(startTime)) || 'Tanggal belum ditentukan';
 
   const [timeLeft, setTimeLeft] = useState({
     days: 0, hours: 0, minutes: 0, seconds: 0,
   });
 
   useEffect(() => {
-    if (!akadEvent?.startTime) return;
-    const target = new Date(akadEvent.startTime).getTime();
+    if (!startTime) return;
+    const target = new Date(startTime).getTime();
     const updateCountdown = () => {
       const now = Date.now();
       const diff = target - now;
@@ -57,22 +40,21 @@ export default function Introduction({ data, children, classes = {} }: Introduct
     updateCountdown();
     const timer = setInterval(updateCountdown, 1000);
     return () => clearInterval(timer);
-  }, [akadEvent?.startTime]);
+  }, [startTime]);
 
   return (
-    <div className={`relative min-h-screen flex flex-col justify-center items-center text-center text-white overflow-hidden mt-80 ${classes.container || ''}`}>
+    <div className={`relative min-h-screen flex flex-col justify-center items-center text-center text-white overflow-hidden ${view.photos.length > 0 || view.samplePhotos ? 'mt-80' : ''} ${classes.container || ''}`}>
       {children || (
         <>
-          <p className={`text-sm tracking-widest ${classes.label || ''}`}>THE WEDDING OF</p>
+          <p className={`text-sm tracking-widest ${classes.label || ''}`}>{view.label}</p>
 
-          <h1 className={`text-6xl font-brown-sugar px-10 ${classes.names || ''}`}>
-            {data.invitationDataUser.groomNickName} &{' '}
-            {data.invitationDataUser.brideNickName}
+          <h1 className={`${view.isWedding ? 'text-6xl' : 'text-5xl'} font-brown-sugar px-6 break-words max-w-full ${classes.names || ''}`}>
+            {view.title}
           </h1>
 
-          <p className={`text-sm tracking-widest mb-20 ${classes.date || ''}`}>{akadDate}</p>
+          <p className={`text-sm tracking-widest mb-20 ${classes.date || ''}`}>{date}</p>
 
-          <p className={`text-sm tracking-widest ${classes.sectionTitle || ''}`}>SAVE THE DATE</p>
+          <p className={`text-sm tracking-widest ${classes.sectionTitle || ''}`}>{view.isWedding ? 'SAVE THE DATE' : 'MENUJU HARI ACARA'}</p>
           <div className={`flex justify-center gap-3 sm:gap-4 mt-2 animate-fadeIn ${classes.countdownContainer || ''}`}>
             {[
               { label: 'Hari', value: timeLeft.days },

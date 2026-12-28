@@ -2,6 +2,8 @@ import { notFound } from 'next/navigation';
 import { getDataInvitationUser } from '@/models';
 import InvitationPublic from '@/components/layout/dashboard-ui/InvitationPublic';
 import type { Metadata } from 'next';
+import { getInvitationView, invitationTitle } from '@/lib/invitation';
+import { formatEventDate } from '@/lib/eventTime';
 import { cache } from 'react';
 
 interface PageProps {
@@ -22,21 +24,23 @@ export async function generateMetadata({
 
   if (!data) {
     return {
-      title: 'Invitation Not Found',
-      description: 'The invitation you are looking for does not exist.',
+      title: 'Undangan tidak ditemukan',
+      description: 'Periksa lagi link undangan Anda.',
     };
   }
 
+  const title = invitationTitle(data);
+  const photo = data.invitationDataUser.galleryPhotos?.find(Boolean);
+  const firstEvent = getInvitationView(data).events[0];
+  const description = [
+    `Anda diundang ke acara ${title}`,
+    firstEvent && formatEventDate(firstEvent.startTime),
+    firstEvent?.location,
+  ].filter(Boolean).join(' · ');
   return {
-    title: `${data.invitationDataUser.brideNickName} & ${data.invitationDataUser.groomNickName} - Wedding Invitation`,
-    description: `You're invited to the wedding of ${data.invitationDataUser.brideNickName} and ${data.invitationDataUser.groomNickName}`,
-    openGraph: {
-      title: `${data.invitationDataUser.brideNickName} & ${data.invitationDataUser.groomNickName} - Wedding Invitation`,
-      description: `You're invited to the wedding of ${data.invitationDataUser.brideNickName} and ${data.invitationDataUser.groomNickName}`,
-      images: data.invitationDataUser.galleryPhotos
-        ? [data.invitationDataUser.galleryPhotos[0]]
-        : [],
-    },
+    title: `Undangan ${title}`,
+    description,
+    openGraph: { title: `Undangan ${title}`, description, images: photo ? [photo] : [] },
   };
 }
 

@@ -1,24 +1,19 @@
 'use client';
+import { Loader2 } from 'lucide-react';
 import Invitation from '@/components/layout/dashboard-ui/Invitation';
-import WhatsAppFloating from '@/components/WhatsAppFloating';
+import LoadError from '@/components/layout/dashboard-ui/LoadError';
 import { useUserInvitations, useCurrentUser } from '@/hooks/useData';
 
 export default function Invitations() {
   const { data: user, isLoading: loadingUser } = useCurrentUser();
-  const { data: invitations, isLoading: loadingInvitations } = useUserInvitations(user?.id);
+  const { data: invitations, error, isLoading, isValidating, mutate } = useUserInvitations(user?.id);
 
-  if (loadingUser || loadingInvitations) {
-    return (
-      <div className="min-h-screen bg-gray-900 flex items-center justify-center">
-        <div className="w-8 h-8 border-4 border-pink-500 border-t-transparent rounded-full animate-spin" />
-      </div>
-    );
+  if (loadingUser || isLoading) {
+    return <Loader2 aria-label='Memuat undangan' className='w-8 h-8 mx-auto my-32 text-pink-500 animate-spin' />;
   }
-
-  return (
-    <>
-      <Invitation data={invitations || []} />
-      <WhatsAppFloating />
-    </>
-  );
+  // null berarti query gagal; jangan disamakan dengan "belum punya undangan"
+  if (error || !invitations) {
+    return <LoadError message='Undangan gagal dimuat.' busy={isValidating} onRetry={() => mutate()} />;
+  }
+  return <Invitation data={invitations} />;
 }

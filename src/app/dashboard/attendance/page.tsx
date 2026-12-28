@@ -14,6 +14,8 @@ import {
 import { useUserInvitations, useGuestBook } from '@/hooks/useData';
 import { GuestBook, AllInvitationData } from '@/types/interface';
 import { useCurrentUser } from '@/hooks/useData';
+import Link from 'next/link';
+import { invitationTitle } from '@/lib/invitation';
 
 export default function GuestManagement() {
   const { data: user, isLoading: loadingUser } = useCurrentUser();
@@ -28,12 +30,14 @@ export default function GuestManagement() {
   const { data: guestBookResult, isLoading: fetchingGuests } = useGuestBook(selectedInvitation?.invitationId);
   const guests: GuestBook[] = guestBookResult?.data || [];
 
+  // Satu tamu bisa menulis beberapa kali. Yang dihitung jawaban terakhirnya (data urut dari yang lama).
+  const answers = [...new Map(guests.map((g) => [g.guestName.trim().toLowerCase(), g])).values()];
   const stats = {
-    total: guests.length,
-    attending: guests.filter(g => g.attendanceStatus === 'ATTENDING').length,
-    notAttending: guests.filter(g => g.attendanceStatus === 'NOT_ATTENDING').length,
-    maybe: guests.filter(g => g.attendanceStatus === 'MAYBE').length,
-    totalPax: guests.reduce((acc, curr) => acc + (curr.guestCount || 0), 0)
+    total: answers.length,
+    attending: answers.filter(g => g.attendanceStatus === 'ATTENDING').length,
+    notAttending: answers.filter(g => g.attendanceStatus === 'NOT_ATTENDING').length,
+    maybe: answers.filter(g => g.attendanceStatus === 'MAYBE').length,
+    totalPax: answers.reduce((acc, curr) => acc + (curr.guestCount || 0), 0)
   };
 
   const filteredGuests = guests.filter(guest => {
@@ -51,7 +55,7 @@ export default function GuestManagement() {
       case 'MAYBE':
         return 'bg-yellow-500/10 text-yellow-500 border-yellow-500/20';
       default:
-        return 'bg-gray-500/10 text-gray-500 border-gray-500/20';
+        return 'bg-gray-500/10 text-gray-400 border-gray-500/20';
     }
   };
 
@@ -78,14 +82,14 @@ export default function GuestManagement() {
     const rows = filteredGuests.map(guest => [
       guest.guestName,
       formatStatus(guest.attendanceStatus),
-      guest.guestCount.toString(),
+      String(guest.guestCount ?? ''),
       guest.message || '-',
       new Date(guest.createdAt).toLocaleString('id-ID')
     ]);
 
     const csvContent = [
       headers.join(','),
-      ...rows.map(row => row.map(cell => `"${cell}"`).join(','))
+      ...rows.map(row => row.map(cell => `"${cell.replace(/"/g, '""')}"`).join(','))
     ].join('\n');
 
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -117,12 +121,13 @@ export default function GuestManagement() {
   }
 
   return (
-    <div className="space-y-4 sm:space-y-6 lg:space-y-8 pb-24 lg:pb-8">
+    <div className="space-y-6">
       {/* Header */}
       <div className="space-y-3 sm:space-y-0 sm:flex sm:flex-row sm:items-center sm:justify-between sm:gap-4">
         <div>
-          <h1 className="text-lg sm:text-xl lg:text-2xl font-bold text-white tracking-tight">Data Kehadiran</h1>
-          <p className="text-gray-400 text-[10px] sm:text-xs lg:text-sm mt-0.5 sm:mt-1">Kelola daftar kehadiran tamu undanganmu.</p>
+          <Link href="/dashboard/guests" className="inline-flex items-center min-h-10 text-sm text-pink-400 hover:text-pink-300">← Kembali ke Tamu</Link>
+          <h1 className="text-xl lg:text-2xl font-bold text-white">Ucapan & RSVP umum</h1>
+          <p className="text-gray-400 text-sm mt-1">Jawaban dari siapa pun yang mengisi formulir di halaman undangan.</p>
         </div>
 
         {/* Invitation Selector */}
@@ -135,10 +140,10 @@ export default function GuestManagement() {
               <div className="flex items-center gap-2 min-w-0">
                 <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-pink-500 flex-shrink-0" />
                 <span className="text-xs sm:text-sm font-medium truncate">
-                  {selectedInvitation ? `${selectedInvitation.invitationDataUser.groomNickName} & ${selectedInvitation.invitationDataUser.brideNickName}` : 'Pilih Undangan'}
+                  {selectedInvitation ? invitationTitle(selectedInvitation) : 'Pilih Undangan'}
                 </span>
               </div>
-              <ChevronDown className={`w-3.5 h-3.5 sm:w-4 sm:h-4 text-gray-500 transition-transform flex-shrink-0 ${showInvitationDropdown ? 'rotate-180' : ''}`} />
+              <ChevronDown className={`w-3.5 h-3.5 sm:w-4 sm:h-4 text-gray-400 transition-transform flex-shrink-0 ${showInvitationDropdown ? 'rotate-180' : ''}`} />
             </button>
 
             {showInvitationDropdown && (
@@ -153,7 +158,7 @@ export default function GuestManagement() {
                     className={`w-full px-3 sm:px-4 py-2.5 sm:py-3 text-left text-xs sm:text-sm hover:bg-gray-700 transition-colors flex items-center gap-2 sm:gap-3 ${selectedInvitation?.invitationId === inv.invitationId ? 'bg-pink-500/10 text-pink-500' : 'text-gray-300'}`}
                   >
                     <div className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${selectedInvitation?.invitationId === inv.invitationId ? 'bg-pink-500' : 'bg-gray-600'}`} />
-                    <span className="truncate">{inv.invitationDataUser.groomNickName} & {inv.invitationDataUser.brideNickName}</span>
+                    <span className="truncate">{invitationTitle(inv)}</span>
                   </button>
                 ))}
               </div>
@@ -164,11 +169,11 @@ export default function GuestManagement() {
 
       {!selectedInvitation ? (
         <div className="bg-gray-800/30 border border-dashed border-gray-700 rounded-2xl sm:rounded-3xl p-8 sm:p-12 text-center">
-          <Users className="w-10 h-10 sm:w-12 sm:h-12 text-gray-600 mx-auto mb-3 sm:mb-4" />
+          <Users className="w-10 h-10 sm:w-12 sm:h-12 text-gray-400 mx-auto mb-3 sm:mb-4" />
           <h3 className="text-base sm:text-lg font-semibold text-white mb-1.5 sm:mb-2">Belum ada undangan</h3>
-          <p className="text-gray-500 text-xs sm:text-sm mb-4 sm:mb-6">Buat undangan terlebih dahulu untuk mengelola tamu.</p>
+          <p className="text-gray-400 text-xs sm:text-sm mb-4 sm:mb-6">Buat undangan terlebih dahulu untuk mengelola tamu.</p>
           <button 
-            onClick={() => window.location.href = '/dashboard/catalogue'}
+            onClick={() => window.location.href = '/create'}
             className="bg-pink-600 text-white px-5 py-2 sm:px-6 sm:py-2.5 rounded-lg sm:rounded-xl text-xs sm:text-sm font-bold hover:bg-pink-500 transition-all"
           >
             Buat Undangan Sekarang
@@ -180,16 +185,16 @@ export default function GuestManagement() {
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
             <div className="bg-gray-800/50 border border-gray-700/50 p-3 sm:p-4 lg:p-5 rounded-xl sm:rounded-2xl space-y-1 sm:space-y-2">
               <div className="flex items-center justify-between">
-                <p className="text-gray-500 text-[9px] sm:text-[10px] lg:text-xs font-bold uppercase tracking-wider">Total RSVP</p>
-                <Users className="w-5 h-5 sm:w-6 sm:h-6 text-gray-500" />
+                <p className="text-gray-400 text-xs font-medium">Total RSVP</p>
+                <Users className="w-5 h-5 sm:w-6 sm:h-6 text-gray-400" />
               </div>
               <p className="text-lg sm:text-xl lg:text-2xl font-bold text-white">{stats.total}</p>
-              <p className="text-[9px] sm:text-[10px] text-gray-500">Est. {stats.totalPax} orang</p>
+              <p className="text-xs text-gray-400">Est. {stats.totalPax} orang</p>
             </div>
 
             <div className="bg-gray-800/50 border border-gray-700/50 p-3 sm:p-4 lg:p-5 rounded-xl sm:rounded-2xl space-y-1 sm:space-y-2">
               <div className="flex items-center justify-between">
-                <p className="text-gray-500 text-[9px] sm:text-[10px] lg:text-xs font-bold uppercase tracking-wider">Hadir</p>
+                <p className="text-gray-400 text-xs font-medium">Hadir</p>
                 <UserCheck className="w-5 h-5 sm:w-6 sm:h-6 text-green-500" />
               </div>
               <p className="text-lg sm:text-xl lg:text-2xl font-bold text-white">{stats.attending}</p>
@@ -197,7 +202,7 @@ export default function GuestManagement() {
 
             <div className="bg-gray-800/50 border border-gray-700/50 p-3 sm:p-4 lg:p-5 rounded-xl sm:rounded-2xl space-y-1 sm:space-y-2">
               <div className="flex items-center justify-between">
-                <p className="text-gray-500 text-[9px] sm:text-[10px] lg:text-xs font-bold uppercase tracking-wider">Tidak Hadir</p>
+                <p className="text-gray-400 text-xs font-medium">Tidak Hadir</p>
                 <UserX className="w-5 h-5 sm:w-6 sm:h-6 text-red-500" />
               </div>
               <p className="text-lg sm:text-xl lg:text-2xl font-bold text-white">{stats.notAttending}</p>
@@ -205,7 +210,7 @@ export default function GuestManagement() {
 
             <div className="bg-gray-800/50 border border-gray-700/50 p-3 sm:p-4 lg:p-5 rounded-xl sm:rounded-2xl space-y-1 sm:space-y-2">
               <div className="flex items-center justify-between">
-                <p className="text-gray-500 text-[9px] sm:text-[10px] lg:text-xs font-bold uppercase tracking-wider">Ragu</p>
+                <p className="text-gray-400 text-xs font-medium">Ragu</p>
                 <HelpCircle className="w-5 h-5 sm:w-6 sm:h-6 text-yellow-500" />
               </div>
               <p className="text-lg sm:text-xl lg:text-2xl font-bold text-white">{stats.maybe}</p>
@@ -217,7 +222,7 @@ export default function GuestManagement() {
             {/* Toolbar */}
             <div className="p-3 sm:p-4 lg:p-6 border-b border-gray-700/50 flex flex-col sm:flex-row gap-2.5 sm:gap-4 justify-between items-stretch sm:items-center">
               <div className="relative w-full sm:w-auto sm:flex-1 sm:max-w-sm lg:max-w-md">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 sm:w-4 sm:h-4 text-gray-500" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 sm:w-4 sm:h-4 text-gray-400" />
                 <input 
                   type="text" 
                   placeholder="Cari nama tamu..."
@@ -234,7 +239,7 @@ export default function GuestManagement() {
                     className="w-full sm:w-auto flex items-center gap-2 px-3 sm:px-4 py-2 sm:py-2.5 bg-gray-800 border border-gray-700 rounded-lg sm:rounded-xl text-white hover:bg-gray-750 transition-all sm:min-w-[140px] justify-between text-xs sm:text-sm"
                   >
                     <span>{statusFilter === 'ALL' ? 'Semua Status' : statusFilter === 'ATTENDING' ? 'Hadir' : statusFilter === 'NOT_ATTENDING' ? 'Tidak Hadir' : 'Ragu-ragu'}</span>
-                    <ChevronDown className={`w-3.5 h-3.5 text-gray-500 transition-transform flex-shrink-0 ${showStatusDropdown ? 'rotate-180' : ''}`} />
+                    <ChevronDown className={`w-3.5 h-3.5 text-gray-400 transition-transform flex-shrink-0 ${showStatusDropdown ? 'rotate-180' : ''}`} />
                   </button>
                   {showStatusDropdown && (
                     <div className="absolute top-full left-0 mt-1 w-full sm:min-w-[140px] bg-gray-800 border border-gray-700 rounded-lg sm:rounded-xl shadow-2xl z-50 overflow-hidden">
@@ -257,7 +262,8 @@ export default function GuestManagement() {
                 <button 
                   onClick={exportToCSV}
                   className="p-2 sm:p-2.5 bg-gray-800 border border-gray-700 rounded-lg sm:rounded-xl text-gray-400 hover:text-white hover:bg-gray-700 transition-colors flex-shrink-0"
-                  title="Download CSV"
+                  title="Unduh CSV"
+                  aria-label="Unduh CSV"
                 >
                   <Download className="w-4 h-4 sm:w-5 sm:h-5" />
                 </button>
@@ -269,7 +275,7 @@ export default function GuestManagement() {
               {fetchingGuests ? (
                 <div className="p-8 text-center">
                   <Loader2 className="w-6 h-6 text-pink-500 animate-spin mx-auto mb-3" />
-                  <p className="text-gray-500 text-xs">Memuat data tamu...</p>
+                  <p className="text-gray-400 text-xs">Memuat data tamu...</p>
                 </div>
               ) : filteredGuests.length === 0 ? (
                 <div className="p-8 text-center">
@@ -277,7 +283,7 @@ export default function GuestManagement() {
                     <Users className="w-5 h-5 text-gray-700" />
                   </div>
                   <p className="text-gray-400 font-medium text-sm">Belum ada data tamu</p>
-                  <p className="text-gray-600 text-[10px] mt-1">Tamu yang mengisi RSVP akan muncul di sini.</p>
+                  <p className="text-gray-400 text-xs mt-1">Tamu yang mengisi RSVP akan muncul di sini.</p>
                 </div>
               ) : (
                 <div className="divide-y divide-gray-700/50">
@@ -289,7 +295,7 @@ export default function GuestManagement() {
                         </div>
                         <div className="min-w-0 flex-1">
                           <p className="text-xs font-semibold text-white truncate">{guest.guestName}</p>
-                          <p className="text-[10px] text-gray-500">
+                          <p className="text-xs text-gray-400">
                             {new Date(guest.createdAt).toLocaleDateString('id-ID', {
                               day: 'numeric',
                               month: 'short',
@@ -298,16 +304,16 @@ export default function GuestManagement() {
                             })}
                           </p>
                         </div>
-                        <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold uppercase border flex-shrink-0 ${getStatusStyle(guest.attendanceStatus)}`}>
+                        <span className={`px-2 py-0.5 rounded-full text-xs font-bold uppercase border flex-shrink-0 ${getStatusStyle(guest.attendanceStatus)}`}>
                           {formatStatusShort(guest.attendanceStatus)}
                         </span>
                       </div>
-                      <div className="flex items-center gap-3 pl-[42px] text-[10px]">
+                      <div className="flex items-center gap-3 pl-[42px] text-xs">
                         <span className="text-gray-400">{guest.guestCount} orang</span>
                         {guest.message && (
                           <>
                             <span className="text-gray-700">•</span>
-                            <p className="text-gray-500 truncate">{guest.message}</p>
+                            <p className="text-gray-400 truncate">{guest.message}</p>
                           </>
                         )}
                       </div>
@@ -322,11 +328,11 @@ export default function GuestManagement() {
               <table className="w-full">
                 <thead>
                   <tr className="bg-gray-900/30">
-                    <th className="px-4 lg:px-6 py-3 lg:py-4 text-left text-[10px] lg:text-xs font-bold text-gray-500 uppercase tracking-wider">Tamu</th>
-                    <th className="px-4 lg:px-6 py-3 lg:py-4 text-left text-[10px] lg:text-xs font-bold text-gray-500 uppercase tracking-wider">Status</th>
-                    <th className="px-4 lg:px-6 py-3 lg:py-4 text-left text-[10px] lg:text-xs font-bold text-gray-500 uppercase tracking-wider">Jumlah</th>
-                    <th className="px-4 lg:px-6 py-3 lg:py-4 text-left text-[10px] lg:text-xs font-bold text-gray-500 uppercase tracking-wider hidden md:table-cell">Pesan</th>
-                    <th className="px-4 lg:px-6 py-3 lg:py-4 text-left text-[10px] lg:text-xs font-bold text-gray-500 uppercase tracking-wider">Waktu</th>
+                    <th className="px-4 lg:px-6 py-3 lg:py-4 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">Tamu</th>
+                    <th className="px-4 lg:px-6 py-3 lg:py-4 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">Status</th>
+                    <th className="px-4 lg:px-6 py-3 lg:py-4 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">Jumlah</th>
+                    <th className="px-4 lg:px-6 py-3 lg:py-4 text-left text-xs font-bold text-gray-400 uppercase tracking-wider hidden md:table-cell">Pesan</th>
+                    <th className="px-4 lg:px-6 py-3 lg:py-4 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">Waktu</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-700/50">
@@ -334,7 +340,7 @@ export default function GuestManagement() {
                     <tr>
                       <td colSpan={5} className="px-4 lg:px-6 py-16 lg:py-20 text-center">
                         <Loader2 className="w-6 h-6 lg:w-8 lg:h-8 text-pink-500 animate-spin mx-auto mb-3 lg:mb-4" />
-                        <p className="text-gray-500 text-xs sm:text-sm">Memuat data tamu...</p>
+                        <p className="text-gray-400 text-xs sm:text-sm">Memuat data tamu...</p>
                       </td>
                     </tr>
                   ) : filteredGuests.length === 0 ? (
@@ -344,7 +350,7 @@ export default function GuestManagement() {
                           <Users className="w-5 h-5 lg:w-6 lg:h-6 text-gray-700" />
                         </div>
                         <p className="text-gray-400 font-medium text-sm">Belum ada data tamu</p>
-                        <p className="text-gray-600 text-xs mt-1">Tamu yang mengisi RSVP akan muncul di sini.</p>
+                        <p className="text-gray-400 text-xs mt-1">Tamu yang mengisi RSVP akan muncul di sini.</p>
                       </td>
                     </tr>
                   ) : (
@@ -352,14 +358,14 @@ export default function GuestManagement() {
                       <tr key={guest.guestId} className="hover:bg-gray-700/20 transition-colors group">
                         <td className="px-4 lg:px-6 py-3 lg:py-4 whitespace-nowrap">
                           <div className="flex items-center gap-2.5 lg:gap-3">
-                            <div className="w-7 h-7 lg:w-9 lg:h-9 rounded-full bg-gradient-to-br from-pink-500/20 to-rose-500/20 flex items-center justify-center text-pink-500 font-bold text-[10px] lg:text-sm flex-shrink-0">
+                            <div className="w-7 h-7 lg:w-9 lg:h-9 rounded-full bg-gradient-to-br from-pink-500/20 to-rose-500/20 flex items-center justify-center text-pink-500 font-bold text-xs lg:text-sm flex-shrink-0">
                               {guest.guestName.charAt(0).toUpperCase()}
                             </div>
                             <span className="text-xs lg:text-sm font-semibold text-white">{guest.guestName}</span>
                           </div>
                         </td>
                         <td className="px-4 lg:px-6 py-3 lg:py-4 whitespace-nowrap">
-                          <span className={`px-2 lg:px-3 py-0.5 lg:py-1 rounded-full text-[9px] lg:text-[10px] font-bold uppercase border ${getStatusStyle(guest.attendanceStatus)}`}>
+                          <span className={`px-2 lg:px-3 py-0.5 lg:py-1 rounded-full text-xs font-bold uppercase border ${getStatusStyle(guest.attendanceStatus)}`}>
                             {formatStatus(guest.attendanceStatus)}
                           </span>
                         </td>
@@ -372,7 +378,7 @@ export default function GuestManagement() {
                           </p>
                         </td>
                         <td className="px-4 lg:px-6 py-3 lg:py-4 whitespace-nowrap">
-                          <span className="text-[10px] lg:text-xs text-gray-500">
+                          <span className="text-xs text-gray-400">
                             {new Date(guest.createdAt).toLocaleDateString('id-ID', {
                               day: 'numeric',
                               month: 'short',
@@ -390,7 +396,7 @@ export default function GuestManagement() {
 
             {/* Footer */}
             <div className="px-3 sm:px-4 lg:px-6 py-2.5 sm:py-3 lg:py-4 bg-gray-900/30 border-t border-gray-700/50 flex justify-between items-center">
-              <p className="text-[10px] sm:text-xs text-gray-500">
+              <p className="text-xs text-gray-400">
                 Menampilkan <span className="font-bold text-white">{filteredGuests.length}</span> dari <span className="font-bold text-white">{guests.length}</span> tamu
               </p>
             </div>

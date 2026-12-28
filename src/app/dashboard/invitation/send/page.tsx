@@ -1,5 +1,6 @@
 'use client';
 
+import { invitationTitle } from '@/lib/invitation';
 import { useState, useRef } from 'react';
 import { 
   ArrowLeft, 
@@ -165,13 +166,12 @@ export default function SendInvitationBulk() {
     setIsSending(true);
     setSendProgress(0);
     
-    const groom = selectedInvitation.invitationDataUser.groomNickName;
-    const bride = selectedInvitation.invitationDataUser.brideNickName;
+    const eventName = invitationTitle(selectedInvitation);
     
     for (let i = 0; i < contacts.length; i++) {
       const contact = contacts[i];
       const link = generateLink(contact.name);
-      const message = selectedTemplate.template(contact.name, groom, bride, link);
+      const message = selectedTemplate.template(contact.name, eventName, link);
       
       const finalPhone = toWhatsAppNumber(contact.phone);
       const waUrl = `https://wa.me/${finalPhone}?text=${encodeURIComponent(message)}`;
@@ -223,7 +223,7 @@ export default function SendInvitationBulk() {
               className="w-full sm:w-auto flex items-center gap-2 px-3 py-2 sm:px-4 sm:py-2.5 bg-gray-800 border border-gray-700 rounded-lg sm:rounded-xl text-white hover:bg-gray-750 transition-all sm:min-w-[200px] justify-between"
             >
               <span className="text-xs sm:text-sm font-medium truncate">
-                {selectedInvitation ? `${selectedInvitation.invitationDataUser.groomNickName} & ${selectedInvitation.invitationDataUser.brideNickName}` : 'Pilih'}
+                {selectedInvitation ? invitationTitle(selectedInvitation) : 'Pilih'}
               </span>
               <ChevronDown className={`w-3.5 h-3.5 sm:w-4 sm:h-4 text-gray-500 transition-transform flex-shrink-0 ${showInvitationDropdown ? 'rotate-180' : ''}`} />
             </button>
@@ -239,7 +239,7 @@ export default function SendInvitationBulk() {
                     }}
                     className={`w-full px-3 py-2.5 sm:px-4 sm:py-3 text-left text-xs sm:text-sm hover:bg-gray-700 transition-colors ${selectedInvitation?.invitationId === inv.invitationId ? 'bg-pink-500/10 text-pink-500' : 'text-gray-300'}`}
                   >
-                    {inv.invitationDataUser.groomNickName} & {inv.invitationDataUser.brideNickName}
+                    {invitationTitle(inv)}
                   </button>
                 ))}
               </div>
@@ -254,7 +254,7 @@ export default function SendInvitationBulk() {
           <h3 className="text-base sm:text-lg font-semibold text-white mb-1.5 sm:mb-2">Belum ada undangan aktif</h3>
           <p className="text-gray-500 text-xs sm:text-sm mb-4 sm:mb-6">Silakan buat dan aktivasi undangan terlebih dahulu.</p>
           <button 
-            onClick={() => router.push('/dashboard/catalogue')}
+            onClick={() => router.push('/create')}
             className="bg-pink-600 text-white px-5 py-2 sm:px-6 sm:py-2.5 rounded-lg sm:rounded-xl text-sm font-bold hover:bg-pink-500 transition-all"
           >
             Buat Undangan
@@ -442,8 +442,7 @@ export default function SendInvitationBulk() {
                 <p className="text-gray-400 text-[10px] sm:text-xs leading-relaxed whitespace-pre-line">
                   {selectedInvitation && selectedTemplate.template(
                     '[Nama Tamu]',
-                    selectedInvitation.invitationDataUser.groomNickName,
-                    selectedInvitation.invitationDataUser.brideNickName,
+                    invitationTitle(selectedInvitation),
                     '[Link Undangan]'
                   )}
                 </p>

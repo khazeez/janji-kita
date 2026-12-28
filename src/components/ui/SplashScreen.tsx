@@ -10,11 +10,13 @@ const courier = Courier_Prime({
 
 interface SplashScreenProps {
   onComplete?: () => void;
+  /** Pakai salam pembuka islami */
+  salam?: boolean;
 }
 
-const SplashScreen = ({ onComplete }: SplashScreenProps) => {
+const SplashScreen = ({ onComplete, salam = true }: SplashScreenProps) => {
   const texts = [
-    'السلام عليكم ورحمة الله وبركاته',
+    salam ? 'السلام عليكم ورحمة الله وبركاته' : 'Halo! Ada undangan untuk Anda',
     'Dengan penuh hormat, kami ingin menghadirkanmu dalam kebahagiaan kami',
   ];
 

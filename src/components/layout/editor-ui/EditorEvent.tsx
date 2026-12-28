@@ -1,91 +1,112 @@
 'use client';
-import { InvitationEvent } from '@/types/interface';
-import { Calendar, MapPin, Clock } from 'lucide-react';
+
+import { useId } from 'react';
+import { Plus, Trash2 } from 'lucide-react';
+import type { InvitationEvent } from '@/types/interface';
+import { eventName } from '@/lib/invitation';
+import { fromWibInput, hasEndTime, toWibInput } from '@/lib/eventTime';
+import { inputClass, TextField } from './fields';
 
 interface Props {
   events: InvitationEvent[];
   onChange: (events: InvitationEvent[]) => void;
 }
 
+/** Nilai awal saja yang diatur: input tanggal kosong sebentar saat diketik, dan itu tidak boleh mereset isian */
+function TimeField({ label, iso, onChange }: { label: string; iso: string; onChange: (iso: string) => void }) {
+  const id = useId();
+  return (
+    <div>
+      <label htmlFor={id} className='mb-1.5 block text-sm font-medium text-gray-300'>{label}</label>
+      <input
+        id={id}
+        type='datetime-local'
+        defaultValue={toWibInput(iso)}
+        onChange={(e) => {
+          if (!e.target.validity.badInput) onChange(fromWibInput(e.target.value));
+        }}
+        className={inputClass}
+      />
+    </div>
+  );
+}
+
 export default function EditorEvent({ events, onChange }: Props) {
-  const handleChange = (index: number, field: keyof InvitationEvent, value: string) => {
-    const newEvents = [...events];
-    newEvents[index] = { ...newEvents[index], [field]: value };
-    onChange(newEvents);
+  const update = (index: number, patch: Partial<InvitationEvent>) =>
+    onChange(events.map((event, i) => (i === index ? { ...event, ...patch } : event)));
+
+  const changeStart = (index: number, startTime: string) => {
+    if (!startTime) return;
+    const { startTime: oldStart, endTime: oldEnd } = events[index];
+    // Lamanya acara tetap sama saat jam mulai digeser
+    const duration = hasEndTime(oldStart, oldEnd) ? new Date(oldEnd).getTime() - new Date(oldStart).getTime() : 0;
+    update(index, { startTime, endTime: new Date(new Date(startTime).getTime() + duration).toISOString() });
+  };
+
+  const add = () => {
+    const last = events[events.length - 1];
+    onChange([...events, {
+      ...last, eventId: crypto.randomUUID(), eventType: 'OTHER', eventName: '', endTime: last.startTime,
+    }]);
   };
 
   return (
-    <div className='space-y-8'>
-      {events.map((event, index) => (
-        <div key={event.eventId || index} className='space-y-4'>
-          <h3 className='text-pink-400 font-medium flex items-center gap-2 uppercase'>
-            <Calendar size={16} /> {event.eventType}
-          </h3>
-
-          <div className='grid gap-4'>
-            <div>
-              <label className='block text-xs text-gray-400 mb-1'>Nama Lokasi / Gedung</label>
-              <input
-                type='text'
-                value={event.location}
-                onChange={(e) => handleChange(index, 'location', e.target.value)}
-                className='w-full bg-white/[0.03] border border-white/5 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-pink-500/50 focus:bg-white/[0.05] focus:ring-4 focus:ring-pink-500/10 transition-all duration-300'
-              />
+    <div className='space-y-10'>
+      {events.map((event, index) => {
+        const endBeforeStart = new Date(event.endTime).getTime() < new Date(event.startTime).getTime();
+        return (
+          <section key={event.eventId} className='space-y-5'>
+            <div className='flex items-center justify-between gap-3'>
+              <h3 className='text-lg font-bold text-white'>{eventName(event)}</h3>
+              {events.length > 1 && (
+                <button
+                  onClick={() => onChange(events.filter((_, i) => i !== index))}
+                  aria-label={`Hapus ${eventName(event)}`}
+                  className='flex h-11 w-11 items-center justify-center rounded-xl text-gray-400 hover:bg-white/5 hover:text-red-300'
+                >
+                  <Trash2 size={18} />
+                </button>
+              )}
             </div>
-
-            <div>
-              <label className='block text-xs text-gray-400 mb-1'>Alamat Lengkap</label>
-              <textarea
-                value={event.locationDetail}
-                onChange={(e) => handleChange(index, 'locationDetail', e.target.value)}
-                className='w-full bg-white/[0.03] border border-white/5 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-pink-500/50 focus:bg-white/[0.05] focus:ring-4 focus:ring-pink-500/10 transition-all duration-300 h-24 resize-none'
-              />
-            </div>
-
-            <div>
-              <label className='block text-xs text-gray-400 mb-1'>Google Maps URL</label>
-               <div className="relative">
-                <MapPin size={14} className="absolute left-3 top-2.5 text-gray-500" />
-                <input
-                  type='text'
-                  value={event.mapsUrl}
-                  onChange={(e) => handleChange(index, 'mapsUrl', e.target.value)}
-                  className='w-full bg-white/[0.03] border border-white/5 rounded-xl pl-10 pr-4 py-3 text-sm text-white focus:outline-none focus:border-pink-500/50 focus:bg-white/[0.05] focus:ring-4 focus:ring-pink-500/10 transition-all duration-300'
-                  placeholder='https://goo.gl/maps/...'
+            <TextField
+              label='Nama bagian acara (opsional)' placeholder={eventName({ ...event, eventName: '' })} maxLength={100}
+              value={event.eventName || ''} onChange={(value) => update(index, { eventName: value })}
+            />
+            <div className='grid gap-5 sm:grid-cols-2'>
+              <TimeField label='Mulai (WIB)' iso={event.startTime} onChange={(iso) => changeStart(index, iso)} />
+              <div>
+                <TimeField
+                  key={event.startTime}
+                  label='Selesai (opsional)'
+                  iso={hasEndTime(event.startTime, event.endTime) ? event.endTime : ''}
+                  onChange={(iso) => update(index, { endTime: iso || event.startTime })}
                 />
+                {endBeforeStart && <p className='mt-1.5 text-sm text-red-300'>Harus setelah jam mulai.</p>}
               </div>
             </div>
-
-            <div className='grid grid-cols-2 gap-4'>
-              <div>
-                <label className='block text-xs text-gray-400 mb-1'>Waktu Mulai</label>
-                <div className="relative">
-                  <Clock size={14} className="absolute left-3 top-2.5 text-gray-500" />
-                  <input
-                    type='datetime-local'
-                    value={event.startTime ? new Date(event.startTime).toISOString().slice(0, 16) : ''}
-                    onChange={(e) => handleChange(index, 'startTime', new Date(e.target.value).toISOString())}
-                    className='w-full bg-white/[0.03] border border-white/5 rounded-xl pl-10 pr-4 py-3 text-sm text-white focus:outline-none focus:border-pink-500/50 focus:bg-white/[0.05] focus:ring-4 focus:ring-pink-500/10 transition-all duration-300'
-                  />
-                </div>
-              </div>
-              <div>
-                <label className='block text-xs text-gray-400 mb-1'>Waktu Selesai</label>
-                <div className="relative">
-                  <Clock size={14} className="absolute left-3 top-2.5 text-gray-500" />
-                  <input
-                    type='datetime-local'
-                    value={event.endTime ? new Date(event.endTime).toISOString().slice(0, 16) : ''}
-                    onChange={(e) => handleChange(index, 'endTime', new Date(e.target.value).toISOString())}
-                    className='w-full bg-white/[0.03] border border-white/5 rounded-xl pl-10 pr-4 py-3 text-sm text-white focus:outline-none focus:border-pink-500/50 focus:bg-white/[0.05] focus:ring-4 focus:ring-pink-500/10 transition-all duration-300'
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-           {index < events.length - 1 && <div className='w-full h-px bg-white/10 mt-6' />}
-        </div>
-      ))}
+            <TextField
+              label='Nama lokasi' placeholder='Gedung Serbaguna Melati' maxLength={200}
+              value={event.location} onChange={(value) => update(index, { location: value })}
+            />
+            <TextField
+              label='Alamat lengkap (opsional)' multiline maxLength={500}
+              value={event.locationDetail} onChange={(value) => update(index, { locationDetail: value })}
+            />
+            <TextField
+              label='Link Google Maps (opsional)' placeholder='https://maps.app.goo.gl/…' inputMode='url'
+              value={event.mapsUrl} onChange={(value) => update(index, { mapsUrl: value })}
+            />
+          </section>
+        );
+      })}
+      {events.length > 0 && events.length < 10 && (
+        <button
+          onClick={add}
+          className='flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-white/20 text-sm font-semibold text-gray-300 hover:border-pink-500 hover:text-white'
+        >
+          <Plus size={18} /> Tambah bagian acara
+        </button>
+      )}
     </div>
   );
 }

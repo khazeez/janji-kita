@@ -1,5 +1,6 @@
-import SignUp from '@/components/auth/SignUp';
+import { redirect } from 'next/navigation';
 
+// Daftar dan masuk sekarang satu halaman; alamat lama tetap berfungsi
 export default function Register() {
-  return <SignUp />;
+  redirect('/sign-in');
 }

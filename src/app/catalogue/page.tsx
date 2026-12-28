@@ -1,25 +1,25 @@
 'use client';
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import ThemeCover from '@/components/catalogue/ThemeCover';
 import { Search, X, Heart, Star, Loader2 } from 'lucide-react';
-import { getProductInvitation } from '@/models/invitations';
+import { useProducts } from '@/hooks/useData';
 import { Product } from '@/types/interface';
 
 interface CatalogueItem {
   data: Product;
 }
 
-const segments: string[] = ['All', 'Platinum', 'Gold', 'Silver', 'Bronze'];
-
 export default function Catalogue() {
   const [selectedSegment, setSelectedSegment] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [isHeaderFixed, setIsHeaderFixed] = useState<boolean>(false);
   
-  const [catalogues, setCatalogues] = useState<CatalogueItem[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState(false);
-  const [reloadKey, setReloadKey] = useState(0);
+  const { data: products, error, isLoading: loading, mutate } = useProducts();
+  const catalogues: CatalogueItem[] = (products || []).filter(Boolean).map((item) => ({ data: item }));
+  // Kategori diambil dari data, jadi tidak ada filter yang selalu kosong
+  const segments = ['All', ...new Set(catalogues.map((item) => item.data.segmentation).filter(Boolean))];
+  const loadError = !!error && !products;
   const [navigatingId, setNavigatingId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -27,30 +27,6 @@ export default function Catalogue() {
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
-
-  useEffect(() => {
-    const fetchData = async () => {
-      setLoading(true);
-      setLoadError(false);
-      try {
-        const data: Product[] = await getProductInvitation();
-
-        const wrappedData: CatalogueItem[] = data
-          .filter(Boolean)
-          .map((item) => ({ data: item }));
-
-        setCatalogues(wrappedData);
-      } catch (error) {
-        console.error(error);
-        setCatalogues([]);
-        setLoadError(true);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchData();
-  }, [reloadKey]);
 
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat('id-ID', {
@@ -77,15 +53,15 @@ export default function Catalogue() {
 
   const clearSearch = () => setSearchQuery('');
 
-  const getSegmentColor = (segment: string) => {
-    switch (segment) {
-      case 'Platinum':
+  const getTierColor = (tier: string) => {
+    switch (tier?.toLowerCase()) {
+      case 'platinum':
         return 'bg-gradient-to-r from-slate-300 to-slate-500 text-white';
-      case 'Gold':
+      case 'gold':
         return 'bg-gradient-to-r from-amber-400 to-yellow-600 text-white';
-      case 'Silver':
+      case 'silver':
         return 'bg-gradient-to-r from-gray-300 to-gray-400 text-gray-900';
-      case 'Bronze':
+      case 'bronze':
         return 'bg-gradient-to-r from-orange-400 to-amber-600 text-white';
       default:
         return 'bg-gray-500 text-white';
@@ -97,11 +73,7 @@ export default function Catalogue() {
       {/* Hero Header */}
       <section className='relative overflow-hidden text-white min-h-[50vh] sm:min-h-[60vh] flex items-center'>
         <div
-          className='absolute inset-0 bg-cover bg-center bg-no-repeat'
-          style={{
-            backgroundImage:
-              'url(https://images.unsplash.com/photo-1519741497674-611481863552?w=1280&h=720&fit=crop&crop=center&auto=format&q=60)',
-          }}
+          className='absolute inset-0 bg-gray-900'
         ></div>
         <div className='absolute inset-0 bg-gradient-to-br from-pink-700/80 to-pink-200/40'></div>
 
@@ -110,15 +82,14 @@ export default function Catalogue() {
             {/* SPAN TIDAK DIHILANGKAN */}
             <div className='mb-4 sm:mb-6'>
               <span className='inline-block px-3 py-1.5 sm:px-4 sm:py-2 bg-white/20 backdrop-blur-sm rounded-full text-xs sm:text-sm font-medium border border-white/30'>
-                ✨ Premium Wedding Invitations
+                Tema undangan digital
               </span>
             </div>
             <h1 className='text-4xl sm:text-6xl md:text-7xl font-bold tracking-tight mb-4 sm:mb-6 bg-gradient-to-r from-white via-pink-100 to-white bg-clip-text text-transparent leading-tight'>
               Undangan Digital
             </h1>
             <p className='text-base sm:text-xl md:text-2xl font-light mb-6 sm:mb-8 text-white/95 max-w-3xl mx-auto leading-relaxed'>
-              Ciptakan momen istimewa dengan desain yang tak terlupakan.
-              Sentuhan modern untuk hari bahagia Anda.
+              Pilih tema, isi data acaramu, lalu bagikan ke tamu.
             </p>
 
             <div className='flex flex-wrap items-center justify-center gap-3 sm:gap-4'>
@@ -181,7 +152,7 @@ export default function Catalogue() {
                     : 'bg-gray-800/60 text-gray-300 hover:bg-gray-700/80 border border-gray-700/50'
                 }`}
               >
-                {segment}
+                <span className='capitalize'>{segment === 'All' ? 'Semua' : segment}</span>
               </button>
             ))}
           </div>
@@ -204,7 +175,7 @@ export default function Catalogue() {
                 Tema gagal dimuat
               </h3>
               <button
-                onClick={() => setReloadKey((k) => k + 1)}
+                onClick={() => mutate()}
                 className='px-6 py-2.5 rounded-xl bg-pink-600 hover:bg-pink-500 text-white font-medium transition-colors'
               >
                 Coba lagi
@@ -237,20 +208,16 @@ export default function Catalogue() {
                   )}
 
                   <div className='relative h-48 sm:h-56 overflow-hidden'>
-                    <img
+                    <ThemeCover
                       src={item.data.coverImage}
-                      alt={item.data.productName}
-                      loading='lazy'
-                      decoding='async'
-                      className='w-full h-full object-cover group-hover:scale-110 transition-transform duration-500'
+                      name={item.data.productName}
+                      className='group-hover:scale-110 transition-transform duration-500'
                     />
                     <div className='absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20'></div>
 
                     <div className='absolute top-2 left-2 sm:top-3 sm:left-3'>
                       <span
-                        className={`text-[10px] sm:text-xs font-bold px-2 py-0.5 sm:px-3 sm:py-1 rounded-full shadow-lg ${getSegmentColor(
-                          item.data.segmentation
-                        )}`}
+                        className={`text-[10px] sm:text-xs font-bold px-2 py-0.5 sm:px-3 sm:py-1 rounded-full shadow-lg ${getTierColor(item.data.tier)}`}
                       >
                         {item.data.segmentation}
                       </span>

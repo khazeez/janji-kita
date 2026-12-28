@@ -11,6 +11,8 @@ const INVITATION_DETAIL_SELECT = `
   USER_ID,
   PRODUCT_ID,
   INVITATION_URL,
+  EVENT_CATEGORY,
+  EVENT_TITLE,
   INVITATION_STATUS,
   PUBLISHED_AT,
   EXPIRED_AT,
@@ -54,6 +56,7 @@ const INVITATION_DETAIL_SELECT = `
     EVENT_ID,
     INVITATION_ID,
     EVENT_TYPE,
+    EVENT_NAME,
     LOCATION,
     LOCATION_DETAIL,
     MAPS_URL,
@@ -90,26 +93,6 @@ export async function getProductInvitation() {
   const transformedData = transformKeys(data);
 
   return transformedData;
-}
-
-export async function getSlug() {
-  const { data, error } = await supabase
-    .from('INVITATION')
-    .select(`INVITATION_URL`);
-
-  if (error) {
-    console.error('Error fetching slug:', error);
-    return []; // jika error, kembalikan array kosong
-  }
-
-  // Pastikan data tidak null dan ubah ke array string
-  const urls = data
-    ?.map((item: { INVITATION_URL: string }) =>
-      item.INVITATION_URL?.toLowerCase()
-    )
-    .filter(Boolean) as string[];
-
-  return urls;
 }
 
 //function untuk mengambil data invitation user

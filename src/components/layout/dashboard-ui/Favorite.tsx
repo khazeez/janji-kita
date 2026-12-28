@@ -1,8 +1,10 @@
 'use client';
 import { useState, useEffect } from 'react';
-import { Heart, Eye, Check, Loader2, Trash2 } from 'lucide-react';
+import { ArrowLeft, Heart, Loader2, Trash2 } from 'lucide-react';
+import Link from 'next/link';
+import { toast } from 'sonner';
+import LoadError from './LoadError';
 import { useRouter } from 'next/navigation';
-import { Product } from '@/types/interface';
 import { useCurrentUser } from '@/hooks/useData';
 import { mutate } from 'swr';
 interface FavoriteProduct {
@@ -29,25 +31,29 @@ export default function Saved() {
   const [favorites, setFavorites] = useState<FavoriteItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [removingId, setRemovingId] = useState<string | null>(null);
-  const [navigatingId, setNavigatingId] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     loadFavorites();
   }, []);
 
   async function loadFavorites() {
+    setLoading(true);
+    setFailed(false);
     try {
       const res = await fetch('/api/favorites');
       if (res.status === 401) {
         router.push('/sign-in');
         return;
       }
+      if (!res.ok) throw new Error(`Favorit gagal dimuat (${res.status})`);
       const result = await res.json();
       if (result.data) {
         setFavorites(result.data);
       }
     } catch (error) {
       console.error('Failed to load favorites:', error);
+      setFailed(true);
     } finally {
       setLoading(false);
     }
@@ -63,26 +69,20 @@ export default function Saved() {
       });
       if (res.ok) {
         setFavorites((prev) => prev.filter((f) => f.PRODUCT.PRODUCT_ID !== productId));
-        window.dispatchEvent(new CustomEvent('update-counts'));
         if (user) {
           mutate(['favorites', user.id]);
         }
       } else {
         const errData = await res.json().catch(() => ({}));
         console.error('Gagal hapus favorite:', errData.error || res.status);
-        alert('Gagal menghapus favorite: ' + (errData.error || res.status));
+        toast.error('Favorit gagal dihapus. Silakan coba lagi.');
       }
     } catch (error) {
       console.error('Failed to remove favorite:', error);
-      alert('Gagal menghapus favorite: ' + (error instanceof Error ? error.message : String(error)));
+      toast.error('Favorit gagal dihapus. Silakan coba lagi.');
     } finally {
       setRemovingId(null);
     }
-  };
-
-  const handleUse = (productName: string, productId: string) => {
-    setNavigatingId(productId);
-    router.push(`/create/${encodeURIComponent(productName)}`);
   };
 
   const getSegmentColor = (segment: string) => {
@@ -111,32 +111,32 @@ export default function Saved() {
     );
   }
 
+  if (failed) return <LoadError message='Favorit gagal dimuat.' onRetry={loadFavorites} />;
+
   if (favorites.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[400px]">
         <Heart className="w-16 h-16 text-gray-600 mb-4" />
         <h2 className="text-xl font-bold text-white mb-2 text-center px-4">
-          Belum Ada Tema Favorit
+          Belum ada tema favorit
         </h2>
         <p className="text-sm text-gray-400 mb-6 text-center px-4">
-          Mulai tambahkan tema favoritmu dengan klik icon hati di katalog
+          Ketuk ikon hati di halaman Tema untuk menyimpannya di sini.
         </p>
-        <button
-          onClick={() => router.push('/dashboard/catalogue')}
-          className='bg-pink-500 hover:bg-pink-600 text-white px-6 py-3 rounded-lg font-medium transition-colors text-sm md:text-base'
-        >
-          Jelajahi Tema
-        </button>
+        <Link href='/dashboard/catalogue' className='flex items-center min-h-11 px-6 rounded-xl bg-pink-600 hover:bg-pink-500 text-sm font-semibold transition-colors'>
+          Lihat tema
+        </Link>
       </div>
     );
   }
 
   return (
     <div className='space-y-4 md:space-y-6'>
-      <div>
-        <p className='text-sm md:text-base text-gray-400'>
-          {favorites.length} tema favorit tersimpan
-        </p>
+      <div className='flex items-center gap-2'>
+        <Link href='/dashboard/catalogue' aria-label='Kembali ke Tema' className='flex items-center justify-center w-11 h-11 -ml-2 rounded-xl hover:bg-gray-800'>
+          <ArrowLeft size={20} />
+        </Link>
+        <h1 className='text-xl lg:text-2xl font-bold'>Tema favorit ({favorites.length})</h1>
       </div>
 
       <div className='grid grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6'>
@@ -145,7 +145,7 @@ export default function Saved() {
           return (
             <div
               key={fav.FAVORITE_ID}
-              className='bg-gray-800 rounded-xl overflow-hidden border border-gray-700 hover:border-pink-500 transition-all duration-300 group'
+              className='bg-gray-800 rounded-xl overflow-hidden border border-gray-700 hover:border-pink-500 transition-colors'
             >
               <div className='relative aspect-[4/3] bg-gradient-to-br from-pink-500/20 to-purple-600/20 overflow-hidden'>
                 {p.COVER_IMAGE ? (
@@ -163,46 +163,37 @@ export default function Saved() {
                 )}
 
                 <div className='absolute top-2 left-2 md:top-3 md:left-3'>
-                  <span className={`${getSegmentColor(p.SEGMENTATION)} text-[10px] font-bold px-2.5 py-1 rounded-lg shadow-lg uppercase tracking-wider`}>
+                  <span className={`${getSegmentColor(p.SEGMENTATION)} text-xs font-bold px-2.5 py-1 rounded-lg shadow-lg uppercase tracking-wider`}>
                     {p.SEGMENTATION}
                   </span>
                 </div>
 
-                <div className='absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center gap-2 md:gap-3 px-4'>
-                  <button
-                    onClick={() => handleUse(p.PRODUCT_NAME, p.PRODUCT_ID)}
-                    disabled={navigatingId === p.PRODUCT_ID}
-                    className='bg-pink-500 hover:bg-pink-600 disabled:opacity-60 text-white px-3 py-1.5 md:px-4 md:py-2 rounded-lg font-medium transition-all transform hover:scale-105 flex items-center gap-1.5 md:gap-2 text-xs md:text-sm'
-                  >
-                    {navigatingId === p.PRODUCT_ID ? (
-                      <Loader2 size={14} className='md:w-4 md:h-4 animate-spin' />
-                    ) : (
-                      <Check size={14} className='md:w-4 md:h-4' />
-                    )}
-                    Gunakan
-                  </button>
-                  <button
-                    onClick={() => handleRemove(p.PRODUCT_ID)}
-                    disabled={removingId === p.PRODUCT_ID}
-                    className='bg-red-500/80 hover:bg-red-600 disabled:opacity-60 text-white px-3 py-1.5 md:px-4 md:py-2 rounded-lg font-medium transition-all transform hover:scale-105 flex items-center gap-1.5 md:gap-2 text-xs md:text-sm'
-                  >
-                    {removingId === p.PRODUCT_ID ? (
-                      <Loader2 size={14} className='md:w-4 md:h-4 animate-spin' />
-                    ) : (
-                      <Trash2 size={14} className='md:w-4 md:h-4' />
-                    )}
-                    Hapus
-                  </button>
-                </div>
               </div>
 
               <div className='p-3 md:p-4'>
-                <h3 className='text-xs md:text-lg font-bold text-white mb-1 md:mb-2 line-clamp-1'>
+                <h3 className='text-base md:text-lg font-bold text-white mb-1 md:mb-2 line-clamp-1'>
                   {p.PRODUCT_NAME}
                 </h3>
-                <p className='text-xs md:text-xl font-bold text-pink-500'>
+                <p className='text-sm md:text-base font-bold text-pink-400'>
                   {formatPrice(p.BASE_PRICE_NO_PHOTO)}
                 </p>
+                <div className='mt-3 flex gap-2'>
+                  <Link
+                    href={`/dashboard/catalogue/${encodeURIComponent(p.PRODUCT_NAME)}`}
+                    className='flex flex-1 items-center justify-center min-h-11 px-3 rounded-xl bg-pink-600 hover:bg-pink-500 text-sm font-semibold transition-colors'
+                  >
+                    Lihat tema
+                  </Link>
+                  <button
+                    onClick={() => handleRemove(p.PRODUCT_ID)}
+                    disabled={removingId === p.PRODUCT_ID}
+                    aria-label={`Hapus ${p.PRODUCT_NAME} dari favorit`}
+                    title='Hapus dari favorit'
+                    className='flex items-center justify-center w-11 h-11 flex-shrink-0 rounded-xl bg-gray-700 hover:bg-gray-600 text-red-400 disabled:opacity-50'
+                  >
+                    {removingId === p.PRODUCT_ID ? <Loader2 size={16} className='animate-spin' /> : <Trash2 size={16} />}
+                  </button>
+                </div>
               </div>
             </div>
           );
@@ -210,12 +201,4 @@ export default function Saved() {
       </div>
     </div>
   );
-}
-
-function getProductSlug(product: Product): string {
-  const pName = product.productName.toLowerCase();
-  if (pName.includes('adat') || pName.includes('nusantara') || pName.includes('jawa')) {
-    return 'nusantara';
-  }
-  return 'glasses';
 }

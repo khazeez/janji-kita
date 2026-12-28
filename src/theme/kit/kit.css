@@ -1,0 +1,49 @@
+/* Tata letak dasar. Warna dan bentuk diatur variabel di CSS tiap tema.
+   @layer: CSS tema harus selalu menang, apa pun urutan berkasnya dimuat. */
+@layer components {
+.tema {
+  --screen: 100dvh;
+  --ink: #111; --paper: #fff; --accent: #111; --on-accent: #fff; --line: currentColor; --radius: 0px; --field: transparent;
+  color: var(--ink); background: var(--paper); min-height: var(--screen); display: flex; justify-content: center;
+}
+.tema-frame { --screen: 740px; height: 100%; min-height: 0; display: block; overflow-y: auto; scrollbar-width: none; }
+.tema-frame::-webkit-scrollbar { display: none; }
+.tema-page { position: relative; width: 100%; max-width: 430px; min-height: var(--screen); overflow-x: clip; overflow-wrap: break-word; }
+.tema[data-phase='cover'] .tema-page, .tema[data-phase='opening'] .tema-page { height: var(--screen); overflow: hidden; }
+.tema-cover { position: absolute; inset: 0; z-index: 20; }
+.tema-main { position: relative; }
+.tema section { position: relative; padding: 3.5rem 1.5rem; }
+.tema h1, .tema h2, .tema h3 { text-wrap: balance; }
+
+.k-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; padding: .5rem 1.25rem;
+  background: var(--accent); color: var(--on-accent); border: 0; border-radius: var(--radius); font-weight: 600; cursor: pointer;
+}
+.tema :is(button, a, input, select, textarea):focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.k-music {
+  position: fixed; right: max(1rem, calc(50% - 199px)); bottom: 1.5rem; z-index: 40; width: 44px; height: 44px; display: grid; place-items: center;
+  background: var(--accent); color: var(--on-accent); border-radius: var(--radius); cursor: pointer;
+}
+.k-guest { font-size: .95rem; line-height: 1.5; }
+.k-guest strong { font-size: 1.2em; }
+.k-count { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; text-align: center; font-variant-numeric: tabular-nums; }
+.k-count div { display: flex; flex-direction: column; }
+.k-count dd { font-size: 1.75rem; line-height: 1.2; }
+.k-count dt { font-size: .8rem; }
+.k-place .k-button { margin-top: 1rem; }
+.k-link { text-decoration: underline; text-underline-offset: 4px; }
+.k-photos { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+.k-photos img { width: 100%; height: 100%; object-fit: cover; }
+.k-photos li { aspect-ratio: 1; overflow: hidden; }
+.k-photos li:first-child:not(:last-child), .k-photos li:last-child:nth-child(even) { grid-column: 1 / -1; aspect-ratio: 4 / 3; }
+.k-gifts { display: grid; gap: .75rem; }
+.k-gift { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem; border: 1px solid var(--line); border-radius: var(--radius); }
+.k-gift > div { min-width: 0; }
+.k-gift .k-button { flex-shrink: 0; padding-inline: .9rem; }
+.k-number { font-size: 1.1rem; font-weight: 600; }
+.k-made { padding: 2rem 1.5rem 5.5rem; text-align: center; font-size: .85rem; }
+.k-made a { text-decoration: underline; text-underline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .tema *, .tema *::before, .tema *::after { animation: none !important; transition: none !important; }
+}
+}

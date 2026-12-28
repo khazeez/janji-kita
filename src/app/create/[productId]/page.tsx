@@ -1,19 +1,7 @@
-'use client';
-import { useParams, useSearchParams } from 'next/navigation';
-import Form1 from '@/components/form/FormWithNoPhoto';
-import Form2 from '@/components/form/FormWithPhoto';
+import { redirect } from 'next/navigation';
 
-export default function Form() {
-  // Ambil slug dari params
-  const params = useParams();
-  const slug = params?.slug as string; // "Glasses"
-
-  // Ambil query params
-  const searchParams = useSearchParams();
-  const variant = searchParams.get('variant'); // "no-photo"
-
-  // Kondisi untuk menampilkan form
-  const showForm1 = variant === 'no-photo';
-
-  return <>{showForm1 ? <Form1 /> : <Form2/> }</>;
+// Dari halaman tema: tema sudah dipilih, tinggal isi acaranya
+export default async function CreateWithTheme({ params }: { params: Promise<{ productId: string }> }) {
+  const { productId } = await params;
+  redirect(`/create?theme=${encodeURIComponent(productId)}`);
 }

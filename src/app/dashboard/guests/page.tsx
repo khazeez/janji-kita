@@ -1,11 +1,13 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { Suspense, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import useSWR from 'swr';
+import { useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
-import { Copy, Download, ExternalLink, Loader2, Plus, QrCode, RefreshCw, Search, Send, Trash2, Upload, Users } from 'lucide-react';
-import { useCurrentUser, useUserInvitations } from '@/hooks/useData';
+import { Copy, Download, ExternalLink, Loader2, Plus, QrCode, RefreshCw, Search, Send, Trash2, Upload, Users, X } from 'lucide-react';
+import { useCurrentUser, useGuests, useUserInvitations } from '@/hooks/useData';
+import LoadError from '@/components/layout/dashboard-ui/LoadError';
+import { invitationTitle } from '@/lib/invitation';
 import { MESSAGE_TEMPLATES, toWhatsAppNumber } from '@/lib/messageTemplates';
 import type { Guest, RsvpStatus } from '@/types/guest';
 
@@ -24,8 +26,20 @@ const FILTERS = [
 ] as const;
 type Filter = (typeof FILTERS)[number]['key'];
 
+function matchesFilter(g: Guest, filter: Filter) {
+  if (filter === 'ALL') return true;
+  if (filter === 'ARRIVED') return !!g.checkedInAt;
+  if (g.isWalkIn) return false;
+  return filter === 'UNSENT' ? !g.sentAt : g.rsvpStatus === filter;
+}
+
 const inputClass =
-  'w-full px-4 py-2.5 rounded-xl bg-gray-900/50 border border-gray-700 text-sm text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-pink-500/50';
+  'w-full min-h-11 px-4 rounded-xl bg-gray-900/50 border border-gray-700 text-sm text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-pink-500/50';
+
+const primaryButton =
+  'flex items-center justify-center gap-2 min-h-11 px-4 rounded-xl bg-pink-600 hover:bg-pink-500 text-sm font-semibold transition-colors disabled:opacity-50';
+const secondaryButton =
+  'flex items-center justify-center gap-2 min-h-11 px-4 rounded-xl bg-gray-700 hover:bg-gray-600 text-sm font-medium transition-colors disabled:opacity-50';
 
 async function api<T>(url: string, method = 'GET', body?: unknown): Promise<T> {
   const res = await fetch(url, {
@@ -41,20 +55,23 @@ const showError = (error: unknown) =>
   toast.error(error instanceof Error ? error.message : 'Terjadi kesalahan');
 
 export default function GuestsPage() {
-  const { data: user, isLoading: loadingUser } = useCurrentUser();
-  const { data: invitations, isLoading: loadingInvitations } = useUserInvitations(user?.id);
-  const [pickedId, setPickedId] = useState(() =>
-    typeof window === 'undefined' ? '' : new URLSearchParams(window.location.search).get('inv') || ''
+  return (
+    <Suspense>
+      <Guests />
+    </Suspense>
   );
+}
+
+function Guests() {
+  const { data: user, isLoading: loadingUser } = useCurrentUser();
+  const { data: invitations, error: invitationsError, isLoading: loadingInvitations, isValidating, mutate: reloadInvitations } = useUserInvitations(user?.id);
+  const fromUrl = useSearchParams().get('inv') || '';
+  const [pickedId, setPickedId] = useState(fromUrl);
   const list = invitations || [];
   const invitation = list.find((i) => i.invitationId === pickedId) || list[0];
   const invitationId = invitation?.invitationId;
 
-  const { data: guests = [], error, isLoading, mutate } = useSWR(
-    invitationId ? ['guests', invitationId] : null,
-    async () => (await api<{ data: Guest[] }>(`/api/guests?invitationId=${invitationId}`)).data,
-    { refreshInterval: 30000 }
-  );
+  const { data: guests = [], error, isLoading, mutate } = useGuests(invitationId, 30000);
 
   const [form, setForm] = useState({ name: '', phone: '', group: '', maxPax: '2' });
   const [query, setQuery] = useState('');
@@ -62,7 +79,9 @@ export default function GuestsPage() {
   const [templateId, setTemplateId] = useState(MESSAGE_TEMPLATES[0].id);
   const [busy, setBusy] = useState(false);
   const [checkinUrl, setCheckinUrl] = useState<{ invitationId: string; url: string } | null>(null);
+  const [panel, setPanel] = useState<'add' | 'checkin' | 'none' | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const nameRef = useRef<HTMLInputElement>(null);
 
   const invited = guests.filter((g) => !g.isWalkIn);
   const sumPax = (rows: Guest[], key: 'rsvpPax' | 'checkedInPax') =>
@@ -72,15 +91,17 @@ export default function GuestsPage() {
   const pending = invited.filter((g) => g.rsvpStatus === 'PENDING');
   const arrived = guests.filter((g) => g.checkedInAt);
 
+  // Belum ada tamu: formulir langsung terbuka
+  const openPanel = panel ?? (!isLoading && !error && guests.length === 0 ? 'add' : 'none');
+  const togglePanel = (name: 'add' | 'checkin') => setPanel(openPanel === name ? 'none' : name);
+
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return guests.filter((g) => {
-      if (q && !`${g.guestName} ${g.guestGroup || ''} ${g.phone || ''}`.toLowerCase().includes(q)) return false;
-      if (filter === 'ALL') return true;
-      if (filter === 'ARRIVED') return !!g.checkedInAt;
-      if (g.isWalkIn) return false;
-      return filter === 'UNSENT' ? !g.sentAt : g.rsvpStatus === filter;
-    });
+    return guests.filter(
+      (g) =>
+        matchesFilter(g, filter) &&
+        (!q || `${g.guestName} ${g.guestGroup || ''} ${g.phone || ''}`.toLowerCase().includes(q))
+    );
   }, [guests, query, filter]);
 
   if (loadingUser || loadingInvitations) {
@@ -91,12 +112,16 @@ export default function GuestsPage() {
     );
   }
 
+  if (invitationsError || !invitations) {
+    return <LoadError message='Daftar undangan gagal dimuat.' busy={isValidating} onRetry={() => reloadInvitations()} />;
+  }
+
   if (!invitation) {
     return (
       <div className='p-12 text-center space-y-4'>
         <Users className='w-12 h-12 text-gray-600 mx-auto' />
         <p className='text-gray-400'>Buat undangan dulu untuk mengelola tamu.</p>
-        <Link href='/dashboard/catalogue' className='inline-block px-6 py-2.5 rounded-xl bg-pink-600 hover:bg-pink-500 font-semibold'>
+        <Link href='/create' className='inline-block px-6 py-2.5 rounded-xl bg-pink-600 hover:bg-pink-500 font-semibold'>
           Buat undangan
         </Link>
       </div>
@@ -104,7 +129,6 @@ export default function GuestsPage() {
   }
 
   const published = invitation.invitationStatus === 'published';
-  const { groomNickName, brideNickName } = invitation.invitationDataUser;
   const guestLink = (g: Guest) =>
     `${window.location.origin}/${invitation.invitationUrl}?to=${encodeURIComponent(g.guestName)}&g=${g.guestCode}`;
 
@@ -160,7 +184,7 @@ export default function GuestsPage() {
 
   const downloadTemplate = () =>
     writeExcel([
-      { Nama: 'Bpk. Ahmad Setiawan', Telepon: '081234567890', Grup: 'Keluarga pria', Jumlah: 2 },
+      { Nama: 'Bpk. Ahmad Setiawan', Telepon: '081234567890', Grup: 'Keluarga', Jumlah: 2 },
       { Nama: 'Ibu Siti Rahmawati', Telepon: '081234567891', Grup: 'Kantor', Jumlah: 1 },
     ], 'Daftar Tamu', 'Template_Daftar_Tamu.xlsx');
 
@@ -187,7 +211,7 @@ export default function GuestsPage() {
 
   const sendWhatsApp = async (g: Guest) => {
     const template = MESSAGE_TEMPLATES.find((t) => t.id === templateId) || MESSAGE_TEMPLATES[0];
-    const text = template.template(g.guestName, groomNickName, brideNickName, guestLink(g));
+    const text = template.template(g.guestName, invitationTitle(invitation), guestLink(g));
     window.open(`https://wa.me/${toWhatsAppNumber(g.phone || '')}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
     try {
       await api(`/api/guests/${g.guestId}`, 'PATCH');
@@ -223,7 +247,7 @@ export default function GuestsPage() {
 
   const stats = [
     { label: 'Diundang', value: invited.length, note: 'undangan' },
-    { label: 'Perkiraan porsi', value: sumPax(attending, 'rsvpPax'), note: maybe.length ? `+${sumPax(maybe, 'rsvpPax')} ragu-ragu` : 'orang pasti hadir' },
+    { label: 'Perkiraan porsi', value: sumPax(attending, 'rsvpPax'), note: maybe.length ? `+${sumPax(maybe, 'rsvpPax')} ragu-ragu` : 'orang akan hadir' },
     { label: 'Belum jawab', value: pending.length, note: 'undangan' },
     { label: 'Sudah datang', value: sumPax(arrived, 'checkedInPax'), note: 'orang' },
   ];
@@ -234,13 +258,13 @@ export default function GuestsPage() {
       <div className='flex flex-col sm:flex-row sm:items-center justify-between gap-3'>
         <div>
           <h1 className='text-xl lg:text-2xl font-bold'>Tamu</h1>
-          <Link href='/dashboard/attendance' className='text-sm text-pink-400 hover:text-pink-300'>Lihat ucapan & RSVP umum</Link>
+          <Link href='/dashboard/attendance' className='inline-flex items-center min-h-10 text-sm text-pink-400 hover:text-pink-300'>Lihat ucapan & RSVP umum</Link>
         </div>
         <select aria-label='Pilih undangan' value={invitationId} onChange={(e) => setPickedId(e.target.value)}
-          className='px-4 py-2.5 rounded-xl bg-gray-800 border border-gray-700 text-sm'>
+          className='min-h-11 px-4 rounded-xl bg-gray-800 border border-gray-700 text-sm'>
           {list.map((i) => (
             <option key={i.invitationId} value={i.invitationId}>
-              {i.invitationDataUser.groomNickName} & {i.invitationDataUser.brideNickName}
+              {invitationTitle(i)}
             </option>
           ))}
         </select>
@@ -257,74 +281,101 @@ export default function GuestsPage() {
           <div key={s.label} className='p-4 rounded-2xl bg-gray-800/50 border border-gray-700/50'>
             <p className='text-xs text-gray-400'>{s.label}</p>
             <p className='text-2xl font-bold'>{s.value}</p>
-            <p className='text-xs text-gray-500'>{s.note}</p>
+            <p className='text-xs text-gray-400'>{s.note}</p>
           </div>
         ))}
       </div>
 
-      <section className='p-4 sm:p-5 rounded-2xl bg-gray-800/50 border border-gray-700/50 space-y-3'>
-        <h2 className='font-bold flex items-center gap-2'><QrCode size={18} className='text-pink-500' /> Check-in hari H</h2>
-        <p className='text-sm text-gray-400'>
-          Kirim link ini ke penerima tamu. Mereka bisa scan QR tanpa login. Siapa pun yang memegang link bisa melihat nama tamu.
-        </p>
-        {activeCheckin ? (
-          <div className='flex flex-wrap gap-2'>
-            <input readOnly value={activeCheckin} aria-label='Link check-in' className={`${inputClass} sm:flex-1 sm:w-auto`} />
-            <button onClick={() => copy(activeCheckin)} className='flex items-center gap-2 px-4 py-2.5 rounded-xl bg-pink-600 text-sm font-semibold'><Copy size={16} /> Salin</button>
-            <a href={activeCheckin} target='_blank' rel='noreferrer' className='flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gray-700 text-sm'><ExternalLink size={16} /> Buka</a>
-            <button disabled={busy} onClick={() => prepareCheckin(true)} className='flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gray-700 text-sm disabled:opacity-50'><RefreshCw size={16} /> Ganti link</button>
-          </div>
-        ) : (
-          <button disabled={busy} onClick={() => prepareCheckin(false)} className='px-5 py-2.5 rounded-xl bg-pink-600 text-sm font-semibold disabled:opacity-50'>
-            Tampilkan link check-in
-          </button>
-        )}
-      </section>
+      <div className='grid grid-cols-2 sm:flex gap-3'>
+        <button onClick={() => togglePanel('add')} aria-expanded={openPanel === 'add'} className={primaryButton}>
+          {openPanel === 'add' ? <X size={16} /> : <Plus size={16} />} {openPanel === 'add' ? 'Tutup' : 'Tambah tamu'}
+        </button>
+        <button onClick={() => togglePanel('checkin')} aria-expanded={openPanel === 'checkin'} className={secondaryButton}>
+          {openPanel === 'checkin' ? <X size={16} /> : <QrCode size={16} />} {openPanel === 'checkin' ? 'Tutup' : 'Check-in QR'}
+        </button>
+      </div>
 
-      <section className='p-4 sm:p-5 rounded-2xl bg-gray-800/50 border border-gray-700/50 space-y-3'>
-        <h2 className='font-bold'>Tambah tamu</h2>
-        <form
-          onSubmit={async (e) => {
-            e.preventDefault();
-            if (await addGuests([form])) setForm({ ...form, name: '', phone: '' });
-          }}
-          className='grid grid-cols-2 lg:grid-cols-[2fr_1.5fr_1.2fr_5rem_auto] gap-2'
-        >
-          <input required maxLength={120} placeholder='Nama tamu' aria-label='Nama tamu' value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className={`${inputClass} col-span-2 lg:col-span-1`} />
-          <input type='tel' placeholder='Nomor WhatsApp' aria-label='Nomor WhatsApp' value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className={inputClass} />
-          <input placeholder='Grup' aria-label='Grup' value={form.group} onChange={(e) => setForm({ ...form, group: e.target.value })} className={inputClass} />
-          <input type='number' min={1} max={50} title='Jatah orang' aria-label='Jatah orang' value={form.maxPax} onChange={(e) => setForm({ ...form, maxPax: e.target.value })} className={inputClass} />
-          <button disabled={busy} className='flex items-center justify-center gap-1 px-4 py-2.5 rounded-xl bg-pink-600 text-sm font-semibold disabled:opacity-50'>
-            <Plus size={16} /> Tambah
-          </button>
-        </form>
-        <div className='flex flex-wrap gap-2 text-sm'>
-          <button disabled={busy} onClick={() => fileRef.current?.click()} className='flex items-center gap-2 px-4 py-2 rounded-xl bg-gray-700 disabled:opacity-50'>
-            {busy ? <Loader2 size={16} className='animate-spin' /> : <Upload size={16} />} Impor Excel
-          </button>
-          <button onClick={downloadTemplate} className='flex items-center gap-2 px-4 py-2 rounded-xl text-gray-300 hover:bg-gray-700'><Download size={16} /> Template</button>
-          <input ref={fileRef} type='file' accept='.xlsx,.xls,.csv' className='hidden'
-            onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; if (file) importExcel(file); }} />
-        </div>
-      </section>
+      {openPanel === 'checkin' && (
+        <section id='panel-checkin' className='p-4 sm:p-5 rounded-2xl bg-gray-800/50 border border-gray-700/50 space-y-3'>
+          <h2 className='font-bold flex items-center gap-2'><QrCode size={18} className='text-pink-500' /> Check-in hari H</h2>
+          <p className='text-sm text-gray-400'>
+            Kirim link ini ke penerima tamu. Mereka bisa scan QR tanpa login. Siapa pun yang memegang link bisa melihat nama tamu.
+          </p>
+          {activeCheckin ? (
+            <div className='flex flex-wrap gap-2'>
+              <input readOnly value={activeCheckin} aria-label='Link check-in' className={`${inputClass} sm:flex-1 sm:w-auto`} />
+              <button onClick={() => copy(activeCheckin)} className='flex items-center gap-2 px-4 py-2.5 rounded-xl bg-pink-600 text-sm font-semibold'><Copy size={16} /> Salin</button>
+              <a href={activeCheckin} target='_blank' rel='noreferrer' className='flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gray-700 text-sm'><ExternalLink size={16} /> Buka</a>
+              <button disabled={busy} onClick={() => prepareCheckin(true)} className='flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gray-700 text-sm disabled:opacity-50'><RefreshCw size={16} /> Ganti link</button>
+            </div>
+          ) : (
+            <button disabled={busy} onClick={() => prepareCheckin(false)} className='px-5 py-2.5 rounded-xl bg-pink-600 text-sm font-semibold disabled:opacity-50'>
+              Tampilkan link check-in
+            </button>
+          )}
+        </section>
+      )}
+
+      {openPanel === 'add' && (
+        <section id='panel-add' className='p-4 sm:p-5 rounded-2xl bg-gray-800/50 border border-gray-700/50 space-y-4'>
+          <h2 className='font-bold'>Tambah tamu</h2>
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (await addGuests([form])) {
+                setForm({ ...form, name: '', phone: '' });
+                nameRef.current?.focus();
+              }
+            }}
+            className='grid grid-cols-2 lg:grid-cols-[2fr_1.5fr_1.2fr_6rem_auto] items-end gap-3'
+          >
+            <label className='col-span-2 lg:col-span-1 space-y-1.5 text-sm text-gray-300'>
+              <span>Nama tamu</span>
+              <input ref={nameRef} required maxLength={120} placeholder='Ahmad Setiawan' value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className={inputClass} />
+            </label>
+            <label className='col-span-2 lg:col-span-1 space-y-1.5 text-sm text-gray-300'>
+              <span>Nomor WhatsApp (opsional)</span>
+              <input type='tel' placeholder='08123456789' value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className={inputClass} />
+            </label>
+            <label className='space-y-1.5 text-sm text-gray-300'>
+              <span>Grup (opsional)</span>
+              <input placeholder='Kantor' value={form.group} onChange={(e) => setForm({ ...form, group: e.target.value })} className={inputClass} />
+            </label>
+            <label className='space-y-1.5 text-sm text-gray-300'>
+              <span>Maks. orang</span>
+              <input type='number' min={1} max={50} required value={form.maxPax} onChange={(e) => setForm({ ...form, maxPax: e.target.value })} className={inputClass} />
+            </label>
+            <button disabled={busy} className={`${primaryButton} col-span-2 lg:col-span-1`}>
+              {busy ? <Loader2 size={16} className='animate-spin' /> : <Plus size={16} />} Simpan
+            </button>
+          </form>
+          <div className='flex flex-wrap items-center gap-2 border-t border-gray-700/50 pt-4 text-sm text-gray-300'>
+            <span className='w-full sm:w-auto sm:mr-1'>Tamunya banyak?</span>
+            <button disabled={busy} onClick={() => fileRef.current?.click()} className={secondaryButton}><Upload size={16} /> Impor Excel</button>
+            <button onClick={downloadTemplate} className='flex items-center gap-2 min-h-11 px-3 rounded-xl hover:bg-gray-700'><Download size={16} /> Unduh contoh file</button>
+            <input ref={fileRef} type='file' accept='.xlsx,.xls,.csv' className='hidden' aria-label='File Excel daftar tamu'
+              onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; if (file) importExcel(file); }} />
+          </div>
+        </section>
+      )}
 
       <section className='rounded-2xl bg-gray-800/50 border border-gray-700/50'>
         <div className='p-4 sm:p-5 space-y-3 border-b border-gray-700/50'>
           <div className='flex flex-col sm:flex-row gap-2'>
             <div className='relative flex-1'>
-              <Search size={16} className='absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500' />
+              <Search size={16} className='absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400' />
               <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder='Cari nama, grup, atau nomor' aria-label='Cari tamu' className={`${inputClass} pl-10`} />
             </div>
-            <select aria-label='Gaya pesan WhatsApp' value={templateId} onChange={(e) => setTemplateId(e.target.value)} className='px-4 py-2.5 rounded-xl bg-gray-900/50 border border-gray-700 text-sm'>
+            <select aria-label='Gaya pesan WhatsApp' value={templateId} onChange={(e) => setTemplateId(e.target.value)} className='min-h-11 px-4 rounded-xl bg-gray-900/50 border border-gray-700 text-sm'>
               {MESSAGE_TEMPLATES.map((t) => <option key={t.id} value={t.id}>Pesan: {t.name}</option>)}
             </select>
-            <button onClick={exportGuests} disabled={guests.length === 0} className='flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gray-700 text-sm disabled:opacity-50'><Download size={16} /> Rekap</button>
+            <button onClick={exportGuests} disabled={guests.length === 0} className={secondaryButton}><Download size={16} /> Unduh rekap</button>
           </div>
           <div className='flex gap-2 overflow-x-auto scrollbar-hide'>
             {FILTERS.map((f) => (
               <button key={f.key} onClick={() => setFilter(f.key)} aria-pressed={filter === f.key}
-                className={`px-3 py-1.5 rounded-lg text-sm whitespace-nowrap ${filter === f.key ? 'bg-gray-700 text-white' : 'text-gray-400 hover:text-white'}`}>
-                {f.label}
+                className={`min-h-10 px-3 rounded-lg text-sm whitespace-nowrap ${filter === f.key ? 'bg-gray-700 text-white' : 'text-gray-400 hover:text-white'}`}>
+                {f.label} ({guests.filter((g) => matchesFilter(g, f.key)).length})
               </button>
             ))}
           </div>
@@ -338,7 +389,7 @@ export default function GuestsPage() {
         ) : isLoading ? (
           <Loader2 className='w-7 h-7 my-12 mx-auto text-pink-500 animate-spin' />
         ) : visible.length === 0 ? (
-          <p className='p-10 text-center text-gray-500 text-sm'>
+          <p className='p-10 text-center text-gray-400 text-sm'>
             {guests.length === 0 ? 'Belum ada tamu. Tambahkan satu per satu atau impor dari Excel.' : 'Tidak ada tamu yang cocok.'}
           </p>
         ) : (
@@ -347,11 +398,11 @@ export default function GuestsPage() {
               <li key={g.guestId} className='p-4 flex flex-col sm:flex-row sm:items-center gap-3'>
                 <div className='flex-1 min-w-0'>
                   <p className='font-medium truncate'>{g.guestName}</p>
-                  <p className='text-xs text-gray-500 truncate'>
-                    {[g.guestGroup, g.phone, `jatah ${g.maxPax}`, g.sentAt && 'WhatsApp dibuka'].filter(Boolean).join(' • ')}
+                  <p className='text-xs text-gray-400 truncate'>
+                    {[g.guestGroup, g.phone, `maks. ${g.maxPax} orang`, g.sentAt && 'WhatsApp dibuka'].filter(Boolean).join(' • ')}
                   </p>
                 </div>
-                <div className='flex items-center gap-2'>
+                <div className='flex flex-wrap items-center gap-2'>
                   <span className={`px-2.5 py-1 rounded-full text-xs font-medium whitespace-nowrap ${g.isWalkIn ? 'bg-blue-500/10 text-blue-400' : RSVP[g.rsvpStatus].style}`}>
                     {g.isWalkIn ? 'Tamu tambahan' : RSVP[g.rsvpStatus].label}{!g.isWalkIn && g.rsvpPax ? ` (${g.rsvpPax})` : ''}
                   </span>
@@ -362,12 +413,12 @@ export default function GuestsPage() {
                     {published && !g.isWalkIn && (
                       <>
                         {g.phone && (
-                          <button onClick={() => sendWhatsApp(g)} aria-label={`Kirim WhatsApp ke ${g.guestName}`} title='Kirim WhatsApp' className='p-2.5 rounded-lg text-green-400 hover:bg-gray-700'><Send size={16} /></button>
+                          <button onClick={() => sendWhatsApp(g)} aria-label={`Kirim WhatsApp ke ${g.guestName}`} title='Kirim WhatsApp' className='flex items-center gap-1.5 h-11 px-3 rounded-lg text-sm font-medium text-green-400 hover:bg-gray-700'><Send size={16} /> {g.sentAt ? 'Kirim lagi' : 'Kirim'}</button>
                         )}
-                        <button onClick={() => copy(guestLink(g))} aria-label={`Salin link ${g.guestName}`} title='Salin link' className='p-2.5 rounded-lg text-gray-300 hover:bg-gray-700'><Copy size={16} /></button>
+                        <button onClick={() => copy(guestLink(g))} aria-label={`Salin link ${g.guestName}`} title='Salin link' className='flex items-center justify-center w-11 h-11 rounded-lg text-gray-300 hover:bg-gray-700'><Copy size={16} /></button>
                       </>
                     )}
-                    <button onClick={() => remove(g)} aria-label={`Hapus ${g.guestName}`} title='Hapus' className='p-2.5 rounded-lg text-red-400 hover:bg-gray-700'><Trash2 size={16} /></button>
+                    <button onClick={() => remove(g)} aria-label={`Hapus ${g.guestName}`} title='Hapus' className='flex items-center justify-center w-11 h-11 rounded-lg text-red-400 hover:bg-gray-700'><Trash2 size={16} /></button>
                   </div>
                 </div>
               </li>

@@ -2,18 +2,18 @@ export const MESSAGE_TEMPLATES = [
   {
     id: 'formal',
     name: 'Formal & Resmi',
-    template: (name: string, groom: string, bride: string, link: string) => 
+    template: (name: string, event: string, link: string) => 
 `Assalamualaikum Wr. Wb.
 Kepada Yth. ${name}
 
-Tanpa mengurangi rasa hormat, perkenankan kami mengundang Bapak/Ibu/Saudara/i untuk hadir di acara pernikahan kami:
+Tanpa mengurangi rasa hormat, perkenankan kami mengundang Bapak/Ibu/Saudara/i untuk hadir di acara kami:
 
-*${groom} & ${bride}*
+*${event}*
 
 Informasi lengkap acara dapat dilihat melalui undangan digital berikut:
 ${link}
 
-Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.
+Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir.
 
 Terima kasih.
 Wassalamualaikum Wr. Wb.`
@@ -21,47 +21,43 @@ Wassalamualaikum Wr. Wb.`
   {
     id: 'casual',
     name: 'Santai & Friendly',
-    template: (name: string, groom: string, bride: string, link: string) =>
+    template: (name: string, event: string, link: string) =>
 `Halo ${name}! 👋
 
-Kabar gembira nih! Kami ${groom} & ${bride} akan menikah dan kami ingin kamu hadir di momen spesial kami! 💕
+Kami mengundang kamu ke acara *${event}*. Semoga kamu bisa datang! 🎉
 
 Cek info lengkap acaranya di sini ya:
 ${link}
 
-Ditunggu kehadirannya! 🎉
-See you! ✨`
+Sampai ketemu di sana! ✨`
   },
   {
     id: 'elegant',
     name: 'Elegan & Modern',
-    template: (name: string, groom: string, bride: string, link: string) =>
+    template: (name: string, event: string, link: string) =>
 `Dear ${name},
 
-We are delighted to invite you to celebrate our wedding:
+We are delighted to invite you to our event:
 
-✨ *${groom} & ${bride}* ✨
+✨ *${event}* ✨
 
 Please visit our digital invitation for complete details:
 ${link}
 
-Your presence and blessing would mean the world to us.
-
-With love,
-${groom} & ${bride}`
+We would love to see you there.`
   },
   {
     id: 'simple',
     name: 'Singkat & Padat',
-    template: (name: string, groom: string, bride: string, link: string) =>
+    template: (name: string, event: string, link: string) =>
 `Hi ${name},
 
-Kami ${groom} & ${bride} menikah!
+Kamu diundang ke acara *${event}*.
 
 Undangan digital:
 ${link}
 
-Ditunggu ya! 🙏💕`
+Ditunggu ya! 🙏`
   }
 ];
 

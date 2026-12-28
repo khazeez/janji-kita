@@ -1,4 +1,5 @@
 import supabase from './supabase/client';
+import { NEXT_COOKIE } from './safeNext';
 import type { User, Session } from '@supabase/supabase-js';
 
 // ============================================
@@ -116,19 +117,18 @@ export async function signInWithEmail(email: string, password: string) {
   }
 }
 
-export async function signInWithGoogle(intent?: 'signin' | 'signup') {
+/** Daftar dan masuk sekaligus: akun baru dibuat otomatis. `next` = halaman tujuan setelah login. */
+export async function signInWithGoogle(next = '/dashboard') {
   try {
-    let redirectTo = `${window.location.origin}/auth/callback`;
-    if (intent) redirectTo += `?intent=${intent}`;
+    document.cookie = `${NEXT_COOKIE}=${encodeURIComponent(next)}; path=/; max-age=600; samesite=lax`;
+    // Alamat ini harus persis terdaftar di Supabase, jadi tujuan dititipkan lewat cookie, bukan di sini
+    const redirectTo = `${window.location.origin}/auth/callback?intent=signin`;
 
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
         redirectTo,
-        queryParams: {
-          access_type: 'offline',
-          prompt: 'consent',
-        },
+        queryParams: { prompt: 'select_account' },
       },
     });
 

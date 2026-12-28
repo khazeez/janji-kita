@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Music, VolumeX } from 'lucide-react';
 
 import {
@@ -16,7 +16,9 @@ import {
 } from '@/theme/gold/traditional/sections';
 
 import SplashScreen from '@/components/ui/SplashScreen';
+import GuestChat from '@/theme/kit/GuestChat';
 import { AllInvitationData } from '@/types/interface';
+import { getInvitationView } from '@/lib/invitation';
 
 import './main.css';
 
@@ -25,12 +27,15 @@ type Phase = 'cover' | 'splash' | 'main';
 interface Props {
   data: AllInvitationData;
   isEditorMode?: boolean;
+  /** Langsung ke isi undangan tanpa halaman pembuka */
+  startOpen?: boolean;
 }
 
-export default function AdatDesign({ data, isEditorMode = false }: Props) {
-  const [phase, setPhase] = useState<Phase>('cover');
+export default function AdatDesign({ data, isEditorMode = false, startOpen = false }: Props) {
+  const [phase, setPhase] = useState<Phase>(startOpen ? 'main' : 'cover');
   const [isPlaying, setIsPlaying] = useState(false);
   const [guestName, setGuestName] = useState('');
+  const view = useMemo(() => getInvitationView(data), [data]);
   const audioRef = useRef<HTMLAudioElement>(null);
 
   useEffect(() => {
@@ -46,9 +51,10 @@ export default function AdatDesign({ data, isEditorMode = false }: Props) {
   }, [isPlaying, data.invitationDataUser.audioUrl]);
 
   return (
-    <div className={`min-h-screen ${isEditorMode ? '' : 'flex justify-center'}`}>
-      <div className='relative w-full max-w-[360px] min-h-screen bg-white shadow-xl'>
-        <Cover
+    <div className={isEditorMode ? 'h-full overflow-y-auto scrollbar-hide' : 'min-h-screen flex justify-center'}>
+      <div className={`relative w-full max-w-[360px] bg-white shadow-xl ${isEditorMode ? 'min-h-full' : 'min-h-screen'}`}>
+        {!startOpen && <Cover
+          view={view}
           guestName={guestName}
           bridePhoto={data.invitationDataUser.bridePhotoUrl}
           groomPhoto={data.invitationDataUser.groomPhotoUrl}
@@ -56,25 +62,29 @@ export default function AdatDesign({ data, isEditorMode = false }: Props) {
             setIsPlaying(true);
             setPhase('splash');
           }}
-        />
+        />}
 
         {phase === 'splash' && (
           <div className='absolute inset-0 z-40'>
-            <SplashScreen onComplete={() => setPhase('main')} />
+            <SplashScreen salam={view.info.salam} onComplete={() => setPhase('main')} />
           </div>
         )}
 
         {phase === 'main' && (
           <div className='relative z-10'>
-            <Introduction />
-            <Couple data={data.invitationDataUser} />
-            <Gallery photos={data.invitationDataUser.galleryPhotos} />
-            <Event data={data.invitationEvent} />
-            <Gift data={data.invitationGift} />
-            <Quotes />
-            <Thanks data={data.invitationDataUser} />
-            <RSVP invitationId={data.invitationId} />
+            <Introduction view={view} />
+            <Couple data={data.invitationDataUser} view={view} />
+            <Gallery photos={view.photos} />
+            <Event view={view} />
+            <Gift data={data.invitationGift} view={view} />
+            {view.isWedding && <Quotes />}
+            <Thanks view={view} />
+            <RSVP />
           </div>
+        )}
+
+        {phase === 'main' && (
+          <GuestChat invitationId={data.invitationId} isDemo={view.isSample || isEditorMode} guestName={guestName} />
         )}
 
         {phase === 'main' && (

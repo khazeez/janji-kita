@@ -1,0 +1,46 @@
+/* Sengaja tidak mengikuti warna tema: tampilannya WhatsApp di semua undangan */
+.wa { font: 400 15px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; letter-spacing: normal; text-align: left; text-transform: none; color: #111b21; }
+.wa button { cursor: pointer; }
+.wa :is(button, input, textarea, select, .wa-list):focus-visible { outline: 2px solid #075e54; outline-offset: 2px; }
+.wa-fab {
+  position: fixed; right: max(1rem, calc(50% - 199px)); bottom: 5.25rem; z-index: 60; width: 52px; height: 52px; display: grid; place-items: center;
+  border-radius: 50%; background: #128c7e; color: #fff; box-shadow: 0 4px 14px rgb(0 0 0 / .35);
+}
+.wa .wa-fab:focus-visible { outline: 3px solid #fff; }
+.wa-badge {
+  position: absolute; top: -5px; right: -5px; min-width: 23px; height: 23px; padding: 0 6px; display: grid; place-items: center;
+  border-radius: 12px; border: 2px solid #fff; background: #d3222f; color: #fff; font-size: 12px; font-weight: 700; line-height: 1;
+}
+.wa-overlay { position: fixed; inset: 0; z-index: 120; display: flex; align-items: center; justify-content: center; padding: .5rem; background: rgb(0 0 0 / .6); }
+.wa-window { display: flex; flex-direction: column; width: 100%; max-width: 480px; height: 100%; max-height: 720px; overflow: hidden; border-radius: 16px; background: #f0f2f5; }
+.wa-head { display: flex; align-items: center; gap: .75rem; padding: .6rem .6rem .6rem 1rem; background: #075e54; color: #fff; }
+.wa-head > div { flex: 1; display: flex; flex-direction: column; }
+.wa-head > div span { font-size: 13px; }
+.wa-head > button { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; }
+.wa .wa-head > button:focus-visible { outline-color: #fff; outline-offset: -3px; }
+.wa-logo { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: #fff; color: #075e54; }
+.wa-list {
+  flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: .75rem; display: flex; flex-direction: column; gap: .5rem;
+  background: radial-gradient(rgb(7 94 84 / .07) 2px, transparent 2.5px) 0 0 / 26px 26px, #e5ddd5;
+}
+.wa-chip { align-self: center; padding: .3rem .75rem; border-radius: 8px; background: #fff; font-size: 13px; color: #54656f; }
+.wa-bubble { align-self: flex-start; max-width: 82%; padding: .4rem .6rem .3rem; border-radius: 0 10px 10px 10px; background: #fff; box-shadow: 0 1px 1px rgb(0 0 0 / .15); overflow-wrap: anywhere; }
+.wa-bubble strong { display: block; font-size: 14px; }
+.wa-bubble p { white-space: pre-line; }
+.wa-bubble time { display: block; text-align: right; font-size: 12px; color: #54656f; }
+.wa-mine { align-self: flex-end; border-radius: 10px 0 10px 10px; background: #dcf8c6; }
+.wa-form { display: grid; gap: .5rem; padding: .6rem; }
+.wa-input { width: 100%; min-height: 44px; padding: .6rem 1rem; border: 1px solid #cfd6da; border-radius: 22px; background: #fff; color: #111b21; font-size: 16px; }
+.wa-input::placeholder { color: #667781; }
+textarea.wa-input { resize: none; field-sizing: content; max-height: 120px; }
+.wa-choice { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; }
+.wa-choice button { min-height: 44px; border: 1px solid #cfd6da; border-radius: 22px; background: #fff; }
+.wa-choice button[aria-pressed='true'] { background: #075e54; border-color: #075e54; color: #fff; font-weight: 600; }
+.wa-pax, .wa-answer { display: flex; align-items: center; justify-content: space-between; padding: 0 .5rem; }
+.wa-pax select { min-height: 44px; min-width: 72px; padding: 0 .75rem; border: 1px solid #cfd6da; border-radius: 22px; background: #fff; font-size: 16px; }
+.wa-answer button { min-height: 44px; padding: 0 .5rem; color: #075e54; font-weight: 600; }
+.wa-send { display: flex; align-items: flex-end; gap: .5rem; }
+.wa-send button { flex-shrink: 0; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: #128c7e; color: #fff; }
+.wa-send button:disabled { opacity: .5; }
+.wa-error { padding: 0 .5rem; color: #b3202c; font-weight: 600; }
+.wa-note { font-size: 13px; text-align: center; color: #54656f; }

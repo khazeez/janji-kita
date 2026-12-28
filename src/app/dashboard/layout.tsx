@@ -5,27 +5,18 @@ import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
 import {
-  User,
   Palette,
   CreditCard,
-  ListChecks,
   Users,
   LogOut,
-  ChevronLeft,
-  ChevronRight,
-  Star,
-  Mail,
-  Bell,
-  Settings,
   ChevronDown,
   LayoutDashboard,
+  Loader2,
+  MessageCircle,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import supabase from '@/lib/supabase/client';
-import { useFavorites } from '@/hooks/useData';
 import type { User as SupabaseUser } from '@supabase/supabase-js';
-
-import { useFavoriteCount } from '@/hooks/useData';
 
 export default function DashboardLayout({
   children,
@@ -37,8 +28,6 @@ export default function DashboardLayout({
   const [user, setUser] = useState<SupabaseUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
-  const { data: favorites = [] } = useFavorites(user?.id);
-  const [transactionCount, setTransactionCount] = useState(0);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   // Get user data
@@ -64,7 +53,8 @@ export default function DashboardLayout({
 
   useEffect(() => {
     if (!loading && !user) {
-      router.replace('/sign-in');
+      const here = window.location.pathname + window.location.search;
+      router.replace(`/sign-in?next=${encodeURIComponent(here)}`);
     }
   }, [loading, user, router]);
 
@@ -81,8 +71,16 @@ export default function DashboardLayout({
       }
     };
 
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setProfileDropdownOpen(false);
+    };
+
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleEscape);
+    };
   }, []);
 
   const handleLogout = async () => {
@@ -107,55 +105,22 @@ export default function DashboardLayout({
     return fullName.split(' ')[0];
   };
 
-  // Menu Sidebar dengan route
+  // `also`: halaman lain yang masih bagian dari menu ini
   const menuItems = [
-    {
-      id: 'dashboard',
-      label: 'Dashboard',
-      icon: LayoutDashboard,
-      href: '/dashboard',
-    },
-    {
-      id: 'catalogue',
-      label: 'Tema',
-      icon: Palette,
-      href: '/dashboard/catalogue',
-    },
-    {
-      id: 'favorite',
-      label: 'Favorite',
-      icon: Star,
-      href: '/dashboard/favorite',
-      badge: favorites.length,
-    },
-    {
-      id: 'payment',
-      label: 'Transaksi',
-      icon: CreditCard,
-      href: '/dashboard/transaction',
-      badge: transactionCount,
-    },
-    {
-      id: 'guests',
-      label: 'Tamu',
-      icon: Users,
-      href: '/dashboard/guests',
-    },
+    { label: 'Undangan', icon: LayoutDashboard, href: '/dashboard', also: [] },
+    { label: 'Tamu', icon: Users, href: '/dashboard/guests', also: ['/dashboard/attendance'] },
+    { label: 'Tema', icon: Palette, href: '/dashboard/catalogue', also: ['/dashboard/favorite'] },
+    { label: 'Transaksi', icon: CreditCard, href: '/dashboard/transaction', also: [] },
   ];
-
-  const Badge = ({ count }: { count?: number }) => {
-    if (!count) return null;
-    return (
-      <span className='absolute top-1 right-1 bg-red-500 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center'>
-        {count > 99 ? '99+' : count}
-      </span>
-    );
-  };
+  const isActiveMenu = (item: (typeof menuItems)[number]) =>
+    pathname === item.href ||
+    (item.href !== '/dashboard' && pathname.startsWith(`${item.href}/`)) ||
+    item.also.some((path) => pathname.startsWith(path));
 
   if (loading) {
     return (
-      <div className='min-h-screen bg-gray-900 flex items-center justify-center'>
-        <div className='text-white text-xl'>Loading...</div>
+      <div className='min-h-dvh bg-gray-900 flex items-center justify-center'>
+        <Loader2 aria-label='Memuat dashboard' className='w-8 h-8 text-pink-500 animate-spin' />
       </div>
     );
   }
@@ -165,7 +130,7 @@ export default function DashboardLayout({
   }
 
   return (
-    <div className='flex flex-col h-screen bg-gray-900 text-white overflow-hidden'>
+    <div className='flex flex-col h-dvh bg-gray-900 text-white overflow-hidden'>
       {/* Header Desktop & Mobile */}
       <header className='bg-gray-800 border-b border-gray-700 flex-shrink-0 relative'>
         {/* Mobile row: logo + account */}
@@ -179,7 +144,7 @@ export default function DashboardLayout({
               aria-label='Menu profil'
               aria-expanded={profileDropdownOpen}
               onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
-              className='flex items-center gap-2 px-3 py-1.5 rounded-xl bg-gray-700 hover:bg-gray-600 transition-all border border-gray-600'
+              className='flex items-center gap-2 px-3 min-h-11 rounded-xl bg-gray-700 hover:bg-gray-600 transition-all border border-gray-600'
             >
               <div className='w-7 h-7 rounded-full bg-pink-500/20 flex items-center justify-center text-pink-400 text-xs font-bold'>
                 {getFirstName()[0]}
@@ -194,28 +159,24 @@ export default function DashboardLayout({
           <Link className='text-2xl font-bold text-white flex-shrink-0' href='/'>
             Janji<span className='text-pink-500'>Kita</span>
           </Link>
-          <nav className='flex items-center gap-1'>
+          <nav aria-label='Menu utama' className='flex items-center gap-1'>
             {menuItems.map((item) => {
               const Icon = item.icon;
-              const isActive = pathname === item.href;
+              const isActive = isActiveMenu(item);
               return (
                 <Link
-                  key={item.id}
+                  key={item.href}
                   href={item.href}
                   prefetch={true}
+                  aria-current={isActive ? 'page' : undefined}
                   className={`flex items-center gap-2 px-4 py-2.5 rounded-xl transition-colors text-sm font-medium ${
                     isActive
                       ? 'bg-pink-600 text-white'
-                      : 'text-gray-400 hover:bg-gray-700 hover:text-gray-200'
+                      : 'text-gray-300 hover:bg-gray-700 hover:text-white'
                   }`}
                 >
                   <Icon size={18} />
                   <span>{item.label}</span>
-                  {item.badge != null && item.badge > 0 && (
-                    <span className='bg-red-500 text-white text-[10px] font-bold rounded-full px-1.5 py-0.5 ml-1'>
-                      {item.badge > 99 ? '99+' : item.badge}
-                    </span>
-                  )}
                 </Link>
               );
             })}
@@ -226,14 +187,14 @@ export default function DashboardLayout({
               aria-label='Menu profil'
               aria-expanded={profileDropdownOpen}
               onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
-              className='flex items-center gap-2 px-3 py-1.5 rounded-xl bg-gray-700 hover:bg-gray-600 transition-all border border-gray-600'
+              className='flex items-center gap-2 px-3 min-h-11 rounded-xl bg-gray-700 hover:bg-gray-600 transition-all border border-gray-600'
             >
               <div className='w-7 h-7 rounded-full bg-pink-500/20 flex items-center justify-center text-pink-400 text-xs font-bold'>
                 {getFirstName()[0]}
               </div>
               <div className='hidden sm:block text-left'>
                 <p className='text-sm font-medium text-white leading-tight'>{getFirstName()}</p>
-                <p className='text-[10px] text-gray-400 leading-tight truncate max-w-[120px]'>{user?.email}</p>
+                <p className='text-xs text-gray-400 leading-tight truncate max-w-[160px]'>{user?.email}</p>
               </div>
               <ChevronDown size={14} className={`text-gray-400 transition-transform ${profileDropdownOpen ? 'rotate-180' : ''}`} />
             </button>
@@ -250,40 +211,49 @@ export default function DashboardLayout({
               <p className='text-sm font-medium text-white'>{user?.user_metadata?.full_name || 'User'}</p>
               <p className='text-xs text-gray-400 truncate'>{user?.email}</p>
             </div>
+            <a
+              href='https://wa.me/6282123436617'
+              target='_blank'
+              rel='noopener noreferrer'
+              className='flex items-center gap-3 px-4 py-3 text-gray-200 hover:bg-gray-700 transition-colors text-sm'
+            >
+              <MessageCircle size={16} />
+              Bantuan WhatsApp
+            </a>
             <button
               onClick={handleLogout}
               className='w-full flex items-center gap-3 px-4 py-3 text-red-400 hover:bg-gray-700 transition-colors text-sm'
             >
               <LogOut size={16} />
-              Logout
+              Keluar
             </button>
           </div>
         )}
       </header>
 
       {/* Main Content */}
-      <main className='flex-1 overflow-y-auto scrollbar-hide px-4 lg:px-10 py-6 lg:py-8 pb-24 lg:pb-10 w-full lg:w-[70%] mx-auto'>
-        {children}
+      <main className='flex-1 overflow-y-auto'>
+        <div className='w-full max-w-6xl mx-auto px-4 lg:px-8 py-6 lg:py-8'>{children}</div>
       </main>
 
       {/* Bottom Nav Mobile */}
-      <nav className='lg:hidden fixed bottom-0 left-0 right-0 bg-gray-900 border-t border-gray-700 px-2 py-2 z-40'>
-        <div className='flex justify-around items-center'>
-          {menuItems.slice(0, 5).map((item) => {
+      <nav aria-label='Menu utama' className='lg:hidden flex-shrink-0 bg-gray-900 border-t border-gray-700 px-2 pb-[env(safe-area-inset-bottom)] z-40'>
+        <div className='grid grid-cols-4'>
+          {menuItems.map((item) => {
             const Icon = item.icon;
-            const isActive = pathname === item.href;
+            const isActive = isActiveMenu(item);
 
             return (
               <Link
-                key={item.id}
+                key={item.href}
                 href={item.href}
-                className={`flex flex-col items-center gap-1 px-3 py-2 relative ${
-                  isActive ? 'text-pink-500' : 'text-gray-400'
+                aria-current={isActive ? 'page' : undefined}
+                className={`flex flex-col items-center justify-center gap-1 min-h-16 text-xs ${
+                  isActive ? 'text-pink-400 font-semibold' : 'text-gray-300'
                 }`}
               >
-                <Icon size={20} />
-                <Badge count={item.badge} />
-                <span className='text-xs'>{item.label.split(' ')[0]}</span>
+                <Icon size={22} />
+                {item.label}
               </Link>
             );
           })}

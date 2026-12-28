@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { getAdminClient } from '@/lib/supabase/admin';
+import { slugProblem } from '@/lib/slug';
 
 export async function POST(req: Request) {
   const supabase = await createClient();
@@ -15,6 +16,11 @@ export async function POST(req: Request) {
 
     if (!invitationId || !newUrl) {
       return NextResponse.json({ error: 'invitationId and newUrl are required' }, { status: 400 });
+    }
+
+    const problem = slugProblem(String(newUrl));
+    if (problem) {
+      return NextResponse.json({ error: problem }, { status: 400 });
     }
 
     // Verify ownership
@@ -42,7 +48,7 @@ export async function POST(req: Request) {
       .maybeSingle();
 
     if (existing) {
-      return NextResponse.json({ error: 'Slug sudah digunakan undangan lain' }, { status: 409 });
+      return NextResponse.json({ error: 'Link ini sudah dipakai undangan lain.' }, { status: 409 });
     }
 
     // Update slug using admin client (bypasses RLS)
@@ -56,7 +62,7 @@ export async function POST(req: Request) {
 
     if (updateError) {
       console.error('Error updating slug:', updateError);
-      return NextResponse.json({ error: 'Gagal mengupdate slug' }, { status: 500 });
+      return NextResponse.json({ error: 'Link gagal disimpan.' }, { status: 500 });
     }
 
     return NextResponse.json({ success: true });

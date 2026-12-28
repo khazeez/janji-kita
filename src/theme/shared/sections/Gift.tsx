@@ -1,15 +1,17 @@
 import { InvitationGift } from '@/types/interface';
 import { MapPin, CreditCard, Wallet, Copy, Check, ChevronDown } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
+import type { InvitationView } from '@/lib/invitation';
 import type { GiftClasses } from '../types';
 
 export interface GiftProps {
   data: InvitationGift;
+  view: InvitationView;
   classes?: GiftClasses;
 }
 
-export default function Gift({ data, classes = {} }: GiftProps) {
-  const [activeTab, setActiveTab] = useState<'address' | 'bank' | 'wallet'>('address');
+export default function Gift({ data, view, classes = {} }: GiftProps) {
+  const [chosenTab, setActiveTab] = useState<'address' | 'bank' | 'wallet'>('address');
   const [copiedText, setCopiedText] = useState<string>('');
   const [selectedBank, setSelectedBank] = useState<{ [key: string]: number | null }>({});
   const [selectedWallet, setSelectedWallet] = useState<{ [key: string]: number | null }>({});
@@ -38,15 +40,15 @@ export default function Gift({ data, classes = {} }: GiftProps) {
     setDropdownOpen((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
-  if (!data) {
-    return <div className={`text-center text-white/60 py-12 text-sm ${classes.emptyState || ''}`}>Tidak ada data hadiah tersedia.</div>;
-  }
+  if (!data) return null;
 
   const tabs = [
     { id: 'address' as const, label: 'Alamat', icon: MapPin, show: !!data.address },
     { id: 'bank' as const, label: 'Rekening', icon: CreditCard, show: data.invitationGiftBank && Array.isArray(data.invitationGiftBank) && data.invitationGiftBank.length > 0 },
     { id: 'wallet' as const, label: 'Wallet', icon: Wallet, show: data.invitationGiftWallet && Array.isArray(data.invitationGiftWallet) && data.invitationGiftWallet.length > 0 },
   ].filter((tab) => tab.show);
+  if (tabs.length === 0) return null;
+  const activeTab = tabs.some((tab) => tab.id === chosenTab) ? chosenTab : tabs[0].id;
 
   const tabBtnClass = (isActive: boolean) =>
     `${classes.tabButton || ''} flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 whitespace-nowrap ${
@@ -56,10 +58,10 @@ export default function Gift({ data, classes = {} }: GiftProps) {
   return (
     <section className={`relative py-12 px-4 ${classes.container || ''}`}>
       <div className='text-center mb-8'>
-        <h1 className={`text-3xl font-amalfi text-white mb-2 ${classes.title || ''}`}>Wedding Gift</h1>
+        <h1 className={`text-3xl font-amalfi text-white mb-2 ${classes.title || ''}`}>{view.isWedding ? 'Wedding Gift' : 'Hadiah'}</h1>
         <div className={`flex items-center justify-center gap-3 ${classes.titleDivider || ''}`}>
           <div className='h-px bg-white/30 w-12' />
-          <p className={`text-white/80 text-xs ${classes.subtitle || ''}`}>Send Your Love</p>
+          <p className={`text-white/80 text-xs ${classes.subtitle || ''}`}>{view.isWedding ? 'Send Your Love' : 'Tanda kasih'}</p>
           <div className='h-px bg-white/30 w-12' />
         </div>
       </div>
@@ -106,7 +108,7 @@ export default function Gift({ data, classes = {} }: GiftProps) {
                       <div className={`flex-shrink-0 w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center ${classes.bankIcon || ''}`}>
                         <CreditCard className='w-5 h-5 text-white' />
                       </div>
-                      <h3 className='text-base font-bold text-white font-brown-sugar tracking-wider'>{bank.owner === 'GROOM' ? 'Mempelai Pria' : 'Mempelai Wanita'}</h3>
+                      <h3 className='text-base font-bold text-white font-brown-sugar tracking-wider'>{!view.isWedding ? 'Transfer bank' : bank.owner === 'GROOM' ? 'Mempelai Pria' : 'Mempelai Wanita'}</h3>
                     </div>
                     <div className='space-y-3'>
                       <div className='relative' ref={(el) => { dropdownRefs.current[bankKey] = el; }}>
@@ -170,7 +172,7 @@ export default function Gift({ data, classes = {} }: GiftProps) {
                       <div className={`flex-shrink-0 w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center ${classes.walletIcon || ''}`}>
                         <Wallet className='w-5 h-5 text-white' />
                       </div>
-                      <h3 className='text-base font-bold text-white font-brown-sugar tracking-wider'>{wallet.owner === 'BRIDE' ? 'Mempelai Wanita' : 'Mempelai Pria'}</h3>
+                      <h3 className='text-base font-bold text-white font-brown-sugar tracking-wider'>{!view.isWedding ? 'Dompet digital' : wallet.owner === 'BRIDE' ? 'Mempelai Wanita' : 'Mempelai Pria'}</h3>
                     </div>
                     <div className='space-y-3'>
                       <div className='relative'>

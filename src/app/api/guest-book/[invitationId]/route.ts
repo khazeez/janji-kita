@@ -1,95 +1,50 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAdminClient } from '@/lib/supabase/admin';
+import { fail, toText } from '@/lib/guests';
+import { transformKeys } from '@/lib/utils';
 
-export async function GET(
-  _req: NextRequest,
-  { params }: { params: Promise<{ invitationId: string }> }
-) {
-  const { invitationId } = await params;
+type Context = { params: Promise<{ invitationId: string }> };
 
-  if (!invitationId) {
-    return NextResponse.json(
-      { success: false, error: 'Invitation ID is required' },
-      { status: 400 }
-    );
+// Dibaca siapa saja yang membuka undangan: jangan sertakan alamat IP dan status kehadiran
+const PUBLIC_COLUMNS = 'GUEST_ID, GUEST_NAME, MESSAGE, CREATED_AT';
+const STATUSES = ['ATTENDING', 'NOT_ATTENDING', 'MAYBE'];
+
+export async function GET(_req: NextRequest, { params }: Context) {
+  const { data, error } = await getAdminClient()
+    .from('GUEST_BOOK')
+    .select(PUBLIC_COLUMNS)
+    .eq('INVITATION_ID', (await params).invitationId)
+    .order('CREATED_AT', { ascending: false })
+    .limit(300);
+  if (error) {
+    console.error('Error loading guest book:', error);
+    return fail('Ucapan gagal dimuat', 500);
   }
-
-  try {
-    const supabase = getAdminClient();
-    const { data, error } = await supabase
-      .from('GUEST_BOOK')
-      .select('*')
-      .eq('INVITATION_ID', invitationId)
-      .order('CREATED_AT', { ascending: true });
-
-    if (error) {
-      return NextResponse.json(
-        { success: false, error: error.message },
-        { status: 500 }
-      );
-    }
-
-    return NextResponse.json({ success: true, data });
-  } catch {
-    return NextResponse.json(
-      { success: false, error: 'Internal server error' },
-      { status: 500 }
-    );
-  }
+  return NextResponse.json({ data: transformKeys(data.filter((row) => row.MESSAGE).reverse()) });
 }
 
-export async function POST(
-  req: NextRequest,
-  { params }: { params: Promise<{ invitationId: string }> }
-) {
-  const { invitationId } = await params;
+export async function POST(req: NextRequest, { params }: Context) {
+  const body = await req.json().catch(() => null);
+  const guestName = toText(body?.guestName, 100);
+  const status = body?.attendanceStatus;
+  if (!guestName) return fail('Nama tamu wajib diisi', 400);
+  if (!STATUSES.includes(status)) return fail('Pilih status kehadiran', 400);
 
-  if (!invitationId) {
-    return NextResponse.json(
-      { success: false, error: 'Invitation ID is required' },
-      { status: 400 }
-    );
+  const count = Math.trunc(Number(body.guestCount)) || 1;
+  const { data, error } = await getAdminClient()
+    .from('GUEST_BOOK')
+    .insert({
+      INVITATION_ID: (await params).invitationId,
+      GUEST_NAME: guestName,
+      ATTENDANCE_STATUS: status,
+      GUEST_COUNT: status === 'NOT_ATTENDING' ? 0 : Math.min(Math.max(count, 1), 20),
+      MESSAGE: toText(body.message, 500) || null,
+    })
+    .select(PUBLIC_COLUMNS)
+    .single();
+  if (error) {
+    console.error('Error saving guest book:', error);
+    return fail('Jawaban gagal disimpan', 500);
   }
-
-  try {
-    const body = await req.json();
-    const { guestName, attendanceStatus, guestCount, message, ipAddress } = body;
-
-    if (!guestName?.trim()) {
-      return NextResponse.json(
-        { success: false, error: 'Nama tamu wajib diisi' },
-        { status: 400 }
-      );
-    }
-
-    const supabase = getAdminClient();
-    const { data, error } = await supabase
-      .from('GUEST_BOOK')
-      .insert([
-        {
-          INVITATION_ID: invitationId,
-          GUEST_NAME: guestName.trim(),
-          ATTENDANCE_STATUS: attendanceStatus || 'ATTENDING',
-          GUEST_COUNT: guestCount ?? 1,
-          MESSAGE: message?.trim() || null,
-          IP_ADDRESS: ipAddress || null,
-        },
-      ])
-      .select()
-      .single();
-
-    if (error) {
-      return NextResponse.json(
-        { success: false, error: error.message },
-        { status: 500 }
-      );
-    }
-
-    return NextResponse.json({ success: true, data });
-  } catch {
-    return NextResponse.json(
-      { success: false, error: 'Terjadi kesalahan yang tidak terduga' },
-      { status: 500 }
-    );
-  }
+  return NextResponse.json({ data: transformKeys(data) });
 }

@@ -1,25 +1,28 @@
 import { useState, useEffect, type ReactNode } from 'react';
 import { MailOpen } from 'lucide-react';
+import type { InvitationView } from '@/lib/invitation';
 import type { CoverClasses } from '../types';
 
 export interface CoverProps {
   guestName?: string;
   isOpen: boolean;
   onOpen: () => void;
-  bridePhoto?: string;
-  groomPhoto?: string;
+  /** Foto latar; kosong = pakai warna latar sesuai jenis acara */
+  photo?: string;
+  view: InvitationView;
   children?: ReactNode;
   classes?: CoverClasses;
 }
 
-export default function Cover({ guestName, isOpen, onOpen, bridePhoto, groomPhoto, children, classes = {} }: CoverProps) {
+export default function Cover({ guestName, isOpen, onOpen, photo, view, children, classes = {} }: CoverProps) {
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
+    if (!photo) return setLoaded(true);
     const img = new Image();
     img.onload = () => setLoaded(true);
-    img.src = bridePhoto || '/images/opt/imam73.webp';
-  }, [bridePhoto]);
+    img.src = photo;
+  }, [photo]);
 
   return (
     <div
@@ -30,24 +33,32 @@ export default function Cover({ guestName, isOpen, onOpen, bridePhoto, groomPhot
       ) : (
         <>
           <div className={classes.overlay || 'absolute inset-0'}>
-            <img
-              src={bridePhoto || '/images/opt/imam73.webp'}
-              alt='Background'
-              fetchPriority='high'
-              className={`w-full h-full object-cover object-center brightness-75 scale-105 animate-slow-zoom ${classes.image || ''}`}
-            />
+            {photo ? (
+              <img
+                src={photo}
+                alt=''
+                fetchPriority='high'
+                className={`w-full h-full object-cover object-center brightness-75 scale-105 animate-slow-zoom ${classes.image || ''}`}
+              />
+            ) : (
+              <div className='w-full h-full' style={{ background: view.info.background }} />
+            )}
             <div className={classes.gradient || 'absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black via-black/80 to-transparent'} />
           </div>
 
           <div className={`relative z-10 flex flex-col items-center justify-between h-full w-full pb-10 px-8 ${classes.content || ''}`}>
             <div className='text-center text-white pt-6'>
               <h1 className={classes.title || 'flex items-center justify-center'}>
-                <span className='text-9xl font-madelyn leading-none'>I</span>
-                <span className='text-6xl font-rumble-brave leading-none'>E</span>
+                <span className='sr-only'>{view.title}</span>
+                <span aria-hidden='true' className='text-9xl font-madelyn leading-none'>{view.initials[0]}</span>
+                {view.initials[1] && (
+                  <span aria-hidden='true' className='text-6xl font-rumble-brave leading-none'>{view.initials[1]}</span>
+                )}
               </h1>
             </div>
 
             <div className='text-center text-white animate-fadeUp'>
+              {!view.isWedding && <p className='mb-8 text-2xl font-semibold break-words'>{view.title}</p>}
               {guestName && (
                 <div className='mb-8 animate-fadeIn' style={{ animationDelay: '1s', animationFillMode: 'backwards' }}>
                   <p className={classes.guestName || 'text-sm italic'}>Kepada Yth.</p>

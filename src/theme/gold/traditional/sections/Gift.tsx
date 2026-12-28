@@ -3,9 +3,11 @@
 import { InvitationGift } from '@/types/interface';
 import { Gift as GiftIcon, Copy, Check } from 'lucide-react';
 import { useState } from 'react';
+import type { InvitationView } from '@/lib/invitation';
 
 interface Props {
   data: InvitationGift;
+  view: InvitationView;
 }
 
 function CopyButton({ text }: { text: string }) {
@@ -25,7 +27,7 @@ function CopyButton({ text }: { text: string }) {
   );
 }
 
-export default function Gift({ data }: Props) {
+export default function Gift({ data, view }: Props) {
   const hasData = data?.address || data?.invitationGiftBank?.length > 0 || data?.invitationGiftWallet?.length > 0;
   if (!hasData) return null;
 
@@ -47,7 +49,7 @@ export default function Gift({ data }: Props) {
 
         {data.invitationGiftBank?.map((bank, i) => (
           <div key={i} className='bg-[#f5f0e8] rounded-xl p-6 space-y-4'>
-            <h3 className='text-sm font-bold text-[#3d2b1f]'>Transfer Bank {bank.owner === 'GROOM' ? '(Mempelai Pria)' : '(Mempelai Wanita)'}</h3>
+            <h3 className='text-sm font-bold text-[#3d2b1f]'>Transfer Bank {!view.isWedding ? '' : bank.owner === 'GROOM' ? '(Mempelai Pria)' : '(Mempelai Wanita)'}</h3>
             {bank.account?.map((acc, j) => (
               <div key={j} className='flex items-center justify-between bg-white rounded-lg px-4 py-3'>
                 <div>
@@ -63,7 +65,7 @@ export default function Gift({ data }: Props) {
 
         {data.invitationGiftWallet?.map((wallet, i) => (
           <div key={i} className='bg-[#f5f0e8] rounded-xl p-6 space-y-4'>
-            <h3 className='text-sm font-bold text-[#3d2b1f]'>Dompet Digital {wallet.owner === 'GROOM' ? '(Mempelai Pria)' : '(Mempelai Wanita)'}</h3>
+            <h3 className='text-sm font-bold text-[#3d2b1f]'>Dompet Digital {!view.isWedding ? '' : wallet.owner === 'GROOM' ? '(Mempelai Pria)' : '(Mempelai Wanita)'}</h3>
             {wallet.address?.map((addr, j) => (
               <div key={j} className='flex items-center justify-between bg-white rounded-lg px-4 py-3'>
                 <div>

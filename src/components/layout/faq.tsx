@@ -49,7 +49,7 @@ export default function FAQ() {
         </div>
         <div className='mt-16 text-center'>
           <p className='text-xl font-semibold'>Mulai dari daftar tamumu</p>
-          <Link href='/sign-up' className='mt-5 inline-flex px-7 py-4 rounded-xl bg-pink-600 hover:bg-pink-500 font-semibold transition-colors'>
+          <Link href='/create' className='mt-5 inline-flex px-7 py-4 rounded-xl bg-pink-600 hover:bg-pink-500 font-semibold transition-colors'>
             Coba gratis
           </Link>
         </div>

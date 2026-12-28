@@ -1,16 +1,25 @@
 'use client';
 
 import { useState } from 'react';
+import type { InvitationView } from '@/lib/invitation';
 
 interface Props {
   guestName: string;
   bridePhoto?: string;
   groomPhoto?: string;
+  view: InvitationView;
   onOpen: () => void;
 }
 
-export default function Cover({ guestName, bridePhoto, groomPhoto, onOpen }: Props) {
+const photoFrame = 'w-24 h-24 rounded-full overflow-hidden border-3 border-[#c9a96e] shadow-lg';
+
+export default function Cover({ guestName, bridePhoto, groomPhoto, view, onOpen }: Props) {
   const [isOpen, setIsOpen] = useState(false);
+
+  const photos = [
+    groomPhoto || (view.samplePhotos ? '/images/groom.webp' : ''),
+    view.isWedding ? bridePhoto || (view.samplePhotos ? '/images/bride.webp' : '') : '',
+  ].filter(Boolean);
 
   const handleOpen = () => {
     setIsOpen(true);
@@ -29,30 +38,35 @@ export default function Cover({ guestName, bridePhoto, groomPhoto, onOpen }: Pro
         <div className='relative z-10 text-center space-y-6 animate-fade-in-up'>
           <div className='flex items-center justify-center gap-1'>
             <div className='h-px w-12 bg-[#c9a96e]' />
-            <span className='text-[#c9a96e] text-xs tracking-[0.3em] uppercase font-serif'>The Wedding</span>
+            <span className='text-[#c9a96e] text-xs tracking-[0.3em] uppercase font-serif'>{view.isWedding ? 'The Wedding' : 'Undangan'}</span>
             <div className='h-px w-12 bg-[#c9a96e]' />
           </div>
 
-          <div className='flex justify-center gap-4'>
-            <div className='w-24 h-24 rounded-full overflow-hidden border-3 border-[#c9a96e] shadow-lg'>
-              <img src={groomPhoto || '/images/groom.webp'} alt='' className='w-full h-full object-cover' />
+          {photos.length > 0 && (
+            <div className='flex justify-center gap-4'>
+              {photos.map((photo, i) => (
+                <div key={photo} className='flex items-center gap-4'>
+                  {i > 0 && <span className='text-3xl text-[#3d2b1f] font-serif italic'>&</span>}
+                  <div className={photoFrame}>
+                    <img src={photo} alt='' className='w-full h-full object-cover' />
+                  </div>
+                </div>
+              ))}
             </div>
-            <div className='flex items-center'>
-              <span className='text-3xl text-[#3d2b1f] font-serif italic'>&</span>
-            </div>
-            <div className='w-24 h-24 rounded-full overflow-hidden border-3 border-[#c9a96e] shadow-lg'>
-              <img src={bridePhoto || '/images/bride.webp'} alt='' className='w-full h-full object-cover' />
-            </div>
-          </div>
+          )}
 
-          <h1 className='text-3xl font-serif text-[#3d2b1f] tracking-wide'>
-            Undangan Pernikahan
+          <h1 className='text-3xl font-serif text-[#3d2b1f] tracking-wide break-words'>
+            {view.title}
           </h1>
 
-          <p className='text-[#6b5b4e] text-sm font-serif italic'>
-            “Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan untukmu pasangan hidup dari jenismu sendiri, supaya kamu cenderung dan merasa tenteram kepadanya, dan dijadikan-Nya di antaramu rasa kasih dan sayang.”
-          </p>
-          <p className='text-[#6b5b4e] text-xs'>QS. Ar-Rum: 21</p>
+          {view.isWedding && (
+            <>
+              <p className='text-[#6b5b4e] text-sm font-serif italic'>
+                “Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan untukmu pasangan hidup dari jenismu sendiri, supaya kamu cenderung dan merasa tenteram kepadanya, dan dijadikan-Nya di antaramu rasa kasih dan sayang.”
+              </p>
+              <p className='text-[#6b5b4e] text-xs'>QS. Ar-Rum: 21</p>
+            </>
+          )}
 
           {guestName && (
             <p className='text-[#3d2b1f] text-sm'>

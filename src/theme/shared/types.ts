@@ -113,31 +113,6 @@ export interface GiftClasses {
   emptyState?: string;
 }
 
-export interface RSVPClasses {
-  fab?: string;
-  fabIcon?: string;
-  fabBadge?: string;
-  modalOverlay?: string;
-  modalContainer?: string;
-  modalHeader?: string;
-  modalHeaderIcon?: string;
-  modalTitle?: string;
-  modalSubtitle?: string;
-  modalClose?: string;
-  chatContainer?: string;
-  messageBubble?: string;
-  messageAvatar?: string;
-  messageName?: string;
-  messageText?: string;
-  messageTime?: string;
-  dateSeparator?: string;
-  inputContainer?: string;
-  inputField?: string;
-  sendButton?: string;
-  sendIcon?: string;
-  emptyState?: string;
-}
-
 export interface ThanksClasses {
   container?: string;
   content?: string;

@@ -229,7 +229,7 @@ export default function Navbar() {
                   <span className='absolute bottom-1 left-4 right-4 h-0.5 bg-gradient-to-r from-pink-400 to-pink-600 scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out origin-left'></span>
                 </Link>
                 <Link
-                  href='/sign-up'
+                  href='/create'
                   className='px-2 py-2 bg-gradient-to-r from-pink-500 to-pink-600 text-white rounded-lg hover:from-pink-600 hover:to-pink-700 transition-all duration-200 font-medium shadow-lg'
                 >
                   Coba gratis
@@ -382,7 +382,7 @@ export default function Navbar() {
                 </Link>
 
                 <Link
-                  href='/sign-up'
+                  href='/create'
                   onClick={closeSidebar}
                   className='flex items-center space-x-4 p-3 bg-gradient-to-r from-pink-500 to-pink-600 text-white rounded-xl hover:from-pink-600 hover:to-pink-700 transition-all duration-200 shadow-lg group'
                 >

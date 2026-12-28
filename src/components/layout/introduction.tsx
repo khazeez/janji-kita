@@ -8,7 +8,7 @@ const stats = [
   { label: 'Sudah datang', value: '212', note: 'orang' },
 ];
 const guests = [
-  { name: 'Ahmad Setiawan', group: 'Keluarga pria', status: 'Datang (3)', style: 'bg-pink-500/15 text-pink-300' },
+  { name: 'Ahmad Setiawan', group: 'Keluarga', status: 'Datang (3)', style: 'bg-pink-500/15 text-pink-300' },
   { name: 'Rina Wijaya', group: 'Kantor', status: 'Hadir (2)', style: 'bg-green-500/15 text-green-300' },
   { name: 'Dewi Lestari', group: 'Teman kuliah', status: 'Belum jawab', style: 'bg-gray-500/20 text-gray-300' },
 ];
@@ -23,7 +23,7 @@ export default function Introduction() {
       <div className='relative max-w-6xl mx-auto grid lg:grid-cols-2 gap-14 items-center'>
         <div className='text-center lg:text-left'>
           <h1 className='text-4xl md:text-5xl lg:text-6xl font-bold leading-tight text-balance'>
-            Urus semua <span className='text-pink-500'>tamu nikahan</span> di satu tempat
+            Urus semua <span className='text-pink-500'>tamu acaramu</span> di satu tempat
           </h1>
           <p className='mt-5 text-base md:text-lg text-white/75 max-w-xl mx-auto lg:mx-0'>
             Dari kirim undangan digital, konfirmasi hadir, sampai scan QR di hari H.
@@ -31,7 +31,7 @@ export default function Introduction() {
           </p>
           <div className='mt-8 flex flex-col sm:flex-row gap-3 justify-center lg:justify-start'>
             <Link
-              href='/sign-up'
+              href='/create'
               className='inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl bg-pink-600 hover:bg-pink-500 font-semibold transition-colors'
             >
               Coba gratis <ArrowRight size={18} />

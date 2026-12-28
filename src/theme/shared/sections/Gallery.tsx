@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { X } from 'lucide-react';
+import type { InvitationView } from '@/lib/invitation';
 import type { GalleryClasses } from '../types';
 
 export interface GalleryProps {
-  photos?: string[];
+  view: InvitationView;
   classes?: GalleryClasses;
 }
 
-export default function Gallery({ photos, classes = {} }: GalleryProps) {
+export default function Gallery({ view, classes = {} }: GalleryProps) {
   const [selectedImage, setSelectedImage] = useState<number | null>(null);
 
   const defaultImages = [
@@ -23,9 +24,10 @@ export default function Gallery({ photos, classes = {} }: GalleryProps) {
     { id: 10, src: '/images/opt/imam77.webp', alt: 'Wedding Photo 10' },
   ];
 
-  const images = photos && photos.length > 0
-    ? photos.map((src, index) => ({ id: index + 1, src, alt: `Wedding Photo ${index + 1}` }))
-    : defaultImages;
+  const images = view.photos.length > 0
+    ? view.photos.map((src, index) => ({ id: index + 1, src, alt: `Foto ${index + 1}` }))
+    : view.samplePhotos ? defaultImages : [];
+  if (images.length === 0) return null;
 
   const mosaicPattern = [
     'col-span-2 row-span-2', 'col-span-1 row-span-1', 'col-span-1 row-span-2',
@@ -43,7 +45,7 @@ export default function Gallery({ photos, classes = {} }: GalleryProps) {
       <section className={`relative py-12 px-4 bg-transparent overflow-hidden ${classes.container || ''}`}>
         <div className='max-w-6xl mx-auto'>
           <div className='text-center mb-10'>
-            <h2 className={`font-amalfi text-white mb-3 text-4xl ${classes.title || ''}`}>Our Moments</h2>
+            <h2 className={`font-amalfi text-white mb-3 text-4xl ${classes.title || ''}`}>{view.isWedding ? 'Our Moments' : 'Galeri'}</h2>
           </div>
 
           <div className={`grid grid-cols-3 gap-1 auto-rows-[120px] ${classes.grid || ''}`}>

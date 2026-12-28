@@ -21,11 +21,19 @@ const user = {
   role: 'authenticated',
   user_metadata: { full_name: 'Akun Uji' },
 };
-const products = ['Glasses', 'Adat'].map((name, i) => ({
-  PRODUCT_ID: PRODUCT_ID.slice(0, -1) + (5 + i),
+const products = [
+  ['Glasses', 'modern', '/images/opt/wedding3.webp'],
+  ['Adat', 'adat', '/images/opt/wedding3.webp'],
+  ['Aurora', 'modern', '/images/tema/aurora.webp'],
+  ['Beludru', 'elegant', '/images/tema/beludru.webp'],
+  ['Coretan', 'rustic', '/images/tema/coretan.webp'],
+  ['Petualangan', 'modern', '/images/tema/petualangan.webp'],
+  ['Poster', 'minimalis', '/images/tema/poster.webp'],
+].map(([name, segmentation, cover], i) => ({
+  PRODUCT_ID: PRODUCT_ID.slice(0, -2) + (55 + i),
   PRODUCT_NAME: name,
-  COVER_IMAGE: '/images/opt/wedding3.webp',
-  SEGMENTATION: 'Gold',
+  COVER_IMAGE: cover,
+  SEGMENTATION: segmentation,
   PRODUCT_TYPE: 'web',
   TIER: 'gold',
   BASE_PRICE_NO_PHOTO: 50000,
@@ -56,6 +64,8 @@ const invitation = {
   USER_ID,
   PRODUCT_ID: products[0].PRODUCT_ID,
   INVITATION_URL: 'budi-siti',
+  EVENT_CATEGORY: 'wedding',
+  EVENT_TITLE: null,
   INVITATION_STATUS: 'published',
   PUBLISHED_AT: now.toISOString(),
   EXPIRED_AT: inDays(180),
@@ -80,19 +90,59 @@ const invitation = {
   INVITATION_GIFT: { GIFT_ID: '1', INVITATION_ID, ADDRESS: '', INVITATION_GIFT_BANK: [], INVITATION_GIFT_WALLET: [] },
 };
 
+// Undangan lain supaya semua status di dashboard terlihat
+const variant = (id, slug, category, title, status, createdDays, eventDays) => ({
+  ...structuredClone(invitation),
+  INVITATION_ID: id,
+  INVITATION_URL: slug,
+  EVENT_CATEGORY: category,
+  EVENT_TITLE: title,
+  INVITATION_STATUS: status,
+  PUBLISHED_AT: status === 'draft' ? null : inDays(createdDays),
+  EXPIRED_AT: status === 'draft' ? null : inDays(createdDays + 180),
+  CREATED_AT: inDays(createdDays),
+  INVITATION_DATA_USER: {
+    ...structuredClone(invitation.INVITATION_DATA_USER), DATA_ID: id, INVITATION_ID: id,
+    GROOM_NICK_NAME: '', GROOM_FULL_NAME: '', GROOM_PARENT_NAME: '', BRIDE_NICK_NAME: '', BRIDE_FULL_NAME: '', BRIDE_PARENT_NAME: '',
+  },
+  INVITATION_EVENT: [{ ...event(id, 'OTHER', 'Gedung Contoh'), INVITATION_ID: id, START_TIME: inDays(eventDays), END_TIME: inDays(eventDays) }],
+});
+// `npm run dev:test -- --baru` = akun yang belum punya undangan
+const invitations = process.argv.includes('--baru') ? [] : [
+  invitation,
+  variant('33333333-3333-4333-8333-333333333333', 'ulang-tahun-raka', 'birthday', 'Ulang Tahun Raka', 'draft', -1, 60),
+  variant('44444444-4444-4444-8444-444444444444', 'reuni-angkatan', 'other', 'Reuni Angkatan 2010', 'expired', -200, -150),
+];
+const transaction = (n, inv, status, days) => ({
+  TRANSACTION_ID: `66666666-6666-4666-8666-66666666666${n}`, USER_ID, INVITATION_ID: inv.INVITATION_ID,
+  PRODUCT_ID: products[0].PRODUCT_ID, PROMO_ID: null, ORIGINAL_AMOUNT: 75000, DISCOUNT_AMOUNT: 0, FINAL_AMOUNT: 75000,
+  PAYMENT_STATUS: status, PAYMENT_METHOD: status === 'PAID' ? 'QRIS' : null, GATEWAY_ORDER_ID: `UJI-ORDER-000${n}`,
+  CREATED_AT: inDays(days), UPDATED_AT: inDays(days),
+});
+// Tanpa PENDING: status itu membuat halaman Transaksi menghubungi Midtrans
+const transactions = invitations.length === 0 ? [] : [
+  transaction(1, invitations[1], 'INITIATED', -1),
+  transaction(2, invitations[0], 'PAID', -3),
+  transaction(3, invitations[2], 'EXPIRED', -200),
+];
+let favorites = [];
+
 const db = new PGlite();
 await db.exec(`
   CREATE TABLE "INVITATION" ("INVITATION_ID" uuid PRIMARY KEY, "USER_ID" uuid, "INVITATION_URL" text,
     "IS_DELETED" boolean DEFAULT false, "UPDATED_AT" timestamptz);
-  INSERT INTO "INVITATION" VALUES ('${INVITATION_ID}', '${USER_ID}', 'budi-siti');
+  ALTER TABLE "INVITATION" ADD UNIQUE ("INVITATION_URL");
+  ${invitations.map((i) => `INSERT INTO "INVITATION" VALUES ('${i.INVITATION_ID}', '${USER_ID}', '${i.INVITATION_URL}');`).join('\n')}
   CREATE TABLE "GUEST_BOOK" ("GUEST_ID" uuid DEFAULT gen_random_uuid(), "INVITATION_ID" uuid, "GUEST_NAME" text,
     "ATTENDANCE_STATUS" text, "GUEST_COUNT" int, "MESSAGE" text, "IP_ADDRESS" text, "CREATED_AT" timestamptz DEFAULT now());
 `);
-await db.exec(readFileSync(new URL('../supabase/migrations/00003_create_guest_management.sql', import.meta.url), 'utf8'));
-await db.exec(`
+for (const file of ['00003_create_guest_management.sql', '00004_add_event_category.sql']) {
+  await db.exec(readFileSync(new URL(`../supabase/migrations/${file}`, import.meta.url), 'utf8'));
+}
+if (invitations.length) await db.exec(`
   INSERT INTO "INVITATION_GUEST"
     ("INVITATION_ID", "GUEST_CODE", "GUEST_NAME", "PHONE", "GUEST_GROUP", "MAX_PAX", "RSVP_STATUS", "RSVP_PAX") VALUES
-    ('${INVITATION_ID}', 'UJTAMU2222', 'Ahmad Setiawan', NULL, 'Keluarga pria', 4, 'ATTENDING', 3),
+    ('${INVITATION_ID}', 'UJTAMU2222', 'Ahmad Setiawan', NULL, 'Keluarga', 4, 'ATTENDING', 3),
     ('${INVITATION_ID}', 'UJTAMU3333', 'Rina Wijaya', NULL, 'Kantor', 2, 'PENDING', NULL),
     ('${INVITATION_ID}', 'UJTAMU4444', 'Dewi Lestari', NULL, 'Teman kuliah', 2, 'MAYBE', 1),
     ('${INVITATION_ID}', 'UJTAMU5555', 'Joko Susilo', NULL, 'Tetangga', 2, 'NOT_ATTENDING', 0);
@@ -148,25 +198,83 @@ async function queryTable(req, table, params, body) {
   return (await db.query(sql, values)).rows;
 }
 
+/** Tabel isi undangan disimpan sebagai objek bersarang, sama seperti bentuk hasil query aslinya */
+function nestedTable(req, table, params, body) {
+  const invitationOf = (id) => invitations.find((i) => i.INVITATION_ID === id);
+  const giftOf = (id) => invitations.map((i) => i.INVITATION_GIFT).find((g) => g?.GIFT_ID === id);
+  const lists = {
+    INVITATION_EVENT: { id: 'EVENT_ID', parent: 'INVITATION_ID', list: (v) => invitationOf(v)?.INVITATION_EVENT },
+    INVITATION_GIFT_BANK: { id: 'GIFT_BANK_ID', parent: 'GIFT_ID', list: (v) => giftOf(v)?.INVITATION_GIFT_BANK },
+    INVITATION_GIFT_WALLET: { id: 'GIFT_WALLET_ID', parent: 'GIFT_ID', list: (v) => giftOf(v)?.INVITATION_GIFT_WALLET },
+  };
+  const eq = (key) => params.get(key)?.replace(/^eq\./, '');
+  if (lists[table]) {
+    const { id, parent, list } = lists[table];
+    if (req.method === 'POST') {
+      return [body].flat().map((row) => {
+        const saved = { [id]: crypto.randomUUID(), ...row };
+        list(row[parent]).push(saved);
+        return saved;
+      });
+    }
+    const all = table === 'INVITATION_EVENT'
+      ? invitations.map((i) => i.INVITATION_EVENT) : invitations.map((i) => i.INVITATION_GIFT?.[table] || []);
+    return all.flatMap((rows) => {
+      const found = rows.filter((r) => [id, parent].every((k) => !eq(k) || r[k] === eq(k)));
+      if (req.method === 'PATCH') found.forEach((r) => Object.assign(r, body));
+      if (req.method === 'DELETE') found.forEach((r) => rows.splice(rows.indexOf(r), 1));
+      return found;
+    });
+  }
+  // INVITATION_DATA_USER dan INVITATION_GIFT: satu baris per undangan
+  if (req.method === 'POST') {
+    const empty = table === 'INVITATION_GIFT' ? { GIFT_ID: crypto.randomUUID(), INVITATION_GIFT_BANK: [], INVITATION_GIFT_WALLET: [] } : {};
+    return [(invitationOf(body.INVITATION_ID)[table] = { ...empty, ...body })];
+  }
+  const row = eq('GIFT_ID') ? giftOf(eq('GIFT_ID')) : invitationOf(eq('INVITATION_ID'))?.[table];
+  if (row && req.method === 'PATCH') Object.assign(row, body);
+  return row ? [row] : [];
+}
+const NESTED = ['INVITATION_DATA_USER', 'INVITATION_EVENT', 'INVITATION_GIFT', 'INVITATION_GIFT_BANK', 'INVITATION_GIFT_WALLET'];
+
 async function getRows(req, table, params, body) {
+  if (table === 'PROFILE') return [{ USER_ID, EMAIL: user.email }];
   if (table === 'PRODUCT') {
-    const name = params.get('PRODUCT_NAME');
-    return name?.startsWith('eq.') ? products.filter((p) => p.PRODUCT_NAME === name.slice(3)) : products;
+    const matches = (key, column) => !params.get(key)?.startsWith('eq.') || column === params.get(key).slice(3);
+    const search = params.get('or')?.match(/PRODUCT_NAME\.ilike\.%(.*?)%/)?.[1].toLowerCase() || '';
+    return products.filter((p) =>
+      matches('PRODUCT_NAME', p.PRODUCT_NAME) && matches('PRODUCT_ID', p.PRODUCT_ID) && matches('SEGMENTATION', p.SEGMENTATION) &&
+      p.PRODUCT_NAME.toLowerCase().includes(search));
+  }
+  if (table === 'TRANSACTIONS' && req.method === 'GET') return transactions;
+  if (table === 'USER_FAVORITES') {
+    const id = body?.PRODUCT_ID || params.get('PRODUCT_ID')?.slice(3);
+    if (req.method !== 'GET') favorites = favorites.filter((f) => f.PRODUCT.PRODUCT_ID !== id);
+    if (req.method !== 'POST') return favorites;
+    favorites.push({ FAVORITE_ID: id, CREATED_AT: new Date().toISOString(), PRODUCT: products.find((p) => p.PRODUCT_ID === id) });
+    return favorites.slice(-1);
   }
   if (table === 'INVITATION' && req.method === 'GET' && (params.get('select') || '*') !== 'USER_ID' &&
       !/^INVITATION_ID$/.test(params.get('select') || '')) {
-    const matches = ['INVITATION_URL', 'INVITATION_ID', 'USER_ID'].every((k) => {
+    return invitations.filter((inv) => ['INVITATION_URL', 'INVITATION_ID', 'USER_ID', 'INVITATION_STATUS'].every((k) => {
       const v = params.get(k);
-      return !v?.startsWith('eq.') || v.slice(3) === invitation[k];
-    });
-    return matches ? [invitation] : [];
+      return !v?.startsWith('eq.') || v.slice(3) === inv[k];
+    }));
   }
-  if (table === 'INVITATION_DATA_USER' && req.method === 'PATCH') {
-    return [Object.assign(invitation.INVITATION_DATA_USER, body)];
+  if (NESTED.includes(table)) return nestedTable(req, table, params, body);
+  if (table === 'INVITATION' && req.method === 'POST') {
+    const row = { INVITATION_ID: crypto.randomUUID(), IS_DELETED: false, CREATED_AT: new Date().toISOString(), UPDATED_AT: new Date().toISOString(), VIEW_COUNT: 0, ...body };
+    await db.query('INSERT INTO "INVITATION" ("INVITATION_ID", "USER_ID", "INVITATION_URL", "EVENT_CATEGORY", "EVENT_TITLE") VALUES ($1, $2, $3, $4, $5)',
+      [row.INVITATION_ID, row.USER_ID, row.INVITATION_URL, row.EVENT_CATEGORY, row.EVENT_TITLE]);
+    invitations.push({ ...row, PRODUCT: products.find((p) => p.PRODUCT_ID === row.PRODUCT_ID), INVITATION_EVENT: [], INVITATION_GIFT: null, INVITATION_DATA_USER: null });
+    return [row];
   }
   if (!SQL_TABLES.includes(table)) return [];
   const rows = await queryTable(req, table, params, body);
-  if (table === 'INVITATION' && body?.INVITATION_URL) invitation.INVITATION_URL = body.INVITATION_URL;
+  if (table === 'INVITATION' && req.method === 'PATCH') {
+    const target = invitations.find((i) => `eq.${i.INVITATION_ID}` === params.get('INVITATION_ID'));
+    if (target) Object.assign(target, body);
+  }
   return rows;
 }
 

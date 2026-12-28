@@ -1,28 +1,22 @@
 'use client';
-import { useState, useMemo, useEffect } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { loadSnap } from '@/lib/midtrans';
 import { AllInvitationData } from '@/types/interface';
 import {
-  CheckCircle,
   Sparkles,
   Heart,
-  PencilLineIcon,
-  Clock,
-  Calendar,
-  Loader2,
-  Zap,
-  Share2,
-  Package,
   Palette,
   UserPlus,
   CreditCard,
   Send,
+  Plus,
   ChevronLeft,
   ChevronRight,
 } from 'lucide-react';
+import CategoryPicker from '@/components/create/CategoryPicker';
+import InvitationCard, { getState } from './InvitationCard';
 
 type Props = {
   data: AllInvitationData[];
@@ -124,8 +118,8 @@ function AnimeCharacter({ step }: { step: number }) {
 }
 
 const tutorialMessages = [
-  'Pilih tema yang lagi hype! Ada banyak pilihan cantik dari kami 💖',
-  'Isi data couple plus info acaranya. Semakin lengkap, semakin kece! ✨',
+  'Pilih jenis acara, lalu isi nama, tanggal, dan lokasinya. Cepat kok! ✨',
+  'Pilih tema favoritmu. Contohnya sudah memakai nama acaramu 💖',
   'Aktivasi pakai Midtrans yang aman. Undangan kamu jadi official! 💳',
   'Bagikan link undangan ke semua orang! Siap-siap dapat banyak tamu 🎉',
 ];
@@ -134,8 +128,8 @@ function InteractiveTutorial() {
   const [step, setStep] = useState(0);
 
   const steps = [
+    { icon: UserPlus, title: 'Isi Data Acara' },
     { icon: Palette, title: 'Pilih Tema' },
-    { icon: UserPlus, title: 'Masukkan Data' },
     { icon: CreditCard, title: 'Aktivasi & Pembayaran' },
     { icon: Send, title: 'Bagikan' },
   ];
@@ -290,11 +284,11 @@ function InteractiveTutorial() {
             </button>
           ) : (
             <Link
-              href='/dashboard/catalogue'
+              href='/create'
               className='flex items-center gap-1.5 px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-pink-600 hover:bg-pink-500 rounded-lg transition-colors'
             >
               <Sparkles size={14} className='sm:w-4 sm:h-4' />
-              Pilih Tema
+              Buat undangan
             </Link>
           )}
         </div>
@@ -303,152 +297,40 @@ function InteractiveTutorial() {
   );
 }
 
-function CountdownTimer({ targetDate }: { targetDate: string }) {
-  const calcRemaining = () => {
-    const diff = new Date(targetDate).getTime() - Date.now();
-    if (diff <= 0) return { days: 0, hours: 0, minutes: 0, seconds: 0 };
-    return {
-      days: Math.floor(diff / 86400000),
-      hours: Math.floor((diff % 86400000) / 3600000),
-      minutes: Math.floor((diff % 3600000) / 60000),
-      seconds: Math.floor((diff % 60000) / 1000),
-    };
-  };
-
-  const [remaining, setRemaining] = useState(calcRemaining);
-
-  useEffect(() => {
-    const id = setInterval(() => setRemaining(calcRemaining), 1000);
-    return () => clearInterval(id);
-  }, [targetDate]);
-
-  const pad = (n: number) => String(n).padStart(2, '0');
-
-  if (remaining.days === 0 && remaining.hours === 0 && remaining.minutes === 0 && remaining.seconds === 0) {
-    const diff = new Date(targetDate).getTime() - Date.now();
-    if (diff <= 0) return <span className="text-gray-500 text-xs font-medium">Sudah Lewat</span>;
-    return <span className="text-green-400 text-xs font-semibold">Hari Ini</span>;
-  }
-
+/** Pengguna baru langsung mulai dari jenis acara; tutorial dibuka kalau diminta */
+function FirstInvitation() {
+  const [showTutorial, setShowTutorial] = useState(false);
   return (
-    <span className="text-white text-xs font-mono tracking-wider">
-      {remaining.days > 0 && <span className="text-pink-400 font-bold">{remaining.days} Hari </span>}
-      <span>{pad(remaining.hours)}:{pad(remaining.minutes)}:{pad(remaining.seconds)}</span>
-    </span>
+    <div className='mx-auto max-w-3xl py-4 md:py-10'>
+      <h1 className='text-2xl md:text-3xl font-bold'>Acara apa yang Anda buat?</h1>
+      <p className='mt-2 mb-6 text-gray-300'>Isi nama, tanggal, dan lokasi. Undangannya langsung jadi.</p>
+      <CategoryPicker />
+      <button
+        onClick={() => setShowTutorial(!showTutorial)}
+        aria-expanded={showTutorial}
+        className='mt-6 min-h-11 text-sm font-semibold text-pink-300 underline underline-offset-4'
+      >
+        {showTutorial ? 'Tutup cara kerja' : 'Cara kerja'}
+      </button>
+      {showTutorial && <InteractiveTutorial />}
+    </div>
   );
 }
 
+const TABS = [
+  { key: 'all', label: 'Semua' },
+  { key: 'active', label: 'Aktif' },
+  { key: 'draft', label: 'Belum aktif' },
+  { key: 'expired', label: 'Kadaluarsa' },
+] as const;
+
 export default function InvitationComponents({ data }: Props) {
-  const router = useRouter();
-  const [showEditWarning, setShowEditWarning] = useState(false);
-  const [navigatingId, setNavigatingId] = useState<string | null>(null);
   const [activatingId, setActivatingId] = useState<string | null>(null);
-  const [filterTab, setFilterTab] = useState<string>('all');
+  const [tab, setTab] = useState<(typeof TABS)[number]['key']>('all');
 
-  const filteredData = useMemo(() => {
-    if (filterTab === 'all') return data;
-    return data.filter((inv) => {
-      if (filterTab === 'active') return inv.invitationStatus === 'published';
-      if (filterTab === 'needs_activation') return inv.invitationStatus === 'draft';
-      if (filterTab === 'expired') return inv.invitationStatus === 'expired';
-      return true;
-    });
-  }, [data, filterTab]);
-
-  const handleNavigation = (url: string, id: string) => {
-    setNavigatingId(id);
-    router.push(url);
-  };
-
-  const getStatusConfig = (invitation: AllInvitationData) => {
-    const getFallbackExpiry = () => {
-      const base = invitation.publishedAt
-        ? new Date(invitation.publishedAt)
-        : new Date(invitation.createdAt);
-      const d = new Date(base);
-      d.setMonth(d.getMonth() + 6);
-      return d;
-    };
-
-    // Cek status expired dari database
-    if (invitation.invitationStatus === 'expired') {
-      const expiryDate = invitation.expiredAt
-        ? new Date(invitation.expiredAt)
-        : getFallbackExpiry();
-
-      return {
-        label: 'Kadaluarsa',
-        color: 'text-white',
-        bgColor: 'bg-gray-500',
-        borderColor: 'border-gray-500/20',
-        icon: Clock,
-        expired: true,
-        expiryDate,
-      };
-    }
-
-    // Cek apakah ada expiredAt
-    if (invitation.expiredAt) {
-      const expiryDate = new Date(invitation.expiredAt);
-      const now = new Date();
-      const isExpired = now > expiryDate;
-
-      if (isExpired) {
-        return {
-          label: 'Kadaluarsa',
-          color: 'text-gray-400',
-          bgColor: 'bg-gray-500/10',
-          borderColor: 'border-gray-500/20',
-          icon: Clock,
-          expired: true,
-          expiryDate,
-        };
-      }
-    }
-
-    // Fallback: hitung dari publishedAt + 6 bulan
-    const expiryDate = getFallbackExpiry();
-    const now = new Date();
-    const isExpired = now > expiryDate;
-
-    if (isExpired) {
-      return {
-        label: 'Kadaluarsa',
-        color: 'text-gray-400',
-        bgColor: 'bg-gray-500/10',
-        borderColor: 'border-gray-500/20',
-        icon: Clock,
-        expired: true,
-        expiryDate,
-      };
-    }
-
-    if (invitation.invitationStatus === 'published') {
-      return {
-        label: 'Aktif',
-        color: 'text-green-400',
-        bgColor: 'bg-green-500/10',
-        borderColor: 'border-green-500/20',
-        icon: CheckCircle,
-        expired: false,
-        expiryDate: invitation.expiredAt
-          ? new Date(invitation.expiredAt)
-          : expiryDate,
-      };
-    }
-
-    return {
-      label: 'Belum Aktif',
-      color: 'text-yellow-400',
-      bgColor: 'bg-yellow-500/10',
-      borderColor: 'border-yellow-500/20',
-      icon: Clock,
-      expired: false,
-      expiryDate: invitation.expiredAt
-        ? new Date(invitation.expiredAt)
-        : expiryDate,
-    };
-  };
+  const count = (key: (typeof TABS)[number]['key']) =>
+    key === 'all' ? data.length : data.filter((inv) => getState(inv) === key).length;
+  const visible = tab === 'all' ? data : data.filter((inv) => getState(inv) === tab);
 
   const handleActivation = async (invitationId: string) => {
     setActivatingId(invitationId);
@@ -460,8 +342,8 @@ export default function InvitationComponents({ data }: Props) {
       });
 
       if (!res.ok) {
-        const err = await res.json().catch(() => ({ message: 'Checkout failed' }));
-        throw new Error(err.message || 'Checkout failed');
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || 'Pembayaran gagal dibuka. Silakan coba lagi.');
       }
 
       const { snapToken } = await res.json();
@@ -474,344 +356,69 @@ export default function InvitationComponents({ data }: Props) {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ invitationId }),
           });
-          window.dispatchEvent(new CustomEvent('update-counts'));
           window.location.reload();
         },
         onPending: () => {
           setActivatingId(null);
-          console.log('Payment pending');
+          toast.info('Menunggu pembayaran. Cek statusnya di menu Transaksi.');
         },
         onError: () => {
           setActivatingId(null);
-          console.log('Payment failed');
+          toast.error('Pembayaran gagal. Silakan coba lagi.');
         },
-        onClose: () => {
-          setActivatingId(null);
-          console.log('Popup closed');
-        },
+        onClose: () => setActivatingId(null),
       });
     } catch (error) {
       setActivatingId(null);
-      if (error instanceof Error) {
-        toast.error(error.message);
-      }
+      toast.error(error instanceof Error ? error.message : 'Pembayaran gagal dibuka.');
     }
   };
 
-  const formatExpiryDate = (date: Date) => {
-    return date.toLocaleDateString('id-ID', {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-    });
-  };
-
-  const isEventDay = (eventDate: string) => {
-    const event = new Date(eventDate);
-    const now = new Date();
-    return (
-      event.getDate() === now.getDate() &&
-      event.getMonth() === now.getMonth() &&
-      event.getFullYear() === now.getFullYear()
-    );
-  };
+  if (data.length === 0) return <FirstInvitation />;
 
   return (
-    <div className='pb-20 space-y-12'>
-      {/* Edit Warning Modal */}
-      {showEditWarning && (
-        <div className='fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4'>
-          <div className='bg-gray-800 border border-gray-700 rounded-2xl p-6 max-w-md w-full shadow-2xl'>
-            <div className='flex items-center gap-3 mb-4'>
-              <div className='bg-red-500/10 p-3 rounded-full'>
-                <Calendar className='text-red-500' size={24} />
-              </div>
-              <h3 className='text-xl font-bold text-white'>Tidak Bisa Edit</h3>
-            </div>
-            <p className='text-gray-400 mb-6'>
-              Undangan sudah tidak bisa diedit karena hari ini adalah hari H
-              acara Anda.
-            </p>
+    <div className='space-y-6'>
+      <div className='flex items-center justify-between gap-3'>
+        <h1 className='text-xl lg:text-2xl font-bold'>Undangan saya</h1>
+        <Link
+          href='/create'
+          className='flex items-center gap-2 min-h-11 px-4 rounded-xl border border-gray-600 hover:border-pink-500 text-sm font-semibold transition-colors'
+        >
+          <Plus size={16} /> Buat undangan
+        </Link>
+      </div>
+
+      {data.length > 1 && (
+        <div className='flex gap-2 overflow-x-auto scrollbar-hide'>
+          {TABS.map((t) => (
             <button
-              onClick={() => setShowEditWarning(false)}
-              className='w-full bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-700 hover:to-rose-700 text-white font-semibold py-3 rounded-lg transition-all duration-300'
-            >
-              Mengerti
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Invitation List Section */}
-      <div className=' p-2 rounded-2xl'>
-        {data.length > 0 && (
-        <div className='flex items-center justify-between mb-10 '>
-          <div className=''>
-            <h2 className='lg:text-2xl text-xl font-bold text-white'>
-              Undangan Saya
-            </h2>
-            <p className='text-xs text-gray-600 leading-tight tracking-wide'>{filteredData.length} undangan</p>
-          </div>
-
-          <Link
-            href='/dashboard/catalogue'
-            aria-label='Buat undangan baru'
-            className='flex items-center justify-center w-11 h-11 lg:text-2xl text-xl border border-b-2 border-l-2 rounded-sm text-white hover:border-pink-500 hover:text-pink-400 transition-colors'
-          >
-            +
-          </Link>
-        </div>
-        )}
-
-        {/* Filter Tabs - only show when there are invitations */}
-        {data.length > 0 && (
-        <div className='flex gap-2 mb-6 overflow-x-auto'>
-          {[
-            { key: 'all', label: 'Semua' },
-            { key: 'active', label: 'Aktif' },
-            { key: 'needs_activation', label: 'Butuh Aktivasi' },
-            { key: 'expired', label: 'Kadaluarsa' },
-          ].map((tab) => (
-            <button
-              key={tab.key}
-              onClick={() => setFilterTab(tab.key)}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300 whitespace-nowrap ${
-                filterTab === tab.key
-                  ? 'bg-gray-700 text-white border border-gray-600'
-                  : 'text-gray-400 hover:text-white hover:bg-gray-800 border border-transparent'
+              key={t.key}
+              onClick={() => setTab(t.key)}
+              aria-pressed={tab === t.key}
+              className={`min-h-10 px-4 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
+                tab === t.key ? 'bg-gray-700 text-white' : 'text-gray-400 hover:text-white'
               }`}
             >
-              {tab.label}
+              {t.label} ({count(t.key)})
             </button>
           ))}
         </div>
-        )}
+      )}
 
-        {data.length === 0 ? (
-          <InteractiveTutorial />
-        ) : filteredData.length === 0 ? (
-          <div className='p-8 sm:p-12 text-center'>
-            <div className='bg-gray-900/50 w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center mx-auto mb-3 sm:mb-4'>
-              <Package className='w-6 h-6 sm:w-7 sm:h-7 text-gray-700' />
-            </div>
-            <p className='text-gray-400 font-medium text-sm sm:text-base'>Tidak ada undangan</p>
-            <p className='text-gray-600 text-[10px] sm:text-xs mt-1'>Tidak ada undangan dengan status ini.</p>
-          </div>
-        ) : (
-          <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6'>
-            {filteredData.map((invitation) => {
-              const statusConfig = getStatusConfig(invitation);
-              const StatusIcon = statusConfig.icon;
-              const isExpired = statusConfig.expired;
-              const cardColor = invitation.invitationStatus === 'draft' ? 'yellow' : 'green';
-              const heartColor = isExpired
-                ? 'text-gray-600/20'
-                : cardColor === 'yellow'
-                  ? 'text-yellow-500/10 group-hover:text-yellow-500/20'
-                  : 'text-green-500/10 group-hover:text-green-500/20';
-              const titleHoverColor = isExpired
-                ? 'text-gray-500'
-                : 'text-white ' + (cardColor === 'yellow' ? 'group-hover:text-yellow-400' : 'group-hover:text-green-400');
-              const cardBorderColor = isExpired
-                ? 'bg-gray-800/50 border-gray-700 opacity-60 cursor-not-allowed'
-                : 'bg-gray-800/80 border-gray-700 ' + (cardColor === 'yellow' ? 'hover:border-yellow-500/50' : 'hover:border-green-500/50') + ' hover:shadow-xl cursor-pointer group';
-              const gradientBarColor = isExpired
-                ? 'bg-gray-600'
-                : cardColor === 'yellow' ? 'bg-gradient-to-r from-yellow-700 to-yellow-400' : 'bg-gradient-to-r from-green-700 to-green-400';
-
-              return (
-                  <div
-                    key={invitation.invitationId}
-                    className={'border rounded-2xl overflow-hidden transition-all duration-300 ' + cardBorderColor}
-                  >
-                  {/* Image/Header dengan gradient border effect */}
-                  <div className='relative h-48 bg-gradient-to-br from-gray-700 via-gray-800 to-gray-900 overflow-hidden'>
-                    {/* Decorative gradient overlay */}
-                    <div className='absolute inset-0 bg-gradient-to-t from-gray-900 via-transparent to-transparent opacity-70'></div>
-
-                    {/* Decorative elements */}
-                    <div className='absolute inset-0 flex items-center justify-center'>
-                      <Heart
-                        size={80}
-                        className={heartColor + ' transition-all duration-300'}
-                        strokeWidth={1}
-                      />
-                    </div>
-
-                    {/* Top gradient accent */}
-                    <div
-                      className={'h-1 ' + gradientBarColor}
-                    ></div>
-
-                    {/* Status Badge */}
-                    <div className='absolute top-4 right-4'>
-                      <div
-                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full ${statusConfig.bgColor} ${statusConfig.borderColor} border backdrop-blur-md shadow-lg`}
-                      >
-                        <StatusIcon size={14} className={statusConfig.color} />
-                        <span
-                          className={`${statusConfig.color} text-xs font-medium`}
-                        >
-                          {statusConfig.label}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className='p-6'>
-                    {/* Title */}
-                    <h3
-                      className={'font-bold text-xl mb-3 transition-colors ' + titleHoverColor}
-                    >
-                      Wedding {invitation.invitationDataUser.groomNickName} &{' '}
-                      {invitation.invitationDataUser.brideNickName}
-                    </h3>
-
-                    {/* Countdown */}
-                    {invitation.invitationEvent && invitation.invitationEvent.length > 0 && invitation.invitationStatus !== 'draft' && (
-                      <div className="flex items-center gap-2 mb-3">
-                        <Calendar size={14} className="text-pink-500" />
-                        <CountdownTimer targetDate={invitation.invitationEvent[0].startTime} />
-                      </div>
-                    )}
-
-                    {/* Expiry Info with icon */}
-                    {invitation.invitationStatus !== 'draft' && (
-                    <div className='flex items-center gap-2 mb-5'>
-                      <Clock size={14} className='text-gray-500' />
-                      <p className='text-gray-500 text-xs'>
-                        {isExpired ? (
-                          <span className='text-red-400 font-medium'>
-                            Masa aktif berakhir
-                          </span>
-                        ) : (
-                          <>
-                            Aktif sampai{' '}
-                            <span className='text-gray-400 font-medium'>
-                              {formatExpiryDate(statusConfig.expiryDate)}
-                            </span>
-                          </>
-                        )}
-                      </p>
-                    </div>
-                    )}
-
-                    {/* Published invitation link */}
-                    {invitation.invitationStatus === 'published' && (
-                      <a
-                        href={`https://janjikita.art/${invitation.invitationUrl}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-2 mb-4 text-gray-400 hover:text-green-400 transition-colors group/link"
-                      >
-                        <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                        </svg>
-                        <span className="text-xs font-mono truncate">
-                          janjikita.art/{invitation.invitationUrl}
-                        </span>
-                        <svg className="w-3 h-3 opacity-0 group-hover/link:opacity-100 transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                        </svg>
-                      </a>
-                    )}
-
-                    {/* Action Buttons */}
-                    {!isExpired && (
-                      <>
-                        {invitation.invitationStatus === 'draft' ? (
-                          <div className='flex gap-3'>
-                            <button
-                              onClick={() => handleNavigation(`invitation/${invitation.invitationId}/preview`, `edit-${invitation.invitationId}`)}
-                              disabled={!!navigatingId}
-                              className='flex-1 bg-gray-700/80 hover:bg-gray-600 border border-gray-600 hover:border-gray-500 text-white text-sm font-semibold py-3 rounded-xl transition-all duration-300 flex items-center justify-center gap-2 group/btn disabled:opacity-50 disabled:cursor-not-allowed'
-                            >
-                              {navigatingId === `edit-${invitation.invitationId}` ? (
-                                <Loader2 size={16} className="animate-spin" />
-                              ) : (
-                                <PencilLineIcon
-                                  size={16}
-                                  className='group-hover/btn:scale-110 transition-transform'
-                                />
-                              )}
-                              Edit
-                            </button>
-                            <button
-                              onClick={() =>
-                                handleActivation(invitation.invitationId)
-                              }
-                              disabled={
-                                activatingId === invitation.invitationId
-                              }
-                              className='flex-1 bg-gradient-to-r from-pink-600 to-pink-500 hover:from-pink-500 hover:to-pink-400 text-white text-sm font-semibold py-3 rounded-xl transition-all duration-300 flex items-center justify-center gap-2 group/btn shadow-lg hover:shadow-pink-500/50 border border-pink-400/20 disabled:opacity-50 disabled:cursor-not-allowed'
-                            >
-                              {activatingId === invitation.invitationId ? (
-                                <Loader2
-                                  size={16}
-                                  className='animate-spin'
-                                />
-                              ) : (
-                                <Zap
-                                  size={16}
-                                  className='group-hover/btn:scale-110 transition-transform'
-                                />
-                              )}
-                              {activatingId === invitation.invitationId
-                                ? 'Memproses...'
-                                : 'Aktivasi'}
-                            </button>
-                          </div>
-                        ) : (
-                          <div className='flex gap-3'>
-                            <button
-                              onClick={() => handleNavigation(`invitation/${invitation.invitationId}/preview`, `edit-${invitation.invitationId}`)}
-                              disabled={!!navigatingId}
-                              className='flex-1 bg-gray-700/80 hover:bg-gray-600 border border-gray-600 hover:border-gray-500 text-white text-sm font-semibold py-3 rounded-xl transition-all duration-300 flex items-center justify-center gap-2 group/btn disabled:opacity-50 disabled:cursor-not-allowed'
-                            >
-                              {navigatingId === `edit-${invitation.invitationId}` ? (
-                                <Loader2 size={16} className="animate-spin" />
-                              ) : (
-                                <PencilLineIcon
-                                  size={16}
-                                  className='group-hover/btn:scale-110 transition-transform'
-                                />
-                              )}
-                              Edit
-                            </button>
-                            <button
-                              onClick={() => handleNavigation(`/dashboard/guests?inv=${invitation.invitationId}`, `share-${invitation.invitationId}`)}
-                              disabled={!!navigatingId}
-                              className='flex-1 bg-gradient-to-r from-green-700 to-green-500 hover:from-green-700 hover:to-emerald-600 text-white text-sm font-semibold py-3 rounded-xl transition-all duration-300 flex items-center justify-center gap-2 group/btn shadow-lg hover:shadow-green-500/50 border border-green-500/20 disabled:opacity-50 disabled:cursor-not-allowed'
-                            >
-                              {navigatingId === `share-${invitation.invitationId}` ? (
-                                <Loader2 size={16} className="animate-spin" />
-                              ) : (
-                                <Share2
-                                  size={16}
-                                  className='group-hover/btn:scale-110 transition-transform'
-                                />
-                              )}
-                              Bagikan
-                            </button>
-                          </div>
-                        )}
-                      </>
-                    )}
-
-                    {isExpired && (
-                      <div className='bg-gray-700/30 border border-gray-600 rounded-xl p-4 text-center'>
-                        <p className='text-gray-400 text-sm'>
-                          Undangan tidak dapat diakses
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </div>
+      {visible.length === 0 ? (
+        <p className='py-16 text-center text-gray-400'>Tidak ada undangan dengan status ini.</p>
+      ) : (
+        <div className='grid md:grid-cols-2 xl:grid-cols-3 gap-5'>
+          {visible.map((invitation) => (
+            <InvitationCard
+              key={invitation.invitationId}
+              invitation={invitation}
+              activating={activatingId === invitation.invitationId}
+              onActivate={() => handleActivation(invitation.invitationId)}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

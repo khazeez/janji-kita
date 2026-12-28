@@ -1,9 +1,10 @@
 import React from 'react';
 import { Instagram, Globe } from 'lucide-react';
+import type { InvitationView } from '@/lib/invitation';
 import type { ThanksClasses } from '../types';
 
 export interface ThanksProps {
-  data: { groomNickName: string; brideNickName: string };
+  view: InvitationView;
   classes?: ThanksClasses;
 }
 
@@ -13,7 +14,7 @@ const WhatsAppIcon = ({ className }: { className?: string }) => (
   </svg>
 );
 
-export default function Thanks({ data, classes = {} }: ThanksProps) {
+export default function Thanks({ view, classes = {} }: ThanksProps) {
   const socialLinks = [
     { name: 'Instagram', icon: Instagram, href: 'https://instagram.com/janjikita.art', color: 'hover:text-pink-400' },
     { name: 'Website', icon: Globe, href: 'https://janjikita.art', color: 'hover:text-red-400' },
@@ -23,15 +24,15 @@ export default function Thanks({ data, classes = {} }: ThanksProps) {
   return (
     <section className={`relative w-full min-h-screen flex flex-col justify-end text-white overflow-hidden ${classes.container || ''}`}>
       <div className={`relative z-10 flex flex-col items-center text-center px-6 pb-24 space-y-5 ${classes.content || ''}`}>
-        <p className={`text-sm tracking-widest opacity-80 ${classes.label || ''}`}>THE WEDDING OF</p>
+        <p className={`text-sm tracking-widest opacity-80 ${classes.label || ''}`}>{view.label}</p>
 
         <h2 className={`text-4xl font-brown-sugar leading-tight ${classes.names || ''}`}>
-          {data.groomNickName} <br /> & {data.brideNickName}
+          {view.title}
         </h2>
 
         <p className={`text-sm opacity-90 max-w-xs ${classes.message || ''}`}>
           Merupakan suatu kebahagiaan dan kehormatan bagi kami, apabila
-          Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu kepada kedua mempelai.
+          Bapak/Ibu/Saudara/i {view.isWedding ? 'berkenan hadir dan memberikan doa restu kepada kedua mempelai.' : 'berkenan hadir di acara kami.'}
         </p>
 
         <div className={`pt-8 flex flex-col items-center space-y-2 ${classes.brandingContainer || ''}`}>
@@ -51,7 +52,7 @@ export default function Thanks({ data, classes = {} }: ThanksProps) {
           })}
         </div>
 
-        <p className={`text-xs opacity-60 pt-4 ${classes.copyright || ''}`}>© 2025 Janji Kita. All rights reserved.</p>
+        <p className={`text-xs opacity-60 pt-4 ${classes.copyright || ''}`}>© Janji Kita. All rights reserved.</p>
       </div>
 
       <div className={`pointer-events-none absolute bottom-0 left-0 w-full h-48 bg-gradient-to-t from-black to-transparent ${classes.gradient || ''}`} />

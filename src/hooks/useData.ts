@@ -8,9 +8,10 @@ import {
 } from '@/models/invitations';
 import supabase from '@/lib/supabase/client';
 import { AllInvitationData, Product, GuestBook } from '@/types/interface';
+import type { Guest } from '@/types/guest';
 
 export function useProducts() {
-  return useSWR<Product[]>('products', () => getProductInvitation(), {
+  return useSWR<Product[]>('products', async () => (await getProductInvitation()).filter((p: Product) => p.isActive && !p.isDeleted), {
     revalidateOnFocus: false,
     dedupingInterval: 60000,
   });
@@ -24,6 +25,20 @@ export function useUserInvitations(userId: string | undefined) {
       revalidateOnFocus: false,
       dedupingInterval: 30000,
     }
+  );
+}
+
+/** Daftar tamu satu undangan; dipakai bersama oleh kartu undangan dan halaman Tamu */
+export function useGuests(invitationId: string | undefined, refreshInterval = 0) {
+  return useSWR<Guest[], Error>(
+    invitationId ? ['guests', invitationId] : null,
+    async () => {
+      const res = await fetch(`/api/guests?invitationId=${invitationId}`);
+      const result = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(result.error || 'Daftar tamu gagal dimuat.');
+      return result.data;
+    },
+    { refreshInterval }
   );
 }
 

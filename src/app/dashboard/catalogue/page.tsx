@@ -1,71 +1,35 @@
 // app/dashboard/catalogue/page.tsx
 'use client';
 
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState } from 'react';
+import Link from 'next/link';
+import ThemeCover from '@/components/catalogue/ThemeCover';
 import { useRouter } from 'next/navigation';
-import { Search, X, Heart, Star, Loader2 } from 'lucide-react';
-import { useCurrentUser, useFavorites, toggleFavoriteProduct } from '@/hooks/useData';
-
-const SEGMENTS = ['All', 'Platinum', 'Gold', 'Silver', 'Bronze'];
-
-async function fetchProducts(segment?: string, search?: string) {
-  const params = new URLSearchParams();
-  if (segment && segment !== 'All') params.set('segment', segment);
-  if (search) params.set('search', search);
-  const res = await fetch(`/api/products?${params.toString()}`);
-  if (!res.ok) throw new Error('Gagal memuat produk');
-  const json = await res.json();
-  return json.data || [];
-}
+import { toast } from 'sonner';
+import LoadError from '@/components/layout/dashboard-ui/LoadError';
+import { Search, X, Heart, Loader2 } from 'lucide-react';
+import { useCurrentUser, useFavorites, useProducts, toggleFavoriteProduct } from '@/hooks/useData';
 
 export default function DashboardCatalogue() {
   const router = useRouter();
   const { data: user } = useCurrentUser();
   const { data: favorites = [] } = useFavorites(user?.id);
-  const [products, setProducts] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { data: allProducts, error, isLoading: loading, mutate } = useProducts();
   const [selectedSegment, setSelectedSegment] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [navigatingId, setNavigatingId] = useState<string | null>(null);
   const [togglingId, setTogglingId] = useState<string | null>(null);
-  const loadedRef = useRef(false);
-  const initialMountRef = useRef(true);
 
   const favoriteIds = new Set(favorites.map((f: any) => f.PRODUCT?.PRODUCT_ID || f.productId).filter(Boolean));
 
-  const loadProducts = useCallback(async () => {
-    setLoading(true);
-    try {
-      const result = await fetchProducts(
-        selectedSegment === 'All' ? undefined : selectedSegment,
-        searchQuery || undefined
-      );
-      setProducts(result || []);
-    } catch (err) {
-      console.error('Failed to load products:', err);
-      setProducts([]);
-    } finally {
-      setLoading(false);
-    }
-  }, [selectedSegment, searchQuery]);
-
-  // Load on mount (guarded by ref to avoid double fetch in Strict Mode)
-  useEffect(() => {
-    if (loadedRef.current) return;
-    if (!user) return; // wait until user is available
-    loadedRef.current = true;
-    loadProducts();
-  }, [user]);
-
-  // Re-fetch when filters change (skip on initial mount to avoid double fetch)
-  useEffect(() => {
-    if (initialMountRef.current) {
-      initialMountRef.current = false;
-      return;
-    }
-    const debounce = setTimeout(() => loadProducts(), 300);
-    return () => clearTimeout(debounce);
-  }, [selectedSegment, searchQuery]);
+  // Tema dimuat sekali lalu disaring di sini, jadi ganti filter tidak memicu loading lagi
+  // Kategori diambil dari data, jadi tidak ada filter yang selalu kosong
+  const segments = ['All', ...new Set((allProducts || []).map((p) => p.segmentation).filter(Boolean))];
+  const query = searchQuery.trim().toLowerCase();
+  const products = (allProducts || []).filter(
+    (p) =>
+      (selectedSegment === 'All' || p.segmentation === selectedSegment) &&
+      [p.productName, p.segmentation, p.productType].some((text) => (text || '').toLowerCase().includes(query))
+  );
 
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat('id-ID', {
@@ -76,14 +40,7 @@ export default function DashboardCatalogue() {
     }).format(price);
   };
 
-  const handleNavigation = (url: string, id: string) => {
-    if (navigatingId) return;
-    setNavigatingId(id);
-    router.push(url);
-  };
-
-  const handleToggleFavorite = async (e: React.MouseEvent, productId: string) => {
-    e.stopPropagation();
+  const handleToggleFavorite = async (productId: string) => {
     if (!user) {
       router.push('/sign-in');
       return;
@@ -93,7 +50,8 @@ export default function DashboardCatalogue() {
     const isFavorite = favoriteIds.has(productId);
     try {
       await toggleFavoriteProduct(user.id, productId, isFavorite);
-      window.dispatchEvent(new CustomEvent('update-counts'));
+    } catch {
+      toast.error('Favorit gagal disimpan. Silakan coba lagi.');
     } finally {
       setTogglingId(null);
     }
@@ -101,15 +59,15 @@ export default function DashboardCatalogue() {
 
   const clearSearch = () => setSearchQuery('');
 
-  const getSegmentColor = (segment: string) => {
-    switch (segment) {
-      case 'Platinum':
+  const getTierColor = (tier: string) => {
+    switch (tier?.toLowerCase()) {
+      case 'platinum':
         return 'bg-gradient-to-r from-slate-300 to-slate-500 text-white';
-      case 'Gold':
+      case 'gold':
         return 'bg-gradient-to-r from-amber-400 to-yellow-600 text-white';
-      case 'Silver':
+      case 'silver':
         return 'bg-gradient-to-r from-gray-300 to-gray-400 text-gray-900';
-      case 'Bronze':
+      case 'bronze':
         return 'bg-gradient-to-r from-orange-400 to-amber-600 text-white';
       default:
         return 'bg-gray-500 text-white';
@@ -119,31 +77,38 @@ export default function DashboardCatalogue() {
   return (
     <div className="space-y-6">
       {/* Header Section */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white">Katalog Tema</h1>
-          <p className="text-gray-400 text-sm">Pilih tema undangan digital terbaik untuk momen spesialmu.</p>
+          <h1 className="text-xl lg:text-2xl font-bold text-white">Pilih tema</h1>
+          <p className="text-gray-400 text-sm mt-1">Buka tema untuk melihat contohnya di acara Anda.</p>
         </div>
+        <Link
+          href="/dashboard/favorite"
+          className="flex items-center gap-2 min-h-11 px-4 rounded-xl border border-gray-600 hover:border-pink-500 text-sm font-semibold whitespace-nowrap transition-colors"
+        >
+          <Heart className="w-4 h-4 text-pink-400" /> Favorit ({favorites.length})
+        </Link>
       </div>
 
       {/* Filters & Search */}
-      <div className="bg-gray-800 border border-gray-700 rounded-2xl p-4 sm:p-6 space-y-4">
-        <div className="flex flex-col lg:flex-row gap-4">
+      <div>
+        <div className="flex flex-col lg:flex-row gap-3">
           {/* Search Bar */}
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
             <input
               type="text"
-              placeholder="Cari nama atau tema undangan..."
+              placeholder="Cari tema"
+              aria-label="Cari tema"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-10 py-2.5 bg-gray-900 border border-gray-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-pink-500/50 transition-all"
+              className="w-full pl-10 pr-10 min-h-11 text-sm bg-gray-800 border border-gray-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-pink-500/50 transition-all"
             />
             {searchQuery && (
               <button
                 onClick={clearSearch}
-                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-pink-400 transition-colors"
-                aria-label="Clear search"
+                className="absolute right-0 top-0 w-11 h-11 flex items-center justify-center text-gray-300 hover:text-pink-400 transition-colors"
+                aria-label="Hapus pencarian"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -151,18 +116,19 @@ export default function DashboardCatalogue() {
           </div>
 
           {/* Segment Filter */}
-          <div className="flex flex-wrap gap-2">
-            {SEGMENTS.map((segment) => (
+          <div className="flex gap-2 overflow-x-auto scrollbar-hide">
+            {segments.map((segment) => (
               <button
                 key={segment}
                 onClick={() => setSelectedSegment(segment)}
-                className={`px-4 py-2 rounded-xl text-sm font-medium transition-all duration-300 ${
+                aria-pressed={selectedSegment === segment}
+                className={`min-h-11 px-4 rounded-xl capitalize text-sm font-medium transition-all duration-300 ${
                   selectedSegment === segment
                     ? 'bg-pink-600 text-white'
-                    : 'bg-gray-800 text-gray-400 hover:text-white hover:bg-gray-700 border border-gray-700'
+                    : 'bg-gray-800 text-gray-300 hover:text-white hover:bg-gray-700 border border-gray-700'
                 }`}
               >
-                {segment}
+                {segment === 'All' ? 'Semua' : segment}
               </button>
             ))}
           </div>
@@ -175,15 +141,17 @@ export default function DashboardCatalogue() {
           <Loader2 className="w-10 h-10 text-pink-500 animate-spin" />
           <p className="text-gray-400 animate-pulse">Memuat koleksi tema...</p>
         </div>
+      ) : error && !allProducts ? (
+        <LoadError message="Tema gagal dimuat." onRetry={() => mutate()} />
       ) : products.length === 0 ? (
         <div className="bg-gray-800 border border-dashed border-gray-700 rounded-3xl p-12 text-center">
           <div className="bg-gray-800 w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4">
             <Search className="w-8 h-8 text-gray-600" />
           </div>
           <h3 className="text-lg font-semibold text-gray-300 mb-1">
-            Tidak ada template ditemukan
+            Tidak ada tema yang cocok
           </h3>
-          <p className="text-gray-500 text-sm mb-4">Coba gunakan kata kunci lain atau ubah filter.</p>
+          <p className="text-gray-400 text-sm mb-4">Coba kata kunci atau kategori lain.</p>
           <button
             onClick={() => { setSelectedSegment('All'); clearSearch(); }}
             className="text-pink-500 hover:text-pink-400 font-medium text-sm underline underline-offset-4"
@@ -192,38 +160,31 @@ export default function DashboardCatalogue() {
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6">
           {products.map((item) => (
             <div
               key={item.productId}
-              onClick={() => handleNavigation(`/dashboard/catalogue/${item.productName}`, item.productId)}
-              className="group relative bg-gray-800 border border-gray-700 rounded-2xl overflow-hidden hover:border-pink-500/50 transition-all duration-500 cursor-pointer hover:shadow-2xl hover:shadow-pink-500/10"
+              className="group relative bg-gray-800 border border-gray-700 rounded-2xl overflow-hidden hover:border-pink-500/50 transition-colors"
             >
               {/* Image Container */}
               <div className="relative aspect-[4/5] overflow-hidden">
-                <img
-                  src={item.coverImage}
-                  alt={item.productName}
-                  loading='lazy'
-                  decoding='async'
-                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
-                />
+                <ThemeCover src={item.coverImage} name={item.productName} />
                 <div className="absolute inset-0 bg-gradient-to-t from-gray-950 via-gray-950/20 to-transparent opacity-60 group-hover:opacity-80 transition-opacity" />
 
                 {/* Segment Tag */}
                 <div className="absolute top-3 left-3">
-                  <span className={`text-[10px] font-bold px-2.5 py-1 rounded-lg shadow-lg uppercase tracking-wider ${getSegmentColor(item.segmentation)}`}>
+                  <span className={`text-xs font-bold px-2.5 py-1 rounded-lg shadow-lg uppercase tracking-wider ${getTierColor(item.tier)}`}>
                     {item.segmentation}
                   </span>
                 </div>
 
                 {/* Favorite Button */}
-                <div className="absolute top-3 right-3 transition-all duration-300 lg:opacity-0 lg:translate-y-2 lg:group-hover:opacity-100 lg:group-hover:translate-y-0 lg:focus-within:opacity-100 lg:focus-within:translate-y-0">
+                <div className="absolute top-2 right-2 z-10">
                   <button
-                    onClick={(e) => handleToggleFavorite(e, item.productId)}
+                    onClick={() => handleToggleFavorite(item.productId)}
                     aria-label={favoriteIds.has(item.productId) ? 'Hapus dari favorit' : 'Tambah ke favorit'}
                     disabled={togglingId === item.productId}
-                    className={`p-2 rounded-xl border transition-all ${
+                    className={`w-11 h-11 flex items-center justify-center rounded-xl border transition-all ${
                       favoriteIds.has(item.productId)
                         ? 'bg-pink-600 border-pink-500 text-white'
                         : 'bg-gray-800 border-gray-700 text-gray-400 hover:bg-pink-600 hover:border-pink-500 hover:text-white'
@@ -237,40 +198,27 @@ export default function DashboardCatalogue() {
                   </button>
                 </div>
 
-                {/* Type Badge */}
-                <div className="absolute bottom-3 left-3">
-                  <span className="text-[10px] font-medium text-gray-300 bg-gray-800 px-2.5 py-1 rounded-lg border border-gray-700">
-                    {item.productType}
-                  </span>
-                </div>
               </div>
 
               {/* Info Container */}
-              <div className="p-4 space-y-3">
+              <div className="p-3 sm:p-4 space-y-1">
                 <div className="flex justify-between items-start gap-2">
                   <h3 className="font-bold text-white group-hover:text-pink-400 transition-colors line-clamp-1">
-                    {item.productName}
+                    {/* after: seluruh kartu bisa diklik */}
+                    <Link href={`/dashboard/catalogue/${encodeURIComponent(item.productName)}`} className="after:absolute after:inset-0">
+                      {item.productName}
+                    </Link>
                   </h3>
-                  <div className="flex items-center gap-1 text-yellow-400">
-                    <Star className="w-3.5 h-3.5 fill-current" />
-                    <span className="text-xs font-bold">4.9</span>
-                  </div>
                 </div>
 
-                <div className="flex items-center justify-between pt-1">
-                  <span className="text-xs text-gray-400 italic">Mulai dari</span>
-                  <span className="text-pink-500 font-bold group-hover:scale-105 transition-transform">
+                <div className="flex flex-wrap items-center justify-between gap-x-2">
+                  <span className="text-xs text-gray-400">Mulai dari</span>
+                  <span className="text-pink-400 font-bold">
                     {formatPrice(item.basePriceNoPhoto)}
                   </span>
                 </div>
               </div>
 
-              {/* Navigation Loading Overlay */}
-              {navigatingId === item.productId && (
-                <div className="absolute inset-0 z-20 bg-gray-900/60 backdrop-blur-sm flex items-center justify-center">
-                  <Loader2 className="w-8 h-8 text-pink-500 animate-spin" />
-                </div>
-              )}
             </div>
           ))}
         </div>

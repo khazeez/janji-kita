@@ -84,6 +84,9 @@ export interface Invitation {
   userId: string;
   productId: string;
   invitationUrl: string;
+  /** Lihat lib/eventCategory */
+  eventCategory?: string;
+  eventTitle?: string | null;
   invitationStatus:
   | 'draft'
   | 'in-progress'
@@ -137,6 +140,7 @@ export interface InvitationEvent {
   eventId: string;
   invitationId: string;
   eventType: 'AKAD' | 'RESEPSI' | 'OTHER';
+  eventName?: string | null;
   location: string;
   locationDetail: string;
   mapsUrl: string;

@@ -1,5 +1,4 @@
 export {
-  getSlug,
   getProductInvitation,
   getDataInvitationUser,
   getDataInvitationUserById,

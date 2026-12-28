@@ -1,0 +1,35 @@
+.tema-poster {
+  --ink: #131313; --paper: #ffcf0a; --accent: #131313; --on-accent: #ffcf0a; --line: #131313; --radius: 0px;
+  font-family: var(--f-body), sans-serif; line-height: 1.5; font-weight: 500;
+}
+.tema-poster .tema-page { background: #ffcf0a; }
+.tema-poster :is(h1, h2) { font-family: var(--f-display), sans-serif; font-weight: 400; text-transform: uppercase; line-height: 1.02; }
+.tema-poster h1 { font-size: 3.6rem; }
+.tema-poster h2 { font-size: 2.4rem; margin-bottom: 1rem; }
+.po-date { display: flex; flex-direction: column; font-family: var(--f-display), sans-serif; font-weight: 400; font-size: min(15.5rem, 62vw); line-height: .98; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.tema-frame .po-date { font-size: 14rem; }
+.po-date span:last-child { color: transparent; -webkit-text-stroke: 3px #131313; }
+.tema-poster .po-hero { display: grid; gap: 1.5rem; padding-top: 1.25rem; }
+.po-hero > p:last-child { font-weight: 700; font-size: 1.1rem; }
+.po-photo { width: 100%; filter: grayscale(1) contrast(1.15); }
+.po-black { background: #131313; color: #ffcf0a; --line: #ffcf0a; }
+.po-white { background: #fff; }
+.po-lead { font-size: 1.6rem; line-height: 1.3; font-weight: 700; }
+.po-people { display: grid; gap: 2.5rem; }
+.po-people h2 { margin-bottom: .4rem; }
+.po-people img { width: 100%; aspect-ratio: 1; object-fit: cover; filter: grayscale(1) contrast(1.15); margin-bottom: 1rem; }
+.po-event + .po-event { margin-top: 2.5rem; padding-top: 2.5rem; border-top: 6px solid; }
+.po-event > p { font-weight: 700; }
+.po-event .k-place { margin-top: 1rem; }
+.tema-poster .k-count { grid-template-columns: 1fr 1fr; gap: 1.25rem; text-align: left; }
+.tema-poster .k-count dd { font-family: var(--f-display), sans-serif; font-weight: 400; font-size: 4.5rem; line-height: 1; }
+.tema-poster .k-count dt { font-size: 1rem; }
+.tema-poster .k-photos { gap: 0; }
+.tema-poster .k-photos img { filter: grayscale(1) contrast(1.15); }
+.tema-poster .k-gift { border-width: 3px; }
+.tema-poster .k-music { border: 2px solid #ffcf0a; }
+.po-cover { height: 100%; background: #ffcf0a; padding: 1.25rem 1.5rem 2rem; display: flex; flex-direction: column; justify-content: space-between; gap: 1rem; transition: transform .7s cubic-bezier(.8, 0, .2, 1); }
+.po-cover h1 { font-size: 3rem; }
+.po-cover .k-guest { margin-bottom: 1rem; }
+.po-cover .k-button { width: 100%; min-height: 56px; font-size: 1.1rem; }
+[data-phase='opening'] .po-cover { transform: translateY(-100%); }

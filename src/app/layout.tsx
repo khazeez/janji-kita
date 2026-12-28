@@ -31,13 +31,13 @@ const merriweather = Merriweather({
 });
 
 export const metadata: Metadata = {
-  title: 'JanjiKita - Undangan Digital & Manajemen Tamu Nikahan',
+  title: 'JanjiKita - Undangan Digital & Manajemen Tamu',
   description: 'Kirim undangan, pantau konfirmasi hadir, dan scan QR tamu di hari H. Semua di satu tempat.',
   icons: {
     icon: '/icon-96.png',
   },
   openGraph: {
-    title: 'JanjiKita - Undangan Digital & Manajemen Tamu Nikahan',
+    title: 'JanjiKita - Undangan Digital & Manajemen Tamu',
     description: 'Kirim undangan, pantau konfirmasi hadir, dan scan QR tamu di hari H. Semua di satu tempat.',
     url: 'https://janjikita.art',
     siteName: 'JanjiKita',
@@ -46,7 +46,7 @@ export const metadata: Metadata = {
         url: 'https://janjikita.art/wedding3.jpg',
         width: 1200,
         height: 630,
-        alt: 'JanjiKita Wedding Invitation',
+        alt: 'Undangan digital JanjiKita',
       },
     ],
     locale: 'id_ID',
