@@ -1,8 +1,7 @@
 'use client';
 
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { preload } from 'react-dom';
-import Link from 'next/link';
 import { Pause, Play, RotateCcw, Send } from 'lucide-react';
 import ThemeCover from '@/components/catalogue/ThemeCover';
 import './HowItWorks.css';
@@ -141,7 +140,6 @@ const SCENES = [WriteScene, ThemeScene, PayScene, SendScene];
 
 /** Tutorial singkat: empat adegan yang berjalan sendiri, bisa dijeda atau dipilih */
 export default function HowItWorks() {
-  const root = useRef<HTMLElement>(null);
   const [step, setStep] = useState(0);
   const [run, setRun] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -151,8 +149,6 @@ export default function HowItWorks() {
   useEffect(() => {
     // Supaya gambarnya sudah siap saat adegannya mulai
     for (const name of ['beludru', 'jawa', 'aurora']) preload(`/images/tema/${name}.webp`, { as: 'image' });
-    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    root.current?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
   }, []);
 
   const go = (next: number) => {
@@ -165,7 +161,7 @@ export default function HowItWorks() {
   const [ControlIcon, control] = done ? [RotateCcw, 'Putar lagi'] : paused ? [Play, 'Lanjutkan'] : [Pause, 'Jeda'];
 
   return (
-    <section ref={root} aria-label='Cara kerja' className={`scroll-mt-2 pt-4 ${paused ? 'ck-jeda' : ''}`}>
+    <section aria-label='Cara kerja' className={paused ? 'ck-jeda' : undefined}>
       <div className='grid gap-5 md:grid-cols-[1fr_19rem] md:items-center md:gap-8'>
         <div aria-hidden='true' className='kertas-kotak relative h-74 overflow-hidden coret md:h-96'>
           <div key={run} className='ck absolute left-1/2 top-1 -ml-35 h-72 w-70 md:top-11 md:scale-125'>
@@ -192,7 +188,7 @@ export default function HowItWorks() {
         </ol>
       </div>
       <div className='mt-5 flex items-center gap-3'>
-        <Link href='/create' className='flex min-h-11 items-center bg-pink-600 px-5 text-sm font-semibold hover:bg-pink-500'>Bikin undangan</Link>
+        <a href='#pilih-acara' className='flex min-h-11 items-center bg-pink-600 px-5 text-sm font-semibold hover:bg-pink-500'>Bikin undangan</a>
         <button
           onClick={() => (done ? go(0) : setPaused(!paused))}
           className='flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-gray-300 hover:text-white motion-reduce:hidden'

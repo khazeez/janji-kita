@@ -39,22 +39,15 @@ function SharedInvitations({ items }: { items: SharedInvitation[] }) {
   );
 }
 
-/** Pengguna baru langsung mulai dari jenis acara; tutorial dibuka kalau diminta */
+/** Pengguna yang belum punya undangan disambut tutorial, lalu bisa langsung memilih acaranya */
 function FirstInvitation() {
-  const [showTutorial, setShowTutorial] = useState(false);
   return (
-    <div className='mx-auto max-w-3xl py-4 md:py-10'>
-      <h1>Mau bikin acara apa?</h1>
-      <p className='mt-2 mb-6 text-gray-300'>Isi nama, tanggal, dan lokasi. Undangannya langsung jadi.</p>
+    <div className='mx-auto max-w-3xl md:py-4'>
+      <h1>Hai, kenalan dulu yuk</h1>
+      <p className='mb-5 mt-2 text-gray-300'>Dari kertas kosong sampai tamunya bilang datang, begini caranya.</p>
+      <HowItWorks />
+      <h2 id='pilih-acara' className='judul mb-5 mt-14 scroll-mt-4 text-4xl leading-tight'>Mau bikin acara apa?</h2>
       <CategoryPicker />
-      <button
-        onClick={() => setShowTutorial(!showTutorial)}
-        aria-expanded={showTutorial}
-        className='mt-6 min-h-11 text-sm font-semibold text-pink-300 underline underline-offset-4'
-      >
-        {showTutorial ? 'Tutup cara kerja' : 'Cara kerja'}
-      </button>
-      {showTutorial && <HowItWorks />}
     </div>
   );
 }
