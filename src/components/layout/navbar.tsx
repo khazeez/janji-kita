@@ -121,8 +121,8 @@ export default function Navbar() {
   return (
     <>
       {/* Navbar */}
-      <header className='fixed top-0 left-0 w-full z-50 text-white shadow-lg backdrop-blur-md bg-black/20 border- leading-relaxed tracking-wide'>
-        <div className='max-w-7xl mx-auto px-6 py-4 flex items-center justify-between'>
+      <header className='fixed top-0 left-0 w-full z-50 bg-[#2a0b26] text-white'>
+        <div className='max-w-7xl mx-auto px-5 sm:px-8 py-3 flex items-center justify-between'>
           <Link
             href='/'
             className={clsx(
@@ -143,10 +143,9 @@ export default function Navbar() {
               <Link
                 key={item.name}
                 href={item.href}
-                className='relative group hover:text-pink-300 transition-colors duration-200 font-normal text-shadow-white py-2'
+                className='py-2 hover:underline underline-offset-4'
               >
                 {item.name}
-                <span className='absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-pink-400 to-pink-600 group-hover:w-full transition-all duration-300 ease-out'></span>
               </Link>
             ))}
           </nav>
@@ -223,14 +222,13 @@ export default function Navbar() {
               <>
                 <Link
                   href='/sign-in'
-                  className='relative group px-4 py-2 font-medium transition-all duration-300 ease-out border border-pink-400/60 rounded-lg hover:border-transparent'
+                  className='px-5 py-2.5 font-medium hover:underline underline-offset-4'
                 >
                   Masuk
-                  <span className='absolute bottom-1 left-4 right-4 h-0.5 bg-gradient-to-r from-pink-400 to-pink-600 scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out origin-left'></span>
                 </Link>
                 <Link
                   href='/create'
-                  className='px-2 py-2 bg-gradient-to-r from-pink-500 to-pink-600 text-white rounded-lg hover:from-pink-600 hover:to-pink-700 transition-all duration-200 font-medium shadow-lg'
+                  className='px-5 py-2.5 bg-white text-[#2a0b26] rounded-full hover:bg-pink-100 transition-colors font-semibold'
                 >
                   Coba gratis
                 </Link>
@@ -277,7 +275,7 @@ export default function Navbar() {
           )}
         >
           {/* Sidebar Header */}
-          <div className='flex items-center justify-between p-6 border-b border-gray-200 bg-gradient-to-r from-pink-50 to-white'>
+          <div className='flex items-center justify-between p-6 border-b border-gray-200 bg-white'>
             <Link
               href='/'
               onClick={closeSidebar}
@@ -351,7 +349,7 @@ export default function Navbar() {
                 <Link
                   href='/dashboard'
                   onClick={closeSidebar}
-                  className='flex items-center space-x-4 p-3 bg-gradient-to-r from-pink-500 to-pink-600 text-white rounded-xl hover:from-pink-600 hover:to-pink-700 transition-all duration-200 shadow-lg group'
+                  className='flex items-center space-x-4 p-3 bg-pink-600 text-white rounded-xl hover:bg-pink-700 transition-all duration-200 shadow-lg group'
                 >
                   <LayoutDashboard className='w-5 h-5' />
                   <span className='font-medium'>Dashboard</span>
@@ -384,7 +382,7 @@ export default function Navbar() {
                 <Link
                   href='/create'
                   onClick={closeSidebar}
-                  className='flex items-center space-x-4 p-3 bg-gradient-to-r from-pink-500 to-pink-600 text-white rounded-xl hover:from-pink-600 hover:to-pink-700 transition-all duration-200 shadow-lg group'
+                  className='flex items-center space-x-4 p-3 bg-pink-600 text-white rounded-xl hover:bg-pink-700 transition-all duration-200 shadow-lg group'
                 >
                   <UserPlus className='w-5 h-5 text-white transition-colors duration-200' />
                   <span className='font-medium'>Daftar</span>

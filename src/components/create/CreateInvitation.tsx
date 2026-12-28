@@ -152,7 +152,7 @@ export default function CreateInvitation() {
   };
 
   const themes = products.data || [];
-  const pickedTheme = themes.find((p) => p.productId === themeParam);
+  const pickedTheme = themes.find((p) => p.productId === themeParam || p.productName === themeParam);
   const theme = pickedTheme || themes[0];
   const showThemes = choosingTheme || !pickedTheme;
   const chooseTheme = (id: string) => {
