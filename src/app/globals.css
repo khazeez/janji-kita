@@ -514,13 +514,34 @@
   }
 }
 
-/* Bagian pertama beranda: catatan yang melayang pelan dan sampul yang bergeser masuk */
+/* Bagian pertama beranda: undangan keluar dari amplop dan bertukar tempat. Hanya transform dan opacity. */
+.undangan {
+  translate: -50% 0;
+  transform-origin: 50% 90%;
+  transition: transform 0.9s cubic-bezier(0.3, 1.25, 0.4, 1);
+}
+.undangan-depan {
+  transform: translate3d(var(--geser, 0px), 0, 0) rotate(calc(var(--geser, 0px) / 24px * 1deg));
+  transition: transform 0.5s cubic-bezier(0.3, 1.25, 0.4, 1);
+}
+.tumpukan[data-geser] .undangan-depan {
+  transition: none;
+}
 @media (prefers-reduced-motion: no-preference) {
   .melayang {
     animation: melayang 6s ease-in-out infinite;
   }
-  .sampul-masuk {
-    animation: sampul-masuk 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  .undangan-naik {
+    animation: undangan-naik 1.1s cubic-bezier(0.25, 1.15, 0.4, 1) backwards;
+  }
+  .undangan-hidup {
+    animation: undangan-hidup 0.5s ease-out 0.4s backwards;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .undangan,
+  .undangan-depan {
+    transition: none;
   }
 }
 @keyframes melayang {
@@ -528,9 +549,13 @@
     transform: translateY(-10px);
   }
 }
-@keyframes sampul-masuk {
+@keyframes undangan-naik {
+  from {
+    transform: translateY(38%) scale(0.86);
+  }
+}
+@keyframes undangan-hidup {
   from {
     opacity: 0;
-    transform: scale(0.85);
   }
 }
