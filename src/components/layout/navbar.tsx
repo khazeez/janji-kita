@@ -32,8 +32,8 @@ export default function Navbar() {
 
   const navigation = [
     { name: 'Home', href: '/', icon: Home },
-    { name: 'Fitur', href: '/#fitur', icon: ListChecks },
     { name: 'Tema', href: '/catalogue', icon: BookOpen },
+    { name: 'Buku tamu', href: '/buku-tamu', icon: ListChecks },
     { name: 'Harga', href: '/#harga', icon: Tag },
     { name: 'FAQ', href: '/#faq', icon: CircleHelp },
   ];

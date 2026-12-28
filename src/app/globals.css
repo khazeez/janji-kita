@@ -478,3 +478,19 @@
 .situs [data-frame] {
   font-family: 'Poppins', sans-serif;
 }
+
+/* Kartu harga naik dari amplop mengikuti gulungan. Browser lama langsung menampilkan kartunya. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .kartu-harga {
+      animation: kartu-naik linear both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 45%;
+    }
+  }
+}
+@keyframes kartu-naik {
+  from {
+    transform: translateY(70px);
+  }
+}

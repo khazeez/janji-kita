@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { Minus, Plus } from 'lucide-react';
 
 const START = [
@@ -29,8 +30,8 @@ export default function Guests() {
     setGuests(guests.map((g, i) => (i === index ? { ...g, pax: g.pax + by } : g)));
 
   return (
-    <section id='fitur' className='scroll-mt-16 bg-white px-5 py-16 text-[#2a0b26] sm:px-8 lg:py-28'>
-      <div className='mx-auto grid max-w-6xl gap-x-20 gap-y-14 lg:grid-cols-2'>
+    <section id='fitur' className='scroll-mt-16 overflow-hidden bg-pink-100 px-5 py-20 text-[#2a0b26] sm:px-8 lg:py-28'>
+      <div className='mx-auto grid max-w-6xl items-center gap-x-20 gap-y-14 lg:grid-cols-2'>
         <div>
           <h2 className='judul max-w-lg text-balance text-4xl leading-[1.1] md:text-6xl'>
             Katering tanya berapa porsi? Kamu sudah tahu.
@@ -39,19 +40,26 @@ export default function Guests() {
             {STEPS.map(([title, text]) => (
               <div key={title} className='grid gap-1 sm:grid-cols-[7rem_1fr]'>
                 <dt className='text-lg font-semibold'>{title}</dt>
-                <dd className='max-w-sm leading-relaxed text-[#6b5566]'>{text}</dd>
+                <dd className='max-w-sm leading-relaxed text-[#5a4455]'>{text}</dd>
               </div>
             ))}
           </dl>
+          <Link href='/buku-tamu' className='mt-8 inline-flex min-h-11 items-center font-semibold text-pink-700 underline underline-offset-4 hover:text-[#2a0b26]'>
+            Coba check-in tamunya
+          </Link>
         </div>
 
-        <div>
+        <div className='relative'>
+          {/* Tumpukan kertas daftar tamu */}
+          <div aria-hidden='true' className='absolute inset-0 translate-y-3 rotate-3 rounded-2xl bg-pink-300' />
+          <div aria-hidden='true' className='absolute inset-0 translate-y-1 -rotate-2 rounded-2xl bg-pink-50 shadow-[0_10px_30px_-12px_rgba(42,11,38,.3)]' />
+          <div className='relative rounded-2xl bg-white p-5 shadow-[0_30px_60px_-24px_rgba(42,11,38,.45)] sm:p-8'>
           <p role='status' className='flex items-baseline gap-3'>
             <span className='judul text-9xl leading-none text-pink-600'>{total}</span>
             <span className='text-xl font-medium'>porsi perlu disiapkan</span>
           </p>
           <p className='mt-4 text-[#6b5566]'>Coba tambah atau kurangi tamunya, angkanya ikut berubah.</p>
-          <ul aria-label='Contoh jawaban tamu' className='mt-6 divide-y divide-[#2a0b26]/10 border-y border-[#2a0b26]/10'>
+          <ul aria-label='Contoh jawaban tamu' className='mt-6 divide-y divide-[#2a0b26]/10 border-t border-[#2a0b26]/10'>
             {guests.map((g, i) => (
               <li key={g.name} className='flex items-center justify-between gap-3 py-3'>
                 <div className='min-w-0'>
@@ -66,6 +74,7 @@ export default function Guests() {
               </li>
             ))}
           </ul>
+          </div>
         </div>
       </div>
     </section>

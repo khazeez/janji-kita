@@ -30,13 +30,13 @@ const faqs = [
   },
 ];
 
-export default function FAQ() {
+export default function FAQ({ items = faqs }: { items?: typeof faqs }) {
   return (
     <section id='faq' className='scroll-mt-16 bg-white px-5 py-16 text-[#2a0b26] sm:px-8 lg:py-28'>
       <div className='mx-auto grid max-w-6xl gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-20'>
         <h2 className='judul text-balance text-4xl leading-[1.1] md:text-6xl'>Masih ada yang bikin ragu?</h2>
         <div className='divide-y divide-[#2a0b26]/10 border-y border-[#2a0b26]/10'>
-          {faqs.map((f) => (
+          {items.map((f) => (
             <details key={f.question} className='group'>
               <summary className='flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-lg font-semibold [&::-webkit-details-marker]:hidden'>
                 {f.question}
