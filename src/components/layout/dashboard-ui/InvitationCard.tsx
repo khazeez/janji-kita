@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { toast } from 'sonner';
 import { Copy, ExternalLink, Loader2, Pencil, Users, Zap } from 'lucide-react';
 import ThemeCover from '@/components/catalogue/ThemeCover';
+import { useCountdown } from '@/hooks/useCountdown';
 import { useGuests } from '@/hooks/useData';
 import { invitationTitle } from '@/lib/invitation';
 import type { AllInvitationData } from '@/types/interface';
@@ -48,6 +49,20 @@ function GuestSummary({ invitationId }: { invitationId: string }) {
   return <p className='text-sm text-gray-400'>{invited.length} tamu · {coming} orang hadir</p>;
 }
 
+function EventCountdown({ target }: { target: Date }) {
+  const left = useCountdown(target.toISOString());
+  return (
+    <dl role='timer' aria-label='Hitung mundur acara' className='mx-4 mb-4 grid grid-cols-4 gap-2 text-center'>
+      {Object.entries(left).map(([label, value]) => (
+        <div key={label} className='flex flex-col-reverse rounded-xl bg-gray-900/60 py-2'>
+          <dt className='text-xs text-gray-400'>{label}</dt>
+          <dd className='text-xl font-bold tabular-nums text-pink-300'>{String(value).padStart(2, '0')}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 export default function InvitationCard({ invitation, activating, onActivate }: {
   invitation: AllInvitationData;
   activating: boolean;
@@ -58,8 +73,13 @@ export default function InvitationCard({ invitation, activating, onActivate }: {
   const editor = `/invitation/${invitation.invitationId}/preview`;
   const eventTimes = (invitation.invitationEvent || [])
     .map((e) => new Date(e.startTime).getTime())
-    .filter((t) => !Number.isNaN(t));
-  const eventDate = eventTimes.length ? new Date(Math.min(...eventTimes)) : null;
+    .filter((t) => !Number.isNaN(t))
+    .sort((a, b) => a - b);
+  // Acara terdekat yang belum mulai; kalau semua sudah lewat, acara pertama
+  const upcoming = eventTimes.find((t) => t > Date.now());
+  const eventTime = upcoming ?? eventTimes[0];
+  const eventDate = eventTime === undefined ? null : new Date(eventTime);
+  const showCountdown = upcoming !== undefined && state !== 'expired';
 
   const copyLink = async () => {
     try {
@@ -81,12 +101,15 @@ export default function InvitationCard({ invitation, activating, onActivate }: {
           <h2 className='line-clamp-2 break-words text-lg font-bold leading-snug'>{title}</h2>
           {eventDate && (
             <p className='text-sm text-gray-300'>
-              {eventDate.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })} · {daysUntil(eventDate)}
+              {eventDate.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}
+              {!showCountdown && ` · ${daysUntil(eventDate)}`}
             </p>
           )}
           <GuestSummary invitationId={invitation.invitationId} />
         </div>
       </div>
+
+      {showCountdown && eventDate && <EventCountdown target={eventDate} />}
 
       {state === 'draft' && (
         <button

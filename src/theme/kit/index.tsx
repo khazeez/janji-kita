@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Check, Copy, MapPin, Music, VolumeX } from 'lucide-react';
 import type { AllInvitationData, InvitationEvent, InvitationGift } from '@/types/interface';
 import { getInvitationView, type InvitationView } from '@/lib/invitation';
+import { useCountdown } from '@/hooks/useCountdown';
 import GuestChat from './GuestChat';
 import './kit.css';
 
@@ -155,22 +156,6 @@ export function dateParts(iso?: string) {
     month: part({ month: 'long' }),
     monthNumber: part({ month: '2-digit' }),
     year: part({ year: 'numeric' }),
-  };
-}
-
-export function useCountdown(target?: string) {
-  const [now, setNow] = useState(0); // 0 sampai terpasang, supaya hasil server dan browser sama
-  useEffect(() => {
-    setNow(Date.now());
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, []);
-  const diff = now ? Math.max(0, (new Date(target || '').getTime() || 0) - now) : 0;
-  return {
-    Hari: Math.floor(diff / 86400000),
-    Jam: Math.floor(diff / 3600000) % 24,
-    Menit: Math.floor(diff / 60000) % 60,
-    Detik: Math.floor(diff / 1000) % 60,
   };
 }
 
