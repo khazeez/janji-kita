@@ -29,7 +29,7 @@ export default function Price() {
             <path vectorEffect='non-scaling-stroke' d='M4 124 258 4l258 119-2 203L6 327Z' />
           </svg>
           <div className='kartu-harga relative mx-4 mb-20 border-2 border-(--tinta) bg-(--lembar) p-6 pb-40 sm:mx-8 sm:p-8 sm:pb-40'>
-            <p className='judul text-5xl leading-none sm:text-6xl'>Rp150.000</p>
+            <p className='judul text-5xl leading-none sm:text-7xl'>Rp150.000</p>
             <p className='mt-2 text-(--redup)'>Sekali bayar, buat satu acara</p>
             <ul className='mt-6 space-y-3'>
               {INCLUDED.map((item) => (

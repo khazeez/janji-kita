@@ -3,7 +3,7 @@ import { SpeedInsights } from '@vercel/speed-insights/next';
 import type { Metadata } from 'next';
 import JsonLd from '@/components/seo/JsonLd';
 import { pageMetadata, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site';
-import { landingFont } from '@/lib/landingFont';
+import { siteFont } from '@/lib/siteFont';
 import Navbar from '@/components/layout/navbar';
 import Hero from '@/components/landing/Hero';
 import Story from '@/components/landing/Story';
@@ -35,7 +35,7 @@ const ABOUT_SITE = {
 
 export default function Home() {
   return (
-    <div className={landingFont}>
+    <div className={siteFont}>
       <JsonLd data={ABOUT_SITE} />
       <Analytics />
       <SpeedInsights />

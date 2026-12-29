@@ -25,9 +25,9 @@ const paper = 'kertas-asli border-2 border-(--tinta) bg-(--lembar) text-(--tinta
 
 function WriteScene() {
   const rows = [
-    { text: 'Budi & Siti', style: 'top-14 text-3xl', delay: 0.5 },
-    { text: 'Minggu, 11 Juli 2027', style: 'top-[7.25rem] text-base', delay: 1.72 },
-    { text: 'Gedung Melati', style: 'top-[9.75rem] text-base', delay: 2.95 },
+    { text: 'Budi & Siti', style: 'top-14 text-4xl', delay: 0.5 },
+    { text: 'Minggu, 11 Juli 2027', style: 'top-[7.25rem] text-xl', delay: 1.72 },
+    { text: 'Gedung Melati', style: 'top-[9.75rem] text-xl', delay: 2.95 },
   ];
   return (
     <div className={`absolute left-10 top-8 h-56 w-50 -rotate-2 ${paper}`} style={play('muncul')}>
@@ -93,7 +93,7 @@ function PayScene() {
           <QrDoodle className='h-22 w-22' />
           <span className='ck-a ck-pindai absolute -inset-x-2 top-0 h-1 rounded-full bg-pink-600' />
         </div>
-        <p className='judul mt-3 text-lg leading-none'>Rp150.000</p>
+        <p className='judul mt-3 text-xl leading-none'>Rp150.000</p>
       </div>
     </>
   );
@@ -127,7 +127,7 @@ function SendScene() {
         </div>
       ))}
       <p
-        className='judul absolute left-15 top-58 w-40 whitespace-nowrap border-2 border-[#1d2b6b] bg-[#ffe75e] pb-1 pt-2 text-center text-xl leading-none text-[#1d2b6b]'
+        className='judul absolute left-15 top-58 w-40 whitespace-nowrap border-2 border-[#1d2b6b] bg-[#ffe75e] pb-1 pt-2 text-center text-2xl leading-none text-[#1d2b6b]'
         style={{ transform: 'rotate(-4deg)', ...play('cap', 3.5, 0.4) }}
       >
         3 orang datang
