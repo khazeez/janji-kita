@@ -11,6 +11,7 @@ import { EVENT_PAGES } from '@/lib/eventPages';
 import { breadcrumbs, pageMetadata } from '@/lib/site';
 import { LOWEST_PRICE } from '@/lib/packages';
 import { siteFont } from '@/lib/siteFont';
+import { themeCover } from '@/lib/themeCover';
 
 type Props = { params: Promise<{ jenis: string }> };
 
@@ -30,7 +31,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function EventPage({ params }: Props) {
   const page = await find(params);
   if (!page) notFound();
-  const cover = (name: string) => `/images/tema/${name.toLowerCase()}.webp`;
   return (
     <div className={siteFont}>
       <JsonLd data={breadcrumbs([['Beranda', '/'], [page.label, `/undangan/${page.slug}`]])} />
@@ -51,7 +51,7 @@ export default async function EventPage({ params }: Props) {
             <div aria-hidden='true' className='relative mx-auto h-[380px] w-[300px] sm:h-[460px] sm:w-[400px]'>
               {page.themes.slice(0, 3).map((name, i) => (
                 <img
-                  key={name} src={cover(name)} alt='' width={600} height={857}
+                  key={name} src={themeCover(name)} alt='' width={600} height={857}
                   className={`absolute aspect-[7/10] w-[62%] border-[6px] border-[#fff] object-cover shadow-[0_10px_24px_-10px_rgba(29,43,107,.5)] ${
                     ['left-[19%] top-[8%] z-10', 'left-0 top-[2%] -rotate-9', 'right-0 top-[12%] rotate-9'][i]
                   }`}
@@ -81,8 +81,8 @@ export default async function EventPage({ params }: Props) {
             <ul className='mt-10 grid grid-cols-2 gap-x-5 gap-y-9 sm:grid-cols-4 sm:gap-x-8'>
               {page.themes.map((name) => (
                 <li key={name} className='odd:-rotate-1 even:rotate-1'>
-                  <Link href={`/catalogue/${name}`} className='foto relative block transition-transform hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-pink-600'>
-                    <img src={cover(name)} alt={`${page.label} digital tema ${name}`} width={600} height={857} loading='lazy' decoding='async' className='aspect-[7/10] w-full object-cover' />
+                  <Link href={`/catalogue/${encodeURIComponent(name)}`} className='foto relative block transition-transform hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-pink-600'>
+                    <img src={themeCover(name)} alt={`${page.label} digital tema ${name}`} width={600} height={857} loading='lazy' decoding='async' className='aspect-[7/10] w-full object-cover' />
                     <span className='judul block pb-1 pt-3 text-center text-2xl'>{name}</span>
                   </Link>
                 </li>

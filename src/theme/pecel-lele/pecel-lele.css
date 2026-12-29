@@ -1,0 +1,120 @@
+.tema-pecel-lele {
+  --ink: #1b1b4b; --paper: #14183a; --accent: #c8141b; --on-accent: #fff; --line: #1b1b4b; --radius: 10px;
+  --kain: #fff3cf; --kuning: #ffcc1a; --hijau: #0a7034;
+  font-family: var(--f-body), sans-serif; font-size: 1.1rem; font-weight: 500; line-height: 1.45;
+}
+.tema-pecel-lele :is(h1, h2, h3), .pl-kepala, .pl-pita p, .pl-dalam p { font-family: var(--f-display), sans-serif; font-weight: 400; }
+/* Huruf cat: isi merah, garis putih, bayangan biru. Satu text-shadow saja, tanpa blur. */
+.tema-pecel-lele h1 {
+  font-size: 2.75rem; line-height: 1.02; color: #d3181f; letter-spacing: .01em;
+  -webkit-text-stroke: 9px #fff; paint-order: stroke fill; text-shadow: 4px 5px 0 #1440a0;
+}
+.tema-pecel-lele h1 em { font-size: .62em; color: var(--hijau); margin: .1em 0; }
+.tema-pecel-lele h2 { font-size: 1.75rem; line-height: 1.15; color: #c8141b; }
+.tema-pecel-lele h3 { font-size: 1.3rem; color: #1440a0; }
+
+/* Tenda di halaman pembuka */
+.pl-tenda { position: absolute; inset: 0; overflow: hidden; background: #14183a; }
+.pl-atap {
+  position: absolute; z-index: 5; inset: 0 0 auto; height: 58px;
+  background: repeating-linear-gradient(90deg, #1766b5 0 38px, #ff8a1f 38px 76px);
+  -webkit-mask: linear-gradient(#000 0 0) top / 100% 41px no-repeat, radial-gradient(19px 18px at 50% 0, #000 97%, transparent) 0 40px / 38px 18px repeat-x;
+  mask: linear-gradient(#000 0 0) top / 100% 41px no-repeat, radial-gradient(19px 18px at 50% 0, #000 97%, transparent) 0 40px / 38px 18px repeat-x;
+}
+.pl-lampu { position: absolute; z-index: 6; inset: 34px 0 auto; display: flex; justify-content: space-around; pointer-events: none; }
+.pl-lampu i { width: 3px; height: 16px; background: #1b1b4b; position: relative; transform-origin: top; animation: pl-goyang 3s ease-in-out infinite alternate; }
+.pl-lampu i:nth-child(even) { height: 25px; animation-duration: 3.8s; animation-direction: alternate-reverse; }
+.pl-lampu i::before { content: ''; position: absolute; left: 50%; top: 100%; width: 64px; height: 64px; margin: -22px 0 0 -32px; background: radial-gradient(#ffe89a, rgb(255 214 92 / .35) 32%, transparent 68%); }
+.pl-lampu i::after { content: ''; position: absolute; left: 50%; top: 100%; width: 16px; height: 19px; margin-left: -8px; border-radius: 45% 45% 50% 50%; background: #fff7cf; border: 2px solid #e8a90c; }
+@keyframes pl-goyang { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+
+.pl-kain { position: absolute; z-index: 3; inset: 38px 0 0; display: flex; flex-direction: column; transform-origin: top; }
+.pl-spanduk {
+  position: relative; flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; gap: .5rem; min-height: 0;
+  padding: 3rem 1rem 1.35rem; text-align: center; border-bottom: 12px solid #c8141b; box-shadow: inset 0 -8px 0 var(--kuning);
+  background: linear-gradient(90deg, rgb(120 70 0 / .13), transparent 9% 23%, rgb(120 70 0 / .1) 30%, transparent 38% 61%, rgb(120 70 0 / .1) 69%, transparent 78% 92%, rgb(120 70 0 / .13)), radial-gradient(120% 70% at 50% 20%, #fffbe8, #ffe9a8);
+}
+.pl-kepala { padding: .35rem 1.1rem .3rem; font-size: 1.05rem; background: var(--hijau); color: #fff; transform: rotate(-2deg); }
+.tema-pecel-lele .pl-spanduk h1 { font-size: min(3.9rem, var(--huruf), calc(var(--screen) * .078)); }
+.pl-jejer { display: flex; align-items: center; justify-content: space-between; gap: .25rem; width: 100%; }
+.pl-jejer > svg { flex: 0 0 auto; width: min(82px, 22%); }
+.pl-lele { width: min(94%, calc(var(--screen) * .39)); animation: pl-renang 2.4s ease-in-out infinite alternate; }
+@keyframes pl-renang { from { transform: rotate(-3deg) translateX(-5px); } to { transform: rotate(3deg) translateX(5px); } }
+.pl-sedia { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; font-weight: 700; line-height: 1.2; }
+.pl-sedia span { padding: .3rem .8rem; background: var(--kuning); border: 3px solid var(--ink); border-radius: 99px; }
+.pl-sedia span:nth-child(even) { background: #1440a0; color: #fff; }
+.pl-tanggal { margin-top: .4rem; font-weight: 700; line-height: 1.25; }
+.pl-tanggal span { white-space: nowrap; }
+.pl-bawah { position: relative; flex: 0 0 min(172px, 25%); overflow: hidden; background: #4b4a5e; }
+.pl-kaki { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pl-ajak { position: absolute; inset: auto 0 1.25rem; display: grid; justify-items: center; gap: .6rem; padding-inline: 1rem; text-align: center; }
+.pl-ajak .k-guest { padding: .35rem 1.1rem; background: #fff; border: 3px solid var(--ink); border-radius: 10px; line-height: 1.25; }
+.pl-ajak .k-button { min-height: 52px; padding-inline: 1.6rem; font-size: 1.15rem; border: 3px solid #fff; box-shadow: 0 5px 0 #6d070c; }
+
+.pl-dalam { position: absolute; inset: 58px 0 0; background: radial-gradient(90% 60% at 50% 25%, #ffe28a, #f59f32 70%, #c96a1c); }
+.pl-dalam > p { position: absolute; inset: 22% 1rem auto; text-align: center; font-size: 2rem; line-height: 1.1; color: #c8141b; -webkit-text-stroke: 8px #fff; paint-order: stroke fill; }
+.pl-meja { position: absolute; inset: auto 0 0; width: 100%; aspect-ratio: 375 / 300; }
+.pl-asap { position: absolute; z-index: 2; left: 50%; bottom: 200px; width: 0; }
+.pl-asap i { position: absolute; bottom: 0; width: 46px; height: 70px; border-radius: 50%; background: radial-gradient(rgb(255 255 255 / .75), transparent 68%); opacity: 0; }
+.pl-asap i:nth-child(1) { left: -80px; } .pl-asap i:nth-child(2) { left: -22px; } .pl-asap i:nth-child(3) { left: 34px; }
+[data-phase='opening'] .pl-asap i { animation: pl-asap 1.5s .2s ease-out infinite; }
+[data-phase='opening'] .pl-asap i:nth-child(2) { animation-delay: .5s; }
+@keyframes pl-asap { 30% { opacity: 1; } to { opacity: 0; transform: translateY(-110px) scale(1.7); } }
+[data-phase='opening'] .pl-kain { transform: translateY(-102%); transition: transform 1s cubic-bezier(.6, -.12, .4, 1); }
+[data-phase='opening'] .pl-tenda { opacity: 0; transform: scale(1.18); transition: opacity .45s 1.6s, transform .9s 1.15s ease-in; }
+
+/* HP pendek: gambar dan nama lebih penting daripada papan kecilnya */
+@media (max-height: 700px) {
+  .pl-kain .pl-kepala { display: none; }
+  .pl-kain .pl-spanduk { padding-top: 2.5rem; }
+  .pl-kain .pl-sedia { gap: .25rem; font-size: .92rem; }
+  .pl-kain .pl-sedia span { padding: .15rem .5rem; border-width: 2px; }
+}
+
+/* Isi: lembar kain bertali di depan malam */
+.tema-pecel-lele .tema-main { background: linear-gradient(#14183a, #1d2350); }
+.tema-pecel-lele .s-hero { justify-content: stretch; padding: 38px 0 0; }
+.tema-pecel-lele .s-hero .pl-spanduk { min-height: calc(var(--screen) * .8); padding-bottom: 2.25rem; }
+.tema-pecel-lele .s-hero-text { display: none; }
+.tema-pecel-lele section:not(.s-hero) {
+  margin: 2.5rem .9rem; padding: 2.5rem 1.35rem 2.25rem; text-align: center; background: linear-gradient(100deg, transparent 20%, rgb(120 70 0 / .07) 27%, transparent 36% 64%, rgb(120 70 0 / .07) 72%, transparent 80%), var(--kain);
+  border-block: 9px solid #c8141b; box-shadow: inset 0 6px 0 var(--kuning), inset 0 -6px 0 var(--kuning);
+}
+/* Mata ayam tempat tali spanduk */
+.tema-pecel-lele section:not(.s-hero)::before {
+  content: ''; position: absolute; inset: 14px 8px auto; height: 12px;
+  background: radial-gradient(circle at 6px 6px, #14183a 0 3px, #9a9aa8 3.5px 5.5px, transparent 6px) left / 12px 12px no-repeat, radial-gradient(circle at 6px 6px, #14183a 0 3px, #9a9aa8 3.5px 5.5px, transparent 6px) right / 12px 12px no-repeat;
+}
+.tema-pecel-lele section[data-muncul] { transform-origin: 50% 0; }
+.tema-pecel-lele section[data-muncul='belum']:not(.s-hero) { opacity: 0; transform: translateY(-26px) rotate(-2.5deg); }
+.tema-pecel-lele section[data-muncul='sudah'] { transition: opacity .35s, transform .8s cubic-bezier(.3, 1.7, .5, 1); }
+.tema-pecel-lele :is(.s-hero, [data-hiasan]):not([data-main]) * { animation-play-state: paused; }
+.tema-pecel-lele .s-salam { font-weight: 700; font-size: 1.35rem; color: var(--hijau); }
+.tema-pecel-lele section.s-photo { padding: 1.9rem .8rem; }
+.tema-pecel-lele .s-photo img { border: 4px solid var(--ink); }
+
+.pl-pita { display: flex; align-items: center; justify-content: center; gap: .6rem; padding: 0 1rem; margin-bottom: -1.2rem; }
+.pl-pita svg { flex: 0 0 76px; width: 76px; animation: pl-angguk .9s ease-in-out infinite alternate; transform-origin: 50% 90%; }
+.pl-pita svg:last-child { animation-delay: -.45s; }
+.pl-pita p { font-size: 1.2rem; line-height: 1.15; text-align: center; color: var(--kuning); text-wrap: balance; }
+@keyframes pl-angguk { from { transform: rotate(-4deg); } to { transform: rotate(5deg); } }
+
+/* Foto mempelai di atas piring enamel */
+.tema-pecel-lele .s-person img { width: 200px; height: 200px; padding: 0; border-radius: 50%; border: 14px solid #fff; outline: 4px solid #1440a0; box-shadow: 0 0 0 4px #1440a0, 0 10px 0 3px rgb(27 27 75 / .22); outline-offset: -16px; }
+.tema-pecel-lele .s-role { width: fit-content; margin: 0 auto .5rem; padding: .15rem .9rem; font-size: 1rem; font-weight: 700; background: var(--hijau); color: #fff; }
+.tema-pecel-lele .s-person + .s-person { border-top: 4px dashed #c8141b; padding-top: 2.25rem; }
+.tema-pecel-lele .s-person + .s-person .s-role { background: #c8141b; }
+.tema-pecel-lele .s-event { padding: 1.25rem 1rem 1.4rem; background: #fff; border: 4px solid var(--ink); border-radius: 14px; }
+.tema-pecel-lele .s-event:nth-of-type(even) { background: #ffe27a; }
+.tema-pecel-lele .s-date { font-weight: 700; }
+.tema-pecel-lele .k-count div { padding: .6rem 0 .45rem; background: #1440a0; color: #fff; border-radius: 10px; }
+.tema-pecel-lele .k-count div:nth-child(even) { background: #c8141b; }
+.tema-pecel-lele .k-count dd { font-family: var(--f-display), sans-serif; font-size: 1.6rem; }
+.tema-pecel-lele .k-count dt { font-size: .9rem; font-weight: 700; }
+.tema-pecel-lele .k-photos li { border: 4px solid var(--ink); border-radius: 6px; }
+/* Bon warung */
+.tema-pecel-lele .k-gift { padding: .9rem 0; border: 0; border-bottom: 3px dashed; border-radius: 0; }
+.tema-pecel-lele .k-gifts { gap: 0; }
+.tema-pecel-lele .k-number { font-weight: 700; }
+.tema-pecel-lele .k-made { color: #fff; }
+.tema-pecel-lele :is(button, a):focus-visible { outline-color: #ffcc1a; box-shadow: 0 0 0 7px var(--ink); }

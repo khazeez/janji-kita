@@ -52,6 +52,7 @@ const products = [
   ['Pahlawan', 'modern', '/images/tema/pahlawan.webp'],
   ['Kinetik', 'modern', '/images/tema/kinetik.webp'],
   ['Manga', 'modern', '/images/tema/manga.webp'],
+  ['Pecel Lele', 'rustic', '/images/tema/pecel-lele.webp'],
 ].map(([name, segmentation, cover], i) => ({
   PRODUCT_ID: PRODUCT_ID.slice(0, -2) + (55 + i),
   PRODUCT_NAME: name,

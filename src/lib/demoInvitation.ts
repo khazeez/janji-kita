@@ -12,6 +12,7 @@ const WEDDINGS: Record<string, [string, string, string, string, string, string]>
   Bali: ['Made Aditya', 'Ayu Laksmi', 'Bapak Wayan & Ibu Ketut', 'Bapak Nyoman & Ibu Kadek', 'Pawiwahan', 'Griya Santi'],
   Jawa: ['Bagas Pramudya', 'Sekar Kinanthi', 'Bapak Suryo Hadikusumo & Ibu Retno Wulandari', 'Bapak Harjono & Ibu Sri Lestari', 'Akad Nikah', 'Masjid Agung Mataram'],
   Manga: ['Raka Aditya', 'Naya Kirana', 'Bapak Hendra & Ibu Lestari', 'Bapak Yusuf & Ibu Amalia', 'Akad Nikah', 'Masjid Al-Ikhlas'],
+  'Pecel Lele': ['Rizky Maulana', 'Putri Ayu', 'Bapak Slamet & Ibu Yanti', 'Bapak Joko & Ibu Sumiati', 'Akad Nikah', 'Masjid Baiturrahman'],
   Hindu: ['Arjuna Wijaya', 'Dewi Saraswati', 'Bapak Surya & Ibu Ratna', 'Bapak Bayu & Ibu Laksmi', 'Pawiwahan', 'Pura Agung'],
   Katolik: ['Yohanes Adi', 'Maria Clara', 'Bapak Petrus & Ibu Anna', 'Bapak Paulus & Ibu Teresia', 'Pemberkatan Nikah', 'Gereja Katedral'],
 };
@@ -19,6 +20,7 @@ const WEDDINGS: Record<string, [string, string, string, string, string, string]>
 /** Tema yang contohnya diisi selengkap undangan sungguhan */
 const FULL: Record<string, { mosque: string; hall: string; home: string; ceremony?: string }> = {
   Jawa: { mosque: 'Jl. Melati No. 8, Kotagede, Yogyakarta', hall: 'Pendopo Sekar Jagad', home: 'Jl. Kenanga No. 21, Kotagede, Yogyakarta', ceremony: 'Upacara Panggih' },
+  'Pecel Lele': { mosque: 'Jl. Mawar No. 5, Lamongan', hall: 'Halaman Rumah Putri', home: 'Jl. Flamboyan No. 12, Lamongan' },
   Manga: { mosque: 'Jl. Anggrek No. 3, Bandung', hall: 'Studio Cerita', home: 'Jl. Dahlia No. 17, Bandung' },
 };
 const PHOTOS = [81, 53, 73, 31, 22, 105].map((n) => `/images/opt/imam${n}.webp`);

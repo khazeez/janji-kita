@@ -26,6 +26,7 @@ const THEMES: Record<string, ComponentType<ThemeProps>> = {
   Katolik: dynamic(() => import('./katolik/main')),
   Pahlawan: dynamic(() => import('./pahlawan/main')),
   Manga: dynamic(() => import('./manga/main')),
+  'Pecel Lele': dynamic(() => import('./pecel-lele/main')),
   Kinetik: dynamic(() => import('./kinetik/main')),
 };
 THEMES.Adat = THEMES.Traditional;

@@ -1,10 +1,11 @@
 'use client';
 
 import { useState } from 'react';
+import { themeCover } from '@/lib/themeCover';
 
 /** Gambar sampul tema; kalau rusak, coba sampul lokal, lalu nama temanya */
 export default function ThemeCover({ src, name, className = '' }: { src?: string; name: string; className?: string }) {
-  const local = `/images/tema/${encodeURIComponent(name.toLowerCase())}.webp`;
+  const local = themeCover(name);
   const sources = [...new Set([src, local].filter(Boolean))];
   const [failed, setFailed] = useState(0);
   if (failed >= sources.length) {

@@ -30,7 +30,7 @@ export const EVENT_PAGES: EventPage[] = [
       { title: 'Katering tanya jumlah porsi', text: 'Tamu menjawab datang atau nggak, dan berapa orang, langsung di undangannya. Kamu tinggal lihat totalnya.' },
       { title: 'Yang jauh tetap bisa kasih kado', text: 'Cantumkan rekening, e-wallet, atau alamat rumah. Nggak perlu lagi jawab “transfer ke mana?” satu per satu.' },
     ],
-    themes: ['Jawa', 'Minang', 'Bali', 'Islami', 'Katolik', 'Beludru', 'Origami', 'Manga'],
+    themes: ['Jawa', 'Minang', 'Bali', 'Islami', 'Katolik', 'Beludru', 'Pecel Lele', 'Manga'],
     questions: [
       { question: 'Akad dan resepsinya beda hari, bisa?', answer: 'Bisa. Tiap acara punya tanggal, jam, dan lokasi sendiri di undangan yang sama.' },
       { question: 'Bisa pakai nama tiap tamu?', answer: 'Bisa. Tulis atau unggah daftar tamunya dari Excel, lalu tiap orang dapat link undangan dengan namanya sendiri.' },
@@ -51,7 +51,7 @@ export const EVENT_PAGES: EventPage[] = [
       { title: 'Sebar di grup kelas, selesai', text: 'Satu link cukup untuk grup WhatsApp. Mau lebih personal, tiap teman bisa dapat undangan dengan namanya sendiri.' },
       { title: 'Bukan cuma buat anak-anak', text: 'Sweet seventeen, ulang tahun ke-40, sampai ulang tahun Eyang. Tinggal pilih tema yang cocok dengan orangnya.' },
     ],
-    themes: ['Petualangan', 'Coretan', 'Robotika', 'Pahlawan', 'Aurora', 'Samudra', 'Shinobi', 'Poster'],
+    themes: ['Petualangan', 'Coretan', 'Robotika', 'Pahlawan', 'Pecel Lele', 'Aurora', 'Samudra', 'Shinobi'],
     questions: [
       { question: 'Tamunya harus pasang aplikasi buat main?', answer: 'Nggak perlu. Semuanya jalan di browser HP, tinggal ketuk link-nya. Yang nggak mau main bisa langsung lihat undangannya.' },
       { question: 'Bisa pasang foto yang ulang tahun?', answer: 'Bisa. Ada tempat untuk foto orangnya dan galeri foto, semuanya boleh dikosongkan dulu.' },
@@ -111,7 +111,7 @@ export const EVENT_PAGES: EventPage[] = [
       { title: 'Meja registrasi tanpa antre', text: 'Panitia memindai QR pakai HP, bisa beberapa HP sekaligus. QR yang sudah dipakai langsung ketahuan.' },
       { title: 'Laporannya sudah jadi', text: 'Selesai acara, unduh rekapnya sebagai Excel: siapa yang datang, jam berapa, dan berapa orang.' },
     ],
-    themes: ['Poster', 'Manga', 'Kinetik', 'Monokrom', 'Aurora', 'Lorong', 'Robotika', 'Origami', 'Beludru'],
+    themes: ['Pecel Lele', 'Poster', 'Manga', 'Kinetik', 'Monokrom', 'Aurora', 'Lorong', 'Robotika', 'Origami', 'Beludru'],
     questions: [
       { question: 'Panitianya harus punya akun?', answer: 'Nggak perlu. Kirim satu link check-in ke panitia, mereka langsung bisa memindai. Link-nya bisa kamu ganti kapan saja.' },
       { question: 'Bisa mencatat peserta yang datang tanpa mendaftar?', answer: 'Bisa. Tulis namanya di halaman check-in, nanti ikut masuk ke rekap.' },
