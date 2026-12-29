@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Check } from 'lucide-react';
+import SectionHead from './SectionHead';
 
 const INCLUDED = [
   'Jawaban tamu, check-in QR, dan rekap Excel',
@@ -11,13 +12,12 @@ const INCLUDED = [
 
 export default function Price() {
   return (
-    <section id='harga' className='menyusul scroll-mt-16 overflow-hidden px-5 py-20 sm:px-8 lg:py-28'>
-      <div className='mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] items-center gap-x-20 gap-y-14 lg:grid-cols-[1fr_520px]'>
+    <section id='harga' className='menyusul kertas-teduh scroll-mt-16 overflow-hidden px-5 py-16 sm:px-8 lg:py-24'>
+      <div className='mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] items-center gap-x-16 gap-y-12 lg:grid-cols-[1fr_520px]'>
         <div>
-          <h2 className='judul text-balance text-4xl leading-[1.1] md:text-6xl'>Bikin dulu, <span className='stabilo'>bayarnya nanti</span></h2>
-          <p className='mt-5 max-w-md text-lg leading-relaxed text-(--redup)'>
+          <SectionHead title={<>Bikin dulu, <span className='stabilo'>bayarnya nanti</span></>}>
             Ganti tema sepuluh kali? Boleh. Pamerkan dulu ke calon mertua? Silakan. Kamu baru bayar kalau semuanya sudah cocok dan undangannya mau disebar.
-          </p>
+          </SectionHead>
           <Link href='/create' className='mt-8 inline-flex min-h-14 items-center tombol bg-pink-600 px-8 text-lg font-semibold text-white transition-colors hover:bg-pink-700'>
             Mulai bikin undangan
           </Link>
@@ -29,7 +29,7 @@ export default function Price() {
             <path vectorEffect='non-scaling-stroke' d='M4 124 258 4l258 119-2 203L6 327Z' />
           </svg>
           <div className='kartu-harga relative mx-4 mb-20 border-2 border-(--tinta) bg-(--lembar) p-6 pb-40 sm:mx-8 sm:p-8 sm:pb-40'>
-            <p className='judul text-5xl leading-none sm:text-7xl'>Rp150.000</p>
+            <p className='judul text-5xl leading-none sm:text-6xl'>Rp150.000</p>
             <p className='mt-2 text-(--redup)'>Sekali bayar, buat satu acara</p>
             <ul className='mt-6 space-y-3'>
               {INCLUDED.map((item) => (

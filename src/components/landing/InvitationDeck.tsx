@@ -68,7 +68,7 @@ export default function InvitationDeck({ theme, onTheme, names }: {
     <div className='min-w-0'>
       <div
         ref={box}
-        className='tumpukan relative mx-auto h-[540px] max-w-[540px] touch-pan-y select-none lg:h-[660px]'
+        className='tumpukan relative mx-auto h-[540px] max-w-[540px] touch-pan-y select-none lg:h-[580px]'
         onPointerDown={(e) => { drag.current = { x: e.clientX, y: e.clientY, moved: false }; }}
         onPointerMove={(e) => {
           const start = drag.current;
@@ -136,7 +136,7 @@ export default function InvitationDeck({ theme, onTheme, names }: {
         </p>
       </div>
 
-      <div className='mt-6 flex items-center justify-center gap-3'>
+      <div className='mt-4 flex items-center justify-center gap-3'>
         <button type='button' aria-label='Tema sebelumnya' onClick={() => pick(-1)} className={arrow}><ArrowLeft size={20} /></button>
         <p role={auto ? undefined : 'status'} className='judul min-w-36 text-center text-2xl'>{theme}</p>
         <button type='button' aria-label='Tema berikutnya' onClick={() => pick(1)} className={arrow}><ArrowRight size={20} /></button>

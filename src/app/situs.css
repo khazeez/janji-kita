@@ -15,6 +15,7 @@
   --kertas: #fffdf6;
   --lembar: #fffefa;
   --amplop: #ffdce7;
+  --teduh: #fbf3e4;
   --gelombang: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 6' fill='none' stroke='%231d2b6b' stroke-opacity='.45' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M0 3C50 1 90 5 150 3s90-2 140 0 70 2 110 0'/%3E%3C/svg%3E");
 }
 .situs,
@@ -29,6 +30,7 @@ html[data-lama] .aplikasi {
   --kertas: #12172f;
   --lembar: #1b2245;
   --amplop: #3a2048;
+  --teduh: #181f3d;
   --gelombang: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 6' fill='none' stroke='%23eef0ff' stroke-opacity='.45' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M0 3C50 1 90 5 150 3s90-2 140 0 70 2 110 0'/%3E%3C/svg%3E");
 }
 /* Pink dan hijau tua tidak terbaca di atas kertas malam */
@@ -198,6 +200,13 @@ html:not([data-mode='gelap'], [data-lama]) .aplikasi :is(input, select, textarea
     linear-gradient(var(--garis) 1px, transparent 1px) 0 0 / 28px 28px,
     linear-gradient(90deg, var(--garis) 1px, transparent 1px) 0 0 / 28px 28px,
     var(--kertas);
+}
+/* Selang-seling dengan kertas polos supaya batas tiap bagian terlihat */
+.situs .kertas-teduh {
+  background: var(--gelombang) 0 0 / 400px 6px repeat-x, var(--teduh);
+}
+.situs .kertas-teduh:not(:last-child) {
+  background: var(--gelombang) 0 0 / 400px 6px repeat-x, var(--gelombang) 0 100% / 400px 6px repeat-x, var(--teduh);
 }
 :is(.situs, .aplikasi) .kertas-garis {
   background:

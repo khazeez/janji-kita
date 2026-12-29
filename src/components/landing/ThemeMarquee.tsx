@@ -44,7 +44,7 @@ export default function ThemeMarquee({ themes }: { themes: string[] }) {
     <div className='mt-4'>
       <div
         ref={wrapRef}
-        className='tema-berjalan overflow-hidden pb-10 pt-6'
+        className='tema-berjalan overflow-hidden pb-8 pt-6'
         onPointerEnter={(e) => e.pointerType === 'mouse' && setHeld(true)}
         onPointerLeave={() => setHeld(false)}
         onPointerDown={() => setHeld(true)}
@@ -63,7 +63,7 @@ export default function ThemeMarquee({ themes }: { themes: string[] }) {
                 <li key={name} className='group mr-6 w-[44vw] max-w-[212px] flex-shrink-0 sm:mr-9 sm:w-[212px]'>
                   <Link href={`/catalogue/${name}`} tabIndex={copy ? -1 : undefined} draggable={false} className='foto relative block transition-transform duration-300 group-odd:-rotate-2 group-even:translate-y-3 group-even:rotate-2 group-hover:-translate-y-1 group-hover:rotate-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-pink-600'>
                     <img
-                      src={`/images/tema/${name.toLowerCase()}.webp`} alt='' width={600} height={857} loading='lazy' decoding='async' draggable={false}
+                      src={`/images/tema/${name.toLowerCase()}.webp`} alt='' width={600} height={857} loading='lazy' fetchPriority='low' decoding='async' draggable={false}
                       className='aspect-[7/10] w-full object-cover'
                     />
                     <span className='judul block pb-1 pt-3 text-center text-2xl'>{name}</span>
@@ -74,10 +74,11 @@ export default function ThemeMarquee({ themes }: { themes: string[] }) {
           ))}
         </div>
       </div>
-      <div className='tema-jeda mx-auto max-w-6xl px-5 sm:px-8 xl:px-0'>
+      <div className='mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 sm:px-8 xl:px-0'>
+        <Link href='/catalogue' className='tombol inline-flex min-h-12 items-center bg-(--lembar) px-6 font-semibold'>Lihat semua tema</Link>
         <button
           type='button' onClick={() => setPaused(!paused)}
-          className='inline-flex min-h-11 items-center gap-2 rounded-full text-sm font-medium text-(--redup) hover:text-(--tinta) focus-visible:outline-2 focus-visible:outline-pink-600'
+          className='tema-jeda inline-flex min-h-11 items-center gap-2 rounded-full text-sm font-medium text-(--redup) hover:text-(--tinta) focus-visible:outline-2 focus-visible:outline-pink-600'
         >
           {paused ? <Play size={16} aria-hidden='true' /> : <Pause size={16} aria-hidden='true' />} {paused ? 'Jalankan lagi' : 'Jeda'}
         </button>

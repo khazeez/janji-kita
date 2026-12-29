@@ -1,14 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { Courgette } from 'next/font/google';
 import { useRouter } from 'next/navigation';
 import { ArrowRight } from 'lucide-react';
 import Doodle from '@/components/coretan/Doodle';
 import InvitationDeck, { DECK } from './InvitationDeck';
-
-// Satu tulisan tangan yang rapi untuk seluruh judul, termasuk nama yang diketik
-const courgette = Courgette({ weight: '400', subsets: ['latin'] });
 
 /**
  * Nama yang ditulis langsung di dalam judul. Yang terlihat adalah salinannya; input di atasnya transparan dan hanya memperlihatkan kursor,
@@ -57,11 +53,11 @@ export default function Hero() {
   };
 
   return (
-    <section className='kertas-polos overflow-clip px-5 pb-16 pt-28 sm:px-8 lg:pb-24'>
+    <section className='kertas-polos overflow-clip px-5 pb-14 pt-24 sm:px-8 lg:pb-16'>
       <div className='mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] items-center gap-x-10 gap-y-12 lg:grid-cols-[minmax(0,1fr)_540px]'>
         <form onSubmit={create} className='min-w-0'>
           <h1 className='sr-only'>Undangan digital online dengan nama kalian, tinggal disebar</h1>
-          <div className={`${courgette.className} [container-type:inline-size]`}>
+          <div className={'judul tracking-normal! [container-type:inline-size]'}>
             <p aria-hidden='true' className='relative w-fit text-[2.6rem] leading-[1.25] sm:text-6xl sm:leading-[1.25]'>Undangan<Doodle name='sorak' className='absolute -right-12 -top-1 h-9 w-10 text-pink-600' /></p>
             <div role='group' aria-label='Nama kedua mempelai' style={{ fontSize: `min(5.5rem, ${96 / nameWidth}cqw)` }} className='-ml-[.12em] flex items-baseline gap-[.06em] whitespace-nowrap leading-[1.4]'>
               <NameField label='Nama mempelai pria' placeholder='Budi' value={names.name} onChange={change('name')} />

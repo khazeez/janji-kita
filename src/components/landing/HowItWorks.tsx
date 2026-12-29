@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { preload } from 'react-dom';
 import { Pause, Play, RotateCcw, Send } from 'lucide-react';
 import ThemeCover from '@/components/catalogue/ThemeCover';
+import QrDoodle from './QrDoodle';
+import SectionHead from './SectionHead';
 import './HowItWorks.css';
 
 const STEPS = [
@@ -23,9 +25,9 @@ const paper = 'kertas-asli border-2 border-(--tinta) bg-(--lembar) text-(--tinta
 
 function WriteScene() {
   const rows = [
-    { text: 'Budi & Siti', style: 'top-14 text-4xl', delay: 0.5 },
-    { text: 'Minggu, 11 Juli 2027', style: 'top-[7.25rem] text-xl', delay: 1.72 },
-    { text: 'Gedung Melati', style: 'top-[9.75rem] text-xl', delay: 2.95 },
+    { text: 'Budi & Siti', style: 'top-14 text-3xl', delay: 0.5 },
+    { text: 'Minggu, 11 Juli 2027', style: 'top-[7.25rem] text-base', delay: 1.72 },
+    { text: 'Gedung Melati', style: 'top-[9.75rem] text-base', delay: 2.95 },
   ];
   return (
     <div className={`absolute left-10 top-8 h-56 w-50 -rotate-2 ${paper}`} style={play('muncul')}>
@@ -88,13 +90,10 @@ function PayScene() {
       <div className={`absolute right-2 top-9 w-30 p-3 text-center ${paper}`} style={{ transform: 'rotate(4deg)', ...play('struk', 0.4, 0.7) }}>
         <p className='text-sm font-bold'>QRIS</p>
         <div className='relative mx-auto mt-2 w-22'>
-          <svg viewBox='0 0 11 11' className='h-22 w-22' fill='#1d2b6b' shapeRendering='crispEdges'>
-            <path d='M0 0h3v3H0zM8 0h3v3H8zM0 8h3v3H0zM4 0h1v2H4zM6 1h1v2H6zM4 3h2v1H4zM0 4h2v1H0zM3 5h1v2H3zM5 5h2v1H5zM8 4h1v2H8zM10 4h1v1h-1zM0 6h1v1H0zM6 7h1v1H6zM4 8h1v3H4zM8 7h3v1H8zM6 9h2v1H6zM9 9h1v2H9zM6 10h1v1H6z' />
-            <path fill='#fffefa' d='M1 1h1v1H1zM9 1h1v1H9zM1 9h1v1H1z' />
-          </svg>
+          <QrDoodle className='h-22 w-22' />
           <span className='ck-a ck-pindai absolute -inset-x-2 top-0 h-1 rounded-full bg-pink-600' />
         </div>
-        <p className='judul mt-3 text-xl leading-none'>Rp150.000</p>
+        <p className='judul mt-3 text-lg leading-none'>Rp150.000</p>
       </div>
     </>
   );
@@ -128,7 +127,7 @@ function SendScene() {
         </div>
       ))}
       <p
-        className='judul absolute left-15 top-58 w-40 whitespace-nowrap border-2 border-[#1d2b6b] bg-[#ffe75e] pb-1 pt-2 text-center text-2xl leading-none text-[#1d2b6b]'
+        className='judul absolute left-15 top-58 w-40 whitespace-nowrap border-2 border-[#1d2b6b] bg-[#ffe75e] pb-1 pt-2 text-center text-xl leading-none text-[#1d2b6b]'
         style={{ transform: 'rotate(-4deg)', ...play('cap', 3.5, 0.4) }}
       >
         3 orang datang
@@ -171,16 +170,22 @@ export default function HowItWorks() {
   const [ControlIcon, control] = done ? [RotateCcw, 'Putar lagi'] : paused ? [Play, 'Lanjutkan'] : [Pause, 'Jeda'];
 
   return (
-    <section id='cara' className={`menyusul scroll-mt-16 overflow-hidden px-5 py-20 sm:px-8 lg:py-28 ${paused || !seen ? 'ck-jeda' : ''}`}>
+    <section id='cara' className={`menyusul scroll-mt-16 overflow-hidden px-5 py-16 sm:px-8 lg:py-24 ${paused || !seen ? 'ck-jeda' : ''}`}>
       <div className='mx-auto max-w-6xl'>
-      <h2 className='judul mb-10 max-w-3xl text-balance text-4xl leading-[1.1] md:mb-14 md:text-6xl'>
-        Dari kertas kosong sampai <span className='stabilo'>tamunya bilang datang</span>
-      </h2>
-      <div className='grid gap-5 md:grid-cols-[1fr_19rem] md:items-center md:gap-10 lg:grid-cols-[1fr_24rem]'>
-        <div ref={stage} aria-hidden='true' className='bg-(--lembar) relative h-74 overflow-hidden coret md:h-96'>
-          <div key={run} className='ck absolute left-1/2 top-1 -ml-35 h-72 w-70 md:top-11 md:scale-125'>
+      <SectionHead title={<>Dari kertas kosong sampai <span className='stabilo'>tamunya bilang datang</span></>}>
+        Temanya sudah ada yang ditaksir? Sisanya cuma empat langkah.
+      </SectionHead>
+      <div className='mt-10 grid gap-5 md:grid-cols-[1fr_19rem] md:items-center md:gap-10 lg:grid-cols-[1fr_24rem]'>
+        <div ref={stage} className='bg-(--lembar) relative h-74 overflow-hidden coret md:h-96'>
+          <div key={run} aria-hidden='true' className='ck absolute left-1/2 top-1 -ml-35 h-72 w-70 md:top-11 md:scale-125'>
             <Scene />
           </div>
+          <button
+            onClick={() => (done ? go(0) : setPaused(!paused))} aria-label={control} title={control}
+            className='absolute bottom-3 left-3 flex h-11 w-11 items-center justify-center rounded-full text-(--redup) hover:text-(--tinta) focus-visible:outline-2 focus-visible:outline-pink-600 motion-reduce:hidden'
+          >
+            <ControlIcon size={18} aria-hidden='true' />
+          </button>
         </div>
         <ol>
           {STEPS.map((item, i) => (
@@ -201,15 +206,7 @@ export default function HowItWorks() {
           ))}
         </ol>
       </div>
-      <div className='mt-8 flex items-center gap-3'>
-        <Link href='/create' className='tombol inline-flex min-h-14 items-center bg-pink-600 px-8 text-lg font-semibold text-white'>Bikin undangan</Link>
-        <button
-          onClick={() => (done ? go(0) : setPaused(!paused))}
-          className='flex min-h-11 items-center gap-2 px-3 font-semibold underline-offset-4 hover:underline motion-reduce:hidden'
-        >
-          <ControlIcon size={16} aria-hidden='true' /> {control}
-        </button>
-      </div>
+      <Link href='/create' className='tombol mt-8 inline-flex min-h-14 items-center bg-pink-600 px-8 text-lg font-semibold text-white'>Bikin undangan</Link>
       </div>
     </section>
   );

@@ -3,12 +3,11 @@ import { SpeedInsights } from '@vercel/speed-insights/next';
 import type { Metadata } from 'next';
 import JsonLd from '@/components/seo/JsonLd';
 import { pageMetadata, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site';
-import { siteFont } from '@/lib/siteFont';
+import { landingFont } from '@/lib/landingFont';
 import Navbar from '@/components/layout/navbar';
 import Hero from '@/components/landing/Hero';
 import Story from '@/components/landing/Story';
 import HowItWorks from '@/components/landing/HowItWorks';
-import Guests from '@/components/landing/Guests';
 import ThemeWall from '@/components/landing/ThemeWall';
 import Price from '@/components/landing/Price';
 import FAQ from '@/components/layout/faq';
@@ -36,19 +35,19 @@ const ABOUT_SITE = {
 
 export default function Home() {
   return (
-    <div className={siteFont}>
+    <div className={landingFont}>
       <JsonLd data={ABOUT_SITE} />
       <Analytics />
       <SpeedInsights />
       <Navbar />
       <main>
         <Hero />
-        <Story />
-        <HowItWorks />
+        {/* Urut seperti pengalaman penggunanya: contoh, pilih tema, bikin, urus tamu, tanya, bayar */}
         <ThemeWall />
-        <Guests />
-        <Price />
+        <HowItWorks />
+        <Story />
         <FAQ />
+        <Price />
       </main>
       <Footer />
       <WhatsAppFloating />
