@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, type ReactNode } from 'react';
 import Link from 'next/link';
 import { toast } from 'sonner';
 import { usePayment } from '@/hooks/usePayment';
@@ -8,7 +8,7 @@ import { useCurrentUser, useUserInvitations } from '@/hooks/useData';
 import { isTier, PACKAGES } from '@/lib/packages';
 import { AlertCircle, AlertTriangle, CheckCircle, Clock, Loader2, Receipt, RefreshCw, Search, XCircle } from 'lucide-react';
 import ThemeCover from '@/components/catalogue/ThemeCover';
-import { chip, field, panel, primaryButton, secondaryButton } from '@/components/layout/dashboard-ui/styles';
+import { field, primaryButton, quietButton, rows, tab, tabs } from '@/components/layout/dashboard-ui/styles';
 import { invitationTitle } from '@/lib/invitation';
 import { formatPrice } from '@/lib/price';
 
@@ -154,25 +154,38 @@ export default function TransactionPage() {
   );
   const paid = history.filter((t) => t.PAYMENT_STATUS === 'PAID');
 
-  /** Sampul, nama undangan, dan rincian; dipakai tagihan terbuka dan riwayat */
-  const describe = (trx: TransactionData) => (
-    <>
-      <div className="aspect-[7/10] w-12 flex-shrink-0 overflow-hidden rounded-md sm:w-14" aria-hidden="true">
-        <ThemeCover name={trx.PRODUCT?.PRODUCT_NAME || 'Glasses'} />
-      </div>
-      <div className="min-w-0 flex-1">
-        <h3 className="judul text-2xl leading-tight">{titleOf(trx)}</h3>
-        <p className="mt-0.5 text-sm text-gray-300">
-          {[isTier(trx.PACKAGE_TIER) && `Kelas ${PACKAGES[trx.PACKAGE_TIER].name}`, trx.PRODUCT && `Tema ${trx.PRODUCT.PRODUCT_NAME}`].filter(Boolean).join(' · ')}
-        </p>
-        <p className="mt-0.5 text-xs leading-relaxed text-gray-400">
-          {new Date(trx.PAID_AT || trx.CREATED_AT).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
-          {trx.PAYMENT_METHOD && `, ${formatPaymentMethod(trx.PAYMENT_METHOD)}`}
-          <span className="block break-all">{trx.GATEWAY_ORDER_ID}</span>
-        </p>
-      </div>
-    </>
-  );
+  const row = (trx: TransactionData, below?: ReactNode) => {
+    const { label, color, icon: StatusIcon } = getStatusConfig(trx.PAYMENT_STATUS);
+    // Tagihan sebelum ada kelas harganya sudah tidak berlaku, jadi tidak ditampilkan
+    const showAmount = !isOpen(trx) || isTier(trx.PACKAGE_TIER);
+    return (
+      <li key={trx.TRANSACTION_ID} className="flex gap-4 py-5 sm:gap-6">
+        <div className="aspect-[7/10] w-14 flex-shrink-0 self-start overflow-hidden rounded-md sm:w-16" aria-hidden="true">
+          <ThemeCover name={trx.PRODUCT?.PRODUCT_NAME || 'Glasses'} />
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-start justify-between gap-4">
+            <div className="min-w-0">
+              <h3 className="judul text-2xl leading-tight">{titleOf(trx)}</h3>
+              <p className="mt-0.5 text-sm text-gray-300">
+                {[isTier(trx.PACKAGE_TIER) && `Kelas ${PACKAGES[trx.PACKAGE_TIER].name}`, trx.PRODUCT && `Tema ${trx.PRODUCT.PRODUCT_NAME}`].filter(Boolean).join(' · ')}
+              </p>
+            </div>
+            <div className="flex-shrink-0 text-right">
+              {showAmount && <p className={`judul whitespace-nowrap text-2xl leading-tight ${isOpen(trx) || trx.PAYMENT_STATUS === 'PAID' ? '' : 'text-gray-400 line-through'}`}>{formatPrice(trx.FINAL_AMOUNT)}</p>}
+              <p className={`mt-0.5 flex items-center justify-end gap-1.5 text-sm font-medium ${color}`}><StatusIcon size={15} aria-hidden="true" /> {label}</p>
+            </div>
+          </div>
+          <p className="mt-1.5 text-xs leading-relaxed text-gray-400">
+            {new Date(trx.PAID_AT || trx.CREATED_AT).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
+            {trx.PAYMENT_METHOD && `, ${formatPaymentMethod(trx.PAYMENT_METHOD)}`}
+            <span className="block break-all sm:inline sm:before:content-['_·_']">{trx.GATEWAY_ORDER_ID}</span>
+          </p>
+          {below}
+        </div>
+      </li>
+    );
+  };
 
   if (loadingUser || loading) {
     return (
@@ -216,7 +229,7 @@ export default function TransactionPage() {
   }
 
   return (
-    <div className="space-y-8 pb-8">
+    <div className="mx-auto max-w-3xl space-y-10 pb-8">
       <div className="flex items-start justify-between gap-4">
         <div>
           <h1 className="text-lg sm:text-xl lg:text-2xl font-bold">Transaksi</h1>
@@ -224,58 +237,51 @@ export default function TransactionPage() {
             {paid.length > 0 ? `${paid.length} pembayaran berhasil, total ${formatPrice(paid.reduce((sum, t) => sum + Number(t.FINAL_AMOUNT), 0))}.` : 'Belum ada pembayaran yang berhasil.'}
           </p>
         </div>
-        <button onClick={() => loadTransactions()} aria-label="Muat ulang" className={secondaryButton}>
+        <button onClick={() => loadTransactions()} aria-label="Muat ulang" className={quietButton}>
           <RefreshCw size={16} aria-hidden="true" /> <span className="hidden sm:inline">Muat ulang</span>
         </button>
       </div>
 
       {confirming && (
-        <p role="status" className={`${panel} flex items-center gap-3 px-5 py-4 text-sm font-medium`}>
+        <p role="status" className="flex items-center gap-3 text-sm font-medium">
           <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> Menunggu konfirmasi pembayaran…
         </p>
       )}
 
       {open.length > 0 && (
         <section aria-labelledby="belum-dibayar">
-          <h2 id="belum-dibayar" className="judul mb-3 text-3xl leading-tight">Tinggal dibayar</h2>
-          <ul className="space-y-4">
-            {open.map((trx) => (
-              <li key={trx.TRANSACTION_ID} className={`${panel} p-4 sm:flex sm:items-center sm:gap-6 sm:p-5`}>
-                <div className="flex min-w-0 flex-1 gap-4">{describe(trx)}</div>
-                <div className="mt-4 flex items-center justify-between gap-4 sm:mt-0 sm:justify-end">
-                  {isTier(trx.PACKAGE_TIER) ? (
-                    <>
-                      <p className="judul whitespace-nowrap text-2xl">{formatPrice(trx.FINAL_AMOUNT)}</p>
-                      <button
-                        onClick={() => isTier(trx.PACKAGE_TIER) && pay(trx.INVITATION_ID, trx.PACKAGE_TIER, Number(trx.FINAL_AMOUNT))}
-                        disabled={payingId === trx.INVITATION_ID} aria-label={`Bayar ${titleOf(trx)}`} className={primaryButton}
-                      >
-                        {payingId === trx.INVITATION_ID && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}
-                        {payingId === trx.INVITATION_ID ? 'Membuka…' : 'Bayar sekarang'}
-                      </button>
-                    </>
-                  ) : (
-                    // Tagihan sebelum ada kelas: harganya sudah tidak berlaku
-                    <>
-                      <p className="text-sm text-gray-300">Harganya sudah berubah.</p>
-                      <Link href="/dashboard" className={primaryButton}>Pilih kelas</Link>
-                    </>
-                  )}
-                </div>
-              </li>
-            ))}
+          <h2 id="belum-dibayar" className="judul mb-1 text-3xl leading-tight">Tinggal dibayar</h2>
+          <ul className={rows}>
+            {open.map((trx) => row(trx, (
+              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+                {isTier(trx.PACKAGE_TIER) ? (
+                  <button
+                    onClick={() => isTier(trx.PACKAGE_TIER) && pay(trx.INVITATION_ID, trx.PACKAGE_TIER, Number(trx.FINAL_AMOUNT))}
+                    disabled={payingId === trx.INVITATION_ID} aria-label={`Bayar ${titleOf(trx)}`} className={primaryButton}
+                  >
+                    {payingId === trx.INVITATION_ID && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}
+                    {payingId === trx.INVITATION_ID ? 'Membuka…' : 'Bayar sekarang'}
+                  </button>
+                ) : (
+                  <>
+                    <Link href="/dashboard" className={primaryButton}>Pilih kelas</Link>
+                    <p className="text-sm text-gray-300">Harganya sudah berubah.</p>
+                  </>
+                )}
+              </div>
+            )))}
           </ul>
         </section>
       )}
 
       {history.length > 0 && (
         <section aria-labelledby="riwayat">
-          <h2 id="riwayat" className="judul mb-3 text-3xl leading-tight">Riwayat</h2>
+          <h2 id="riwayat" className="judul mb-1 text-3xl leading-tight">Riwayat</h2>
           {(statuses.length > 1 || history.length > 5) && (
-            <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-              <div role="group" aria-label="Status pembayaran" className="scrollbar-hide -mx-1 flex gap-2 overflow-x-auto p-1">
+            <div className="mb-2 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+              <div role="group" aria-label="Status pembayaran" className={tabs}>
                 {['ALL', ...statuses].map((status) => (
-                  <button key={status} onClick={() => setStatusFilter(status)} aria-pressed={statusFilter === status} className={chip(statusFilter === status)}>
+                  <button key={status} onClick={() => setStatusFilter(status)} aria-pressed={statusFilter === status} className={tab(statusFilter === status)}>
                     {status === 'ALL' ? 'Semua' : getStatusConfig(status).label} ({status === 'ALL' ? history.length : history.filter((t) => t.PAYMENT_STATUS === status).length})
                   </button>
                 ))}
@@ -291,20 +297,7 @@ export default function TransactionPage() {
           {shown.length === 0 ? (
             <p role="status" className="py-12 text-center text-gray-400">Tidak ada transaksi yang cocok.</p>
           ) : (
-            <ul className={`${panel} divide-y divide-(--tinta)/20 px-4 sm:px-6`}>
-              {shown.map((trx) => {
-                const { label, color, icon: StatusIcon } = getStatusConfig(trx.PAYMENT_STATUS);
-                return (
-                  <li key={trx.TRANSACTION_ID} className="py-5 sm:flex sm:items-center sm:gap-6">
-                    <div className="flex min-w-0 flex-1 gap-4">{describe(trx)}</div>
-                    <div className="mt-3 flex items-center justify-between gap-4 pl-16 sm:mt-0 sm:block sm:pl-0 sm:text-right">
-                      <p className={`judul whitespace-nowrap text-2xl ${trx.PAYMENT_STATUS === 'PAID' ? '' : 'text-gray-400 line-through'}`}>{formatPrice(trx.FINAL_AMOUNT)}</p>
-                      <p className={`flex items-center gap-1.5 text-sm font-medium sm:justify-end ${color}`}><StatusIcon size={15} aria-hidden="true" /> {label}</p>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
+            <ul className={rows}>{shown.map((trx) => row(trx))}</ul>
           )}
         </section>
       )}
