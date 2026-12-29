@@ -6,6 +6,8 @@ import { toast } from 'sonner';
 import LoadError from './LoadError';
 import { useRouter } from 'next/navigation';
 import { useCurrentUser } from '@/hooks/useData';
+import { themePackage } from '@/lib/packages';
+import { formatPrice } from '@/lib/price';
 import { mutate } from 'swr';
 interface FavoriteProduct {
   PRODUCT_ID: string;
@@ -13,7 +15,6 @@ interface FavoriteProduct {
   COVER_IMAGE: string;
   SEGMENTATION: string;
   TIER: string;
-  BASE_PRICE_NO_PHOTO: number;
   PRODUCT_TYPE: string;
   IS_PROMO: boolean;
   PROMO_PRICE_NO_PHOTO: number;
@@ -95,14 +96,6 @@ export default function Saved() {
     }
   };
 
-  const formatPrice = (price: number) => {
-    return new Intl.NumberFormat('id-ID', {
-      style: 'currency',
-      currency: 'IDR',
-      minimumFractionDigits: 0,
-    }).format(price);
-  };
-
   if (loading) {
     return (
       <div className="min-h-[300px] flex items-center justify-center">
@@ -175,7 +168,7 @@ export default function Saved() {
                   {p.PRODUCT_NAME}
                 </h3>
                 <p className='text-sm md:text-base font-bold text-pink-400'>
-                  {formatPrice(p.BASE_PRICE_NO_PHOTO)}
+                  {formatPrice(themePackage(p.TIER).price)}
                 </p>
                 <div className='mt-3 flex gap-2'>
                   <Link

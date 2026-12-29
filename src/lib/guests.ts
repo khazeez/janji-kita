@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import type { User } from '@supabase/supabase-js';
 import { createClient } from '@/lib/supabase/server';
 import { getAdminClient } from '@/lib/supabase/admin';
+import { getPaidPackage } from '@/lib/packageAccess';
 
 // Tanpa 0/O dan 1/I supaya kode mudah dibaca. Panjang alfabet 32, jadi tidak bias.
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -64,6 +65,9 @@ export const denyUnlessOwner = (invitationId: string | null | undefined) => deny
 /** Sama, tapi editor yang diundang juga boleh. */
 export const denyUnlessEditor = (invitationId: string | null | undefined) => deny(invitationId, ['owner', 'editor']);
 
+/** Link yang dibuat waktu masih draf ikut mati kalau kelas yang dibeli tidak punya check-in */
+const hasCheckin = async (invitationId: string) => (await getPaidPackage(invitationId))?.hasCheckin ?? true;
+
 export async function getInvitationIdByToken(token: string): Promise<string | null> {
   const { data, error } = await getAdminClient()
     .from('INVITATION_CHECKIN_LINK')
@@ -71,7 +75,7 @@ export async function getInvitationIdByToken(token: string): Promise<string | nu
     .eq('TOKEN', token)
     .maybeSingle();
   if (error) throw new Error(error.message);
-  return data?.INVITATION_ID ?? null;
+  return data && (await hasCheckin(data.INVITATION_ID)) ? data.INVITATION_ID : null;
 }
 
 /**
@@ -94,5 +98,5 @@ export async function getInvitationIdByGreetingKey(key: string): Promise<string 
   if (!data) return null;
   const expected = Buffer.from(createGreetingKey(invitationId, data.TOKEN));
   const given = Buffer.from(key);
-  return expected.length === given.length && timingSafeEqual(expected, given) ? invitationId : null;
+  return expected.length === given.length && timingSafeEqual(expected, given) && (await hasCheckin(invitationId)) ? invitationId : null;
 }

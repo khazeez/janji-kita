@@ -10,6 +10,7 @@ interface CreateTransactionPayload {
     discountAmount: number | undefined;
     finalAmount: number | undefined;
     gatewayOrderId: string | undefined;
+    packageTier: string;
   };
 }
 
@@ -26,6 +27,7 @@ export async function createTransaction({ trx }: CreateTransactionPayload) {
       DISCOUNT_AMOUNT: trx.discountAmount,
       FINAL_AMOUNT: trx.finalAmount,
       GATEWAY_ORDER_ID: trx.gatewayOrderId,
+      PACKAGE_TIER: trx.packageTier,
       PAYMENT_STATUS: 'INITIATED',
     })
     .select()
@@ -54,6 +56,7 @@ export async function getTransactionsByUserId(userId: string) {
       PAYMENT_STATUS,
       PAYMENT_METHOD,
       GATEWAY_ORDER_ID,
+      PACKAGE_TIER,
       GATEWAY_TRANSACTION_ID,
       PAYMENT_PROOF_URL,
       PAID_AT,

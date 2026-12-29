@@ -27,6 +27,11 @@ const faqs = [
       'Cuma kamu lewat akunmu, dan penerima tamu yang kamu kasih link check-in. Mereka nggak bisa lihat nomor telepon tamu, dan link-nya bisa kamu ganti kapan saja.',
   },
   {
+    question: 'Bedanya tiap kelas apa?',
+    answer:
+      'Temanya, jumlah tamunya, dan masa aktifnya. Santai cukup untuk acara sampai 100 tamu. Kalau mau check-in QR dan rekap Excel, ambil Seru atau Spesial.',
+  },
+  {
     question: 'Kapan harus bayar?',
     answer: 'Nanti saja, kalau undangannya sudah pas dan mau disebar. Bikin undangan dan mencatat tamu gratis.',
   },

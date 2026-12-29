@@ -1,9 +1,8 @@
 import { NextResponse } from 'next/server';
 import { getAdminClient } from '@/lib/supabase/admin';
 import { fail } from '@/lib/guests';
+import { activeTier, isTier, PACKAGES, themePackage, tierRank } from '@/lib/packages';
 import { verifyWebhook } from '@/lib/sumopod';
-
-const ACTIVE_MONTHS = 6;
 
 /**
  * Satu-satunya tempat undangan menjadi aktif. Sumopod tidak punya API cek status,
@@ -18,7 +17,7 @@ export async function POST(req: Request) {
 
   const admin = getAdminClient();
   const { data: trx, error } = await admin
-    .from('TRANSACTIONS').select('TRANSACTION_ID, INVITATION_ID, PAYMENT_STATUS')
+    .from('TRANSACTIONS').select('TRANSACTION_ID, INVITATION_ID, PRODUCT_ID, PACKAGE_TIER, PAYMENT_STATUS')
     .eq('GATEWAY_ORDER_ID', String(data?.order_id)).maybeSingle();
   if (error) {
     console.error('Error loading transaction:', error);
@@ -32,13 +31,37 @@ export async function POST(req: Request) {
 
   if (event === 'payment.completed') {
     if (trx.PAYMENT_STATUS === 'PAID') return NextResponse.json({ ok: true }); // kiriman ulang
-    const expiresAt = new Date(now);
-    expiresAt.setMonth(expiresAt.getMonth() + ACTIVE_MONTHS);
+    const [invitation, products] = await Promise.all([
+      admin.from('INVITATION').select('INVITATION_STATUS, EXPIRED_AT, PACKAGE_TIER, PRODUCT_ID').eq('INVITATION_ID', trx.INVITATION_ID).single(),
+      admin.from('PRODUCT').select('PRODUCT_ID, TIER'),
+    ]);
+    if (invitation.error || products.error) {
+      console.error('Error loading invitation to activate:', invitation.error || products.error);
+      return fail('Undangan gagal dibaca', 500);
+    }
+    const themeTier = (id: string) => themePackage(products.data.find((p) => p.PRODUCT_ID === id)?.TIER).tier;
+    const current = activeTier({
+      invitationStatus: invitation.data.INVITATION_STATUS, expiredAt: invitation.data.EXPIRED_AT, packageTier: invitation.data.PACKAGE_TIER,
+    });
+    const best = (...tiers: (typeof current)[]) => tiers.filter(isTier).sort((a, b) => tierRank(b) - tierRank(a))[0];
+    // Tagihan sebelum ada kelas: semua tema waktu itu satu harga
+    const bought = best(isTier(trx.PACKAGE_TIER) ? trx.PACKAGE_TIER : best('gold', themeTier(trx.PRODUCT_ID)), current);
+    const { activeMonths } = PACKAGES[bought];
+    let expiresAt: string | null = null;
+    if (activeMonths) {
+      const end = new Date(now);
+      end.setMonth(end.getMonth() + activeMonths);
+      expiresAt = current ? invitation.data.EXPIRED_AT : end.toISOString();
+    }
+    // Tema sempat diganti ke kelas yang lebih mahal setelah tagihan dibuat: kembali ke tema yang ditagih
+    const isThemeCovered = tierRank(themeTier(invitation.data.PRODUCT_ID)) <= tierRank(bought);
     // Undangan dulu: kalau gagal, transaksi belum PAID dan kiriman ulang mencoba lagi
     const published = await admin.from('INVITATION').update({
       INVITATION_STATUS: 'published',
-      PUBLISHED_AT: now.toISOString(),
-      EXPIRED_AT: expiresAt.toISOString(),
+      PACKAGE_TIER: bought,
+      ...(isThemeCovered ? {} : { PRODUCT_ID: trx.PRODUCT_ID }),
+      ...(current ? {} : { PUBLISHED_AT: now.toISOString() }),
+      EXPIRED_AT: expiresAt,
       UPDATED_AT: now.toISOString(),
     }).eq('INVITATION_ID', trx.INVITATION_ID);
     const paid = published.error ? published : await update({

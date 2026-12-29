@@ -99,6 +99,8 @@ export interface Invitation {
   guestBook: GuestBook[];
   publishedAt?: string;
   expiredAt?: string;
+  /** Kelas yang sudah dibayar, lihat lib/packages */
+  packageTier?: string | null;
   viewCount: number;
   isDeleted: boolean;
   createdAt: string;

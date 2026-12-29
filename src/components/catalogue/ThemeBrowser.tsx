@@ -6,6 +6,8 @@ import { Search, X } from 'lucide-react';
 import ThemeCard from './ThemeCard';
 import LoadError from '@/components/layout/dashboard-ui/LoadError';
 import { useProducts } from '@/hooks/useData';
+import { PACKAGE_LIST, themePackage, type Tier } from '@/lib/packages';
+import { formatPrice } from '@/lib/price';
 import type { Product } from '@/types/interface';
 
 /** Nama kategori di database → tulisan di layar */
@@ -29,10 +31,11 @@ const DARK = {
 };
 
 /** Pencarian, kategori, dan daftar tema untuk katalog publik (`light`) dan dashboard */
-export default function ThemeBrowser({ basePath, light = false, initialSegment = '', action }: { basePath: string; initialSegment?: string; light?: boolean; action?: (theme: Product) => ReactNode }) {
+export default function ThemeBrowser({ basePath, light = false, initialSegment = '', initialTier = '', action }: { basePath: string; initialSegment?: string; initialTier?: Tier | ''; light?: boolean; action?: (theme: Product) => ReactNode }) {
   const { data, error, isLoading, isValidating, mutate } = useProducts();
   const [segment, setSegment] = useState(initialSegment);
   const [search, setSearch] = useState('');
+  const [tier, setTier] = useState<Tier | ''>(initialTier);
   const tone = light ? LIGHT : DARK;
 
   const themes = (data || []).filter(Boolean);
@@ -40,7 +43,7 @@ export default function ThemeBrowser({ basePath, light = false, initialSegment =
   const segments = ['', ...new Set(themes.map((t) => t.segmentation).filter(Boolean))];
   const query = search.trim().toLowerCase();
   const shown = themes.filter(
-    (t) => (!segment || t.segmentation === segment) && [t.productName, t.segmentation, segmentLabel(t.segmentation || ''), t.description].some((text) => (text || '').toLowerCase().includes(query))
+    (t) => (!segment || t.segmentation === segment) && (!tier || themePackage(t.tier).tier === tier) && [t.productName, t.segmentation, segmentLabel(t.segmentation || ''), t.description].some((text) => (text || '').toLowerCase().includes(query))
   );
   const grid = 'grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-6 sm:gap-y-10 xl:grid-cols-4';
 
@@ -57,7 +60,12 @@ export default function ThemeBrowser({ basePath, light = false, initialSegment =
             </button>
           ))}
         </div>
-        <div className='relative lg:w-72'>
+        <div className='flex flex-shrink-0 flex-col gap-3 sm:flex-row'>
+        <select aria-label='Kelas' value={tier} onChange={(e) => setTier(e.target.value as Tier | '')} className={`min-h-11 rounded-full border px-4 text-sm font-medium focus:outline-2 focus:outline-pink-600 ${tone.field}`}>
+          <option value=''>Semua harga</option>
+          {PACKAGE_LIST.map((p) => <option key={p.tier} value={p.tier}>{p.name}, {formatPrice(p.price)}</option>)}
+        </select>
+        <div className='relative flex-1 lg:w-64'>
           <Search size={18} aria-hidden='true' className={`absolute left-4 top-1/2 -translate-y-1/2 ${tone.muted}`} />
           <input
             type='text' placeholder='Coba: batik, komik, bunga' aria-label='Cari tema' value={search} onChange={(e) => setSearch(e.target.value)}
@@ -68,6 +76,7 @@ export default function ThemeBrowser({ basePath, light = false, initialSegment =
               <X size={18} />
             </button>
           )}
+        </div>
         </div>
       </div>
 
@@ -80,7 +89,7 @@ export default function ThemeBrowser({ basePath, light = false, initialSegment =
       ) : !shown.length ? (
         <div role='status' className='py-20 text-center'>
           <p className='text-lg font-semibold'>Belum ada yang cocok</p>
-          <button type='button' onClick={() => { setSegment(''); setSearch(''); }} className={`mt-2 min-h-11 font-medium underline underline-offset-4 ${tone.link}`}>
+          <button type='button' onClick={() => { setSegment(''); setSearch(''); setTier(''); }} className={`mt-2 min-h-11 font-medium underline underline-offset-4 ${tone.link}`}>
             Lihat semua tema lagi
           </button>
         </div>

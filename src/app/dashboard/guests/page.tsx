@@ -8,6 +8,7 @@ import { Copy, Download, ExternalLink, Loader2, Monitor, Plus, QrCode, RefreshCw
 import { useCurrentUser, useGuests, useUserInvitations } from '@/hooks/useData';
 import LoadError from '@/components/layout/dashboard-ui/LoadError';
 import { invitationTitle } from '@/lib/invitation';
+import { activeTier, PACKAGES } from '@/lib/packages';
 import { MESSAGE_TEMPLATES, toWhatsAppNumber } from '@/lib/messageTemplates';
 import { requestJson as api, showError } from '@/lib/requestJson';
 import type { Guest, RsvpStatus } from '@/types/guest';
@@ -117,6 +118,9 @@ function Guests() {
   }
 
   const published = invitation.invitationStatus === 'published';
+  const tier = activeTier(invitation);
+  const paid = tier && PACKAGES[tier]; // null = masih draf, semua boleh dicoba
+  const hasCheckin = !paid || paid.hasCheckin;
   const guestLink = (g: Guest) =>
     `${window.location.origin}/${invitation.invitationUrl}?to=${encodeURIComponent(g.guestName)}&g=${g.guestCode}`;
 
@@ -234,7 +238,7 @@ function Guests() {
   };
 
   const stats = [
-    { label: 'Diundang', value: invited.length, note: 'undangan' },
+    { label: 'Diundang', value: invited.length, note: paid?.maxGuests ? `dari ${paid.maxGuests} tamu` : 'undangan' },
     { label: 'Perkiraan porsi', value: sumPax(attending, 'rsvpPax'), note: maybe.length ? `+${sumPax(maybe, 'rsvpPax')} ragu-ragu` : 'orang akan hadir' },
     { label: 'Belum jawab', value: pending.length, note: 'undangan' },
     { label: 'Sudah datang', value: sumPax(arrived, 'checkedInPax'), note: 'orang' },
@@ -289,7 +293,12 @@ function Guests() {
           <p className='text-sm text-gray-400'>
             Kirim link ini ke penerima tamu. Mereka bisa scan QR tanpa login. Siapa pun yang memegang link bisa melihat nama tamu.
           </p>
-          {activeCheckin ? (
+          {!hasCheckin ? (
+            <p className='rounded-xl bg-yellow-500/10 p-4 text-sm text-yellow-300'>
+              Check-in QR, layar sapa, dan rekap Excel ada di kelas Seru dan Spesial.{' '}
+              <Link href='/dashboard' className='font-semibold underline underline-offset-4'>Naik kelas</Link>, cukup bayar selisihnya.
+            </p>
+          ) : activeCheckin ? (
             <>
             <div className='flex flex-wrap gap-2'>
               <input readOnly value={activeCheckin.url} aria-label='Link check-in' className={`${inputClass} sm:flex-1 sm:w-auto`} />
@@ -370,7 +379,7 @@ function Guests() {
             <select aria-label='Gaya pesan WhatsApp' value={templateId} onChange={(e) => setTemplateId(e.target.value)} className='min-h-11 px-4 rounded-xl bg-gray-900/50 border border-gray-700 text-sm'>
               {MESSAGE_TEMPLATES.map((t) => <option key={t.id} value={t.id}>Pesan: {t.name}</option>)}
             </select>
-            <button onClick={exportGuests} disabled={guests.length === 0} className={secondaryButton}><Download size={16} /> Unduh rekap</button>
+            {hasCheckin && <button onClick={exportGuests} disabled={guests.length === 0} className={secondaryButton}><Download size={16} /> Unduh rekap</button>}
           </div>
           <div className='flex gap-2 overflow-x-auto scrollbar-hide'>
             {FILTERS.map((f) => (

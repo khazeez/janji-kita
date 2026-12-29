@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { toast } from 'sonner';
 import { usePayment } from '@/hooks/usePayment';
 import { useCurrentUser } from '@/hooks/useData';
+import { isTier, PACKAGES } from '@/lib/packages';
 import {
   CreditCard,
   CheckCircle,
@@ -32,6 +33,7 @@ interface TransactionData {
   PAYMENT_STATUS: string;
   PAYMENT_METHOD: string | null;
   GATEWAY_ORDER_ID: string;
+  PACKAGE_TIER: string | null;
   GATEWAY_TRANSACTION_ID: string | null;
   PAYMENT_PROOF_URL: string | null;
   PAID_AT: string | null;
@@ -380,6 +382,13 @@ export default function TransactionPage() {
                           })}
                         </span>
 
+                        {isTier(trx.PACKAGE_TIER) && (
+                          <>
+                            <span className="text-gray-700 hidden sm:block">&bull;</span>
+                            <span className="text-xs text-gray-400">Kelas {PACKAGES[trx.PACKAGE_TIER].name}</span>
+                          </>
+                        )}
+
                         {trx.PAYMENT_METHOD && (
                           <>
                             <span className="text-gray-700 hidden sm:block">&bull;</span>
@@ -394,7 +403,7 @@ export default function TransactionPage() {
                       {trx.PAYMENT_STATUS === 'PENDING' && (
                         <div className="mt-3">
                           <button
-                            onClick={() => pay(trx.INVITATION_ID)}
+                            onClick={() => pay(trx.INVITATION_ID, isTier(trx.PACKAGE_TIER) ? trx.PACKAGE_TIER : undefined)}
                             disabled={payingId === trx.INVITATION_ID}
                             className="inline-flex items-center gap-2 px-4 min-h-11 bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/30 text-blue-400 rounded-lg text-sm font-medium transition-all disabled:opacity-50"
                           >

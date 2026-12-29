@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowRight } from 'lucide-react';
 import Doodle from '@/components/coretan/Doodle';
+import { LOWEST_PRICE } from '@/lib/packages';
 import InvitationDeck, { DECK } from './InvitationDeck';
 
 /** Nama yang ditulis langsung di dalam judul. Lebarnya mengikuti tulisan lewat salinan tak terlihat di belakangnya. */
@@ -72,7 +73,7 @@ export default function Hero() {
             <ArrowRight size={20} className='flex-shrink-0' aria-hidden='true' />
           </button>
           <p className='mt-4 max-w-md pr-16 text-(--redup) sm:pr-0'>
-            Bikinnya gratis. <strong className='stabilo font-semibold text-(--tinta)'>Rp150.000 sekali bayar</strong>, nanti kalau sudah mau disebar.
+            Bikinnya gratis. <strong className='stabilo font-semibold text-(--tinta)'>Mulai {LOWEST_PRICE} sekali bayar</strong>, nanti kalau sudah mau disebar.
           </p>
         </form>
 

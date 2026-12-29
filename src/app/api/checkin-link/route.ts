@@ -1,12 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAdminClient } from '@/lib/supabase/admin';
 import { createCheckinToken, createGreetingKey, denyUnlessOwner, fail } from '@/lib/guests';
+import { getPaidPackage } from '@/lib/packageAccess';
 
 /** Mengambil link check-in; dibuat kalau belum ada, diganti kalau rotate = true. */
 export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => null);
   const denied = await denyUnlessOwner(body?.invitationId);
   if (denied) return denied;
+  const paid = await getPaidPackage(body.invitationId);
+  if (paid && !paid.hasCheckin) return fail('Check-in QR ada di kelas Seru dan Spesial. Naik kelas dulu, cukup bayar selisihnya.', 403);
 
   const admin = getAdminClient();
   const { error: writeError } = await admin.from('INVITATION_CHECKIN_LINK').upsert(

@@ -1,51 +1,45 @@
 import Link from 'next/link';
 import { Check } from 'lucide-react';
 import SectionHead from './SectionHead';
+import { PACKAGE_LIST, packageFeatures, SHARED_FEATURES } from '@/lib/packages';
+import { formatPrice } from '@/lib/price';
 
-const INCLUDED = [
-  'Jawaban tamu, check-in QR, dan rekap Excel',
-  'Undangan dengan nama tiap tamu',
-  'Hitung mundur, peta lokasi, dan musik pilihanmu',
-  'Alamat, rekening, dan e-wallet buat yang mau kirim kado',
-  'Aktif 6 bulan sejak diaktifkan',
-];
+const TILT = ['lg:-rotate-1', 'lg:-translate-y-4', 'lg:rotate-1'];
 
 export default function Price() {
   return (
     <section id='harga' className='menyusul kertas-teduh scroll-mt-16 overflow-hidden px-5 py-16 sm:px-8 lg:py-24'>
-      <div className='mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] items-center gap-x-16 gap-y-12 lg:grid-cols-[1fr_520px]'>
-        <div>
-          <SectionHead title={<>Bikin dulu, <span className='stabilo'>bayarnya nanti</span></>}>
-            Ganti tema sepuluh kali? Boleh. Pamerkan dulu ke calon mertua? Silakan. Kamu baru bayar kalau semuanya sudah cocok dan undangannya mau disebar.
-          </SectionHead>
-          <Link href='/create' className='mt-8 inline-flex min-h-14 items-center tombol bg-pink-600 px-8 text-lg font-semibold text-white transition-colors hover:bg-pink-700'>
-            Mulai bikin undangan
-          </Link>
-        </div>
+      <div className='mx-auto max-w-6xl'>
+        <SectionHead title={<>Bikin dulu, <span className='stabilo'>bayarnya nanti</span></>}>
+          Ganti tema sepuluh kali? Boleh. Pamerkan dulu ke calon mertua? Silakan. Kamu baru bayar kalau sudah cocok dan mau disebar, sekali saja.
+        </SectionHead>
 
-        {/* Kartu harga yang keluar dari amplop */}
-        <div className='kertas-asli relative'>
-          <svg aria-hidden='true' viewBox='0 0 520 330' preserveAspectRatio='none' className='absolute inset-x-0 bottom-0 h-[330px] w-full overflow-visible' fill='#ffc2d6' stroke='#1d2b6b' strokeWidth='2.5' strokeLinejoin='round'>
-            <path vectorEffect='non-scaling-stroke' d='M4 124 258 4l258 119-2 203L6 327Z' />
-          </svg>
-          <div className='kartu-harga relative mx-4 mb-20 border-2 border-(--tinta) bg-(--lembar) p-6 pb-40 sm:mx-8 sm:p-8 sm:pb-40'>
-            <p className='judul text-5xl leading-none sm:text-7xl'>Rp150.000</p>
-            <p className='mt-2 text-(--redup)'>Sekali bayar, buat satu acara</p>
-            <ul className='mt-6 space-y-3'>
-              {INCLUDED.map((item) => (
-                <li key={item} className='flex gap-3'>
-                  <Check size={20} className='mt-0.5 flex-shrink-0 text-pink-600' aria-hidden='true' /> {item}
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div aria-hidden='true' className='absolute inset-x-0 bottom-0 h-52'>
-            <svg viewBox='0 0 520 208' preserveAspectRatio='none' className='absolute inset-0 h-full w-full overflow-visible' fill='#ffdce7' stroke='#1d2b6b' strokeWidth='2.5' strokeLinejoin='round' strokeLinecap='round'>
-              <path vectorEffect='non-scaling-stroke' d='M4 2 252 92q8 4 16 0L516 2l-2 202q-250 5-508 1Z' />
-              <path vectorEffect='non-scaling-stroke' fill='none' d='M8 202 186 74M512 201 336 73' />
-            </svg>
-            <p className='absolute inset-x-0 bottom-7 text-center font-madelyn text-3xl text-pink-700 sm:text-4xl'>Untuk kalian berdua</p>
-          </div>
+        <ul className='mt-12 grid gap-6 lg:mt-16 lg:grid-cols-3 lg:gap-8'>
+          {PACKAGE_LIST.map((p, i) => (
+            <li key={p.tier} className={`kertas-asli coret flex flex-col bg-(--lembar) p-6 text-(--tinta) sm:p-8 ${TILT[i]}`}>
+              <h3 className='judul text-3xl leading-tight'>{p.tier === 'gold' ? <span className='stabilo'>{p.name}</span> : p.name}</h3>
+              <p className='mt-1 text-(--redup)'>{p.style}</p>
+              <p className='judul mt-5 text-5xl leading-none'>{formatPrice(p.price)}</p>
+              <ul className='mb-8 mt-6 space-y-3'>
+                {packageFeatures(p).map((item) => (
+                  <li key={item} className='flex gap-3'>
+                    <Check size={20} className='mt-0.5 flex-shrink-0 text-pink-600' aria-hidden='true' /> {item}
+                  </li>
+                ))}
+              </ul>
+              <Link href={`/catalogue?kelas=${p.name.toLowerCase()}`} className={`tombol mt-auto flex min-h-12 items-center justify-center px-5 font-semibold ${p.tier === 'gold' ? 'bg-pink-600 text-white hover:bg-pink-700' : ''}`}>
+                Lihat tema {p.name}
+              </Link>
+            </li>
+          ))}
+        </ul>
+
+        <div className='mt-10 lg:mt-12'>
+          <h3 className='font-semibold'>Di semua kelas sudah ada</h3>
+          <ul className='mt-3 grid gap-x-8 gap-y-2 text-(--redup) sm:grid-cols-2'>
+            {SHARED_FEATURES.map((item) => <li key={item} className='flex gap-3'><Check size={20} className='mt-0.5 flex-shrink-0 text-pink-600' aria-hidden='true' /> {item}</li>)}
+          </ul>
+          <p className='mt-5 max-w-2xl text-(--redup)'>Kelas yang lebih tinggi bisa memakai tema kelas di bawahnya. Mau naik kelas belakangan? Cukup bayar selisihnya.</p>
         </div>
       </div>
     </section>

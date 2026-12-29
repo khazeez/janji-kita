@@ -7,7 +7,7 @@ const vercelDomain = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || `https://${vercelDomain || 'janjikitaart.vercel.app'}`).replace(/\/$/, '');
 export const SITE_NAME = 'JanjiKita';
 export const SITE_DESCRIPTION =
-  'Bikin undangan digital untuk pernikahan, ulang tahun, khitanan, dan acara lain. Sebar lewat WhatsApp, pantau siapa yang datang, dan check-in tamu pakai QR. Rp150.000 sekali bayar.';
+  'Bikin undangan digital untuk pernikahan, ulang tahun, khitanan, dan acara lain. Sebar lewat WhatsApp, pantau siapa yang datang, dan check-in tamu pakai QR. Mulai Rp79.000 sekali bayar.';
 
 const IMAGE = { url: '/og.jpg', width: 1200, height: 630, alt: 'Undangan digital JanjiKita dengan berbagai tema' };
 

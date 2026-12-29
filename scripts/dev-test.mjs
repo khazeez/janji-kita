@@ -25,6 +25,9 @@ const user = {
 };
 // Akun kedua untuk mencoba edit bersama: buka /login?akun=teman
 const friend = { ...user, id: '88888888-8888-4888-8888-888888888888', email: 'teman@example.com', user_metadata: { full_name: 'Teman Uji' } };
+// Pembagian kelas sama seperti di database asli (migrasi 00011)
+const SILVER = ['Coretan', 'Origami', 'Monokrom', 'Poster', 'Glasses', 'Aurora'];
+const PLATINUM = ['Jawa', 'Manga', 'Petualangan', 'Kinetik', 'Lorong'];
 const products = [
   ['Glasses', 'modern', '/tidak-ada.webp'],
   ['Traditional', 'adat', '/tidak-ada.webp'],
@@ -55,7 +58,7 @@ const products = [
   COVER_IMAGE: cover,
   SEGMENTATION: segmentation,
   PRODUCT_TYPE: 'web',
-  TIER: 'gold',
+  TIER: SILVER.includes(name) ? 'silver' : PLATINUM.includes(name) ? 'platinum' : 'gold',
   BASE_PRICE_NO_PHOTO: 50000,
   BASE_PRICE_WITH_PHOTO: 75000,
   PROMO_PRICE_NO_PHOTO: 50000,
@@ -87,6 +90,7 @@ const invitation = {
   EVENT_CATEGORY: 'wedding',
   EVENT_TITLE: null,
   INVITATION_STATUS: 'published',
+  PACKAGE_TIER: 'gold',
   PUBLISHED_AT: now.toISOString(),
   EXPIRED_AT: inDays(180),
   VIEW_COUNT: 0,
@@ -118,6 +122,7 @@ const variant = (id, slug, category, title, status, createdDays, eventDays) => (
   EVENT_CATEGORY: category,
   EVENT_TITLE: title,
   INVITATION_STATUS: status,
+  PACKAGE_TIER: status === 'draft' ? null : 'silver',
   PUBLISHED_AT: status === 'draft' ? null : inDays(createdDays),
   EXPIRED_AT: status === 'draft' ? null : inDays(createdDays + 180),
   CREATED_AT: inDays(createdDays),
@@ -132,6 +137,7 @@ const invitations = process.argv.includes('--baru') ? [] : [
   invitation,
   variant('33333333-3333-4333-8333-333333333333', 'ulang-tahun-raka', 'birthday', 'Ulang Tahun Raka', 'draft', -1, 60),
   variant('44444444-4444-4444-8444-444444444444', 'reuni-angkatan', 'other', 'Reuni Angkatan 2010', 'expired', -200, -150),
+  variant('77777777-7777-4777-8777-777777777777', 'syukuran-rumah', 'other', 'Syukuran Rumah Baru', 'published', -5, 20),
 ];
 const transaction = (n, inv, status, days) => ({
   TRANSACTION_ID: `66666666-6666-4666-8666-66666666666${n}`, USER_ID, INVITATION_ID: inv.INVITATION_ID,
@@ -150,7 +156,7 @@ const db = new PGlite({ parsers: { 1082: (value) => value } }); // tanggal tetap
 await db.exec(`
   CREATE TABLE "INVITATION" ("INVITATION_ID" uuid PRIMARY KEY, "USER_ID" uuid, "INVITATION_URL" text,
     "IS_DELETED" boolean DEFAULT false, "UPDATED_AT" timestamptz, "PRODUCT_ID" uuid,
-    "INVITATION_STATUS" text, "PUBLISHED_AT" timestamptz, "EXPIRED_AT" timestamptz);
+    "INVITATION_STATUS" text, "PUBLISHED_AT" timestamptz, "EXPIRED_AT" timestamptz, "PACKAGE_TIER" text);
   ALTER TABLE "INVITATION" ADD UNIQUE ("INVITATION_URL");
   ${invitations.map((i) => `INSERT INTO "INVITATION" VALUES ('${i.INVITATION_ID}', '${USER_ID}', '${i.INVITATION_URL}');`).join('\n')}
   CREATE TABLE "GUEST_BOOK" ("GUEST_ID" uuid DEFAULT gen_random_uuid(), "INVITATION_ID" uuid, "GUEST_NAME" text,

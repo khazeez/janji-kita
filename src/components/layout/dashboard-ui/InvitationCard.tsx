@@ -9,20 +9,23 @@ import { useGuests } from '@/hooks/useData';
 import { CATEGORY_INFO, toCategory } from '@/lib/eventCategory';
 import { formatEventDate, formatEventTime } from '@/lib/eventTime';
 import { invitationTitle } from '@/lib/invitation';
+import { activeTier, PACKAGES } from '@/lib/packages';
 import type { AllInvitationData } from '@/types/interface';
 
 export type InvitationState = 'active' | 'draft' | 'expired';
 
-/** Masa aktif: EXPIRED_AT, atau 6 bulan sejak terbit/dibuat kalau kosong */
+/** Masa aktif: EXPIRED_AT; null = selamanya. Undangan lama tanpa tanggal: 6 bulan sejak terbit atau dibuat. */
 export function getExpiry(invitation: AllInvitationData) {
   if (invitation.expiredAt) return new Date(invitation.expiredAt);
+  if (invitation.packageTier === 'platinum') return null;
   const date = new Date(invitation.publishedAt || invitation.createdAt);
   date.setMonth(date.getMonth() + 6);
   return date;
 }
 
 export function getState(invitation: AllInvitationData): InvitationState {
-  if (invitation.invitationStatus === 'expired' || new Date() > getExpiry(invitation)) return 'expired';
+  const expiry = getExpiry(invitation);
+  if (invitation.invitationStatus === 'expired' || (expiry && new Date() > expiry)) return 'expired';
   return invitation.invitationStatus === 'published' ? 'active' : 'draft';
 }
 
@@ -83,6 +86,7 @@ export default function InvitationCard({ invitation, activating, onActivate }: {
   onActivate: () => void;
 }) {
   const state = getState(invitation);
+  const tier = activeTier(invitation);
   const title = invitationTitle(invitation);
   const editor = `/invitation/${invitation.invitationId}/preview`;
   const category = toCategory(invitation.eventCategory);
@@ -117,7 +121,7 @@ export default function InvitationCard({ invitation, activating, onActivate }: {
           <div className='min-w-0 flex-1'>
             <p className='text-xs font-semibold'>
               <span className={STATES[state].style}>{STATES[state].label}</span>
-              <span className='text-gray-300'> · {CATEGORY_INFO[category].label}</span>
+              <span className='text-gray-300'> · {tier && state === 'active' ? PACKAGES[tier].name : CATEGORY_INFO[category].label}</span>
             </p>
             <h2 className='mt-2 line-clamp-2 judul break-words text-3xl leading-tight'>{title}</h2>
             {event && (
@@ -163,6 +167,10 @@ export default function InvitationCard({ invitation, activating, onActivate }: {
               {activating ? <Loader2 size={18} className='animate-spin' /> : <Zap size={18} aria-hidden='true' />}
               {activating ? 'Membuka…' : 'Aktifkan'}
             </button>
+          )}
+
+          {state === 'active' && tier && tier !== 'platinum' && (
+            <button onClick={onActivate} className='mx-auto mb-2 min-h-11 px-4 text-sm font-semibold underline underline-offset-4'>Naik kelas</button>
           )}
 
           <div className='mt-auto flex gap-1 border-t border-(--tinta)/25 p-1.5'>

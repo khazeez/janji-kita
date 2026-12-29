@@ -11,15 +11,8 @@ import { demoInvitation } from '@/lib/demoInvitation';
 import { CATEGORY_INFO, EVENT_CATEGORIES, type EventCategory } from '@/lib/eventCategory';
 import ThemeCard from './ThemeCard';
 import ThemeCover from './ThemeCover';
+import { packageFeatures, SHARED_FEATURES, themePackage } from '@/lib/packages';
 import { formatPrice } from '@/lib/price';
-
-const INCLUDED = [
-  'Daftar tamu, konfirmasi hadir, dan check-in QR',
-  'Link undangan sendiri untuk tiap tamu',
-  'Hitung mundur, peta, dan musik latar',
-  'Info kado: alamat, rekening, dan e-wallet',
-  'Aktif 6 bulan sejak diaktifkan',
-];
 
 const LIGHT = {
   text: 'text-(--tinta)', muted: 'text-(--redup)', border: 'coret bg-(--lembar)',
@@ -88,13 +81,13 @@ export default function ThemeDetail({ productName, backTo, light = false, initia
   const fullUrl = `/contoh/${encodeURIComponent(theme.productName)}?${new URLSearchParams({ acara: shown, ...(light ? {} : { dari: 'dashboard' }) })}`;
 
   const similar = products.filter((p) => p.segmentation === theme.segmentation && p.productId !== theme.productId).slice(0, 4);
+  const pkg = themePackage(theme.tier);
   const buy = (
     <div className='flex items-center justify-between gap-4'>
       <div>
-        <p className='judul text-2xl font-bold'>{formatPrice(theme.basePriceNoPhoto)}</p>
+        <p className='judul text-2xl font-bold'>{formatPrice(pkg.price)}</p>
         <p className={`text-sm ${tone.muted}`}>
-          {theme.basePriceWithPhoto ? `Dengan foto ${formatPrice(theme.basePriceWithPhoto)}. ` : ''}
-          Bayar saat siap disebar.
+          Kelas {pkg.name}. Bayar saat siap disebar.
         </p>
       </div>
       <Link
@@ -169,7 +162,7 @@ export default function ThemeDetail({ productName, backTo, light = false, initia
         <div>
           <h2 className='mb-3 font-semibold'>Sudah termasuk</h2>
           <ul className={`space-y-3 ${tone.muted}`}>
-            {INCLUDED.map((item) => (
+            {[...packageFeatures(pkg), ...SHARED_FEATURES].map((item) => (
               <li key={item} className='flex gap-3'>
                 <Check size={20} className={`mt-0.5 flex-shrink-0 ${tone.check}`} aria-hidden='true' /> {item}
               </li>

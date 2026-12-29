@@ -6,6 +6,7 @@ import ThemeCover from '@/components/catalogue/ThemeCover';
 import { segmentLabel } from '@/components/catalogue/ThemeBrowser';
 import LoadError from '@/components/layout/dashboard-ui/LoadError';
 import { useProducts } from '@/hooks/useData';
+import { themePackage } from '@/lib/packages';
 import { getTheme } from '@/theme/registry';
 import type { Product } from '@/types/interface';
 
@@ -48,6 +49,7 @@ export default function EditorThemes({ current, shown, onTry }: Props) {
               </span>
               <span className='mt-1.5 flex min-h-6 items-center gap-1.5 text-sm font-semibold'>
                 {theme.productName}
+                <span className='text-xs font-medium text-gray-400'>{themePackage(theme.tier).name}</span>
                 {theme.productId === current && (
                   <span className='flex items-center gap-1 text-xs font-medium text-green-300'><Check size={14} aria-hidden='true' /> Dipakai</span>
                 )}

@@ -7,6 +7,7 @@ import { Pencil, Plus } from 'lucide-react';
 import type { SharedInvitation } from '@/hooks/useData';
 import CategoryPicker from '@/components/create/CategoryPicker';
 import InvitationCard, { getState } from './InvitationCard';
+import PackageDialog from './PackageDialog';
 
 type Props = {
   data: AllInvitationData[];
@@ -58,6 +59,8 @@ const TABS = [
 
 export default function InvitationComponents({ data, shared }: Props) {
   const { payingId, pay } = usePayment();
+  const [choosingId, setChoosingId] = useState<string | null>(null);
+  const choosing = data.find((inv) => inv.invitationId === choosingId);
   const [tab, setTab] = useState<(typeof TABS)[number]['key']>('all');
 
   const count = (key: (typeof TABS)[number]['key']) =>
@@ -111,12 +114,18 @@ export default function InvitationComponents({ data, shared }: Props) {
               key={invitation.invitationId}
               invitation={invitation}
               activating={payingId === invitation.invitationId}
-              onActivate={() => pay(invitation.invitationId)}
+              onActivate={() => setChoosingId(invitation.invitationId)}
             />
           ))}
         </div>
       )}
       <SharedInvitations items={shared} />
+      {choosing && (
+        <PackageDialog
+          key={choosing.invitationId} invitation={choosing} isPaying={payingId === choosing.invitationId}
+          onPay={(tier, amount) => pay(choosing.invitationId, tier, amount)} onClose={() => setChoosingId(null)}
+        />
+      )}
     </div>
   );
 }

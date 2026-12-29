@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getAdminClient } from '@/lib/supabase/admin';
 import { transformKeys } from '@/lib/utils';
 import { createGuestCode, denyUnlessOwner, fail, toPax, toText } from '@/lib/guests';
+import { getPaidPackage } from '@/lib/packageAccess';
 
 const PAGE = 1000; // batas baris per permintaan di Supabase
 
@@ -48,6 +49,20 @@ export async function POST(req: NextRequest) {
     }))
     .filter((g: { GUEST_NAME: string }) => g.GUEST_NAME);
   if (rows.length === 0) return fail('Nama tamu wajib diisi', 400);
+
+  const paid = await getPaidPackage(body.invitationId);
+  if (paid?.maxGuests) {
+    const { data, error: countError } = await getAdminClient()
+      .from('INVITATION_GUEST').select('GUEST_ID').eq('INVITATION_ID', body.invitationId).eq('IS_WALK_IN', false).limit(paid.maxGuests);
+    if (countError) {
+      console.error('Error counting guests:', countError);
+      return fail('Gagal menyimpan tamu', 500);
+    }
+    const left = paid.maxGuests - data.length;
+    if (rows.length > left) {
+      return fail(`Kelas ${paid.name} untuk ${paid.maxGuests} tamu, ${left ? `sisa ${left} lagi` : 'dan daftarnya sudah penuh'}. Naik kelas supaya tanpa batas.`, 409);
+    }
+  }
 
   const { error } = await getAdminClient().from('INVITATION_GUEST').insert(rows);
   if (error) {

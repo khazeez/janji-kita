@@ -2,6 +2,7 @@
 
 import GuestPass from '@/components/guest/GuestPass';
 import { getTheme } from '@/theme/registry';
+import { activeTier, PACKAGES } from '@/lib/packages';
 import { AllInvitationData } from '@/types/interface';
 
 interface Props {
@@ -19,7 +20,8 @@ export default function InvitationPublic({ data }: Props) {
     );
   }
 
-  if (invitationStatus === 'expired') {
+  const tier = activeTier(data);
+  if (!tier) {
     return (
       <div className='min-h-screen bg-black flex items-center justify-center'>
         <h1 className='text-white text-2xl'>Undanganmu sudah kadaluarsa</h1>
@@ -38,7 +40,7 @@ export default function InvitationPublic({ data }: Props) {
   return (
     <>
       <Theme data={data} />
-      <GuestPass invitationId={data.invitationId} />
+      {PACKAGES[tier].hasCheckin && <GuestPass invitationId={data.invitationId} />}
     </>
   );
 }

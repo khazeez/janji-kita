@@ -12,6 +12,7 @@ import ThemeWall from '@/components/landing/ThemeWall';
 import Price from '@/components/landing/Price';
 import FAQ from '@/components/layout/faq';
 import Footer from '@/components/layout/footer';
+import { PACKAGE_LIST, PACKAGES } from '@/lib/packages';
 import WhatsAppFloating from '@/components/WhatsAppFloating';
 
 export const metadata: Metadata = pageMetadata({
@@ -28,7 +29,7 @@ const ABOUT_SITE = {
     {
       '@type': 'Service', name: 'Undangan digital', serviceType: 'Undangan digital dan buku tamu QR', description: SITE_DESCRIPTION, areaServed: 'ID',
       provider: { '@id': `${SITE_URL}/#organisasi` },
-      offers: { '@type': 'Offer', price: 150000, priceCurrency: 'IDR', url: `${SITE_URL}/#harga` },
+      offers: { '@type': 'AggregateOffer', lowPrice: PACKAGES.silver.price, highPrice: PACKAGES.platinum.price, offerCount: PACKAGE_LIST.length, priceCurrency: 'IDR', url: `${SITE_URL}/#harga` },
     },
   ],
 };

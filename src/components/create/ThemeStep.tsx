@@ -5,6 +5,7 @@ import { Check, Loader2 } from 'lucide-react';
 import ThemeCover from '@/components/catalogue/ThemeCover';
 import { segmentLabel } from '@/components/catalogue/ThemeBrowser';
 import ThemePreview from '@/components/invitation/ThemePreview';
+import { themePackage } from '@/lib/packages';
 import { formatPrice } from '@/lib/price';
 import type { AllInvitationData, Product } from '@/types/interface';
 
@@ -94,6 +95,7 @@ export default function ThemeStep({ themes, theme, choosing, onChoosing, onChoos
                         )}
                       </span>
                       <span className={`mt-1 block truncate text-xs md:text-sm ${selected ? 'font-semibold' : 'text-gray-300'}`}>{item.productName}</span>
+                      <span className='block truncate text-xs text-gray-400'>{themePackage(item.tier).name}</span>
                     </button>
                   </li>
                 );
@@ -107,7 +109,7 @@ export default function ThemeStep({ themes, theme, choosing, onChoosing, onChoos
           <div className={`flex justify-between gap-3 md:flex-row md:items-center ${choosing ? 'items-center' : 'flex-col'}`}>
             <div className='min-w-0'>
               <p className='truncate font-semibold'>{theme.productName}</p>
-              <p className='text-sm text-gray-400'>{formatPrice(theme.basePriceNoPhoto)}</p>
+              <p className='text-sm text-gray-400'>Kelas {themePackage(theme.tier).name} · {formatPrice(themePackage(theme.tier).price)}</p>
             </div>
             <div className='flex flex-shrink-0 gap-2'>
               {!choosing && (

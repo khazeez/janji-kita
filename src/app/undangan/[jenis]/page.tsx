@@ -9,6 +9,7 @@ import JsonLd from '@/components/seo/JsonLd';
 import WhatsAppFloating from '@/components/WhatsAppFloating';
 import { EVENT_PAGES } from '@/lib/eventPages';
 import { breadcrumbs, pageMetadata } from '@/lib/site';
+import { LOWEST_PRICE } from '@/lib/packages';
 import { siteFont } from '@/lib/siteFont';
 
 type Props = { params: Promise<{ jenis: string }> };
@@ -45,7 +46,7 @@ export default async function EventPage({ params }: Props) {
               <Link href={`/create?step=data&category=${page.category}`} className='mt-8 inline-flex min-h-14 items-center tombol bg-pink-600 px-7 text-lg font-semibold text-white hover:bg-pink-700'>
                 Bikin undangannya, gratis
               </Link>
-              <p className='mt-4 text-(--redup)'>Bayar <strong className='stabilo font-semibold text-(--tinta)'>Rp150.000 sekali</strong>, nanti kalau sudah mau disebar.</p>
+              <p className='mt-4 text-(--redup)'><strong className='stabilo font-semibold text-(--tinta)'>Mulai {LOWEST_PRICE}</strong> sekali bayar, nanti kalau sudah mau disebar.</p>
             </div>
             <div aria-hidden='true' className='relative mx-auto h-[380px] w-[300px] sm:h-[460px] sm:w-[400px]'>
               {page.themes.slice(0, 3).map((name, i) => (

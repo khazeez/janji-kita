@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { preload } from 'react-dom';
 import { Pause, Play, RotateCcw, Send } from 'lucide-react';
 import ThemeCover from '@/components/catalogue/ThemeCover';
+import { LOWEST_PRICE, PACKAGES } from '@/lib/packages';
+import { formatPrice } from '@/lib/price';
 import QrDoodle from './QrDoodle';
 import SectionHead from './SectionHead';
 import './HowItWorks.css';
@@ -12,7 +14,7 @@ import './HowItWorks.css';
 const STEPS = [
   { title: 'Tulis acaranya', text: 'Nama, tanggal, dan tempat. Itu saja dulu, fotonya bisa menyusul.' },
   { title: 'Pilih temanya', text: 'Namamu langsung tampil di contohnya. Berubah pikiran? Tinggal ganti.' },
-  { title: 'Bayar kalau sudah cocok', text: 'Sekali Rp150.000 lewat QRIS, undangannya langsung aktif.' },
+  { title: 'Bayar kalau sudah cocok', text: `Mulai ${LOWEST_PRICE} lewat QRIS, undangannya langsung aktif.` },
   { title: 'Sebar, tunggu kabarnya', text: 'Kirim lewat WhatsApp. Siapa yang datang, kami yang hitung.' },
 ];
 
@@ -93,7 +95,7 @@ function PayScene() {
           <QrDoodle className='h-22 w-22' />
           <span className='ck-a ck-pindai absolute -inset-x-2 top-0 h-1 rounded-full bg-pink-600' />
         </div>
-        <p className='judul mt-3 text-xl leading-none'>Rp150.000</p>
+        <p className='judul mt-3 text-xl leading-none'>{formatPrice(PACKAGES.gold.price)}</p>
       </div>
     </>
   );

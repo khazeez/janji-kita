@@ -30,12 +30,12 @@ export const EVENT_PAGES: EventPage[] = [
       { title: 'Katering tanya jumlah porsi', text: 'Tamu menjawab datang atau nggak, dan berapa orang, langsung di undangannya. Kamu tinggal lihat totalnya.' },
       { title: 'Yang jauh tetap bisa kasih kado', text: 'Cantumkan rekening, e-wallet, atau alamat rumah. Nggak perlu lagi jawab “transfer ke mana?” satu per satu.' },
     ],
-    themes: ['Jawa', 'Minang', 'Bali', 'Islami', 'Katolik', 'Beludru', 'Origami', 'Traditional'],
+    themes: ['Jawa', 'Minang', 'Bali', 'Islami', 'Katolik', 'Beludru', 'Origami', 'Manga'],
     questions: [
       { question: 'Akad dan resepsinya beda hari, bisa?', answer: 'Bisa. Tiap acara punya tanggal, jam, dan lokasi sendiri di undangan yang sama.' },
       { question: 'Bisa pakai nama tiap tamu?', answer: 'Bisa. Tulis atau unggah daftar tamunya dari Excel, lalu tiap orang dapat link undangan dengan namanya sendiri.' },
       { question: 'Belum punya foto prewedding, bagaimana?', answer: 'Santai, fotonya bisa menyusul. Bagian yang belum diisi nggak akan tampil di undangan.' },
-      { question: 'Berapa harganya?', answer: 'Rp150.000 sekali bayar, aktif 6 bulan. Bikinnya gratis, bayarnya nanti kalau sudah mau disebar.' },
+      { question: 'Berapa harganya?', answer: 'Mulai Rp79.000 sekali bayar, tergantung kelas temanya, dan aktif minimal 1 tahun. Bikinnya gratis, bayarnya nanti kalau sudah mau disebar.' },
     ],
   },
   {
@@ -91,11 +91,11 @@ export const EVENT_PAGES: EventPage[] = [
       { title: 'Lesehan cukup buat berapa orang?', text: 'Lihat jawaban tamu sebelum menggelar tikar. Yang belum menjawab juga kelihatan, tinggal diingatkan.' },
       { title: 'Rencananya ikut rapi', text: 'Ada planner untuk mencatat tugas, vendor, dan biaya. Ustaz, katering, sampai sewa kursi ada di satu tempat.' },
     ],
-    themes: ['Islami', 'Aurora', 'Jawa', 'Origami', 'Traditional', 'Gulungan', 'Minang', 'Coretan'],
+    themes: ['Islami', 'Aurora', 'Jawa', 'Origami', 'Monokrom', 'Gulungan', 'Minang', 'Coretan'],
     questions: [
       { question: 'Bisa untuk aqiqah?', answer: 'Bisa. Pilih jenis acara Syukuran, lalu tulis nama acaranya, misalnya “Aqiqah Raka”.' },
       { question: 'Acaranya cuma keluarga dekat, perlu daftar tamu?', answer: 'Nggak wajib. Kamu bisa menyebar satu link saja di grup keluarga.' },
-      { question: 'Kapan harus bayar?', answer: 'Nanti, waktu undangannya sudah pas dan mau disebar. Rp150.000 sekali bayar untuk satu acara.' },
+      { question: 'Kapan harus bayar?', answer: 'Nanti, waktu undangannya sudah pas dan mau disebar. Mulai Rp79.000 sekali bayar untuk satu acara.' },
     ],
   },
   {
