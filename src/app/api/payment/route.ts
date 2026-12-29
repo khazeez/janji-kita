@@ -3,7 +3,7 @@ import { createClient } from '@/lib/supabase/server';
 import { getAdminClient } from '@/lib/supabase/admin';
 import { fail } from '@/lib/guests';
 import { SITE_URL } from '@/lib/site';
-import { createPayment } from '@/lib/sumopod';
+import { createPayment, PaymentError } from '@/lib/sumopod';
 import { getDataInvitationUserById } from '@/models/invitations';
 import { createTransaction } from '@/models/transactions';
 
@@ -77,6 +77,7 @@ export async function POST(req: NextRequest) {
     if (transactionId) {
       await transactions().update({ PAYMENT_STATUS: 'FAILED', UPDATED_AT: now() }).eq('TRANSACTION_ID', transactionId);
     }
-    return fail('Halaman pembayaran belum bisa dibuka. Silakan coba lagi.', 502);
+    const code = err instanceof PaymentError ? err.code : 'lain';
+    return fail(`Halaman pembayaran belum bisa dibuka. Silakan coba lagi. (Kode: ${code})`, 502);
   }
 }

@@ -2,9 +2,10 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 
 // https://docs.sumopod.com/api/managed-payment
 // Sandbox dan live memakai server dan API key yang berbeda.
+const isLive = () => process.env.NEXT_PUBLIC_IS_PRODUCTION === 'true';
 const apiUrl = () =>
   process.env.SUMOPOD_API_URL ||
-  (process.env.NEXT_PUBLIC_IS_PRODUCTION === 'true' ? 'https://api-pay.sumopod.com' : 'https://api-pay-sandbox.sumopod.com');
+  (isLive() ? 'https://api-pay.sumopod.com' : 'https://api-pay-sandbox.sumopod.com');
 
 /** Spasi atau tanda kutip yang ikut tertempel di pengaturan server diabaikan */
 const readKey = (value?: string) => value?.trim().replace(/^(['"])(.*)\1$/, '$2').trim();
@@ -22,9 +23,18 @@ export interface SumopodPayment {
   expires_at: string;
 }
 
+/** `code` ditampilkan ke pengguna supaya penyebabnya bisa dilacak: uji/live, lalu status balasan Sumopod atau "kunci" */
+export class PaymentError extends Error {
+  code: string;
+  constructor(reason: string | number, message: string) {
+    super(message);
+    this.code = `${isLive() ? 'live' : 'uji'}-${reason}`;
+  }
+}
+
 export async function createPayment({ orderId, amount, successUrl, cancelUrl }: CreatePayment): Promise<SumopodPayment> {
   const key = readKey(process.env.SUMOPOD_API_KEY);
-  if (!key) throw new Error('SUMOPOD_API_KEY belum diisi');
+  if (!key) throw new PaymentError('kunci', 'SUMOPOD_API_KEY belum diisi');
   const res = await fetch(`${apiUrl()}/api/v1/payments`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'X-Api-Key': key },
@@ -41,7 +51,7 @@ export async function createPayment({ orderId, amount, successUrl, cancelUrl }: 
   });
   const body = await res.json().catch(() => null);
   if (!res.ok || !body?.payment_link_url) {
-    throw new Error(`Sumopod ${res.status}: ${body?.error || body?.message || 'balasan tidak dikenal'}`);
+    throw new PaymentError(res.status, `Sumopod ${res.status}: ${body?.error || body?.message || 'balasan tidak dikenal'}`);
   }
   return body;
 }
