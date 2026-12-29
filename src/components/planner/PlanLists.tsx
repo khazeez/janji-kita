@@ -13,6 +13,8 @@ export interface ListProps {
   editingId: string | null;
   renderForm: (item: PlanItem) => ReactNode;
   onEdit: (item: PlanItem) => void;
+  /** Catatan yang baru ditulis, distabilo sebentar supaya kelihatan masuk ke mana */
+  freshIds: string[];
 }
 
 const formatDay = (date: string, long = false) =>
@@ -28,13 +30,44 @@ export function dueText(date: string) {
   return days < 7 ? `${days} hari lagi` : formatDay(date);
 }
 
+/** Satu baris di kertas: tepi kiri untuk centang atau jam, sisanya tulisan */
+export function PaperRow({ item, fresh, margin, children }: { item: PlanItem; fresh: boolean; margin?: ReactNode; children: ReactNode }) {
+  return (
+    <li id={`catatan-${item.planId}`} className={`baris-tulis flex scroll-mb-10 scroll-mt-28 items-center ${fresh ? 'baru-ditulis' : ''}`}>
+      {margin || <span className='tepi-kiri' />}
+      {children}
+    </li>
+  );
+}
+
+export function PaperHeading({ children }: { children: ReactNode }) {
+  return <h2 className='isi-kanan judul baris-tulis pb-1 pt-7 text-2xl leading-tight'>{children}</h2>;
+}
+
+/** Kotak centang di tepi kiri kertas */
+export function Tick({ checked, label, disabled, onToggle }: { checked: boolean; label: string; disabled?: boolean; onToggle: () => void }) {
+  return (
+    <button type='button' role='checkbox' aria-checked={checked} aria-label={label} disabled={disabled} onClick={onToggle} className='tepi-kiri group h-14 focus-visible:outline-2 focus-visible:outline-pink-500'>
+      <span className={`coret relative h-6 w-6 ${checked ? '' : 'opacity-60 group-hover:opacity-100'}`}>
+        {checked && (
+          <svg viewBox='0 0 24 24' aria-hidden='true' className='absolute -right-1.5 -top-2 h-7 w-7 fill-none stroke-pink-500 [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:3.5]'>
+            <path d='M4 13c2 2 3.5 4 5 7C12 13 16 7 21 3' />
+          </svg>
+        )}
+      </span>
+    </button>
+  );
+}
+
 const rowButton = 'flex min-h-14 min-w-0 flex-1 items-center py-2 text-left focus-visible:outline-2 focus-visible:outline-pink-500';
 
-export function TaskList({ items, editingId, renderForm, onEdit, onToggle }: ListProps & { onToggle: (item: PlanItem) => void }) {
+export function TaskList({ items, editingId, renderForm, onEdit, freshIds, onToggle }: ListProps & { onToggle: (item: PlanItem) => void }) {
+  // Yang baru dicentang tetap di tempatnya dalam keadaan dicoret, jadi salah ketuk gampang dibatalkan
+  const [justDone, setJustDone] = useState<string[]>([]);
   const now = today();
   const byDate = (a: PlanItem, b: PlanItem) => (a.dueDate || '9').localeCompare(b.dueDate || '9');
-  const open = items.filter((i) => !i.doneAt).sort(byDate);
-  const done = items.filter((i) => i.doneAt).sort((a, b) => b.doneAt!.localeCompare(a.doneAt!));
+  const open = items.filter((i) => !i.doneAt || justDone.includes(i.planId)).sort(byDate);
+  const done = items.filter((i) => i.doneAt && !justDone.includes(i.planId)).sort((a, b) => b.doneAt!.localeCompare(a.doneAt!));
   const week = addDays(now, 7);
   const month = addDays(now, 30);
   const groups: [string, PlanItem[]][] = [
@@ -46,51 +79,46 @@ export function TaskList({ items, editingId, renderForm, onEdit, onToggle }: Lis
   ];
 
   const list = (rows: PlanItem[]) => (
-    <ul className='divide-y divide-gray-700/60'>
+    <ul>
       {rows.map((item) =>
-        editingId === item.planId ? <li key={item.planId} className='py-3'>{renderForm(item)}</li> : (
-          <li key={item.planId} className='flex items-center'>
-            <button
-              type='button' role='checkbox' aria-checked={!!item.doneAt} aria-label={`Beres: ${item.title}`} onClick={() => onToggle(item)}
-              className='group flex h-14 w-12 flex-shrink-0 items-center focus-visible:outline-2 focus-visible:outline-pink-500'
-            >
-              <span className={`flex h-6 w-6 items-center justify-center rounded-lg border-2 transition-colors ${item.doneAt ? 'border-pink-600 bg-pink-600' : 'border-gray-500 group-hover:border-pink-500'}`}>
-                {item.doneAt && <Check size={16} strokeWidth={3} aria-hidden='true' />}
-              </span>
-            </button>
+        editingId === item.planId ? <li key={item.planId} className='baris-tulis'>{renderForm(item)}</li> : (
+          <PaperRow
+            key={item.planId} item={item} fresh={freshIds.includes(item.planId)}
+            margin={<Tick checked={!!item.doneAt} label={`Beres: ${item.title}`} onToggle={() => { if (!item.doneAt) setJustDone((ids) => [...ids, item.planId]); onToggle(item); }} />}
+          >
             <button type='button' onClick={() => onEdit(item)} className={rowButton}>
               <span className='min-w-0 flex-1'>
-                <span className={`block break-words ${item.doneAt ? 'text-gray-400 line-through' : 'font-medium'}`}>{item.title}</span>
+                <span className={`block break-words ${item.doneAt ? 'text-gray-400 line-through decoration-2' : ''}`}>{item.title}</span>
                 {item.note && <span className='block truncate text-sm text-gray-400'>{item.note}</span>}
               </span>
               {item.dueDate && !item.doneAt && (
                 <span className={`ml-3 flex-shrink-0 text-sm ${item.dueDate < now ? 'font-medium text-red-400' : 'text-gray-300'}`}>{dueText(item.dueDate)}</span>
               )}
             </button>
-          </li>
+          </PaperRow>
         )
       )}
     </ul>
   );
 
   return (
-    <div className='space-y-8'>
+    <>
+      {items.length > 0 && items.every((i) => i.doneAt) && <p className='isi-kanan judul baris-tulis py-4 text-2xl'>Semua beres. Tinggal menikmati harinya.</p>}
       {groups.filter(([, rows]) => rows.length).map(([label, rows]) => (
         <section key={label}>
-          <h2 className='mb-1 font-semibold'>{label}</h2>
+          <PaperHeading>{label}</PaperHeading>
           {list(rows)}
         </section>
       ))}
-      {!open.length && done.length > 0 && <p className='py-6 text-center text-lg font-semibold'>Semua beres. Tinggal menikmati harinya.</p>}
       {done.length > 0 && (
         <details className='group/done'>
-          <summary className='flex min-h-11 cursor-pointer list-none items-center gap-2 text-gray-300 [&::-webkit-details-marker]:hidden'>
+          <summary className='isi-kanan baris-tulis flex min-h-14 cursor-pointer list-none items-center gap-2 text-gray-300 [&::-webkit-details-marker]:hidden'>
             <ChevronRight size={18} aria-hidden='true' className='transition-transform group-open/done:rotate-90' /> {done.length} sudah beres
           </summary>
           {list(done)}
         </details>
       )}
-    </div>
+    </>
   );
 }
 
@@ -111,7 +139,7 @@ function BudgetLimit({ limit, spending, onSave }: { limit: number; spending: num
         }}
         className='flex max-w-md items-end gap-2'
       >
-        <div className='min-w-0 flex-1'><Money label='Batas budget' value={value} onChange={setValue} /></div>
+        <div className='min-w-0 flex-1'><Money autoFocus label='Batas budget' value={value} onChange={setValue} /></div>
         <button disabled={busy} className='min-h-11 rounded-xl bg-pink-600 px-5 text-sm font-semibold hover:bg-pink-500 disabled:opacity-50'>Simpan</button>
         <button type='button' onClick={() => setValue(null)} className='min-h-11 rounded-xl px-3 text-sm text-gray-300 hover:bg-gray-700'>Batal</button>
       </form>
@@ -139,43 +167,32 @@ function BudgetLimit({ limit, spending, onSave }: { limit: number; spending: num
   );
 }
 
-export function BudgetList({ items, editingId, renderForm, onEdit, portions, limit, onLimit, children }: ListProps & { children?: ReactNode; portions: ReactNode; limit: number; onLimit: (amount: number) => Promise<boolean> }) {
+export function BudgetList({ items, editingId, renderForm, onEdit, freshIds, portions, limit, onLimit, children }: ListProps & { children?: ReactNode; portions: ReactNode; limit: number; onLimit: (amount: number) => Promise<boolean> }) {
   const planned = items.reduce((sum, i) => sum + Math.max(i.amount, i.paid), 0);
   const paid = items.reduce((sum, i) => sum + i.paid, 0);
   const owed = items.reduce((sum, i) => sum + Math.max(0, i.amount - i.paid), 0);
   const now = today();
 
   return (
-    <div>
-      <dl className='flex flex-wrap items-end gap-x-10 gap-y-4'>
-        <div>
-          <dt className='text-sm text-gray-300'>Masih harus dibayar</dt>
-          <dd className='text-3xl font-bold tabular-nums sm:text-4xl'>{formatPrice(owed)}</dd>
-        </div>
-        <div>
-          <dt className='text-sm text-gray-300'>Sudah dibayar</dt>
-          <dd className='text-lg font-semibold tabular-nums'>{formatPrice(paid)}</dd>
-        </div>
-        <div>
-          <dt className='text-sm text-gray-300'>Perkiraan total</dt>
-          <dd className='text-lg font-semibold tabular-nums'>{formatPrice(planned)}</dd>
-        </div>
-      </dl>
-      <div className='mt-5'><BudgetLimit limit={limit} spending={planned} onSave={onLimit} /></div>
-      {portions}
-      <ul className='mt-6 divide-y divide-gray-700/60'>
+    <>
+      <div className='isi-kanan baris-tulis py-4'>
+        <p className='text-sm text-gray-300'>Masih harus dibayar</p>
+        <p className='text-3xl font-bold tabular-nums sm:text-4xl'>{formatPrice(owed)}</p>
+        <div className='mt-2'><BudgetLimit limit={limit} spending={planned} onSave={onLimit} /></div>
+        {portions}
+      </div>
+      <ul>
         {items.map((item) => {
-          if (editingId === item.planId) return <li key={item.planId} className='py-3'>{renderForm(item)}</li>;
+          if (editingId === item.planId) return <li key={item.planId} className='baris-tulis'>{renderForm(item)}</li>;
           const left = item.amount - item.paid;
           const settled = item.amount > 0 && left <= 0;
+          const detail = [item.note, item.dueDate && left > 0 && `lunasi sebelum ${formatDay(item.dueDate)}`].filter(Boolean).join(' · ');
           return (
-            <li key={item.planId}>
-              <button type='button' onClick={() => onEdit(item)} className={`${rowButton} w-full`}>
+            <PaperRow key={item.planId} item={item} fresh={freshIds.includes(item.planId)} margin={settled && <span className='tepi-kiri text-green-400'><Check size={22} strokeWidth={3} aria-hidden='true' /></span>}>
+              <button type='button' onClick={() => onEdit(item)} className={rowButton}>
                 <span className='min-w-0 flex-1'>
-                  <span className='block break-words font-medium'>{item.title}</span>
-                  <span className='block truncate text-sm text-gray-400'>
-                    {[item.note, item.dueDate && left > 0 && `lunasi sebelum ${formatDay(item.dueDate)}`].filter(Boolean).join(' · ')}
-                  </span>
+                  <span className='block break-words'>{item.title}</span>
+                  {detail && <span className='block truncate text-sm text-gray-400'>{detail}</span>}
                 </span>
                 <span className='ml-3 flex-shrink-0 text-right'>
                   <span className={`block tabular-nums ${item.amount || item.paid ? 'font-semibold' : 'text-sm text-pink-400'}`}>{item.amount || item.paid ? formatPrice(item.amount || item.paid) : 'Isi biayanya'}</span>
@@ -186,12 +203,17 @@ export function BudgetList({ items, editingId, renderForm, onEdit, portions, lim
                   )}
                 </span>
               </button>
-            </li>
+            </PaperRow>
           );
         })}
       </ul>
+      {/* Dijumlah di bawah, seperti hitungan di kertas */}
+      <dl className='isi-kanan border-t-2 border-(--tinta) py-3 tabular-nums'>
+        <div className='flex justify-between gap-4 py-1 font-semibold'><dt>Perkiraan total</dt><dd>{formatPrice(planned)}</dd></div>
+        <div className='flex justify-between gap-4 py-1 text-gray-300'><dt>Sudah dibayar</dt><dd>{formatPrice(paid)}</dd></div>
+      </dl>
       {children}
-    </div>
+    </>
   );
 }
 
@@ -199,7 +221,7 @@ export function BudgetList({ items, editingId, renderForm, onEdit, portions, lim
 export const sortRundown = (items: PlanItem[]) =>
   [...items].sort((a, b) => `${a.dueDate || '9'} ${a.startTime || '99'}`.localeCompare(`${b.dueDate || '9'} ${b.startTime || '99'}`));
 
-const clock = (time: string) => time.slice(0, 5).replace(':', '.');
+export const clock = (time: string) => time.slice(0, 5).replace(':', '.');
 
 /** Susunan acara sebagai teks, untuk dikirim ke grup panitia */
 export function rundownText(title: string, items: PlanItem[]) {
@@ -215,32 +237,30 @@ export function rundownText(title: string, items: PlanItem[]) {
   return lines.join('\n');
 }
 
-export function RundownList({ items, editingId, renderForm, onEdit }: ListProps) {
+export function RundownList({ items, editingId, renderForm, onEdit, freshIds }: ListProps) {
   const sorted = sortRundown(items);
   const days = [...new Set(sorted.map((i) => i.dueDate))];
-  return (
-    <div className='space-y-8'>
-      {days.map((day) => (
-        <section key={day}>
-          <h2 className='mb-3 font-semibold'>{day ? formatDay(day, true) : 'Belum ada tanggalnya'}</h2>
-          <ol className='relative before:absolute before:bottom-7 before:left-[4.4rem] before:top-7 before:w-px before:bg-gray-600'>
-            {sorted.filter((i) => i.dueDate === day).map((item) =>
-              editingId === item.planId ? <li key={item.planId} className='relative py-3'>{renderForm(item)}</li> : (
-                <li key={item.planId}>
-                  <button type='button' onClick={() => onEdit(item)} className={`${rowButton} w-full`}>
-                    <span className='w-16 flex-shrink-0 font-semibold tabular-nums text-pink-400'>{item.startTime ? clock(item.startTime) : 'Jam?'}</span>
-                    <span aria-hidden='true' className='relative h-3 w-3 flex-shrink-0 rounded-full border-2 border-pink-500 bg-gray-900' />
-                    <span className='ml-4 min-w-0 flex-1'>
-                      <span className='block break-words font-medium'>{item.title}</span>
-                      {item.note && <span className='block truncate text-sm text-gray-400'>{item.note}</span>}
-                    </span>
-                  </button>
-                </li>
-              )
-            )}
-          </ol>
-        </section>
-      ))}
-    </div>
-  );
+  return days.map((day) => (
+    <section key={day}>
+      <PaperHeading>{day ? formatDay(day, true) : 'Belum ada tanggalnya'}</PaperHeading>
+      <ol>
+        {sorted.filter((i) => i.dueDate === day).map((item) =>
+          editingId === item.planId ? <li key={item.planId} className='baris-tulis'>{renderForm(item)}</li> : (
+            <PaperRow
+              key={item.planId} item={item} fresh={freshIds.includes(item.planId)}
+              margin={<button type='button' tabIndex={-1} aria-hidden='true' onClick={() => onEdit(item)} className='tepi-kiri h-14 text-sm font-semibold tabular-nums text-pink-400'>{item.startTime ? clock(item.startTime) : 'Jam?'}</button>}
+            >
+              <button type='button' onClick={() => onEdit(item)} className={rowButton}>
+                <span className='min-w-0 flex-1'>
+                  <span className='sr-only'>{item.startTime ? `Jam ${clock(item.startTime)}, ` : 'Belum ada jamnya, '}</span>
+                  <span className='block break-words'>{item.title}</span>
+                  {item.note && <span className='block truncate text-sm text-gray-400'>{item.note}</span>}
+                </span>
+              </button>
+            </PaperRow>
+          )
+        )}
+      </ol>
+    </section>
+  ));
 }

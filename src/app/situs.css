@@ -278,3 +278,74 @@ html[data-mode='gelap'] :is(.situs, .aplikasi) .stabilo:not(:is(.kertas-asli, .k
 :is(.situs, .aplikasi) .foto img {
   border-radius: 2px;
 }
+
+/* ---------- Planner: lembar buku tulis dengan garis tepi dan pembatas di atasnya ---------- */
+.aplikasi :is(.buku, .pembatas) {
+  --garis-buku: #c9d5ea;
+  --garis-tepi: #f0a3bd;
+  --tepi: 3.5rem;
+  font-family: var(--font-isi), 'Comic Sans MS', cursive;
+}
+html[data-mode='gelap'] .aplikasi :is(.buku, .pembatas) {
+  --garis-buku: #37427a;
+  --garis-tepi: #8a4468;
+}
+.aplikasi :is(.buku, .buku .tempel) {
+  background: linear-gradient(var(--garis-tepi), var(--garis-tepi)) var(--tepi) 0 / 2px 100% no-repeat, var(--lembar);
+}
+.aplikasi .buku {
+  border: 2px solid var(--tinta);
+  border-radius: 6px 10px 14px 6px;
+}
+.aplikasi .buku .tempel {
+  position: sticky;
+  z-index: 10;
+  top: 0;
+  border-top: 1px solid var(--garis-buku);
+}
+.aplikasi .pembatas {
+  border: 2px solid var(--garis-buku);
+  border-bottom: 0;
+  border-radius: 14px 10px 0 0;
+}
+.aplikasi .pembatas[aria-pressed='true'] {
+  position: relative;
+  z-index: 11;
+  margin-bottom: -2px;
+  border-color: var(--tinta);
+  background: var(--lembar);
+}
+.aplikasi .buku .baris-tulis {
+  padding-right: 1rem;
+  border-bottom: 1px solid var(--garis-buku);
+}
+.aplikasi .buku .baris-tulis .baris-tulis {
+  padding-right: 0;
+}
+.aplikasi .buku .tepi-kiri {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--tepi);
+  margin-right: 0.875rem;
+}
+.aplikasi .buku .isi-kanan {
+  padding-left: calc(var(--tepi) + 0.875rem);
+  padding-right: 1rem;
+}
+.aplikasi .buku .baris-tulis > .isi-kanan {
+  padding-right: 0;
+}
+.aplikasi .buku .sisa-kertas {
+  height: 168px;
+  cursor: text;
+  background: repeating-linear-gradient(transparent 0 55px, var(--garis-buku) 55px 56px);
+}
+/* Distabilo sebentar */
+.aplikasi .buku .baru-ditulis {
+  animation: stabilo-pudar 2.4s ease-out;
+}
+@keyframes stabilo-pudar {
+  0%, 40% { background-color: rgb(255 231 94 / 0.45); }
+}
