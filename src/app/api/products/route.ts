@@ -26,7 +26,9 @@ export async function GET(req: Request) {
       IS_ACTIVE,
       CREATED_AT,
       UPDATED_AT
-    `);
+    `)
+    .eq('IS_ACTIVE', true)
+    .eq('IS_DELETED', false);
 
   if (segment && segment.toLowerCase() !== 'all') {
     query = query.eq('SEGMENTATION', segment);
