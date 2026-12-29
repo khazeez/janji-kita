@@ -59,7 +59,7 @@ export async function POST(req: NextRequest) {
     const payment = await createPayment({
       orderId,
       amount,
-      successUrl: `${origin}/dashboard/transaction?bayar=1`,
+      successUrl: `${origin}/dashboard/transaction?bayar=${orderId}`,
       cancelUrl: `${origin}/dashboard/transaction`,
     });
     // Link bayar disimpan di PAYMENT_PROOF_URL; EXPIRED_AT = batas waktu link

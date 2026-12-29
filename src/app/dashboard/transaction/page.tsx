@@ -54,7 +54,7 @@ export default function TransactionPage() {
   const [transactions, setTransactions] = useState<TransactionData[]>([]);
   const [error, setError] = useState<string | null>(null);
   const { payingId, pay } = usePayment();
-  const [confirming, setConfirming] = useState(false);
+  const [confirming, setConfirming] = useState<string | null>(null);
 
   async function loadTransactions(silent = false) {
     if (!user?.id) return;
@@ -86,26 +86,33 @@ export default function TransactionPage() {
     if (user) loadTransactions();
   }, [user]);
 
-  // Kembali dari halaman bayar: status datang dari Sumopod beberapa detik kemudian
+  // Kembali dari halaman bayar: status datang dari Sumopod beberapa detik kemudian.
+  // Hanya transaksi yang baru dibayar yang ditunggu, bukan tagihan lain yang belum dibayar.
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get('bayar') !== '1') return;
+    const orderId = new URLSearchParams(window.location.search).get('bayar');
+    if (!orderId) return;
     window.history.replaceState(null, '', window.location.pathname);
-    setConfirming(true);
+    setConfirming(orderId);
   }, []);
+  // Link lama masih memakai bayar=1: pakai transaksi terbaru
+  const awaited = confirming === '1'
+    ? transactions.reduce<TransactionData | undefined>((a, b) => (a && a.CREATED_AT > b.CREATED_AT ? a : b), undefined)
+    : transactions.find((t) => t.GATEWAY_ORDER_ID === confirming);
+  const awaitedStatus = awaited?.PAYMENT_STATUS;
   useEffect(() => {
     if (!confirming || transactions.length === 0) return;
-    if (!transactions.some((t) => t.PAYMENT_STATUS === 'PENDING')) {
-      setConfirming(false);
-      if (transactions[0].PAYMENT_STATUS === 'PAID') toast.success('Pembayaran diterima. Undangan sudah aktif.');
+    if (awaitedStatus !== 'PENDING' && awaitedStatus !== 'INITIATED') {
+      setConfirming(null);
+      if (awaitedStatus === 'PAID') toast.success('Pembayaran diterima. Undangan sudah aktif.');
       return;
     }
     const poll = setInterval(() => loadTransactions(true), 3000);
-    const stop = setTimeout(() => setConfirming(false), 60000);
+    const stop = setTimeout(() => setConfirming(null), 60000);
     return () => {
       clearInterval(poll);
       clearTimeout(stop);
     };
-  }, [confirming, transactions.some((t) => t.PAYMENT_STATUS === 'PENDING'), transactions.length]);
+  }, [confirming, awaitedStatus, transactions.length]);
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('id-ID', {
