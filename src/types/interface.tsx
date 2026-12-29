@@ -108,6 +108,14 @@ export interface Invitation {
   deletedAt?: string;
 }
 
+/** Satu momen di bagian "Cerita kami". Waktunya teks bebas, misalnya "Juni 2021". */
+export interface LoveMoment {
+  id: string;
+  title: string;
+  date: string;
+  description: string;
+}
+
 export interface InvitationDataUser {
   dataId: string;
   invitationId: string;
@@ -128,7 +136,7 @@ export interface InvitationDataUser {
 
   // Gallery & Story
   galleryPhotos: any[];
-  loveStory: any[];
+  loveStory: LoveMoment[];
   audioUrl?: string;
 
   // Meta

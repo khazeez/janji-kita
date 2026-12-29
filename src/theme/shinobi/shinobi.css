@@ -1,5 +1,6 @@
 .tema-shinobi {
   --ink: #f6ead0; --paper: #15173a; --accent: #d62c33; --on-accent: #fff; --line: #5a5d9c; --radius: 0px;
+  --tekstur: url(/images/aset/tekstur-tembok-terang.webp); --tekstur-kuat: .5;
   font-family: var(--f-body), sans-serif; line-height: 1.65;
 }
 .tema-shinobi :is(h1, h2, h3) { font-family: var(--f-display), sans-serif; font-weight: 400; }
@@ -14,7 +15,6 @@
 .tema-shinobi .s-cover { color: #15173a; justify-content: flex-start; padding-top: 6rem; gap: .8rem; }
 .tema-shinobi .s-cover .k-button { position: absolute; bottom: 3rem; }
 .tema-shinobi .s-cover .k-guest { position: absolute; bottom: 7.25rem; color: #f6ead0; }
-.sh-star { width: 44px; color: #d62c33; animation: sh-spin 7s linear infinite; }
 @keyframes sh-spin { to { rotate: 360deg; } }
 .tema-shinobi .s-hero { min-height: 640px; justify-content: flex-start; padding-top: 10rem; text-align: center; color: #15173a; }
 .tema-shinobi .s-open { background: #d62c33; color: #fff; clip-path: polygon(0 0, 100% 2.5rem, 100% 100%, 0 calc(100% - 2.5rem)); padding-block: 5rem; margin-block: -2.5rem 0; z-index: 3; font-weight: 700; }
@@ -27,3 +27,31 @@
 .tema-shinobi .s-count { background: #f3e3bd; color: #15173a; }
 .tema-shinobi .k-count dd { font-family: var(--f-display), sans-serif; font-size: 2.1rem; }
 .tema-shinobi .k-photos li:nth-child(odd) { clip-path: polygon(6% 0, 100% 0, 94% 100%, 0 100%); }
+
+.tema-shinobi .s-people { background: linear-gradient(#15173a, #23265a); }
+.tema-shinobi .s-people[data-gaya='silang'] .s-person { border: 0; padding: 0; justify-items: start; }
+.tema-shinobi .s-people[data-gaya='silang'] .s-person:nth-child(even) { justify-items: end; }
+.tema-shinobi .s-people[data-gaya='silang'] :is(img, .s-inisial) { margin: 0; clip-path: polygon(16% 0, 100% 0, 84% 100%, 0 100%); border-radius: 0; }
+.tema-shinobi .s-role, .tema-shinobi .s-kapan { color: #ffb23e; }
+.tema-shinobi .s-story { background: #f3e3bd; color: #15173a; overflow: hidden; }
+.tema-shinobi .s-story .s-kapan { color: #b01f27; }
+.tema-shinobi .s-story li::before { border-radius: 0; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); width: 26px; height: 26px; left: calc(-1.750rem - 14px); top: 0; }
+.tema-shinobi .s-events h2 { text-align: center; }
+.tema-shinobi .s-event { clip-path: none; border-left: 5px solid #d62c33; }
+.tema-shinobi .s-calendar { background: #0f1130; text-align: center; }
+.tema-shinobi .s-kalender { --tanda: polygon(50% 0, 66% 34%, 100% 50%, 66% 66%, 50% 100%, 34% 66%, 0 50%, 34% 34%); }
+.tema-shinobi .s-kalender [data-acara]::before { inset: -10px; }
+.tema-shinobi .s-count h2 { text-align: center; }
+.tema-shinobi .s-rsvp { text-align: center; }
+.tema-shinobi .s-nama { font-size: 1.900rem; }
+
+.sh-star { width: 52px; animation: sh-spin 7s linear infinite; }
+.sh-star img { width: 100%; height: auto; }
+.sh-malam { position: absolute; inset: 0; background: linear-gradient(#15173a, #2a2c5e); --tepi: 0px; overflow: hidden; }
+.sh-malam > i { position: absolute; left: 50%; top: 37%; width: min(94%, 56dvh); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(#fbf0d2, #ecd7a6); }
+.sh-malam > .a-adegan { position: absolute; inset: auto 0 0; }
+.tema-shinobi .s-tabur { --besar: 15px; }
+.tema-shinobi :is(.s-story, .s-count) { --tekstur: url(/images/aset/tekstur-tembok.webp); }
+.tema-shinobi .s-people { padding-bottom: 5rem; }
+.tema-shinobi .s-closing { background: linear-gradient(#0f1130, #2a2c5e); }
+.sh-purnama::before { content: ''; position: absolute; left: 14%; bottom: 14%; width: 72%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(#fbf0d2, #ecd7a6); }

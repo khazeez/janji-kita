@@ -84,7 +84,7 @@ function DevicePreview({ children, zoom = 1, fill = false }: DeviceProps) {
   );
 }
 
-export type PreviewPart = 'top' | 'event' | 'gallery' | 'gift';
+export type PreviewPart = 'top' | 'event' | 'gallery' | 'story' | 'gift';
 
 interface Props extends Omit<DeviceProps, 'children'> {
   data: AllInvitationData;

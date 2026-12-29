@@ -6,7 +6,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
  * Memunculkan bagian saat digulir, dan menghentikan gerak yang sedang tidak terlihat.
  * Bagian dan elemen `data-hiasan` mendapat `data-muncul` ("belum" lalu "sudah") dan `data-main` selama terlihat; geraknya diatur CSS tema.
  */
-export default function Gerak({ children }: { children: ReactNode }) {
+export default function Gerak({ children, masuk }: { children: ReactNode; masuk?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const watch = useRef<{ observer: IntersectionObserver; seen: WeakSet<Element> } | null>(null);
 
@@ -35,5 +35,5 @@ export default function Gerak({ children }: { children: ReactNode }) {
     watch.current = null;
   }, []);
 
-  return <div ref={ref}>{children}</div>;
+  return <div ref={ref} className='s-gerak' data-masuk={masuk}>{children}</div>;
 }

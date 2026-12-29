@@ -2,43 +2,45 @@
 
 import { Grenze_Gotisch, Spectral } from 'next/font/google';
 import { ThemeShell, type ThemeProps } from '../kit';
-import Isi, { CoverText } from '../kit/Isi';
+import Isi, { CoverText, Taburan } from '../kit/Isi';
+import Adegan, { Aset, Pasang, Tengah } from '../kit/Adegan';
 import './katolik.css';
 
 const grenze = Grenze_Gotisch({ subsets: ['latin'], variable: '--f-display', preload: false });
 const spectral = Spectral({ weight: ['400', '600'], subsets: ['latin'], variable: '--f-body', preload: false });
 
-const JEWELS = ['#b3203a', '#1f5fae', '#e3a02b', '#2a7d57', '#6a3a9c', '#1f5fae'];
-const spokes = Array.from({ length: 12 }, (_, i) => i);
+/** Rangkaian bunga: satu mawar besar di tengah, diapit magnolia */
+const Rangkaian = () => <Adegan t={50}><Pasang n='magnolia' w={41} x={7} y={3} putar={-8} /><Tengah n='mawar-merah' w={34} y={1} /></Adegan>;
 
-/** Jendela mawar kaca patri dengan salib di tengah */
-const Rose = () => (
-  <svg className='ka-rose' viewBox='-150 -150 300 300' aria-hidden='true'>
-    <circle r='148' fill='#1a1c33' />
-    <g stroke='#1a1c33' strokeWidth='5' strokeLinejoin='round'>
-      {spokes.map((i) => <path key={i} transform={`rotate(${i * 30})`} d='M0-52L-27-101A28 28 0 0127-101z' fill={JEWELS[i % 6]} />)}
-      {spokes.map((i) => <circle key={i} transform={`rotate(${i * 30 + 15})`} cy='-122' r='17' fill={JEWELS[(i + 2) % 6]} />)}
-      {spokes.map((i) => <path key={i} transform={`rotate(${i * 30 + 15})`} d='M0-56l9 20-9 14-9-14z' fill='#f4d58a' />)}
-      <circle r='46' fill='#f7e6b5' />
-    </g>
-    <path d='M-6-34H6v22h18V0H6v36H-6V0h-18v-12H-6z' fill='#8c1c33' />
-  </svg>
-);
-
-const Glass = () => <div className='ka-glass' aria-hidden='true' />;
-
-/** Katolik: jendela mawar kaca patri dan lengkung gotik katedral */
+/** Katolik: mawar merah, magnolia, dan sepasang cincin dalam lengkung lancip */
 export default function Katolik(props: ThemeProps) {
   return (
     <ThemeShell
       {...props} name='katolik' fonts={`${grenze.variable} ${spectral.variable}`} openMs={1500}
-      cover={(ctx) => <div className='ka-nave'><Rose /><CoverText ctx={ctx} /></div>}
+      cover={(ctx) => <div className='ka-malam'><div className='ka-bunga'><Rangkaian /></div><CoverText ctx={ctx} /></div>}
     >
       {(ctx) => (
+        <><Taburan gaya='lintas'><Aset n='merpati' /></Taburan>
         <Isi
-          ctx={ctx} salam='Salam damai sejahtera,' hero={<Rose />} before={{ people: <Glass />, events: <Glass />, gift: <Glass /> }}
-          titles={{ events: 'Perayaan kami', gift: 'Tanda kasih', rsvp: 'Kehadiran Anda' }}
-        />
+          ctx={ctx} salam='Salam damai sejahtera,' order={['open', 'people', 'photo', 'quote', 'story', 'events', 'calendar', 'count', 'gallery', 'gift', 'rsvp', 'closing']}
+          masuk='pudar' gaya={{ people: 'silang', story: 'nomor', gallery: 'rapat' }}
+          atas={{ quote: <Adegan t={24}><Tengah n='cincin' w={38} y={2} /></Adegan> }}
+          bawah={{
+            hero: <Rangkaian />,
+            open: <Adegan t={26}><Pasang n='merpati' w={27} x={19} y={3} gerak='apung' /></Adegan>,
+            story: <Adegan t={32}><Pasang n='magnolia' w={38} x={-9} y={1} putar={-10} /><Tengah n='magnolia' w={34} /></Adegan>,
+            calendar: <Rangkaian />,
+            rsvp: <Rangkaian />,
+            closing: (
+              <Adegan t={104} className='ka-lengkung'>
+                {ctx.view.isWedding ? <Tengah n='sejoli-berdiri' w={56} y={3} warna='#23253f' /> : <Tengah n='merpati' w={42} y={40} gerak='apung' />}
+                <Pasang n='mawar-merah' w={33} x={-3} y={-3} putar={-5} />
+              </Adegan>
+            ),
+          }}
+          quote={{ text: 'Air yang banyak tak dapat memadamkan cinta, sungai-sungai tak dapat menghanyutkannya.', source: 'Kidung Agung 8:7' }}
+          titles={{ story: 'Kisah kami', closing: 'Sampai jumpa di hari itu', events: 'Perayaan kami', gift: 'Tanda kasih', rsvp: 'Kehadiran Anda' }}
+        /></>
       )}
     </ThemeShell>
   );

@@ -1,30 +1,42 @@
 .tema-hindu {
   --ink: #4a0f2c; --paper: #fff4d9; --accent: #a3154f; --on-accent: #fff4d9; --line: #f48a1f; --radius: 999px;
+  --tekstur: url(/images/aset/tekstur-jacquard.webp); --tekstur-kuat: .4;
   font-family: var(--f-body), sans-serif; font-size: 1.05rem; line-height: 1.65; text-align: center;
 }
 .tema-hindu :is(h1, h2, h3) { font-family: var(--f-display), serif; font-weight: 400; }
 .tema-hindu :is(h2, h3) { color: #a3154f; }
-.hi-room { position: absolute; inset: 0; background: #6d0d3a; color: #fff0c9; transition: opacity .4s 1.1s; }
+.tema-hindu :is(.s-hero, .s-quote, .s-count, .s-closing), .tema-hindu .tema-cover { --tekstur: url(/images/aset/tekstur-jacquard-terang.webp); }
+.hi-room { position: absolute; inset: 0; --tepi: 0px; background: radial-gradient(circle at 50% 34%, #b3245f, #6d0d3a 60%); color: #fff0c9; transition: opacity .4s 1.1s; }
 [data-phase='opening'] .hi-room { opacity: 0; }
+.hi-room .a-adegan { position: absolute; inset: 0 0 auto; }
 .hi-room .s-cover { justify-content: flex-end; padding-bottom: 2.5rem; gap: .6rem; }
 .hi-room .k-button { background: #f7a928; color: #4a0f2c; margin-top: .5rem; }
-.hi-om { position: absolute; top: calc(27% - 32px); left: 0; right: 0; font-family: var(--f-display), serif; font-size: 2.2rem; line-height: 64px; color: #a3154f; }
-.hi-mandala { position: relative; width: 320px; height: 320px; margin: 0 auto; flex-shrink: 0; }
-.hi-mandala svg { position: absolute; inset: 0; width: 100%; height: 100%; animation: hi-turn 60s linear infinite; }
-.hi-mandala svg:nth-child(2) { animation-duration: 45s; animation-direction: reverse; }
-@keyframes hi-turn { to { transform: rotate(360deg); } }
-.hi-room .hi-mandala { position: absolute; top: 27%; left: 50%; --m: min(250px, 34dvh); width: var(--m); height: var(--m); margin: calc(var(--m) / -2); transition: transform 1.4s cubic-bezier(.5, 0, .8, .3); }
-[data-phase='opening'] .hi-mandala { transform: scale(4); }
-.hi-garland { position: relative; z-index: 3; height: 58px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='58'%3E%3Cpath d='M0 8q48 62 96 0' fill='none' stroke='%232f7d3b' stroke-width='3'/%3E%3Cg fill='%23f7a928'%3E%3Ccircle cx='0' cy='8' r='10'/%3E%3Ccircle cx='96' cy='8' r='10'/%3E%3Ccircle cx='32' cy='34' r='9'/%3E%3Ccircle cx='64' cy='34' r='9'/%3E%3C/g%3E%3Cg fill='%23e8641b'%3E%3Ccircle cx='15' cy='23' r='9'/%3E%3Ccircle cx='81' cy='23' r='9'/%3E%3Ccircle cx='48' cy='39' r='10'/%3E%3C/g%3E%3Cg fill='%23ffd571'%3E%3Ccircle cx='0' cy='8' r='4'/%3E%3Ccircle cx='96' cy='8' r='4'/%3E%3Ccircle cx='32' cy='34' r='3.500'/%3E%3Ccircle cx='64' cy='34' r='3.500'/%3E%3Ccircle cx='48' cy='39' r='4'/%3E%3C/g%3E%3C/svg%3E") 50% 0 repeat-x; }
-.hi-room .hi-garland { position: absolute; inset: 0 0 auto; }
-.tema-hindu .s-hero { background: #6d0d3a; color: #fff0c9; justify-content: flex-start; padding: 0 1rem 3rem; gap: 1rem; }
-.tema-hindu .s-hero .hi-garland { margin: 0 -1rem; }
+.hi-merak { position: absolute; left: 50%; top: 27%; width: min(250px, 33dvh); translate: -50% -50%; transition: transform 1.4s cubic-bezier(.5, 0, .8, .3); }
+.hi-merak img { width: 100%; height: auto; }
+[data-phase='opening'] .hi-merak { transform: scale(4); }
+
+.tema-hindu .s-tabur { --besar: 17px; }
+.tema-hindu .s-hero { background: radial-gradient(circle at 50% 78%, #c23a72, #6d0d3a 62%); color: #fff0c9; }
 .tema-hindu .s-salam { font-family: var(--f-display), serif; font-size: 1.8rem; color: #a3154f; }
-.tema-hindu .s-person img { border-radius: 50%; border: 8px dotted #f48a1f; padding: 5px; }
+.tema-hindu :is(.s-inisial, .s-person img) { border-radius: 50%; border: 6px dotted #f48a1f; padding: 5px; background-clip: content-box; }
+.tema-hindu .s-people[data-gaya='hadap'] :is(.s-inisial, .s-person img) { aspect-ratio: 1; }
+.tema-hindu .s-people { background: #ffe7b8; }
+.tema-hindu .s-people .s-dan { color: #a3154f; margin-top: 3.5rem; }
+.tema-hindu .s-quote { background: #6d0d3a; color: #fff0c9; padding-block: 5rem; }
+.tema-hindu .s-quote figcaption { color: #ffd571; }
+.tema-hindu .s-story { background: #ffd9b0; }
+.tema-hindu .s-story li { background: #fffaf0; border: 2px solid #f48a1f; border-radius: 40px 0; }
+.tema-hindu .s-kapan { color: #a3154f; }
 .tema-hindu .s-events { background: #f7a928; }
+.tema-hindu .s-events h2 { color: #6d0d3a; }
 .tema-hindu .s-event { background: #fff4d9; border-radius: 40px 0; padding: 2rem 1.25rem; }
+.tema-hindu .s-kalender { background: #fffaf0; border: 2px solid #f48a1f; border-radius: 40px 0; padding: 1.25rem 1rem; }
 .tema-hindu .s-count { background: #a3154f; color: #fff4d9; }
 .tema-hindu .s-count h2 { color: inherit; }
 .tema-hindu .k-count dd { font-family: var(--f-display), serif; font-size: 2.6rem; color: #ffd571; }
 .tema-hindu .k-gift { border-radius: 24px 0; border-width: 2px; background: #fffaf0; }
 .tema-hindu .k-photos li, .tema-hindu .s-photo img { border-radius: 40px 0; }
+.tema-hindu .s-rsvp { background: #ffe7b8; }
+.tema-hindu .s-closing { background: linear-gradient(#6d0d3a, #a3154f); color: #fff0c9; }
+.tema-hindu .s-closing h2 { color: #ffd571; }
+.hi-surya::before { content: ''; position: absolute; left: 14%; bottom: 10%; width: 72%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(#ffe39a, #f7a928); }

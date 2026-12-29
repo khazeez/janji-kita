@@ -118,3 +118,8 @@
 .tema-pecel-lele .k-number { font-weight: 700; }
 .tema-pecel-lele .k-made { color: #fff; }
 .tema-pecel-lele :is(button, a):focus-visible { outline-color: #ffcc1a; box-shadow: 0 0 0 7px var(--ink); }
+
+.tema-pecel-lele { --tekstur: url(/images/aset/tekstur-kanvas.webp); --tekstur-kuat: .7; }
+.tema-pecel-lele .s-kapan { color: #b3141c; }
+.tema-pecel-lele section.s-closing { min-height: 0; }
+.tema-pecel-lele .s-nama { color: #b3141c; font-size: 2.2rem; }

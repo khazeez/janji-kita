@@ -2,12 +2,9 @@
 
 import { useState } from 'react';
 import { Pixelify_Sans, Space_Mono } from 'next/font/google';
-import { eventName } from '@/lib/invitation';
-import { formatEventDate, formatEventTime } from '@/lib/eventTime';
-import {
-  Countdown, getPeople, Gifts, GuestGreeting, hasGifts, Instagram, MadeBy, openingText, Photos, Place, OpenRsvpButton,
-  ThemeShell, type ThemeContext, type ThemeProps,
-} from '../kit';
+import { GuestGreeting, ThemeShell, type ThemeContext, type ThemeProps } from '../kit';
+import Adegan, { Aset, Pasang, Tengah } from '../kit/Adegan';
+import Isi, { Taburan } from '../kit/Isi';
 import MiniGame from './MiniGame';
 import './petualangan.css';
 
@@ -32,58 +29,28 @@ function Cover({ ctx }: { ctx: ThemeContext }) {
   );
 }
 
-function Content({ ctx }: { ctx: ThemeContext }) {
-  const { data, view } = ctx;
-  const people = getPeople(data, view);
-  const first = view.events[0];
-  return (
-    <>
-      <section className='pe-hero'>
-        <h1>{view.title}</h1>
-        {first && <p>{formatEventDate(first.startTime)}</p>}
-        <div className='pe-ground' aria-hidden='true' />
-      </section>
-      <section><div className='pe-box pe-talk'><p>{openingText(view).salam}</p><p>{openingText(view).body}</p></div></section>
-      {people.length > 0 && (
-        <section>
-          <h2>Pemain utama</h2>
-          {people.map((p) => (
-            <div key={p.role} className='pe-box pe-person'>
-              {p.photo && <img src={p.photo} alt={p.name} loading='lazy' />}
-              <div>
-                <h3>{p.name}</h3>
-                <p>{p.role}</p>
-                {p.parents && <p>{p.parents}</p>}
-                <Instagram name={p.instagram} />
-              </div>
-            </div>
-          ))}
-        </section>
-      )}
-      <section>
-        <h2>Misi: datang tepat waktu</h2>
-        {view.events.map((e) => (
-          <div key={e.eventId} className='pe-box'>
-            <h3>{eventName(e)}</h3>
-            <p>{formatEventDate(e.startTime)}<br />{formatEventTime(e.startTime, e.endTime)}</p>
-            <Place event={e} />
-          </div>
-        ))}
-      </section>
-      {first && <section><h2>Waktu tersisa</h2><Countdown target={first.startTime} /></section>}
-      {view.photos.length > 0 && <section><h2>Album</h2><Photos photos={view.photos} /></section>}
-      {hasGifts(data.invitationGift) && <section><h2>Peti hadiah</h2><Gifts gift={data.invitationGift} /></section>}
-      <section><h2>Ikut main?</h2><div className='pe-box'><OpenRsvpButton /></div></section>
-      <MadeBy />
-    </>
-  );
-}
+const Tanah = () => <div className='pe-ground' aria-hidden='true' />;
 
 /** Permainan piksel sederhana. Selalu ada jalan pintas untuk tamu yang tidak ingin main. */
 export default function Petualangan(props: ThemeProps) {
   return (
     <ThemeShell {...props} name='petualangan' fonts={`${pixel.variable} ${mono.variable}`} openMs={600} cover={(ctx) => <Cover ctx={ctx} />}>
-      {(ctx) => <Content ctx={ctx} />}
+      {(ctx) => (
+        <><Taburan gaya='lintas'><Aset n='px-merpati' /></Taburan>
+        <Isi
+          ctx={ctx} order={['open', 'people', 'photo', 'story', 'events', 'calendar', 'count', 'gallery', 'gift', 'rsvp', 'closing']}
+          masuk='zoom' gaya={{ people: 'silang', story: 'kartu', gallery: 'rapat' }}
+          before={{ gift: <div className='pe-bata' aria-hidden='true' /> }}
+          atas={{ gift: <Adegan t={44}><Tengah n='px-peti' w={38} y={3} gerak='apung' /></Adegan> }}
+          bawah={{
+            hero: <><Adegan t={62}><Pasang n='px-kelapa' w={30} x={3} y={9} balik /><Tengah n='px-peti' w={28} y={9} /></Adegan><Tanah /></>,
+            open: <Adegan t={28}><Pasang n='px-kamelia' w={15} x={18} /><Tengah n='px-kamelia' w={21} /></Adegan>,
+            calendar: <Adegan t={28}><Pasang n='px-kamelia' w={15} x={18} /><Tengah n='px-kamelia' w={21} /></Adegan>,
+            closing: <><Adegan t={82}><Pasang n='px-kelapa' w={34} x={-3} y={9} balik />{ctx.view.isWedding ? <Tengah n='px-sejoli-gandeng' w={36} y={9} /> : <Tengah n='px-peti' w={36} y={9} />}</Adegan><Tanah /></>,
+          }}
+          titles={{ people: 'Pemain utama', story: 'Level demi level', events: 'Misi: datang tepat waktu', count: 'Waktu tersisa', gallery: 'Album', gift: 'Peti hadiah', rsvp: 'Ikut main?', closing: 'Level berikutnya' }}
+        /></>
+      )}
     </ThemeShell>
   );
 }

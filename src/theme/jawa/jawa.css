@@ -3,6 +3,7 @@
   --ink: #3a1f10; --paper: #f7ebd3; --accent: #6d1f18; --on-accent: #fdf2dc; --line: #b98a45; --radius: 6px;
   --malam: #1c0e07; --emas: #ecc77a;
   --kelir: radial-gradient(ellipse 95% 70% at 50% 45%, #fff3d2 0%, #f8dda4 48%, #dfa95c 100%);
+  --tekstur: url(/images/aset/tekstur-serat.webp); --tekstur-kuat: .6;
   font-family: var(--f-body), serif; font-size: 1.14rem; line-height: 1.6; text-align: center;
 }
 .tema-jawa .tema-page { background: var(--paper); }
@@ -68,8 +69,8 @@
 
 .jw-kembang { height: 190px; }
 .jw-kembang img { position: absolute; height: auto; transform-origin: 0 0; animation: jw-ayun 5s ease-in-out infinite alternate; }
-.jw-kembang img:first-child { width: 190px; left: -34px; top: -14px; }
-.jw-kembang img:last-child { width: 130px; right: -14px; top: 6px; transform-origin: 100% 100%; animation-delay: -2.5s; }
+.jw-kembang img:first-of-type { width: 190px; left: -34px; top: -14px; }
+.jw-kembang img:last-of-type { width: 130px; right: -14px; top: 6px; transform-origin: 100% 100%; animation-delay: -2.5s; }
 .tema-jawa .s-open { padding-top: 1rem; }
 .tema-jawa .s-salam { font-family: var(--f-display), serif; font-size: 1.7rem; line-height: 1.25; color: var(--accent); }
 
@@ -148,3 +149,10 @@
 @keyframes jw-kepak { from { transform: rotate(-5deg) scaleY(.93); } to { transform: rotate(4deg) scaleY(1.04); } }
 @keyframes jw-joget { from { transform: rotate(-5deg); } 50% { transform: translateY(-9px); } to { transform: rotate(5deg); } }
 @media (prefers-reduced-motion: reduce) { .jw-hujan { display: none; } .jw-langit > div { left: calc(50% - 75px); } }
+
+.jw-aksara { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; text-align: center; font: 400 1.5rem/2 var(--f-aksara), sans-serif; color: #7a3d10; }
+.tema-jawa :is(.s-hero, .s-people, .s-events, .s-rsvp)::before { display: none; }
+.tema-jawa .s-story ol { --line: #b98a45; }
+.tema-jawa .s-kapan { color: #8a4a1c; }
+.tema-jawa .s-kalender { padding: 1.25rem 1rem; border: 2px solid #b98a45; background: #fffaf0; }
+.tema-jawa .s-closing h2, .tema-jawa .s-nama { color: var(--accent); }

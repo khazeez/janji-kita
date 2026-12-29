@@ -1,5 +1,6 @@
 .tema-origami {
   --ink: #23403f; --paper: #f4eee3; --accent: #23605e; --on-accent: #fff; --line: #23605e55; --radius: 0px;
+  --tekstur: url(/images/aset/tekstur-serat.webp); --tekstur-kuat: .45;
   font-family: var(--f-body), sans-serif; line-height: 1.6; text-align: center;
 }
 .tema-origami :is(h1, h2, h3) { font-weight: 500; letter-spacing: -.02em; }
@@ -19,13 +20,9 @@
 .or-crane { width: 210px; animation: or-fly 5s ease-in-out infinite alternate; }
 @keyframes or-fly { to { transform: translateY(-16px) rotate(-3deg); } }
 .tema-origami .s-hero { background: linear-gradient(155deg, #b6dcd5 38%, transparent 38.2%), linear-gradient(25deg, #f2bd5b 24%, transparent 24.2%), #f9ddd2; }
-.tema-origami .s-hero .or-crane { position: absolute; }
-.or-one { top: 9%; left: 8%; } .or-two { bottom: 8%; right: 6%; width: 130px; animation-delay: -2s; } .or-three { top: 30%; right: 4%; width: 74px; animation-delay: -3.5s; }
-.tema-origami .s-hero-text { margin-top: 5rem; }
 .or-fold { height: 90px; background: linear-gradient(to bottom right, #ecdcc6 49.8%, transparent 50.2%), linear-gradient(to bottom left, #f2bd5b 49.8%, transparent 50.2%); }
 .tema-origami .s-salam { font-size: 1.6rem; }
 .tema-origami .s-open { font-size: 1.15rem; }
-.tema-origami .s-person img { clip-path: polygon(50% 0, 100% 28%, 100% 72%, 50% 100%, 0 72%, 0 28%); width: 200px; height: 220px; }
 .tema-origami .s-event { background: linear-gradient(225deg, transparent 34px, #fff 34.5px); padding: 2.25rem 1.25rem 1.75rem; position: relative; }
 .tema-origami .s-event::after { content: ''; position: absolute; top: 0; right: 0; width: 48px; height: 48px; background: linear-gradient(45deg, #ef7b6c 50%, transparent 50.5%); }
 .tema-origami .s-count { background: linear-gradient(115deg, #23605e 55%, #1b4e4c 55.2%); color: #fff; }
@@ -33,3 +30,17 @@
 .tema-origami .s-photo img { clip-path: polygon(0 0, 88% 0, 100% 10%, 100% 100%, 12% 100%, 0 90%); }
 .tema-origami .k-gift { background: #fff; }
 .tema-origami .k-button { clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+
+.or-crane img { width: 100%; height: auto; }
+.tema-origami .s-tabur { --besar: 32px; }
+.tema-origami :is(.s-person img, .s-inisial) { clip-path: polygon(50% 0, 100% 24%, 100% 76%, 50% 100%, 0 76%, 0 24%); border-radius: 0; }
+.tema-origami .s-people { background: #ecdcc6; }
+.tema-origami .s-story { background: #dcece6; }
+.tema-origami .s-story li { background: linear-gradient(225deg, transparent 27px, #fff 27.5px); border: 0; border-radius: 0; text-align: left; }
+.tema-origami .s-kapan { color: #b03f2d; }
+.tema-origami .s-kalender { --tanda: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.tema-origami .s-kalender [data-acara]::before { inset: -5px; }
+.tema-origami .s-count { --tekstur: url(/images/aset/tekstur-serat-terang.webp); }
+.tema-origami .s-gallery { background: #f9ddd2; }
+.tema-origami .s-closing { background: linear-gradient(#f9ddd2, #ffe9c4); }
+.or-air { background: linear-gradient(8deg, #8cc4bd 0 14%, transparent 14.2%), linear-gradient(-7deg, #b6dcd5 0 24%, transparent 24.2%); }

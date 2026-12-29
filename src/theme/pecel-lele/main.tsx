@@ -5,7 +5,6 @@ import { Baloo_2, Chango } from 'next/font/google';
 import { formatEventTime } from '@/lib/eventTime';
 import { eventName } from '@/lib/invitation';
 import { dateParts, GuestGreeting, ThemeShell, type ThemeContext, type ThemeProps } from '../kit';
-import Gerak from '../kit/Gerak';
 import Isi, { Title } from '../kit/Isi';
 import { Ayam, Bebek, Kaki, Lele, Meja } from './gambar';
 import './pecel-lele.css';
@@ -78,21 +77,20 @@ export default function PecelLele(props: ThemeProps) {
       {(ctx) => {
         const first = ctx.view.events[0];
         return (
-          <Gerak>
-            <Isi
-              ctx={ctx} order={['open', 'photo', 'people', 'events', 'count', 'gallery', 'gift', 'rsvp']}
-              hero={<><Atap /><Lampu /><Spanduk ctx={ctx} /></>}
-              before={{
-                people: ctx.view.isWedding ? <Pita>Menu utama</Pita> : undefined,
-                events: <Pita>Catat jam bukanya</Pita>,
-                rsvp: <Pita>Jangan sampai kehabisan</Pita>,
-              }}
-              titles={{
-                events: first ? `Buka ${formatEventTime(first.startTime, '').replace(' – selesai', '')}` : 'Jam buka',
-                count: 'Sebentar lagi buka', gallery: 'Dinding foto', gift: 'Titip kado di kasir', rsvp: 'Makan di sini, kan?',
-              }}
-            />
-          </Gerak>
+          <Isi
+            ctx={ctx} order={['open', 'photo', 'people', 'story', 'events', 'calendar', 'count', 'gallery', 'gift', 'rsvp', 'closing']}
+            gaya={{ story: 'nomor', gallery: 'rapat' }}
+            hero={<><Atap /><Lampu /><Spanduk ctx={ctx} /></>}
+            before={{
+              people: ctx.view.isWedding ? <Pita>Menu utama</Pita> : undefined,
+              events: <Pita>Catat jam bukanya</Pita>,
+              rsvp: <Pita>Jangan sampai kehabisan</Pita>,
+            }}
+            titles={{
+              events: first ? `Buka ${formatEventTime(first.startTime, '').replace(' – selesai', '')}` : 'Jam buka',
+              story: 'Resep turun-temurun', calendar: 'Lingkari tanggalnya', closing: 'Matur suwun!', count: 'Sebentar lagi buka', gallery: 'Dinding foto', gift: 'Titip kado di kasir', rsvp: 'Makan di sini, kan?',
+            }}
+          />
         );
       }}
     </ThemeShell>

@@ -2,37 +2,24 @@
 
 import { Bowlby_One, Kumbh_Sans } from 'next/font/google';
 import { ThemeShell, type ThemeProps } from '../kit';
-import Isi, { CoverText } from '../kit/Isi';
+import Isi, { CoverText, Taburan } from '../kit/Isi';
+import Adegan, { Aset, Pasang, Tengah } from '../kit/Adegan';
 import './shinobi.css';
 
 const bowlby = Bowlby_One({ weight: '400', subsets: ['latin'], variable: '--f-display', preload: false });
 const kumbh = Kumbh_Sans({ subsets: ['latin'], variable: '--f-body', preload: false });
 
-const Star = () => (
-  <svg className='sh-star' viewBox='-50 -50 100 100' aria-hidden='true'>
-    <path d='M0-48L12-12 48 0 12 12 0 48-12 12-48 0-12-12zM0-8a8 8 0 100 16 8 8 0 000-16z' fill='currentColor' fillRule='evenodd' />
-  </svg>
-);
+const GELAP = '#0b0c20';
 
-function Night() {
-  return (
-    <svg className='s-art' viewBox='0 0 375 740' preserveAspectRatio='xMidYMax slice' aria-hidden='true'>
-      <rect width='375' height='740' fill='#15173a' />
-      <circle cx='187' cy='285' r='178' fill='#f3e3bd' />
-      <g fill='#e0cb9c'><circle cx='110' cy='200' r='22' /><circle cx='262' cy='352' r='34' /><circle cx='286' cy='206' r='12' /></g>
-      <path d='M0 560q90-60 190-20t185-30v230H0z' fill='#2a2c5e' />
-      <g fill='#0b0c20'>
-        <path d='M-20 640q70-10 96-56 26 46 96 56l-12 16H-8zM10 656h134v84H10zM36 584q30-8 40-30 10 22 40 30z' />
-        <path d='M196 676q76-10 104-66 28 56 104 66l-12 18H208zM226 694h150v46H226zM258 612q32-8 42-32 10 24 42 32z' />
-      </g>
-      <g fill='#ffb23e'><path d='M34 676h22v26H34zM98 676h22v26H98zM256 710h26v30h-26z' /></g>
-    </svg>
-  );
-}
-
+/** Malam terang bulan di sela rumpun bambu */
+const Night = () => <div className='sh-malam' aria-hidden='true'><i /><Adegan t={96}><Pasang n='bambu' w={62} x={-24} y={-2} warna={GELAP} /></Adegan></div>;
 const Slash = () => <div className='sh-slash' aria-hidden='true' />;
+/** Lentera menggantung bertingkat, yang tengah paling rendah */
+const Lentera = () => <Adegan t={54}><Pasang n='lentera' w={13} x={10} y={-8} atas gerak='ayun' /><Pasang n='lentera' w={15} x={26} y={-3} atas gerak='ayun' d={-.7} /><Tengah n='lentera' w={18} y={3} atas gerak='ayun' d={-2} /></Adegan>;
+const Bintang = () => <Adegan t={26}><Pasang n='shuriken' w={12} x={17} y={6} putar={-18} /><Tengah n='shuriken' w={24} y={3} /></Adegan>;
+const Bambu = () => <Adegan t={46}><Pasang n='bambu' w={48} x={-6} y={-2} warna='#3c4080' /></Adegan>;
 
-/** Malam ninja: bulan besar di atas atap, layar terbelah satu tebasan */
+/** Malam ninja: bulan besar di sela bambu, layar terbelah satu tebasan */
 export default function Shinobi(props: ThemeProps) {
   return (
     <ThemeShell
@@ -42,16 +29,28 @@ export default function Shinobi(props: ThemeProps) {
           <div className='sh-half'><Night /></div>
           <div className='sh-half sh-low'><Night /></div>
           <Slash />
-          <CoverText ctx={ctx} button='Buka pesan rahasia'><Star /></CoverText>
+          <CoverText ctx={ctx} button='Buka pesan rahasia'><div className='sh-star'><Aset n='shuriken' /></div></CoverText>
         </>
       )}
     >
       {(ctx) => (
+        <><Taburan gaya='kelip'><Aset n='shuriken' /></Taburan>
         <Isi
-          ctx={ctx} order={['open', 'people', 'photo', 'events', 'count', 'gallery', 'gift', 'rsvp']}
-          hero={<Night />} before={{ events: <Slash />, gift: <Slash /> }}
-          titles={{ events: 'Misi utama', count: 'Waktu tersisa', gallery: 'Jejak kami', gift: 'Kirim bekal', rsvp: 'Terima misi ini?' }}
-        />
+          ctx={ctx} order={['open', 'people', 'photo', 'story', 'events', 'calendar', 'count', 'gallery', 'gift', 'rsvp', 'closing']}
+          masuk='samping' gaya={{ people: 'silang', story: 'garis', gallery: 'tangga', events: 'tiket' }}
+          hero={<Night />} before={{ story: <Slash />, events: <Slash />, gift: <Slash /> }}
+          atas={{ people: <Lentera />, count: <Bintang />, rsvp: <Lentera /> }}
+          bawah={{
+            calendar: <Bambu />,
+            closing: (
+              <Adegan t={100} className='sh-purnama'>
+                {ctx.view.isWedding ? <Tengah n='sejoli-jalan' w={42} y={3} warna={GELAP} /> : <Tengah n='lampion' w={26} y={24} gerak='ayun' />}
+                <Pasang n='bambu' w={62} x={-24} y={-2} warna={GELAP} />
+              </Adegan>
+            ),
+          }}
+          titles={{ story: 'Gulungan rahasia', closing: 'Misi selesai', events: 'Misi utama', count: 'Waktu tersisa', gallery: 'Jejak kami', gift: 'Kirim bekal', rsvp: 'Terima misi ini?' }}
+        /></>
       )}
     </ThemeShell>
   );

@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { mutate } from 'swr';
 import { toast } from 'sonner';
 import {
-  ArrowLeft, Calendar, Check, Gift, Image as ImageIcon, ListChecks, Loader2, Palette, Play, Redo2, Share2, TriangleAlert, Undo2, Users, X,
+  ArrowLeft, BookHeart, Calendar, Check, Gift, Image as ImageIcon, ListChecks, Loader2, Palette, Play, Redo2, Share2, TriangleAlert, Undo2, Users, X,
 } from 'lucide-react';
 import { appFont } from '@/lib/siteFont';
 import ThemePreview, { type PreviewPart } from '@/components/invitation/ThemePreview';
@@ -23,6 +23,7 @@ import EditorCanvas from '../editor-ui/EditorCanvas';
 import EditorEvent from '../editor-ui/EditorEvent';
 import EditorGallery from '../editor-ui/EditorGallery';
 import EditorGift from '../editor-ui/EditorGift';
+import EditorLoveStory from '../editor-ui/EditorLoveStory';
 import EditorOverview from '../editor-ui/EditorOverview';
 import EditorShare from '../editor-ui/EditorShare';
 import EditorThemes from '../editor-ui/EditorThemes';
@@ -31,20 +32,21 @@ import { deleteDiscardedPhotos } from '../editor-ui/ImageUploadField';
 import { fieldId } from '../editor-ui/fields';
 import '../editor-ui/editor.css';
 
-type EditorTab = 'overview' | 'theme' | 'share' | Missing['tab'];
+type EditorTab = 'overview' | 'theme' | 'story' | 'share' | Missing['tab'];
 
-// Musik dan cerita belum ada di sini: kolom musik belum ada di database, dan tema belum menampilkan cerita
+// Musik belum ada di sini karena kolomnya belum ada di database
 const TABS = [
   { id: 'overview', label: 'Lengkapi', title: 'Lengkapi undangan', icon: ListChecks },
   { id: 'theme', label: 'Tema', title: 'Ganti tema', icon: Palette, ownerOnly: true },
   { id: 'basic', label: 'Nama', title: 'Nama dan foto', icon: Users },
   { id: 'event', label: 'Acara', title: 'Waktu dan tempat', icon: Calendar },
   { id: 'gallery', label: 'Galeri', title: 'Galeri foto', icon: ImageIcon },
+  { id: 'story', label: 'Cerita', title: 'Cerita kalian', icon: BookHeart },
   { id: 'gift', label: 'Hadiah', title: 'Hadiah', icon: Gift },
   { id: 'share', label: 'Bagikan', title: 'Bagikan', icon: Share2, ownerOnly: true },
 ] as const satisfies { id: EditorTab; label: string; title: string; icon: unknown; ownerOnly?: boolean }[];
 
-const PREVIEW_PART: Partial<Record<EditorTab, PreviewPart>> = { basic: 'top', event: 'event', gallery: 'gallery', gift: 'gift' };
+const PREVIEW_PART: Partial<Record<EditorTab, PreviewPart>> = { basic: 'top', event: 'event', gallery: 'gallery', story: 'story', gift: 'gift' };
 const iconButton = 'flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl hover:bg-white/10 disabled:opacity-35 disabled:hover:bg-transparent';
 
 /** Undangan yang bisa dipakai seperti oleh tamu */
@@ -266,6 +268,12 @@ export default function InvitationEditor({ data: initialData, isNew, isOwner }: 
           photos={data.invitationDataUser.galleryPhotos || []}
           folder={`invitations/${data.invitationId}/gallery`}
           onChange={(galleryPhotos) => patchUser({ galleryPhotos })}
+        />
+      )}
+      {tab === 'story' && (
+        <EditorLoveStory
+          moments={data.invitationDataUser.loveStory || []}
+          onChange={(loveStory) => patchUser({ loveStory })}
         />
       )}
       {tab === 'gift' && (

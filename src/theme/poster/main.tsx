@@ -1,12 +1,9 @@
 'use client';
 
 import { Anton, Archivo } from 'next/font/google';
-import { eventName } from '@/lib/invitation';
-import { formatEventDate, formatEventTime } from '@/lib/eventTime';
-import {
-  Countdown, dateParts, getPeople, Gifts, GuestGreeting, hasGifts, Instagram, MadeBy, openingText, Photos, Place, OpenRsvpButton,
-  ThemeShell, type ThemeContext, type ThemeProps,
-} from '../kit';
+import { dateParts, GuestGreeting, ThemeShell, type ThemeProps } from '../kit';
+import Adegan, { Pasang, Tengah } from '../kit/Adegan';
+import Isi, { Title } from '../kit/Isi';
 import './poster.css';
 
 const anton = Anton({ weight: '400', subsets: ['latin'], variable: '--f-display', preload: false });
@@ -24,68 +21,35 @@ function BigDate({ iso }: { iso?: string }) {
   );
 }
 
-function Content({ ctx }: { ctx: ThemeContext }) {
-  const { data, view } = ctx;
-  const people = getPeople(data, view);
-  const first = view.events[0];
-  return (
-    <>
-      <section className='po-hero'>
-        <BigDate iso={first?.startTime} />
-        <h1>{view.title}</h1>
-        {first && <p>{formatEventDate(first.startTime)}<br />{first.location}</p>}
-      </section>
-      {view.photos[0] && <img className='po-photo' src={view.photos[0]} alt='' />}
-      <section className='po-black'><p className='po-lead'>{openingText(view).body}</p></section>
-      {people.length > 0 && (
-        <section className='po-people'>
-          {people.map((p) => (
-            <div key={p.role}>
-              {p.photo && <img src={p.photo} alt={p.name} loading='lazy' />}
-              <p>{p.role}</p>
-              <h2>{p.name}</h2>
-              {p.parents && <p>{p.parents}</p>}
-              <Instagram name={p.instagram} />
-            </div>
-          ))}
-        </section>
-      )}
-      <section className='po-white'>
-        {view.events.map((e) => (
-          <div key={e.eventId} className='po-event'>
-            <h2>{eventName(e)}</h2>
-            <p>{formatEventDate(e.startTime)}</p>
-            <p>{formatEventTime(e.startTime, e.endTime)}</p>
-            <Place event={e} />
-          </div>
-        ))}
-      </section>
-      {first && <section className='po-black'><h2>Hitung mundur</h2><Countdown target={first.startTime} /></section>}
-      {view.photos.length > 1 && <Photos photos={view.photos.slice(1)} />}
-      {hasGifts(data.invitationGift) && <section><h2>Kirim hadiah</h2><Gifts gift={data.invitationGift} /></section>}
-      <section className='po-white'><h2>Anda datang?</h2><OpenRsvpButton /></section>
-      <MadeBy />
-    </>
-  );
-}
+const HITAM = '#131313';
+/** Dahan ek sablon, mengapit satu mawar */
+const Sablon = () => <Adegan t={44}><Pasang n='dahan-ek' w={35} x={1} y={5} balik warna={HITAM} /><Tengah n='mawar-merah' w={30} y={1} /></Adegan>;
 
 /** Tegas: kuning-hitam dengan tanggal sebesar poster konser */
 export default function Poster(props: ThemeProps) {
   return (
     <ThemeShell
       {...props} name='poster' fonts={`${anton.variable} ${archivo.variable}`} openMs={700}
-      cover={({ view, guestName, open }) => (
+      cover={(ctx) => (
         <div className='po-cover'>
-          <BigDate iso={view.events[0]?.startTime} />
-          <h1>{view.title}</h1>
+          <BigDate iso={ctx.view.events[0]?.startTime} />
+          <Title ctx={ctx} />
           <div>
-            <GuestGreeting name={guestName} />
-            <button type='button' className='k-button' onClick={open}>Buka undangan</button>
+            <GuestGreeting name={ctx.guestName} />
+            <button type='button' className='k-button' onClick={ctx.open}>Buka undangan</button>
           </div>
         </div>
       )}
     >
-      {(ctx) => <Content ctx={ctx} />}
+      {(ctx) => (
+        <Isi
+          ctx={ctx} order={['photo', 'open', 'people', 'story', 'events', 'calendar', 'count', 'gallery', 'gift', 'rsvp', 'closing']}
+          masuk='samping' gaya={{ people: 'kartu', story: 'nomor', gallery: 'rapat' }}
+          hero={<BigDate iso={ctx.view.events[0]?.startTime} />}
+          bawah={{ open: <Adegan t={34}><Pasang n='dahan-ek' w={42} x={5} y={3} balik warna='#ffcf0a' /></Adegan>, calendar: <Sablon />, rsvp: <Sablon />, closing: <Adegan t={84}><Pasang n='mawar-merah' w={40} x={-7} y={-4} putar={-8} /><Tengah n='mawar-merah' w={58} y={-3} /></Adegan> }}
+          titles={{ events: 'Catat', count: 'Hitung mundur', story: 'Ceritanya', gallery: 'Galeri', gift: 'Kirim hadiah', rsvp: 'Anda datang?', closing: 'Sampai jumpa' }}
+        />
+      )}
     </ThemeShell>
   );
 }

@@ -2,40 +2,44 @@
 
 import { Mukta, Yatra_One } from 'next/font/google';
 import { ThemeShell, type ThemeProps } from '../kit';
-import Isi, { CoverText } from '../kit/Isi';
+import Isi, { CoverText, Taburan } from '../kit/Isi';
+import Adegan, { Aset, Pasang, Tengah, Untaian } from '../kit/Adegan';
 import './hindu.css';
 
-const yatra = Yatra_One({ weight: '400', subsets: ['latin', 'devanagari'], variable: '--f-display', preload: false });
+const yatra = Yatra_One({ weight: '400', subsets: ['latin'], variable: '--f-display', preload: false });
 const mukta = Mukta({ weight: ['400', '600'], subsets: ['latin'], variable: '--f-body', preload: false });
 
-const ring = (count: number, d: string, fill: string, offset = 0) =>
-  Array.from({ length: count }, (_, i) => <path key={i} transform={`rotate(${offset + (i * 360) / count})`} d={d} fill={fill} />);
+/** Juluran marigold di seluruh lebar halaman */
+const Marigold = () => <Adegan t={17} className='hi-marigold'><Untaian bunga={['marigold', 'marigold-jingga']} w={7} dalam={11} /></Adegan>;
 
-/** Teratai mandala; tiap lapis berputar dan mekar terpisah */
-const Mandala = () => (
-  <div className='hi-mandala' aria-hidden='true'>
-    <svg viewBox='-150 -150 300 300'>{ring(16, 'M0-60C-26-92-16-126 0-146 16-126 26-92 0-60z', '#c2185b')}{ring(16, 'M0-70C-12-90-8-112 0-126 8-112 12-90 0-70z', '#f48a1f')}</svg>
-    <svg viewBox='-150 -150 300 300'>{ring(12, 'M0-34C-24-60-16-90 0-108 16-90 24-60 0-34z', '#f7a928', 15)}{ring(12, 'M0-44C-10-62-8-80 0-92 8-80 10-62 0-44z', '#fff0c9', 15)}</svg>
-    <svg viewBox='-150 -150 300 300'>{ring(8, 'M0-8C-22-28-16-54 0-70 16-54 22-28 0-8z', '#d6246e')}<circle r='26' fill='#fff0c9' /></svg>
-  </div>
-);
-
-const Om = () => <p className='hi-om' lang='sa' aria-label='Om'>ॐ</p>;
-const Garland = () => <div className='hi-garland' aria-hidden='true' />;
-
-/** Hindu: mandala teratai yang mekar dan untaian bunga marigold */
+/** Hindu: sepasang merak, bunga delima, dan untaian marigold */
 export default function Hindu(props: ThemeProps) {
   return (
     <ThemeShell
       {...props} name='hindu' fonts={`${yatra.variable} ${mukta.variable}`} openMs={1500}
-      cover={(ctx) => <div className='hi-room'><Garland /><Mandala /><CoverText ctx={ctx}><Om /></CoverText></div>}
+      cover={(ctx) => <div className='hi-room'><Marigold /><div className='hi-merak'><Aset n='merak-kipas' /></div><CoverText ctx={ctx} /></div>}
     >
       {(ctx) => (
+        <><Taburan><Aset n='marigold' /><Aset n='marigold-jingga' /></Taburan>
         <Isi
-          ctx={ctx} salam='Om Swastiastu,' hero={<><Garland /><Mandala /></>}
-          before={{ people: <Garland />, events: <Garland />, gift: <Garland /> }}
-          titles={{ events: 'Rangkaian upacara', rsvp: 'Kehadiran Anda' }}
-        />
+          ctx={ctx} salam='Om Swastiastu,' order={['open', 'people', 'photo', 'quote', 'story', 'events', 'calendar', 'count', 'gallery', 'gift', 'rsvp', 'closing']}
+          masuk='zoom' gaya={{ people: 'hadap', story: 'kartu', gallery: 'rapat' }}
+          atas={{ hero: <Marigold />, people: <Marigold />, story: <Marigold />, count: <Marigold /> }}
+          bawah={{
+            hero: <Adegan t={74}><Pasang n='merak' w={44} x={5} y={1} /></Adegan>,
+            open: <Adegan t={50}><Tengah n='merak-kipas' w={36} y={3} /><Pasang n='delima' w={27} x={1} y={1} putar={-6} /></Adegan>,
+            calendar: <Adegan t={46}><Pasang n='delima' w={29} x={2} putar={5} /></Adegan>,
+            rsvp: <Adegan t={46}><Pasang n='delima' w={29} x={2} putar={5} /></Adegan>,
+            closing: (
+              <Adegan t={98} className='hi-surya'>
+                {ctx.view.isWedding ? <Tengah n='sejoli-berdiri' w={54} y={3} warna='#4a0724' /> : <Tengah n='merak-kipas' w={52} y={3} />}
+                <Pasang n='delima' w={34} x={-5} y={-3} putar={8} />
+              </Adegan>
+            ),
+          }}
+          quote={{ text: 'Semoga kalian tidak terpisahkan, mencapai usia penuh, dan bersukacita di rumah sendiri bersama anak dan cucu.', source: 'Rgveda X.85.42' }}
+          titles={{ story: 'Dari pandang pertama', closing: 'Sampai jumpa', events: 'Rangkaian upacara', rsvp: 'Kehadiran Anda' }}
+        /></>
       )}
     </ThemeShell>
   );

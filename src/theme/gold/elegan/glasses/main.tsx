@@ -1,172 +1,52 @@
 'use client';
 
-import React, { useEffect, useRef, useState, memo, useMemo } from 'react';
-import { Music, VolumeX } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Fraunces, Outfit } from 'next/font/google';
+import { ThemeShell, type ThemeContext, type ThemeProps } from '@/theme/kit';
+import Adegan, { Aset, Pasang, Tengah } from '@/theme/kit/Adegan';
+import Isi, { CoverText, Taburan } from '@/theme/kit/Isi';
+import './glasses.css';
 
-import {
-  Cover,
-  Couple,
-  Gift,
-  Event,
-  Introduction,
-  Quotes,
-  Thanks,
-  Gallery,
-} from '@/theme/shared';
+const fraunces = Fraunces({ subsets: ['latin'], style: ['normal', 'italic'], variable: '--f-display', preload: false });
+const outfit = Outfit({ subsets: ['latin'], variable: '--f-body', preload: false });
 
-import SplashScreen from '@/components/ui/SplashScreen';
-import GuestChat from '@/theme/kit/GuestChat';
-import { AllInvitationData } from '@/types/interface';
-import { getInvitationView } from '@/lib/invitation';
-
-type Phase = 'cover' | 'splash' | 'main';
-
-const defaultBackgroundImages = [
-  '/images/opt/imam81.webp',
-  '/images/opt/imam22.webp',
-  '/images/opt/imam53.webp',
-  '/images/opt/imam73.webp',
-];
-
-interface Props {
-  data: AllInvitationData;
-  isEditorMode?: boolean;
-  /** Langsung ke isi undangan tanpa halaman pembuka */
-  startOpen?: boolean;
+/** Foto pasangan berganti pelan di belakang kaca. Hanya foto yang tampil dan yang berikutnya yang dimuat. */
+function Latar({ ctx, diam }: { ctx: ThemeContext; diam?: boolean }) {
+  const { photos } = ctx.view;
+  const banyak = photos.length;
+  const [kini, setKini] = useState(0);
+  useEffect(() => {
+    if (diam || banyak < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const jam = setInterval(() => setKini((n) => n + 1), 7000);
+    return () => clearInterval(jam);
+  }, [diam, banyak]);
+  return (
+    <div className='gl-latar' aria-hidden='true'>
+      {photos.map((src, i) => (i === kini % banyak || (!diam && i === (kini + 1) % banyak) || (kini > 0 && i === (kini - 1) % banyak)) && (
+        <img key={src} src={src} alt='' decoding='async' data-tampil={i === kini % banyak || undefined} />
+      ))}
+    </div>
+  );
 }
 
-const MemoizedIntroduction = memo(Introduction);
-const MemoizedQuotes = memo(Quotes);
-const MemoizedCouple = memo(Couple);
-const MemoizedGallery = memo(Gallery);
-const MemoizedEvent = memo(Event);
-const MemoizedGift = memo(Gift);
-const MemoizedThanks = memo(Thanks);
+const Magnolia = () => <Adegan t={36}><Pasang n='magnolia' w={36} x={10} y={1} putar={-12} /><Tengah n='magnolia' w={42} y={3} /></Adegan>;
 
-export default function GlassesDesign({ data, isEditorMode = false, startOpen = false }: Props) {
-  const [phase, setPhase] = useState<Phase>(startOpen ? 'main' : 'cover');
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [guestName, setGuestName] = useState('');
-  const [currentImage, setCurrentImage] = useState(0);
-
-  const view = useMemo(() => getInvitationView(data), [data]);
-  const backgroundImages = view.photos.length > 0 ? view.photos : view.samplePhotos ? defaultBackgroundImages : [];
-
-  const backgroundImagesRef = useRef(backgroundImages);
-  backgroundImagesRef.current = backgroundImages;
-
-  const audioRef = useRef<HTMLAudioElement>(null);
-
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const name = params.get('to');
-    if (name) setGuestName(name);
-  }, []);
-
-  useEffect(() => {
-    if (phase !== 'main') return;
-    const timer = setInterval(() => {
-      setCurrentImage((p) => (p + 1) % (backgroundImagesRef.current.length || 1));
-    }, 6000);
-    return () => clearInterval(timer);
-  }, [phase]);
-
-  useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    isPlaying ? audio.play().catch(() => {}) : audio.pause();
-  }, [isPlaying, data.invitationDataUser.audioUrl]);
-
+/** Kaca bening di atas foto kalian sendiri */
+export default function Glasses(props: ThemeProps) {
   return (
-    <div
-      className={isEditorMode ? 'h-full' : 'min-h-screen flex justify-center'}
+    <ThemeShell
+      {...props} name='glasses' fonts={`${fraunces.variable} ${outfit.variable}`} openMs={1000}
+      cover={(ctx) => <><Latar ctx={ctx} diam /><div className='gl-kaca'><CoverText ctx={ctx} /></div></>}
     >
-      <div className={`relative w-full max-w-[360px] overflow-hidden bg-black shadow-xl ${isEditorMode ? 'h-full' : 'h-dvh'}`}>
-        {/* Background — only render current and next image */}
-        {phase === 'main' && (
-          <div className='absolute inset-0 z-0' style={{ background: view.info.background }}>
-            {/* Gambar sebelumnya ikut dirender supaya crossfade-nya mulus */}
-            {backgroundImages.map((img, i) => {
-              const len = backgroundImages.length;
-              const active = currentImage % len;
-              const isNear =
-                i === active ||
-                i === (active + 1) % len ||
-                i === (active - 1 + len) % len;
-              if (!isNear) return null;
-              return (
-                <img
-                  key={`${img}-${i}`}
-                  src={img}
-                  alt=''
-                  decoding='async'
-                  className={`
-                    absolute inset-0 w-full h-full object-cover
-                    transition-opacity duration-[2000ms]
-                    ${i === active ? 'opacity-100' : 'opacity-0'}
-                  `}
-                />
-              );
-            })}
-            <div className='absolute inset-0 bg-black/40' />
-          </div>
-        )}
-
-        <Cover
-          isOpen={phase !== 'cover'}
-          guestName={guestName}
-          photo={data.invitationDataUser.bridePhotoUrl || view.photos[0] || data.invitationDataUser.groomPhotoUrl || (view.samplePhotos ? '/images/opt/imam73.webp' : '')}
-          view={view}
-          onOpen={() => {
-            setIsPlaying(true);
-            setPhase('splash');
-          }}
-        />
-
-        {phase === 'splash' && (
-          <div className='absolute inset-0 z-40'>
-            <SplashScreen salam={view.info.salam} onComplete={() => setPhase('main')} />
-          </div>
-        )}
-
-        {phase === 'main' && (
-          <div className='relative z-10 h-full overflow-x-hidden scrollbar-hide'>
-            <MemoizedIntroduction view={view} />
-            {view.isWedding && <MemoizedQuotes />}
-            <MemoizedCouple data={data.invitationDataUser} view={view} />
-            <div data-bagian='gallery'><MemoizedGallery view={view} /></div>
-            <div data-bagian='event'><MemoizedEvent view={view} /></div>
-            <div data-bagian='gift'><MemoizedGift data={data.invitationGift} view={view} /></div>
-            <MemoizedThanks view={view} />
-          </div>
-        )}
-
-        {phase === 'main' && (
-          <GuestChat invitationId={data.invitationId} isDemo={view.isSample || isEditorMode} guestName={guestName} />
-        )}
-
-        {phase === 'main' && (
-          <button
-            onClick={() => setIsPlaying((p) => !p)}
-            aria-label={isPlaying ? 'Matikan musik' : 'Putar musik'}
-            className='
-              absolute bottom-6 right-4 z-50
-              w-10 h-10 rounded-full
-              border border-white
-              flex items-center justify-center
-              bg-black/40 backdrop-blur
-            '
-          >
-            {isPlaying ? (
-              <Music size={18} className='text-white animate-pulse' />
-            ) : (
-              <VolumeX size={18} className='text-white' />
-            )}
-          </button>
-        )}
-
-        <audio ref={audioRef} src={data.invitationDataUser.audioUrl || '/audio/anugerah-terindah.mp3'} preload='none' loop />
-      </div>
-    </div>
+      {(ctx) => (
+        <><Latar ctx={ctx} /><Taburan gaya='lintas'><Aset n='kupu-biru' /></Taburan>
+        <Isi
+          ctx={ctx} order={['open', 'people', 'quote', 'story', 'events', 'calendar', 'count', 'gallery', 'gift', 'rsvp', 'closing']}
+          masuk='naik' gaya={{ people: 'hadap', story: 'garis', gallery: 'rol' }}
+          bawah={{ open: <Magnolia />, calendar: <Magnolia />, closing: <Adegan t={52}><Pasang n='monstera' w={48} x={1} y={8} putar={-12} /><Tengah n='magnolia' w={62} y={2} /></Adegan> }}
+          titles={{ story: 'Perjalanan kami', events: 'Hari bahagia', closing: 'Sampai bertemu' }}
+        /></>
+      )}
+    </ThemeShell>
   );
 }

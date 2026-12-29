@@ -47,6 +47,11 @@ async function saveDataUser(invitationId: string, isWedding: boolean, input: Jso
   if (Array.isArray(input.galleryPhotos)) {
     row.GALLERY_PHOTOS = input.galleryPhotos.filter((p) => typeof p === 'string' && p).slice(0, 30);
   }
+  if (Array.isArray(input.loveStory)) {
+    row.LOVE_STORY = (input.loveStory as Json[]).slice(0, 8).map((m) => ({
+      id: toText(m?.id, 60), title: toText(m?.title, 60), date: toText(m?.date, 40), description: toText(m?.description, 300),
+    }));
+  }
   check(await getAdminClient().from('INVITATION_DATA_USER').update(row).eq('INVITATION_ID', invitationId));
 }
 

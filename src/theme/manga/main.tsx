@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import { Dela_Gothic_One, Shantell_Sans } from 'next/font/google';
 import { ThemeShell, type ThemeProps } from '../kit';
-import Gerak from '../kit/Gerak';
+import Adegan, { Pasang, Tengah } from '../kit/Adegan';
 import Isi, { CoverText } from '../kit/Isi';
 import './manga.css';
 
@@ -62,48 +62,48 @@ export default function Manga(props: ThemeProps) {
       )}
     >
       {(ctx) => (
-        <Gerak>
-          <Isi
-            ctx={ctx}
-            hero={(
-              <div className='mg-halaman' aria-hidden='true'>
+        <Isi
+          ctx={ctx}
+          hero={(
+            <div className='mg-halaman' aria-hidden='true'>
+              <i className='mg-kilat mg-pusat' />
+              <Kelopak />
+              {ctx.view.isWedding ? (
+                <>
+                  <Panel className='mg-mata mg-mata-1' tone='titik'><Img name='mata-pria' w={420} h={139} lazy={false} /></Panel>
+                  <Panel className='mg-mata mg-mata-2' tone='titik'><Img name='mata-wanita' w={420} h={132} lazy={false} /></Panel>
+                  <Panel className='mg-kiri'><Img name='pria' w={480} h={796} lazy={false} /></Panel>
+                  <Panel className='mg-kanan' tone='titik'><Img name='wanita' w={560} h={371} lazy={false} /></Panel>
+                  <b className='mg-deg'>DEG<br />DEG</b>
+                </>
+              ) : (
+                <>
+                  <Img name='sakura' w={360} h={329} lazy={false} />
+                  <Panel className='mg-kiri'><Img name='teman-pria' w={340} h={555} lazy={false} /></Panel>
+                  <Panel className='mg-kanan' tone='titik'><Img name='teman-wanita' w={340} h={554} lazy={false} /></Panel>
+                  <b className='mg-deg'>ASYIK!</b>
+                </>
+              )}
+            </div>
+          )}
+          before={{
+            open: <Hiasan className='mg-dahan'><Img name='sakura' w={360} h={329} /></Hiasan>,
+            people: <Bunyi jp='ドキドキ'>Deg-degan</Bunyi>,
+            events: <Bunyi jp='ジャーン'>Jreng jreng</Bunyi>,
+            gallery: <Bunyi jp='パシャッ'>Cekrek!</Bunyi>,
+            gift: <Hiasan className='mg-bunga'><i className='mg-titik' /><Img name='mawar' w={260} h={368} /></Hiasan>,
+            rsvp: (
+              <Hiasan className='mg-geng'>
                 <i className='mg-kilat mg-pusat' />
-                <Kelopak />
-                {ctx.view.isWedding ? (
-                  <>
-                    <Panel className='mg-mata mg-mata-1' tone='titik'><Img name='mata-pria' w={420} h={139} lazy={false} /></Panel>
-                    <Panel className='mg-mata mg-mata-2' tone='titik'><Img name='mata-wanita' w={420} h={132} lazy={false} /></Panel>
-                    <Panel className='mg-kiri'><Img name='pria' w={480} h={796} lazy={false} /></Panel>
-                    <Panel className='mg-kanan' tone='titik'><Img name='wanita' w={560} h={371} lazy={false} /></Panel>
-                    <b className='mg-deg'>DEG<br />DEG</b>
-                  </>
-                ) : (
-                  <>
-                    <Img name='sakura' w={360} h={329} lazy={false} />
-                    <Panel className='mg-kiri'><Img name='teman-pria' w={340} h={555} lazy={false} /></Panel>
-                    <Panel className='mg-kanan' tone='titik'><Img name='teman-wanita' w={340} h={554} lazy={false} /></Panel>
-                    <b className='mg-deg'>ASYIK!</b>
-                  </>
-                )}
-              </div>
-            )}
-            before={{
-              open: <Hiasan className='mg-dahan'><Img name='sakura' w={360} h={329} /></Hiasan>,
-              people: <Bunyi jp='ドキドキ'>Deg-degan</Bunyi>,
-              events: <Bunyi jp='ジャーン'>Jreng jreng</Bunyi>,
-              gallery: <Bunyi jp='パシャッ'>Cekrek!</Bunyi>,
-              gift: <Hiasan className='mg-bunga'><i className='mg-titik' /><Img name='mawar' w={260} h={368} /></Hiasan>,
-              rsvp: (
-                <Hiasan className='mg-geng'>
-                  <i className='mg-kilat mg-pusat' />
-                  <Img name='teman-pria' w={340} h={555} /><Img name='teman-wanita' w={340} h={554} />
-                  <Balon className='mg-ucap-1'>Datang, ya!</Balon>
-                </Hiasan>
-              ),
-            }}
-            titles={{ people: ctx.view.isWedding ? 'Tokoh utama' : undefined, events: 'Jadwal acara', count: 'Bab puncak dimulai dalam', gallery: 'Potongan cerita', rsvp: 'Kamu ikut di bab ini?' }}
-          />
-        </Gerak>
+                <Img name='teman-pria' w={340} h={555} /><Img name='teman-wanita' w={340} h={554} />
+                <Balon className='mg-ucap-1'>Datang, ya!</Balon>
+              </Hiasan>
+            ),
+          }}
+          gaya={{ story: 'kartu', gallery: 'rapat' }}
+          bawah={{ closing: <Adegan t={78}><Pasang n='mawar-merah' w={38} x={-6} y={-3} putar={-8} /><Tengah n='mawar-merah' w={52} y={-2} /></Adegan> }}
+          titles={{ story: 'Kilas balik', closing: 'Bersambung...', people: ctx.view.isWedding ? 'Tokoh utama' : undefined, events: 'Jadwal acara', count: 'Bab puncak dimulai dalam', gallery: 'Potongan cerita', rsvp: 'Kamu ikut di bab ini?' }}
+        />
       )}
     </ThemeShell>
   );

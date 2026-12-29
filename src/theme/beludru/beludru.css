@@ -1,5 +1,6 @@
 .tema-beludru {
   --ink: #f4e4dc; --paper: #21060d; --accent: #f4e4dc; --on-accent: #3b0a17; --line: rgb(244 228 220 / .35); --radius: 0px;
+  --tekstur: url(/images/aset/tekstur-beludru-terang.webp); --tekstur-kuat: .5;
   font-family: var(--f-body), sans-serif; line-height: 1.7; text-align: center;
 }
 .tema-beludru .tema-page { background: radial-gradient(120% 420px at 50% 0, #6b1428, transparent), #21060d; }
@@ -12,15 +13,6 @@
   background: radial-gradient(circle at 50% -6px, #8d1c35 0 46px, #4c0c1b 60px, transparent 62px) 0 0 / 86px 62px repeat-x;
   filter: drop-shadow(0 6px 8px rgb(0 0 0 / .5));
 }
-.bl-hero { min-height: calc(var(--screen) * .8); display: flex; flex-direction: column; justify-content: center; gap: 1.75rem; }
-.bl-portrait { width: calc(100% - 3rem); margin: 0 auto; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 999px 999px 0 0; }
-.bl-salam { font-family: var(--f-display), serif; font-style: italic; font-size: 1.5rem; margin-bottom: .5rem; }
-.bl-people { display: grid; gap: 3rem; }
-.bl-people h2 { margin-bottom: .4rem; }
-.bl-people img { width: 180px; height: 230px; object-fit: cover; margin: 0 auto 1.25rem; border-radius: 999px; }
-.bl-act { padding: 1.75rem 0; border-top: 1px solid var(--line); }
-.bl-act h3 { font-size: 1.6rem; font-style: italic; margin-bottom: .5rem; }
-.bl-act .k-place { margin-top: .75rem; }
 .tema-beludru .k-count { border-block: 1px solid var(--line); padding: 1.25rem 0; }
 .tema-beludru .k-count dd { font-family: var(--f-display), serif; font-size: 2.2rem; }
 .tema-beludru .k-gift { text-align: left; }
@@ -31,9 +23,21 @@
 }
 .bl-right { inset: 0 0 0 50%; transform-origin: right; }
 [data-phase='opening'] .bl-curtain { transform: scaleX(.05); }
-.bl-cover {
-  position: relative; z-index: 6; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2rem; padding: 2rem;
-  text-shadow: 0 2px 18px rgb(0 0 0 / .7); transition: opacity .5s;
-}
-.bl-cover .k-button { text-shadow: none; }
-[data-phase='opening'] .bl-cover { opacity: 0; }
+
+.tema-beludru .s-cover { text-shadow: 0 2px 18px rgb(0 0 0 / .7); gap: 1.6rem; }
+.tema-beludru .s-cover .k-button { text-shadow: none; }
+.tema-beludru h3 { font-style: italic; }
+.tema-beludru .s-salam { font-family: var(--f-display), serif; font-style: italic; font-size: 1.5rem; }
+.tema-beludru .s-people { background: #3a0a17; }
+.tema-beludru .s-people[data-gaya='hadap'] :is(.s-person img, .s-inisial) { border-radius: 999px; }
+.tema-beludru .s-inisial { background: linear-gradient(#8d1c35, #4c0c1b); color: var(--ink); }
+.tema-beludru .s-dan { font-style: italic; color: #e58c86; }
+.tema-beludru .s-photo img { border-radius: 999px 999px 0 0; aspect-ratio: 3 / 4; }
+.tema-beludru .s-story ol { --accent: #e58c86; }
+.tema-beludru .s-kapan { color: #f0b3a4; }
+.tema-beludru .s-events { background: #4c0c1b; }
+.tema-beludru .s-event { padding: 1.75rem 0; border-top: 1px solid var(--line); margin: 0; }
+.tema-beludru .s-kalender { --accent: #a3213f; --on-accent: #fff; }
+.tema-beludru .s-count { background: #3a0a17; }
+.tema-beludru .s-closing { background: linear-gradient(#21060d, #5c1022); }
+.bl-sorot::before { content: ''; position: absolute; inset: 0 8%; background: linear-gradient(rgb(255 224 190 / .15), #f3c9a6); clip-path: polygon(38% 0, 62% 0, 100% 90%, 82% 97%, 50% 100%, 18% 97%, 0 90%); }

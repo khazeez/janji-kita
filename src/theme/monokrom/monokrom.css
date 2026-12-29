@@ -1,5 +1,6 @@
 .tema-monokrom {
   --ink: #000; --paper: #fff; --accent: #000; --on-accent: #fff; --line: currentColor; --radius: 999px;
+  --tekstur: url(/images/aset/tekstur-beludru.webp); --tekstur-kuat: .5;
   font-family: var(--f-body), sans-serif; line-height: 1.55;
 }
 .tema-monokrom :is(h1, h2, h3) { font-weight: 500; letter-spacing: -.045em; }
@@ -32,3 +33,12 @@
 .tema-monokrom .s-gallery { padding-inline: 0; }
 .tema-monokrom .s-gallery h2 { padding-inline: 1.5rem; }
 .tema-monokrom .k-music { border: 1px solid #fff; }
+
+.tema-monokrom :is(.s-open, .s-events, .s-count, .s-rsvp) { --tekstur: url(/images/aset/tekstur-beludru-terang.webp); }
+.tema-monokrom .s-inisial { filter: none; border-radius: 0; width: 78%; height: auto; aspect-ratio: 4 / 5; margin: 0 0 1rem; font-size: 9rem; }
+.tema-monokrom .s-person:nth-child(even) .s-inisial { margin-left: auto; }
+.tema-monokrom .s-gallery .k-photos { gap: 2px; }
+.tema-monokrom .s-closing { text-align: left; }
+.tema-monokrom .s-nama { font-size: 3.4rem; line-height: .9; letter-spacing: -.045em; font-weight: 500; }
+.tema-monokrom .a-adegan img { filter: grayscale(1) brightness(1.9) contrast(1.25); }
+.tema-monokrom .s-open .a-adegan img { filter: grayscale(1) brightness(3.2); }

@@ -1,13 +1,10 @@
 'use client';
 
 import { Gochi_Hand, Patrick_Hand } from 'next/font/google';
-import { eventName } from '@/lib/invitation';
-import { formatEventDate, formatEventTime } from '@/lib/eventTime';
 import { toCategory, type EventCategory } from '@/lib/eventCategory';
-import {
-  Countdown, getPeople, Gifts, GuestGreeting, hasGifts, Instagram, MadeBy, openingText, Photos, Place, OpenRsvpButton,
-  ThemeShell, type ThemeContext, type ThemeProps,
-} from '../kit';
+import { GuestGreeting, ThemeShell, type ThemeProps } from '../kit';
+import Adegan, { Aset, Pasang, Tengah } from '../kit/Adegan';
+import Isi, { Taburan, Title } from '../kit/Isi';
 import './coretan.css';
 
 const gochi = Gochi_Hand({ weight: '400', subsets: ['latin'], variable: '--f-display', preload: false });
@@ -37,68 +34,34 @@ function Doodle({ category }: { category: EventCategory }) {
   );
 }
 
-function Content({ ctx }: { ctx: ThemeContext }) {
-  const { data, view } = ctx;
-  const people = getPeople(data, view);
-  const text = openingText(view);
-  const first = view.events[0];
-  return (
-    <>
-      <section className='co-hero'>
-        <Doodle category={toCategory(data.eventCategory)} />
-        <h1>{view.title}</h1>
-        {first && <p><mark>{formatEventDate(first.startTime)}</mark></p>}
-      </section>
-      <section>
-        <p className='co-big'>{text.salam}</p>
-        <p>{text.body}</p>
-      </section>
-      {people.length > 0 && (
-        <section className='co-people'>
-          {people.map((p) => (
-            <div key={p.role}>
-              {p.photo && <span className='co-polaroid'><img src={p.photo} alt={p.name} loading='lazy' /></span>}
-              <h2>{p.name}</h2>
-              {p.parents && <p>{p.parents}</p>}
-              <Instagram name={p.instagram} />
-            </div>
-          ))}
-        </section>
-      )}
-      <section>
-        <h2>Catat, ya!</h2>
-        {view.events.map((e) => (
-          <div key={e.eventId} className='co-note'>
-            <h3>{eventName(e)}</h3>
-            <p>{formatEventDate(e.startTime)}<br /><mark>{formatEventTime(e.startTime, e.endTime)}</mark></p>
-            <Place event={e} />
-          </div>
-        ))}
-        {first && <><p className='co-big'>Tinggal…</p><Countdown target={first.startTime} /></>}
-      </section>
-      {view.photos.length > 0 && <section><h2>Tempelan foto</h2><Photos photos={view.photos} /></section>}
-      {hasGifts(data.invitationGift) && <section><h2>Mau kirim hadiah?</h2><Gifts gift={data.invitationGift} /></section>}
-      <section><h2>Datang, kan?</h2><OpenRsvpButton /></section>
-      <MadeBy />
-    </>
-  );
-}
+/** Bunga yang dikeringkan di antara halaman buku */
+const Bunga = () => <Adegan t={58}><Pasang n='anggrek' w={25} x={8} y={2} putar={-9} /><Tengah n='narsis' w={23} y={1} /></Adegan>;
 
-/** Coretan tangan: pulpen biru dan stabilo di buku tulis */
+/** Coretan tangan: pulpen biru, stabilo, dan bunga kering di buku tulis */
 export default function Coretan(props: ThemeProps) {
   return (
     <ThemeShell
       {...props} name='coretan' fonts={`${gochi.variable} ${patrick.variable}`} openMs={800}
-      cover={({ data, view, guestName, open }) => (
+      cover={(ctx) => (
         <div className='co-cover'>
-          <Doodle category={toCategory(data.eventCategory)} />
-          <h1>{view.title}</h1>
-          <GuestGreeting name={guestName} />
-          <button type='button' className='k-button' onClick={open}>Buka halamannya</button>
+          <Doodle category={toCategory(ctx.data.eventCategory)} />
+          <Title ctx={ctx} />
+          <GuestGreeting name={ctx.guestName} />
+          <button type='button' className='k-button' onClick={ctx.open}>Buka halamannya</button>
+          <div className='co-kering' aria-hidden='true'><Aset n='anggrek' /></div>
         </div>
       )}
     >
-      {(ctx) => <Content ctx={ctx} />}
+      {(ctx) => (
+        <><Taburan gaya='lintas'><Aset n='kupu-emas' /><Aset n='kupu-biru' /></Taburan>
+        <Isi
+          ctx={ctx} order={['open', 'people', 'photo', 'story', 'events', 'calendar', 'count', 'gallery', 'gift', 'rsvp', 'closing']}
+          masuk='naik' gaya={{ people: 'silang', story: 'garis', gallery: 'kipas' }}
+          hero={<Doodle category={toCategory(ctx.data.eventCategory)} />}
+          bawah={{ hero: <Bunga />, calendar: <Adegan t={34}><Pasang n='kupu-biru' w={20} x={12} y={6} gerak='apung' /><Tengah n='kupu-emas' w={31} y={10} gerak='apung' d={-1} /></Adegan>, rsvp: <Bunga />, closing: <Adegan t={92}><Pasang n='bunga-jingga' w={26} x={3} y={1} putar={-8} /><Pasang n='anggrek' w={27} x={22} y={1} putar={-3} /><Tengah n='narsis' w={33} y={1} /></Adegan> }}
+          titles={{ story: 'Dari halaman pertama', events: 'Catat, ya!', count: 'Tinggal...', gallery: 'Tempelan foto', gift: 'Mau kirim hadiah?', rsvp: 'Datang, kan?', closing: 'Udah, segitu dulu' }}
+        /></>
+      )}
     </ThemeShell>
   );
 }

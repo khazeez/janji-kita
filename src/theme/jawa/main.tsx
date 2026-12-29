@@ -1,13 +1,15 @@
 'use client';
 
 import type { CSSProperties, ReactNode } from 'react';
-import { Alegreya, Philosopher } from 'next/font/google';
+import { Alegreya, Macondo_Swash_Caps, Noto_Sans_Javanese } from 'next/font/google';
 import { ThemeShell, type ThemeProps } from '../kit';
-import Gerak from '../kit/Gerak';
+import Adegan, { Pasang, Tengah } from '../kit/Adegan';
 import Isi, { CoverText } from '../kit/Isi';
 import './jawa.css';
 
-const philosopher = Philosopher({ weight: ['400', '700'], subsets: ['latin'], variable: '--f-display', preload: false });
+// Huruf Latin berekor yang paling dekat dengan lekuk aksara Jawa
+const macondo = Macondo_Swash_Caps({ weight: '400', subsets: ['latin'], variable: '--f-display', preload: false });
+const aksara = Noto_Sans_Javanese({ weight: '400', subsets: ['javanese'], variable: '--f-aksara', preload: false });
 const alegreya = Alegreya({ subsets: ['latin'], variable: '--f-body', preload: false });
 
 // Semua gambar adalah foto benda asli berlisensi bebas; asalnya dicatat di ASET.md.
@@ -74,7 +76,7 @@ const Parang = () => <Hiasan className='jw-parang'><i /></Hiasan>;
 export default function Jawa(props: ThemeProps) {
   return (
     <ThemeShell
-      {...props} name='jawa' fonts={`${philosopher.variable} ${alegreya.variable}`} openMs={2600}
+      {...props} name='jawa' fonts={`${macondo.variable} ${aksara.variable} ${alegreya.variable}`} openMs={2600}
       cover={(ctx) => (
         <div className='jw-panggung'>
           <div className='jw-tirai jw-tirai-kiri'><i /></div>
@@ -87,39 +89,39 @@ export default function Jawa(props: ThemeProps) {
       )}
     >
       {(ctx) => (
-        <Gerak>
-          <Isi
-            ctx={ctx}
-            hero={(
-              <div className='jw-lakon' aria-hidden='true'>
+        <Isi
+          ctx={ctx}
+          hero={(
+            <div className='jw-lakon' aria-hidden='true'>
+              <div className='jw-blencong' />
+              <Ronce />
+              {ctx.view.isWedding
+                ? <><Wayang name='arjuna' /><Wayang name='sembadra' /></>
+                : <><Img name='kayon' w={380} h={875} className='jw-tengah' lazy={false} /><Img name='kijang' w={320} h={226} className='jw-kijang jw-kijang-kiri' /><Img name='kijang' w={320} h={226} className='jw-kijang jw-kijang-kanan' /></>}
+              <Hujan />
+            </div>
+          )}
+          before={{
+            open: <><Parang /><Hiasan className='jw-kembang'><Img name='kamboja-merah' w={300} h={248} /><Img name='melati-tangkai' w={220} h={278} /><p className='jw-aksara' lang='jv-Java'>ꦱꦸꦒꦼꦁꦫꦮꦸꦃ</p></Hiasan></>,
+            people: <Parang />,
+            events: <Hiasan className='jw-kirab'><i /></Hiasan>,
+            count: <Hiasan className='jw-langit'><div><Img name='garuda' w={360} h={380} /></div></Hiasan>,
+            gallery: <Parang />,
+            gift: <Hiasan className='jw-taman'><Img name='kijang' w={320} h={226} className='jw-kijang' /><Img name='melati-tangkai' w={220} h={278} /><Img name='kijang' w={320} h={226} className='jw-kijang jw-kijang-kanan' /></Hiasan>,
+            rsvp: (
+              <Hiasan className='jw-punakawan'>
                 <div className='jw-blencong' />
-                <Ronce />
-                {ctx.view.isWedding
-                  ? <><Wayang name='arjuna' /><Wayang name='sembadra' /></>
-                  : <><Img name='kayon' w={380} h={875} className='jw-tengah' lazy={false} /><Img name='kijang' w={320} h={226} className='jw-kijang jw-kijang-kiri' /><Img name='kijang' w={320} h={226} className='jw-kijang jw-kijang-kanan' /></>}
-                <Hujan />
-              </div>
-            )}
-            before={{
-              open: <><Parang /><Hiasan className='jw-kembang'><Img name='kamboja-merah' w={300} h={248} /><Img name='melati-tangkai' w={220} h={278} /></Hiasan></>,
-              people: <Parang />,
-              events: <Hiasan className='jw-kirab'><i /></Hiasan>,
-              count: <Hiasan className='jw-langit'><div><Img name='garuda' w={360} h={380} /></div></Hiasan>,
-              gallery: <Parang />,
-              gift: <Hiasan className='jw-taman'><Img name='kijang' w={320} h={226} className='jw-kijang' /><Img name='melati-tangkai' w={220} h={278} /><Img name='kijang' w={320} h={226} className='jw-kijang jw-kijang-kanan' /></Hiasan>,
-              rsvp: (
-                <Hiasan className='jw-punakawan'>
-                  <div className='jw-blencong' />
-                  <Img name='kayon' w={380} h={875} className='jw-tancep' />
-                  {([['gareng', 290, 285], ['petruk', 320, 385], ['semar', 320, 352], ['bagong', 290, 338]] as const).map(([name, w, h]) => (
-                    <div key={name} className={`jw-tokoh jw-${name}`}><Img name={name} w={w} h={h} /></div>
-                  ))}
-                </Hiasan>
-              ),
-            }}
-            titles={{ count: 'Menuju hari bahagia', gallery: 'Potret kami', rsvp: 'Mohon kabar kehadiran' }}
-          />
-        </Gerak>
+                <Img name='kayon' w={380} h={875} className='jw-tancep' />
+                {([['gareng', 290, 285], ['petruk', 320, 385], ['semar', 320, 352], ['bagong', 290, 338]] as const).map(([name, w, h]) => (
+                  <div key={name} className={`jw-tokoh jw-${name}`}><Img name={name} w={w} h={h} /></div>
+                ))}
+              </Hiasan>
+            ),
+          }}
+          gaya={{ story: 'garis', gallery: 'rapat' }}
+          bawah={{ closing: <Adegan t={30}><Pasang n='kamboja' w={12} x={11} y={4} putar={-30} /><Pasang n='kamboja' w={17} x={24} y={4} putar={16} /><Tengah n='kamboja' w={25} y={4} /></Adegan> }}
+          titles={{ story: 'Lakon kami berdua', closing: 'Matur nuwun', count: 'Menuju hari bahagia', gallery: 'Potret kami', rsvp: 'Mohon kabar kehadiran' }}
+        />
       )}
     </ThemeShell>
   );

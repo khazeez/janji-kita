@@ -2,43 +2,53 @@
 
 import { Nunito, Pirata_One } from 'next/font/google';
 import { ThemeShell, type ThemeProps } from '../kit';
-import Isi, { CoverText } from '../kit/Isi';
+import Isi, { CoverText, Taburan } from '../kit/Isi';
+import Adegan, { Aset, Pasang, Tengah } from '../kit/Adegan';
 import './samudra.css';
 
 const pirata = Pirata_One({ weight: '400', subsets: ['latin'], variable: '--f-display', preload: false });
 const nunito = Nunito({ subsets: ['latin'], variable: '--f-body', preload: false });
 
-function Ship() {
-  return (
-    <svg className='sa-ship' viewBox='0 0 240 230' aria-hidden='true'>
-      <path d='M118 14v150M62 52v106M176 60v98' stroke='#5a2e17' strokeWidth='6' />
-      <path d='M118 12l34 9-34 10z' fill='#d9482b' />
-      <path d='M88 38q34 10 62 0 12 32 0 58-30 12-62 0 12-28 0-58z' fill='#fdf3d8' />
-      <path d='M84 102q36 10 70 0 10 24 0 44-34 10-70 0 10-20 0-44z' fill='#f6dca4' />
-      <path d='M42 64q22 8 40 0 8 38 0 74-20 8-40 0 8-36 0-74zM158 70q20 8 38 0 8 34 0 68-18 8-38 0 8-34 0-68z' fill='#fdf3d8' />
-      <path d='M119 56l5 10 11 1-8 8 2 11-10-5-10 5 2-11-8-8 11-1z' fill='#d9482b' />
-      <path d='M14 150l28 12h150l36-22q-4 62-46 74H66Q26 200 14 150z' fill='#8a4a24' />
-      <path d='M20 168q90 20 200-8' stroke='#ffc845' strokeWidth='6' fill='none' />
-      <g fill='#ffc845'><circle cx='80' cy='192' r='6' /><circle cx='112' cy='194' r='6' /><circle cx='144' cy='193' r='6' /></g>
-    </svg>
-  );
-}
+const TINTA = '#4a2814';
+const PASIR = '#ecd096';
 
 const Waves = () => <div className='sa-waves' aria-hidden='true'><i /><i /><i /></div>;
+/** Kapal layar dari ukiran kayu lama, dicetak sewarna tinta */
+const Kapal = () => <div className='sa-ship'><Aset n='kapal' warna={TINTA} /></div>;
+/** Kerang berjajar, yang tengah paling besar */
+const Kerang = () => <Adegan t={24}><Pasang n='kerang' w={12} x={11} y={2} putar={-16} warna={PASIR} /><Pasang n='kerang' w={16} x={24} y={2} putar={-8} warna={PASIR} /><Tengah n='kerang' w={21} y={2} warna={PASIR} /></Adegan>;
 
-/** Petualangan bajak laut: kapal layar, ombak, dan peta perjalanan */
+/** Petualangan laut: kapal layar, ombak, dan peta perjalanan */
 export default function Samudra(props: ThemeProps) {
   return (
     <ThemeShell
       {...props} name='samudra' fonts={`${pirata.variable} ${nunito.variable}`} openMs={1700}
-      cover={(ctx) => <div className='sa-sky'><Ship /><Waves /><CoverText ctx={ctx} button='Angkat jangkar' /></div>}
+      cover={(ctx) => <div className='sa-sky'><Kapal /><Waves /><CoverText ctx={ctx} button='Angkat jangkar' /></div>}
     >
       {(ctx) => (
+        <><Taburan gaya='lintas'><Aset n='merpati' /></Taburan>
         <Isi
-          ctx={ctx} order={['open', 'photo', 'people', 'count', 'events', 'gallery', 'gift', 'rsvp']}
-          hero={<><Ship /><Waves /></>}
-          titles={{ events: 'Peta perjalanan', count: 'Kapal berlabuh dalam', gallery: 'Catatan pelayaran', gift: 'Peti hadiah', rsvp: 'Ikut berlayar?' }}
-        />
+          ctx={ctx} order={['open', 'people', 'photo', 'story', 'count', 'events', 'calendar', 'gallery', 'gift', 'rsvp', 'closing']}
+          masuk='naik' gaya={{ people: 'hadap', story: 'garis', gallery: 'kipas' }}
+          before={{ open: <Waves />, rsvp: <Waves /> }}
+          hero={<><Kapal /><Waves /></>}
+          atas={{
+            story: <Adegan t={48}><Tengah n='kompas' w={42} y={2} warna={TINTA} /></Adegan>,
+            rsvp: <Adegan t={34}><Tengah n='jangkar' w={28} y={2} /></Adegan>,
+          }}
+          bawah={{
+            open: <Kerang />, rsvp: <Kerang />,
+            count: <Adegan t={62}><Tengah n='gurita' w={48} y={-3} gerak='apung' /></Adegan>,
+            gift: <Adegan t={46}><Tengah n='peti' w={42} y={3} /></Adegan>,
+            closing: (
+              <Adegan t={104} className='sa-pulau'>
+                <Tengah n='kapal' w={56} y={24} warna={TINTA} gerak='apung' />
+                <Pasang n='kelapa' w={42} x={-9} y={9} balik />
+              </Adegan>
+            ),
+          }}
+          titles={{ story: 'Catatan pelayaran', closing: 'Sampai jumpa di darat', events: 'Peta perjalanan', count: 'Kapal berlabuh dalam', gallery: 'Potret di geladak', gift: 'Peti hadiah', rsvp: 'Ikut berlayar?' }}
+        /></>
       )}
     </ThemeShell>
   );

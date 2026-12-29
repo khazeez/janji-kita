@@ -1,5 +1,6 @@
 .tema-samudra {
   --ink: #3a2212; --paper: #f4dfb0; --accent: #b93419; --on-accent: #fff6e0; --line: #8a4a24; --radius: 10px;
+  --tekstur: url(/images/aset/tekstur-tembok.webp); --tekstur-kuat: .45;
   font-family: var(--f-body), sans-serif; line-height: 1.6; text-align: center;
 }
 .tema-samudra :is(h1, h2, h3) { font-family: var(--f-display), serif; font-weight: 400; }
@@ -10,7 +11,7 @@
 .sa-sky { position: absolute; inset: 0; overflow: hidden; }
 .sa-sky .s-cover { justify-content: flex-start; padding-top: 2.75rem; gap: .8rem; }
 .sa-sky .k-button { position: absolute; bottom: 3rem; }
-.sa-ship { position: absolute; left: 50%; bottom: 25%; width: 190px; margin-left: -95px; transform-origin: 50% 90%; animation: sa-bob 4s ease-in-out infinite alternate; transition: translate 1.6s cubic-bezier(.6, 0, .8, .4); }
+.sa-ship { position: absolute; left: 50%; bottom: 27%; width: 250px; margin-left: -125px; transform-origin: 50% 90%; animation: sa-bob 4s ease-in-out infinite alternate; transition: translate 1.6s cubic-bezier(.6, 0, .8, .4); }
 [data-phase='opening'] .sa-ship { translate: 130% 0; }
 @keyframes sa-bob { from { transform: rotate(-4deg); } to { transform: rotate(4deg) translateY(-8px); } }
 .sa-waves i {
@@ -30,7 +31,32 @@
 .tema-samudra .s-event { position: relative; padding: 0 0 2.5rem 3rem; margin: 0; border-left: 4px dashed #b93419; margin-left: .75rem; }
 .tema-samudra .s-event:last-child { border-color: transparent; padding-bottom: 0; }
 .tema-samudra .s-event::before { content: '✕'; position: absolute; left: -17px; top: -8px; width: 30px; background: #ecd096; color: #b93419; font-size: 1.9rem; line-height: 1.3; font-weight: 900; text-align: center; }
-.tema-samudra .s-count { background: #b93419; color: #fff6e0; }
+.tema-samudra .s-count { background: #11697a; color: #fff6e0; }
 .tema-samudra .k-count dd { font-family: var(--f-display), serif; font-size: 3rem; }
 .tema-samudra .k-gift { background: #fdf3d8; border-width: 3px; }
 .tema-samudra .k-photos img { border: 6px solid #fdf3d8; }
+
+.tema-samudra .s-tabur { --besar: 34px; }
+.tema-main .s-gerak > .sa-waves { position: relative; height: 70px; margin-top: -70px; z-index: 2; overflow: hidden; }
+.tema-main .s-gerak > .sa-waves i { height: 100%; --c: #0c4a57; } .tema-main .s-gerak > .sa-waves i:nth-child(2) { height: 70%; } .tema-main .s-gerak > .sa-waves i:nth-child(n + 2) { --c: #11596a; } .tema-main .s-gerak > .sa-waves i:nth-child(3) { --c: #0c4a57; height: 45%; }
+.tema-samudra :is(.s-open, .s-rsvp) { background: linear-gradient(#0c4a57, #0a3340); color: #fdf3d8; padding-top: 5rem; }
+/* Selebaran pencarian orang */
+.tema-samudra .s-people { background: repeating-linear-gradient(90deg, #7a4522 0 58px, #6c3b1b 58px 62px); padding-block: 3rem; gap: .9rem; }
+.tema-samudra .s-person { background: #f6e3b6; padding: .8rem .7rem 1.250rem; box-shadow: 0 6px 14px rgb(0 0 0 / .4); rotate: -2deg; }
+.tema-samudra .s-person:last-child { rotate: 2deg; }
+.tema-samudra .s-person::before { content: 'Dicari'; display: block; font: 400 2rem/1.1 var(--f-display), serif; margin-bottom: .35rem; }
+.tema-samudra .s-people[data-gaya] :is(.s-inisial, .s-person img) { border: 3px solid #3a2212; border-radius: 0; outline: 0; aspect-ratio: 1; margin-bottom: .7rem; }
+.tema-samudra .s-dan { display: none; }
+.tema-samudra .s-people[data-gaya='hadap'] { grid-template-columns: 1fr 1fr; }
+.tema-samudra .s-story ol { border-left: 4px dashed #b93419; }
+.tema-samudra .s-story li::before { width: 22px; height: 22px; left: calc(-1.750rem - 13px); border: 4px solid #f4dfb0; }
+.tema-samudra .s-kapan { color: #a02c13; }
+.tema-samudra .s-kalender > p:first-child { font-family: var(--f-display), serif; font-size: 1.900rem; font-weight: 400; }
+.tema-samudra .s-gallery { background: #ecd096; padding-bottom: 5rem; }
+
+.tema-samudra :is(.s-open, .s-count, .s-rsvp) { --tekstur: url(/images/aset/tekstur-tembok-terang.webp); }
+.tema-samudra :is(.s-people) { --tekstur: url(/images/aset/tekstur-kayu.webp); }
+.tema-samudra .s-rsvp.s-atap { padding-top: 5rem; }
+.tema-samudra .s-closing { background: linear-gradient(#f79a4b, #ffc845 60%, #ffd766); }
+.sa-pulau { background: linear-gradient(transparent 70%, #1a8a90 70%, #11697a 90%, #ecd096 90%); }
+.sa-pulau::before { content: ''; position: absolute; left: 24%; bottom: 29%; width: 52%; aspect-ratio: 1; border-radius: 50%; background: #fff3c4; }
