@@ -404,6 +404,17 @@ function Guests() {
             {guests.length === 0 ? 'Belum ada tamu. Tambahkan satu per satu atau impor dari Excel.' : 'Tidak ada tamu yang cocok.'}
           </p>
         ) : (
+          <>
+          {/* Lebar kolomnya sama dengan baris di bawahnya */}
+          <div aria-hidden='true' className='hidden items-center gap-6 border-b-2 border-(--tinta) pb-2 pt-4 text-sm font-semibold sm:flex'>
+            <div className='flex min-w-0 flex-1 gap-6'>
+              <span className='flex-1'>Nama</span>
+              <span className='hidden w-32 lg:block'>Grup</span>
+              <span className='w-24'>Jatah</span>
+              <span className='w-32'>Jawaban</span>
+            </div>
+            <span className='w-45 text-right'>Aksi</span>
+          </div>
           <ul className={rows}>
             {visible.map((g) => (
               <li key={g.guestId} className='flex items-center gap-2 py-3 sm:gap-6'>
@@ -412,8 +423,8 @@ function Guests() {
                     <p className='truncate font-semibold'>{g.guestName}</p>
                     <p className='hidden truncate text-xs text-gray-400 sm:block'>{[g.phone, g.sentAt && 'WhatsApp dibuka'].filter(Boolean).join(' · ') || 'Tanpa nomor'}</p>
                   </div>
-                  <p className='hidden w-32 truncate text-sm text-gray-300 lg:block'>{g.guestGroup}</p>
-                  <p className='hidden w-24 text-sm text-gray-300 sm:block'>maks. {g.maxPax}</p>
+                  <p className='hidden w-32 truncate text-sm text-gray-300 lg:block'>{g.guestGroup || '–'}</p>
+                  <p className='hidden w-24 text-sm text-gray-300 sm:block'>{g.maxPax} orang</p>
                   <p className='truncate text-sm sm:w-32'>
                     <span className={`font-medium ${g.checkedInAt ? 'text-pink-400' : g.isWalkIn ? 'text-blue-400' : RSVP[g.rsvpStatus].style}`}>
                       {g.checkedInAt ? `Datang (${g.checkedInPax})` : g.isWalkIn ? 'Tamu tambahan' : `${RSVP[g.rsvpStatus].label}${g.rsvpPax ? ` (${g.rsvpPax})` : ''}`}
@@ -435,6 +446,7 @@ function Guests() {
               </li>
             ))}
           </ul>
+          </>
         )}
       </section>
     </div>
