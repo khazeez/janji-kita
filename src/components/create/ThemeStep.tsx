@@ -5,7 +5,7 @@ import { Check, Loader2 } from 'lucide-react';
 import ThemeCover from '@/components/catalogue/ThemeCover';
 import { segmentLabel } from '@/components/catalogue/ThemeBrowser';
 import ThemePreview from '@/components/invitation/ThemePreview';
-import { themePackage } from '@/lib/packages';
+import { byTier, themePackage } from '@/lib/packages';
 import { formatPrice } from '@/lib/price';
 import type { AllInvitationData, Product } from '@/types/interface';
 
@@ -81,7 +81,7 @@ export default function ThemeStep({ themes, theme, choosing, onChoosing, onChoos
               ref={list}
               className='scrollbar-hide relative flex gap-3 overflow-x-auto overscroll-contain px-4 pt-2 md:grid md:min-h-0 md:flex-1 md:auto-rows-max md:grid-cols-3 md:gap-4 md:overflow-y-auto md:px-1 md:pb-4 lg:grid-cols-4'
             >
-              {themes.filter((t) => !segment || t.segmentation === segment).map((item) => {
+              {themes.filter((t) => !segment || t.segmentation === segment).sort(byTier).map((item) => {
                 const selected = item.productId === theme.productId;
                 return (
                   <li key={item.productId} className='w-[72px] flex-shrink-0 md:w-auto'>

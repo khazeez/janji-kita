@@ -31,6 +31,9 @@ export const isTier = (value: unknown): value is Tier => TIERS.includes(value as
 export const themePackage = (tier?: string | null) => PACKAGES[isTier(tier) ? tier : 'silver'];
 export const tierRank = (tier: Tier) => TIERS.indexOf(tier);
 
+/** Urutan tema dari kelas terendah */
+export const byTier = (a: { tier?: string }, b: { tier?: string }) => tierRank(themePackage(a.tier).tier) - tierRank(themePackage(b.tier).tier);
+
 /** Isi tiap kelas, untuk kartu harga dan halaman tema */
 export const packageFeatures = (p: Package) => [
   p.maxGuests ? `Daftar sampai ${p.maxGuests} tamu` : 'Jumlah tamu tanpa batas',

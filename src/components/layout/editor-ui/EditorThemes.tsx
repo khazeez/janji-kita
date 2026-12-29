@@ -6,7 +6,7 @@ import ThemeCover from '@/components/catalogue/ThemeCover';
 import { segmentLabel } from '@/components/catalogue/ThemeBrowser';
 import LoadError from '@/components/layout/dashboard-ui/LoadError';
 import { useProducts } from '@/hooks/useData';
-import { themePackage } from '@/lib/packages';
+import { byTier, themePackage } from '@/lib/packages';
 import { getTheme } from '@/theme/registry';
 import type { Product } from '@/types/interface';
 
@@ -41,7 +41,7 @@ export default function EditorThemes({ current, shown, onTry }: Props) {
       </div>
       <ul className='grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3 md:grid-cols-2'>
         {!data && Array.from({ length: 6 }, (_, i) => <li key={i} className='aspect-[7/10] animate-pulse rounded-xl bg-white/5' />)}
-        {themes.filter((t) => !segment || t.segmentation === segment).map((theme) => (
+        {themes.filter((t) => !segment || t.segmentation === segment).sort(byTier).map((theme) => (
           <li key={theme.productId}>
             <button onClick={() => onTry(theme)} aria-pressed={theme.productId === shown} className='group w-full text-left'>
               <span className={`relative block aspect-[7/10] overflow-hidden rounded-xl border-2 ${theme.productId === shown ? 'border-pink-500' : 'border-transparent group-hover:border-white/30'}`}>

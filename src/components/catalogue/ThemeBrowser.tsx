@@ -6,7 +6,7 @@ import { Search, X } from 'lucide-react';
 import ThemeCard from './ThemeCard';
 import LoadError from '@/components/layout/dashboard-ui/LoadError';
 import { useProducts } from '@/hooks/useData';
-import { PACKAGE_LIST, themePackage, type Tier } from '@/lib/packages';
+import { PACKAGE_LIST, packageFeatures, themePackage, type Tier } from '@/lib/packages';
 import { formatPrice } from '@/lib/price';
 import type { Product } from '@/types/interface';
 
@@ -49,34 +49,41 @@ export default function ThemeBrowser({ basePath, light = false, initialSegment =
 
   return (
     <div>
-      <div className='mb-8 flex flex-col-reverse gap-3 lg:flex-row lg:items-center lg:justify-between'>
-        <div role='group' aria-label='Kategori tema' className='scrollbar-hide -mx-1 flex gap-2 overflow-x-auto p-1'>
+      <div className='mb-10 space-y-3'>
+        <div className='flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between'>
+          <div role='group' aria-label='Kelas tema' className='grid grid-cols-4 gap-2'>
+            {[null, ...PACKAGE_LIST].map((p) => (
+              <button
+                key={p?.tier || 'semua'} type='button' onClick={() => setTier(p?.tier || '')} aria-pressed={tier === (p?.tier || '')}
+                className={`min-h-14 rounded-xl border px-2 text-sm font-semibold leading-tight transition-colors focus-visible:outline-2 focus-visible:outline-pink-600 sm:px-5 ${tier === (p?.tier || '') ? tone.chipOn : tone.chip}`}
+              >
+                {p ? p.name : 'Semua'}
+                <span className='block text-xs font-medium'>{p ? `${p.price / 1000} rb` : 'kelas'}</span>
+              </button>
+            ))}
+          </div>
+          <div className='relative lg:w-72'>
+            <Search size={18} aria-hidden='true' className={`absolute left-4 top-1/2 -translate-y-1/2 ${tone.muted}`} />
+            <input
+              type='text' placeholder='Coba: batik, komik, bunga' aria-label='Cari tema' value={search} onChange={(e) => setSearch(e.target.value)}
+              className={`min-h-11 w-full rounded-full border pl-11 pr-11 text-sm focus:outline-2 focus:outline-pink-600 ${tone.field}`}
+            />
+            {search && (
+              <button type='button' onClick={() => setSearch('')} aria-label='Hapus pencarian' className='absolute right-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center'>
+                <X size={18} />
+              </button>
+            )}
+          </div>
+        </div>
+        <div role='group' aria-label='Gaya tema' className='scrollbar-hide -mx-1 flex gap-2 overflow-x-auto p-1'>
           {segments.map((s) => (
             <button
               key={s} type='button' onClick={() => setSegment(s)} aria-pressed={segment === s}
               className={`min-h-11 flex-shrink-0 rounded-full border px-4 text-sm font-medium capitalize transition-colors focus-visible:outline-2 focus-visible:outline-pink-600 ${segment === s ? tone.chipOn : tone.chip}`}
             >
-              {s ? segmentLabel(s) : 'Semua'}
+              {s ? segmentLabel(s) : 'Semua gaya'}
             </button>
           ))}
-        </div>
-        <div className='flex flex-shrink-0 flex-col gap-3 sm:flex-row'>
-        <select aria-label='Kelas' value={tier} onChange={(e) => setTier(e.target.value as Tier | '')} className={`min-h-11 rounded-full border px-4 text-sm font-medium focus:outline-2 focus:outline-pink-600 ${tone.field}`}>
-          <option value=''>Semua harga</option>
-          {PACKAGE_LIST.map((p) => <option key={p.tier} value={p.tier}>{p.name}, {formatPrice(p.price)}</option>)}
-        </select>
-        <div className='relative flex-1 lg:w-64'>
-          <Search size={18} aria-hidden='true' className={`absolute left-4 top-1/2 -translate-y-1/2 ${tone.muted}`} />
-          <input
-            type='text' placeholder='Coba: batik, komik, bunga' aria-label='Cari tema' value={search} onChange={(e) => setSearch(e.target.value)}
-            className={`min-h-11 w-full rounded-full border pl-11 pr-11 text-sm focus:outline-2 focus:outline-pink-600 ${tone.field}`}
-          />
-          {search && (
-            <button type='button' onClick={() => setSearch('')} aria-label='Hapus pencarian' className='absolute right-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center'>
-              <X size={18} />
-            </button>
-          )}
-        </div>
         </div>
       </div>
 
@@ -94,11 +101,26 @@ export default function ThemeBrowser({ basePath, light = false, initialSegment =
           </button>
         </div>
       ) : (
-        <ul className={grid}>
-          {shown.map((theme) => (
-            <ThemeCard key={theme.productId} theme={theme} basePath={basePath} light={light} action={action?.(theme)} />
-          ))}
-        </ul>
+        <div className='space-y-16'>
+          {PACKAGE_LIST.map((p) => {
+            const group = shown.filter((t) => themePackage(t.tier).tier === p.tier);
+            return group.length > 0 && (
+              <section key={p.tier} aria-labelledby={`kelas-${p.tier}`}>
+                <div className='mb-6 border-b-2 border-current/20 pb-3'>
+                  <h2 id={`kelas-${p.tier}`} className='judul flex flex-wrap items-baseline justify-between gap-x-4 text-4xl leading-tight'>
+                    <span>Kelas {p.name}</span> <span className='text-2xl'>{formatPrice(p.price)}</span>
+                  </h2>
+                  <p className={`mt-1 text-sm leading-relaxed ${tone.muted}`}>{group.length} tema. {packageFeatures(p).join(' · ')}</p>
+                </div>
+                <ul className={grid}>
+                  {group.map((theme) => (
+                    <ThemeCard key={theme.productId} theme={theme} basePath={basePath} light={light} action={action?.(theme)} />
+                  ))}
+                </ul>
+              </section>
+            );
+          })}
+        </div>
       )}
     </div>
   );

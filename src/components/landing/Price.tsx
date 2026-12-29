@@ -1,12 +1,15 @@
 import Link from 'next/link';
 import { Check } from 'lucide-react';
 import SectionHead from './SectionHead';
-import { PACKAGE_LIST, packageFeatures, SHARED_FEATURES } from '@/lib/packages';
+import { PACKAGE_LIST, packageFeatures, SHARED_FEATURES, themePackage } from '@/lib/packages';
 import { formatPrice } from '@/lib/price';
+import { getPublicProducts } from '@/lib/products';
 
 const TILT = ['lg:-rotate-1', 'lg:-translate-y-4', 'lg:rotate-1'];
 
-export default function Price() {
+export default async function Price() {
+  const themes = (await getPublicProducts()) || [];
+  const themesOf = (tier: string) => themes.filter((t) => themePackage(t.tier).tier === tier).map((t) => t.productName).sort();
   return (
     <section id='harga' className='menyusul kertas-teduh scroll-mt-16 overflow-hidden px-5 py-16 sm:px-8 lg:py-24'>
       <div className='mx-auto max-w-6xl'>
@@ -20,13 +23,18 @@ export default function Price() {
               <h3 className='judul text-3xl leading-tight'>{p.tier === 'gold' ? <span className='stabilo'>{p.name}</span> : p.name}</h3>
               <p className='mt-1 text-(--redup)'>{p.style}</p>
               <p className='judul mt-5 text-5xl leading-none'>{formatPrice(p.price)}</p>
-              <ul className='mb-8 mt-6 space-y-3'>
+              <ul className='mt-6 space-y-3'>
                 {packageFeatures(p).map((item) => (
                   <li key={item} className='flex gap-3'>
                     <Check size={20} className='mt-0.5 flex-shrink-0 text-pink-600' aria-hidden='true' /> {item}
                   </li>
                 ))}
               </ul>
+              <div className='mb-8 mt-6 border-t-2 border-dashed border-(--tinta)/25 pt-4'>
+                {themesOf(p.tier).length > 0 && (
+                  <p className='leading-relaxed text-(--redup)'><strong className='font-semibold text-(--tinta)'>{themesOf(p.tier).length} tema:</strong> {themesOf(p.tier).join(', ')}</p>
+                )}
+              </div>
               <Link href={`/catalogue?kelas=${p.name.toLowerCase()}`} className={`tombol mt-auto flex min-h-12 items-center justify-center px-5 font-semibold ${p.tier === 'gold' ? 'bg-pink-600 text-white hover:bg-pink-700' : ''}`}>
                 Lihat tema {p.name}
               </Link>
