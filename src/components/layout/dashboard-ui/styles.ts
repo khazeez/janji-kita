@@ -1,4 +1,4 @@
-// Bentuk yang sama di halaman Tamu dan Transaksi. Bingkai hanya untuk tombol dan isian; daftar dibiarkan lepas di atas halaman.
+// Bentuk yang sama di halaman Tamu dan Transaksi. Bingkai hanya untuk tombol, isian, dan angka ringkasan; daftar dibiarkan lepas di atas halaman.
 export const rows = 'divide-y divide-(--tinta)/15';
 export const field = 'coret min-h-11 bg-(--lembar) px-4 text-sm text-white placeholder:text-gray-400 focus:outline-2 focus:outline-pink-600';
 const button = 'flex min-h-11 items-center justify-center gap-2 whitespace-nowrap px-4 text-sm font-semibold transition-colors disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-600';

@@ -263,12 +263,12 @@ function Guests() {
         </p>
       )}
 
-      <dl className='grid grid-cols-4 gap-x-3 sm:gap-x-8'>
+      <dl className='grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4'>
         {stats.map((s) => (
-          <div key={s.label} className='flex flex-col'>
-            <dt className='mt-1 text-xs font-medium leading-snug sm:text-sm'>{s.label}</dt>
+          <div key={s.label} className='coret flex flex-col bg-(--lembar) px-4 py-3.5 sm:px-5 sm:py-4'>
+            <dt className='mt-1.5 text-sm font-medium leading-snug'>{s.label}</dt>
             <dd className='judul order-first text-4xl leading-none tabular-nums sm:text-5xl'>{s.value}{s.limit && <span className='text-lg text-gray-400 sm:text-2xl'>/{s.limit}</span>}</dd>
-            <dd className='hidden text-xs text-gray-400 sm:block'>{s.note}</dd>
+            <dd className='text-xs text-gray-400'>{s.note}</dd>
           </div>
         ))}
       </dl>
@@ -374,9 +374,9 @@ function Guests() {
           <div className='flex gap-2'>
             <div className='relative min-w-0 flex-1'>
               <Search size={16} className='absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400' />
-              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder='Cari tamu' aria-label='Cari tamu' className={`${inputClass} pl-10`} />
+              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder='Cari tamu' aria-label='Cari tamu' className={`${inputClass} pl-9! pr-1!`} />
             </div>
-            <select aria-label='Gaya pesan WhatsApp' value={templateId} onChange={(e) => setTemplateId(e.target.value)} className={`${field} w-48 sm:w-56`}>
+            <select aria-label='Gaya pesan WhatsApp' value={templateId} onChange={(e) => setTemplateId(e.target.value)} className={`${field} w-44 px-3! sm:w-56`}>
               <optgroup label='Gaya pesan WhatsApp'>
                 {MESSAGE_TEMPLATES.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
               </optgroup>
