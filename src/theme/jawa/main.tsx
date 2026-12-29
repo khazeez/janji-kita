@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { Alegreya, Philosopher } from 'next/font/google';
 import { ThemeShell, type ThemeProps } from '../kit';
 import Isi, { CoverText } from '../kit/Isi';
@@ -8,43 +9,149 @@ import './jawa.css';
 const philosopher = Philosopher({ weight: ['400', '700'], subsets: ['latin'], variable: '--f-display', preload: false });
 const alegreya = Alegreya({ subsets: ['latin'], variable: '--f-body', preload: false });
 
-/** Gunungan wayang, separuhnya dicerminkan */
-function Gunungan() {
-  const half = (
-    <>
-      <path d='M150 6q14 60 62 118 62 74 62 130 0 50-46 58l-14 78h-64z' fill='#c9963b' />
-      <path d='M150 44q12 46 50 94 50 62 50 112 0 38-42 42l-12 74h-46z' fill='#5a2f15' />
-      <g fill='none' stroke='#e9c36c' strokeWidth='4' strokeLinecap='round'>
-        <path d='M150 90v170M150 130q26-2 30-26M150 164q42 0 50-34M150 200q58 2 70-34M150 236q66 4 82-28' />
-        <path d='M180 104q8-8 4-16M200 130q12-6 10-18M220 166q14-4 12-18M232 208q12-2 14-14' />
-      </g>
-      <path d='M150 262h34l12 16h-46zM150 282h40v52h-40z' fill='#e9c36c' /><path d='M150 294h22v40h-22z' fill='#7d2a1c' />
-      <path d='M150 342h50l-4 20h-46z' fill='#c9963b' />
-      <g fill='#a5402b'><circle cx='206' cy='106' r='6' /><circle cx='226' cy='142' r='7' /><circle cx='240' cy='190' r='7' /><circle cx='214' cy='262' r='9' /></g>
-    </>
-  );
+// Semua gambar adalah foto benda asli berlisensi bebas; asalnya dicatat di ASET.md.
+const DIR = '/images/jawa';
+const Img = ({ name, w, h, className, lazy = true }: { name: string; w: number; h: number; className?: string; lazy?: boolean }) => (
+  <img src={`${DIR}/${name}.webp`} width={w} height={h} alt='' className={className} loading={lazy ? 'lazy' : undefined} decoding='async' draggable={false} />
+);
+
+/** Letak lengan terhadap badan, dan sendi bahunya sebagai poros putar */
+const ARMS: Record<'arjuna' | 'sembadra', { side: 'kiri' | 'kanan'; w: number; h: number; style: CSSProperties }[]> = {
+  arjuna: [
+    { side: 'kiri', w: 70, h: 379, style: { left: '-4.73%', top: '29.99%', width: '21.14%', transformOrigin: '31.67% 2.64%' } },
+    { side: 'kanan', w: 131, h: 338, style: { left: '70.5%', top: '27.81%', width: '39.59%', transformOrigin: '7.9% 3.14%' } },
+  ],
+  sembadra: [
+    { side: 'kiri', w: 82, h: 385, style: { left: '7.31%', top: '25.04%', width: '21.52%', transformOrigin: '87.77% 2.33%' } },
+    { side: 'kanan', w: 65, h: 407, style: { left: '86.74%', top: '21.49%', width: '17.19%', transformOrigin: '66.17% 2.19%' } },
+  ],
+};
+
+/** Wayang yang lengannya bergerak di sendi bahu, seperti dimainkan dalang */
+function Wayang({ name }: { name: 'arjuna' | 'sembadra' }) {
   return (
-    <svg className='jw-gunungan' viewBox='0 0 300 440' aria-hidden='true'>
-      <path d='M147 380h6v60h-6z' fill='#2a150a' />
-      <g>{half}</g><g transform='matrix(-1 0 0 1 300 0)'>{half}</g>
-    </svg>
+    <div className={`jw-wayang jw-${name}`}>
+      <div className='jw-badan'>
+        <Img name={name} w={name === 'arjuna' ? 330 : 380} h={name === 'arjuna' ? 597 : 579} lazy={false} />
+        {ARMS[name].map((arm) => (
+          <img key={arm.side} src={`${DIR}/${name}-${arm.side}.webp`} width={arm.w} height={arm.h} alt='' style={arm.style} className={`jw-lengan jw-lengan-${arm.side}`} draggable={false} />
+        ))}
+      </div>
+    </div>
   );
 }
 
-const Batik = () => <div className='jw-batik' aria-hidden='true' />;
+/** Kamboja berjatuhan: [kiri %, ukuran px, lama detik, mulai detik] */
+const PETALS: [number, number, number, number][] = [
+  [6, 26, 11, 0], [22, 18, 14, -5], [38, 22, 12, -9], [55, 16, 15, -2], [70, 26, 13, -7], [84, 20, 11, -4], [93, 16, 14, -11],
+];
+const Hujan = () => (
+  <div className='jw-hujan'>
+    {PETALS.map(([left, size, time, delay]) => (
+      <span key={left} style={{ left: `${left}%`, animationDuration: `${time}s`, animationDelay: `${delay}s` }}>
+        <img src={`${DIR}/kamboja.webp`} width={size} height={size} alt='' />
+      </span>
+    ))}
+  </div>
+);
 
-/** Adat Jawa: gunungan wayang diangkat, batik kawung, dan warna sogan */
+/** Roncean kembang yang digantung */
+const Ronce = () => (
+  <div className='jw-ronce'>
+    {[88, 142, 104, 66, 66, 104, 142, 88].map((height, i) => (
+      <span key={i} style={{ height, animationDelay: `${i * -0.7}s` }}><img src={`${DIR}/kamboja.webp`} width={30} height={31} alt='' /></span>
+    ))}
+  </div>
+);
+
+const Hiasan = ({ className, children }: { className: string; children?: ReactNode }) => (
+  <div className={`jw-hiasan ${className}`} aria-hidden='true'>{children}</div>
+);
+const Parang = () => <Hiasan className='jw-parang'><i /></Hiasan>;
+
+/** Memunculkan bagian saat digulir, dan menghentikan gerak yang sedang tidak terlihat */
+function Gerak({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const watch = useRef<{ observer: IntersectionObserver; seen: WeakSet<Element> } | null>(null);
+
+  // Tanpa daftar dependensi: di editor, bagian bisa bertambah setiap kali isinya berubah.
+  useEffect(() => {
+    if (!('IntersectionObserver' in window)) return;
+    watch.current ??= {
+      seen: new WeakSet(),
+      observer: new IntersectionObserver((entries) => {
+        for (const { target, isIntersecting } of entries) {
+          target.toggleAttribute('data-main', isIntersecting);
+          if (isIntersecting) target.setAttribute('data-muncul', 'sudah');
+        }
+      }, { rootMargin: '0px 0px -8% 0px' }),
+    };
+    const { observer, seen } = watch.current;
+    ref.current?.querySelectorAll('section, .jw-hiasan').forEach((el) => {
+      if (seen.has(el)) return;
+      seen.add(el);
+      el.setAttribute('data-muncul', 'belum');
+      observer.observe(el);
+    });
+  });
+  useEffect(() => () => {
+    watch.current?.observer.disconnect();
+    watch.current = null;
+  }, []);
+
+  return <div ref={ref}>{children}</div>;
+}
+
+/** Adat Jawa sebagai pagelaran wayang: kayon dicabut, lakon dimulai, kirab lewat, lalu kayon ditancapkan lagi */
 export default function Jawa(props: ThemeProps) {
   return (
     <ThemeShell
-      {...props} name='jawa' fonts={`${philosopher.variable} ${alegreya.variable}`} openMs={1700}
-      cover={(ctx) => <div className='jw-stage'><Gunungan /><CoverText ctx={ctx} /></div>}
+      {...props} name='jawa' fonts={`${philosopher.variable} ${alegreya.variable}`} openMs={2600}
+      cover={(ctx) => (
+        <div className='jw-panggung'>
+          <div className='jw-tirai jw-tirai-kiri'><i /></div>
+          <div className='jw-tirai jw-tirai-kanan'><i /></div>
+          <div className='jw-blencong' />
+          <div className='jw-kayon'><Img name='kayon' w={380} h={875} lazy={false} /></div>
+          <Hujan />
+          <CoverText ctx={ctx} />
+        </div>
+      )}
     >
       {(ctx) => (
-        <Isi
-          ctx={ctx} hero={<Gunungan />} before={{ people: <Batik />, events: <Batik />, gift: <Batik /> }}
-          titles={{ count: 'Menuju hari bahagia', rsvp: 'Mohon kabar kehadiran' }}
-        />
+        <Gerak>
+          <Isi
+            ctx={ctx}
+            hero={(
+              <div className='jw-lakon' aria-hidden='true'>
+                <div className='jw-blencong' />
+                <Ronce />
+                {ctx.view.isWedding
+                  ? <><Wayang name='arjuna' /><Wayang name='sembadra' /></>
+                  : <><Img name='kayon' w={380} h={875} className='jw-tengah' lazy={false} /><Img name='kijang' w={320} h={226} className='jw-kijang jw-kijang-kiri' /><Img name='kijang' w={320} h={226} className='jw-kijang jw-kijang-kanan' /></>}
+                <Hujan />
+              </div>
+            )}
+            before={{
+              open: <><Parang /><Hiasan className='jw-kembang'><Img name='kamboja-merah' w={300} h={248} /><Img name='melati-tangkai' w={220} h={278} /></Hiasan></>,
+              people: <Parang />,
+              events: <Hiasan className='jw-kirab'><i /></Hiasan>,
+              count: <Hiasan className='jw-langit'><div><Img name='garuda' w={360} h={380} /></div></Hiasan>,
+              gallery: <Parang />,
+              gift: <Hiasan className='jw-taman'><Img name='kijang' w={320} h={226} className='jw-kijang' /><Img name='melati-tangkai' w={220} h={278} /><Img name='kijang' w={320} h={226} className='jw-kijang jw-kijang-kanan' /></Hiasan>,
+              rsvp: (
+                <Hiasan className='jw-punakawan'>
+                  <div className='jw-blencong' />
+                  <Img name='kayon' w={380} h={875} className='jw-tancep' />
+                  {([['gareng', 290, 285], ['petruk', 320, 385], ['semar', 320, 352], ['bagong', 290, 338]] as const).map(([name, w, h]) => (
+                    <div key={name} className={`jw-tokoh jw-${name}`}><Img name={name} w={w} h={h} /></div>
+                  ))}
+                </Hiasan>
+              ),
+            }}
+            titles={{ count: 'Menuju hari bahagia', gallery: 'Potret kami', rsvp: 'Mohon kabar kehadiran' }}
+          />
+        </Gerak>
       )}
     </ThemeShell>
   );

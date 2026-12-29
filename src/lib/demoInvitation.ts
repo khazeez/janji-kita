@@ -10,21 +10,27 @@ const TITLES: Partial<Record<EventCategory, string>> = {
 /** Contoh pernikahan untuk tema agama dan adat: [pria, wanita, orang tua pria, orang tua wanita, upacara, tempat] */
 const WEDDINGS: Record<string, [string, string, string, string, string, string]> = {
   Bali: ['Made Aditya', 'Ayu Laksmi', 'Bapak Wayan & Ibu Ketut', 'Bapak Nyoman & Ibu Kadek', 'Pawiwahan', 'Griya Santi'],
+  Jawa: ['Bagas Pramudya', 'Sekar Kinanthi', 'Bapak Suryo Hadikusumo & Ibu Retno Wulandari', 'Bapak Harjono & Ibu Sri Lestari', 'Akad Nikah', 'Masjid Agung Mataram'],
   Hindu: ['Arjuna Wijaya', 'Dewi Saraswati', 'Bapak Surya & Ibu Ratna', 'Bapak Bayu & Ibu Laksmi', 'Pawiwahan', 'Pura Agung'],
   Katolik: ['Yohanes Adi', 'Maria Clara', 'Bapak Petrus & Ibu Anna', 'Bapak Paulus & Ibu Teresia', 'Pemberkatan Nikah', 'Gereja Katedral'],
 };
+
+/** Tema yang contohnya diisi selengkap undangan sungguhan */
+const FULL = ['Jawa'];
+const PHOTOS = [81, 53, 73, 31, 22, 105].map((n) => `/images/opt/imam${n}.webp`);
 
 /** Isi contoh untuk memperlihatkan tema di katalog */
 export function demoInvitation(product: Product, category: EventCategory): AllInvitationData {
   const isWedding = category === 'wedding';
   const { titleFor } = CATEGORY_INFO[category];
   const custom = isWedding ? WEDDINGS[product.productName] : undefined;
+  const full = isWedding && FULL.includes(product.productName);
   const nick = (name: string) => name.split(' ')[0];
   const now = new Date();
   const day = toWibInput(new Date(now.getTime() + 60 * 86400000).toISOString()).slice(0, 10);
   const base = { invitationId: DEMO_ID, createdAt: now.toISOString(), updatedAt: now.toISOString() };
-  const event = (id: string, type: 'AKAD' | 'RESEPSI' | 'OTHER', from: string, to: string, location: string, eventName?: string) => ({
-    ...base, eventId: id, eventType: type, eventName, location, locationDetail: 'Jl. Merdeka No. 123, Jakarta Pusat',
+  const event = (id: string, type: 'AKAD' | 'RESEPSI' | 'OTHER', from: string, to: string, location: string, eventName?: string, locationDetail = 'Jl. Merdeka No. 123, Jakarta Pusat') => ({
+    ...base, eventId: id, eventType: type, eventName, location, locationDetail,
     mapsUrl: 'https://maps.google.com', startTime: fromWibInput(`${day}T${from}`), endTime: fromWibInput(`${day}T${to}`),
   });
   return {
@@ -33,7 +39,8 @@ export function demoInvitation(product: Product, category: EventCategory): AllIn
     eventCategory: category,
     eventTitle: isWedding ? null : titleFor?.('Raka') || TITLES[category],
     invitationDataUser: {
-      ...base, dataId: '', isDeleted: false, galleryPhotos: [], loveStory: [],
+      ...base, dataId: '', isDeleted: false, galleryPhotos: full ? PHOTOS : [], loveStory: [],
+      ...(full && { groomPhotoUrl: '/images/groom.webp', bridePhotoUrl: '/images/bride.webp', groomInstagram: 'contoh.bagas', brideInstagram: 'contoh.sekar' }),
       groomFullName: custom ? custom[0] : isWedding ? 'Ahmad Fauzan' : titleFor ? 'Raka Pratama' : '',
       groomNickName: custom ? nick(custom[0]) : isWedding ? 'Fauzan' : titleFor ? 'Raka' : '',
       groomParentName: custom ? custom[2] : isWedding || titleFor ? 'Bapak Ahmad & Ibu Siti' : '',
@@ -41,14 +48,21 @@ export function demoInvitation(product: Product, category: EventCategory): AllIn
       brideNickName: custom ? nick(custom[1]) : isWedding ? 'Aisyah' : '',
       brideParentName: custom ? custom[3] : isWedding ? 'Bapak Abdullah & Ibu Fatimah' : '',
     },
-    invitationEvent: isWedding
+    invitationEvent: full
+      ? [
+        event('1', 'AKAD', '08:00', '09:30', 'Masjid Agung Mataram', 'Akad Nikah', 'Jl. Melati No. 8, Kotagede, Yogyakarta'),
+        event('2', 'OTHER', '10:00', '11:00', 'Pendopo Sekar Jagad', 'Upacara Panggih', 'Jl. Kenanga No. 21, Kotagede, Yogyakarta'),
+        event('3', 'RESEPSI', '11:00', '14:00', 'Pendopo Sekar Jagad', undefined, 'Jl. Kenanga No. 21, Kotagede, Yogyakarta'),
+      ]
+      : isWedding
       ? [event('1', 'AKAD', '08:00', '10:00', custom ? custom[5] : 'Masjid Agung Al-Falah', custom?.[4]), event('2', 'RESEPSI', '11:00', '14:00', 'Gedung Permata')]
       : [event('1', 'OTHER', '10:00', '13:00', 'Gedung Permata')],
     invitationGift: {
-      ...base, giftId: '', address: '', invitationGiftWallet: [],
+      ...base, giftId: '', address: full ? 'Jl. Kenanga No. 21, Kotagede, Yogyakarta 55171' : '',
+      invitationGiftWallet: full ? [{ ...base, giftId: '', giftWalletId: '1', owner: 'BRIDE', address: [{ walletName: 'GoPay', walletNumber: '081234567890', walletHolder: 'Sekar Kinanthi' }] }] : [],
       invitationGiftBank: category === 'corporate' || category === 'other' ? [] : [{
         ...base, giftId: '', giftBankId: '1', owner: 'GROOM',
-        account: [{ bankName: 'BCA', accountNumber: '1234567890', accountName: 'Nama Pemilik' }],
+        account: [{ bankName: 'BCA', accountNumber: '1234567890', accountName: full ? 'Bagas Pramudya' : 'Nama Pemilik' }],
       }],
     },
   };
