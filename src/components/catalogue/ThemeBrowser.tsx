@@ -23,11 +23,11 @@ const LIGHT = {
   link: 'text-pink-700',
 };
 const DARK = {
-  bar: '-top-15 border-b border-gray-700 bg-gray-900 pt-3 lg:top-0',
+  bar: '-top-15 bg-gray-900 pt-3 lg:top-0',
   muted: 'text-gray-400',
-  field: 'border-gray-700 bg-gray-800 placeholder:text-gray-400',
-  chip: 'border-gray-700 text-gray-300 hover:border-gray-500',
-  chipOn: 'border-pink-600 bg-pink-600 text-white',
+  field: 'coret bg-(--lembar) placeholder:text-gray-400',
+  chip: 'coret bg-(--lembar) hover:bg-gray-700',
+  chipOn: 'coret bg-pink-600 text-white',
   skeleton: 'bg-gray-800',
   link: 'text-pink-400',
 };
@@ -80,7 +80,7 @@ export default function ThemeBrowser({ basePath, light = false, initialSegment =
             <Search size={18} aria-hidden='true' className={`absolute left-3.5 top-1/2 -translate-y-1/2 ${tone.muted}`} />
             <input
               type='text' placeholder='Cari tema' aria-label='Cari tema' value={search} onChange={(e) => setSearch(e.target.value)}
-              className={`min-h-11 w-full rounded-full border pl-10 pr-10 text-sm focus:outline-2 focus:outline-pink-600 ${tone.field}`}
+              className={`min-h-11 w-full rounded-full border pl-10 ${search ? 'pr-10' : 'pr-2'} text-sm focus:outline-2 focus:outline-pink-600 ${tone.field}`}
             />
             {search && (
               <button type='button' onClick={() => setSearch('')} aria-label='Hapus pencarian' className='absolute right-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center'>

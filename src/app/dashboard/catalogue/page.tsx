@@ -40,7 +40,7 @@ export default function DashboardCatalogue() {
         </div>
         <Link
           href='/dashboard/favorite'
-          className='flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full border border-gray-700 px-4 text-sm font-semibold transition-colors hover:border-gray-500'
+          className='flex min-h-11 items-center gap-2 whitespace-nowrap coret bg-(--lembar) px-4 text-sm font-semibold transition-colors hover:bg-gray-700'
         >
           <Heart className='h-4 w-4 text-pink-400' /> Favorit ({favorites.length})
         </Link>
