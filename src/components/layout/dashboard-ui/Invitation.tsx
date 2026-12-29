@@ -6,7 +6,6 @@ import { AllInvitationData } from '@/types/interface';
 import { Pencil, Plus } from 'lucide-react';
 import type { SharedInvitation } from '@/hooks/useData';
 import CategoryPicker from '@/components/create/CategoryPicker';
-import HowItWorks from './HowItWorks';
 import InvitationCard, { getState } from './InvitationCard';
 
 type Props = {
@@ -39,14 +38,12 @@ function SharedInvitations({ items }: { items: SharedInvitation[] }) {
   );
 }
 
-/** Pengguna yang belum punya undangan disambut tutorial, lalu bisa langsung memilih acaranya */
+/** Pengguna yang belum punya undangan langsung memilih acaranya */
 function FirstInvitation() {
   return (
     <div className='mx-auto max-w-3xl md:py-4'>
-      <h1>Hai, kenalan dulu yuk</h1>
-      <p className='mb-5 mt-2 text-gray-300'>Dari kertas kosong sampai tamunya bilang datang, begini caranya.</p>
-      <HowItWorks />
-      <h2 id='pilih-acara' className='judul mb-5 mt-14 scroll-mt-4 text-4xl leading-tight'>Mau bikin acara apa?</h2>
+      <h1>Mau bikin acara apa?</h1>
+      <p className='mb-6 mt-2 text-gray-300'>Pilih satu, lalu isi nama, tanggal, dan tempatnya. Fotonya bisa menyusul.</p>
       <CategoryPicker />
     </div>
   );

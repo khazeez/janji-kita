@@ -7,6 +7,7 @@ import { siteFont } from '@/lib/siteFont';
 import Navbar from '@/components/layout/navbar';
 import Hero from '@/components/landing/Hero';
 import Story from '@/components/landing/Story';
+import HowItWorks from '@/components/landing/HowItWorks';
 import Guests from '@/components/landing/Guests';
 import ThemeWall from '@/components/landing/ThemeWall';
 import Price from '@/components/landing/Price';
@@ -43,6 +44,7 @@ export default function Home() {
       <main>
         <Hero />
         <Story />
+        <HowItWorks />
         <ThemeWall />
         <Guests />
         <Price />

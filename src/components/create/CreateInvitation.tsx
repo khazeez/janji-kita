@@ -201,7 +201,7 @@ export default function CreateInvitation() {
   const titles = ['Mau bikin acara apa?', isWedding ? 'Siapa yang mau nikah?' : 'Ceritakan acaranya', showThemes ? 'Pilih tema' : 'Ini dia undanganmu'];
 
   return (
-    <div className={`${appFont} kertas-kotak min-h-dvh text-white`}>
+    <div className={`${appFont} kertas-polos min-h-dvh text-white`}>
       <header className='mx-auto flex max-w-5xl items-center justify-between px-4 py-4'>
         {step === 1 ? (
           <Link

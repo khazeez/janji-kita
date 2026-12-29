@@ -25,7 +25,8 @@ export default function EditorBasic({ data, onTitleChange, onChange }: Props) {
       `${side}${name}` as keyof InvitationDataUser;
     const input = (name: Parameters<typeof field>[0]) => ({
       // Instagram dan data penyelenggara memang boleh kosong, jadi tidak ditandai
-      name: name === 'Instagram' || (!isWedding && !info.titleFor) ? undefined : `${side}${name}`,
+      name: `${side}${name}`,
+      optional: name === 'Instagram' || (!isWedding && !info.titleFor),
       value: (user[field(name)] as string) || '',
       onChange: (value: string) => onChange({ [field(name)]: value }),
     });

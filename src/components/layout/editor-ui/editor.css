@@ -1,0 +1,20 @@
+.kanvas [data-layar] {
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.kanvas [data-layar] * {
+  cursor: inherit;
+}
+.kanvas [data-layar].bisa-diubah {
+  cursor: pointer;
+}
+.editor-naik {
+  animation: editor-naik 0.22s ease-out;
+}
+@keyframes editor-naik {
+  from { transform: translateY(40%); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .editor-naik { animation: none; }
+}

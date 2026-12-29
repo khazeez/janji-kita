@@ -148,7 +148,7 @@ let favorites = [];
 const db = new PGlite({ parsers: { 1082: (value) => value } }); // tanggal tetap teks, sama seperti Supabase
 await db.exec(`
   CREATE TABLE "INVITATION" ("INVITATION_ID" uuid PRIMARY KEY, "USER_ID" uuid, "INVITATION_URL" text,
-    "IS_DELETED" boolean DEFAULT false, "UPDATED_AT" timestamptz,
+    "IS_DELETED" boolean DEFAULT false, "UPDATED_AT" timestamptz, "PRODUCT_ID" uuid,
     "INVITATION_STATUS" text, "PUBLISHED_AT" timestamptz, "EXPIRED_AT" timestamptz);
   ALTER TABLE "INVITATION" ADD UNIQUE ("INVITATION_URL");
   ${invitations.map((i) => `INSERT INTO "INVITATION" VALUES ('${i.INVITATION_ID}', '${USER_ID}', '${i.INVITATION_URL}');`).join('\n')}
@@ -303,7 +303,7 @@ async function getRows(req, table, params, body) {
   const rows = await queryTable(req, table, params, body);
   if (table === 'INVITATION' && req.method === 'PATCH') {
     const target = invitations.find((i) => `eq.${i.INVITATION_ID}` === params.get('INVITATION_ID'));
-    if (target) Object.assign(target, body);
+    if (target) Object.assign(target, body, body.PRODUCT_ID && { PRODUCT: products.find((p) => p.PRODUCT_ID === body.PRODUCT_ID) });
   }
   return rows;
 }

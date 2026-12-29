@@ -181,7 +181,11 @@ html:not([data-mode='gelap'], [data-lama]) .aplikasi :is(input, select, textarea
   border-color: var(--tinta);
 }
 
-/* Kertas */
+/* Kertas. Kotak-kotaknya hanya dipakai di /catalogue; halaman lain polos. */
+:is(.situs, .aplikasi).kertas-polos,
+:is(.situs, .aplikasi) .kertas-polos {
+  background: var(--kertas);
+}
 :is(.situs, .aplikasi).kertas-kotak,
 :is(.situs, .aplikasi) .kertas-kotak {
   background:

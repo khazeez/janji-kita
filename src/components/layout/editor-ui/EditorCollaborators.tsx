@@ -50,7 +50,7 @@ export default function EditorCollaborators({ invitationId }: { invitationId: st
       <div>
         <h2 className='text-lg font-bold text-white'>Edit bersama</h2>
         <p className='mt-1 text-sm text-gray-300'>
-          Orang yang Anda undang bisa mengubah isi undangan. Daftar tamu, link, dan pembayaran tetap hanya Anda yang mengatur.
+          Orang yang kamu undang bisa mengubah isi undangan. Daftar tamu, link, dan pembayaran tetap cuma kamu yang mengatur.
         </p>
       </div>
       <form

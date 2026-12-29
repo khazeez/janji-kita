@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: 'Halaman tidak ditemukan' };
 
 export default function NotFound() {
   return (
-    <main className={`${siteFont} kertas-kotak flex min-h-dvh flex-col items-center justify-center px-5 text-center`}>
+    <main className={`${siteFont} kertas-polos flex min-h-dvh flex-col items-center justify-center px-5 text-center`}>
       <h1 className='judul text-balance text-5xl leading-[1.05] sm:text-7xl'>Yah, halamannya <span className='stabilo'>nggak ada</span></h1>
       <p className='mt-5 max-w-md text-lg leading-relaxed text-(--redup)'>
         Mungkin link-nya kurang satu huruf. Kalau ini link undangan, coba minta lagi ke yang mengundang.

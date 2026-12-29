@@ -1,47 +1,20 @@
 'use client';
 
-import { useId } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import type { InvitationEvent } from '@/types/interface';
 import { eventName } from '@/lib/invitation';
-import { fromWibInput, hasEndTime, toWibInput } from '@/lib/eventTime';
-import { inputClass, TextField } from './fields';
+import { moveStart } from '@/lib/editorFields';
+import { hasEndTime } from '@/lib/eventTime';
+import { TextField, TimeField } from './fields';
 
 interface Props {
   events: InvitationEvent[];
   onChange: (events: InvitationEvent[]) => void;
 }
 
-/** Nilai awal saja yang diatur: input tanggal kosong sebentar saat diketik, dan itu tidak boleh mereset isian */
-function TimeField({ label, iso, onChange }: { label: string; iso: string; onChange: (iso: string) => void }) {
-  const id = useId();
-  return (
-    <div>
-      <label htmlFor={id} className='mb-1.5 block text-sm font-medium text-gray-300'>{label}</label>
-      <input
-        id={id}
-        type='datetime-local'
-        defaultValue={toWibInput(iso)}
-        onChange={(e) => {
-          if (!e.target.validity.badInput) onChange(fromWibInput(e.target.value));
-        }}
-        className={inputClass}
-      />
-    </div>
-  );
-}
-
 export default function EditorEvent({ events, onChange }: Props) {
   const update = (index: number, patch: Partial<InvitationEvent>) =>
     onChange(events.map((event, i) => (i === index ? { ...event, ...patch } : event)));
-
-  const changeStart = (index: number, startTime: string) => {
-    if (!startTime) return;
-    const { startTime: oldStart, endTime: oldEnd } = events[index];
-    // Lamanya acara tetap sama saat jam mulai digeser
-    const duration = hasEndTime(oldStart, oldEnd) ? new Date(oldEnd).getTime() - new Date(oldStart).getTime() : 0;
-    update(index, { startTime, endTime: new Date(new Date(startTime).getTime() + duration).toISOString() });
-  };
 
   const add = () => {
     const last = events[events.length - 1];
@@ -69,11 +42,14 @@ export default function EditorEvent({ events, onChange }: Props) {
               )}
             </div>
             <TextField
-              label='Nama bagian acara (opsional)' placeholder={eventName({ ...event, eventName: '' })} maxLength={100}
+              label='Nama bagian acara (opsional)' name={`${event.eventId}-name`} optional placeholder={eventName({ ...event, eventName: '' })} maxLength={100}
               value={event.eventName || ''} onChange={(value) => update(index, { eventName: value })}
             />
-            <div className='grid gap-5 sm:grid-cols-2'>
-              <TimeField label='Mulai (WIB)' iso={event.startTime} onChange={(iso) => changeStart(index, iso)} />
+            <div className='grid gap-5'>
+              <TimeField
+                label='Mulai (WIB)' name={`${event.eventId}-start`} iso={event.startTime}
+                onChange={(iso) => iso && update(index, moveStart(event, iso))}
+              />
               <div>
                 <TimeField
                   key={event.startTime}

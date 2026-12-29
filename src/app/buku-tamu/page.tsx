@@ -65,7 +65,7 @@ export default async function GuestbookPage() {
     <div className={siteFont}>
       <Navbar />
       <main>
-        <section className='kertas-kotak overflow-hidden px-5 pb-20 pt-24 sm:px-8 lg:pb-24 lg:pt-28'>
+        <section className='kertas-polos overflow-hidden px-5 pb-20 pt-24 sm:px-8 lg:pb-24 lg:pt-28'>
           <div className='mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] items-center gap-x-10 gap-y-12 lg:grid-cols-[minmax(0,1fr)_540px]'>
             <div>
               <h1 className='judul text-balance text-5xl leading-[1.05] sm:text-6xl xl:text-[4.25rem]'>Tamunya disambut, <span className='stabilo'>bukan disuruh antre.</span></h1>

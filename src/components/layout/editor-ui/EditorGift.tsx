@@ -63,9 +63,9 @@ function Entries({ kind, entries, hasTwoOwners, onChange }: {
               <Trash2 size={18} />
             </button>
           </div>
-          <TextField label={text.provider} placeholder={text.providerHint} maxLength={50} value={entry.provider} onChange={(provider) => update(i, { provider })} />
+          <TextField label={text.provider} name={`${kind}-${i}-provider`} optional placeholder={text.providerHint} maxLength={50} value={entry.provider} onChange={(provider) => update(i, { provider })} />
           <TextField label={text.number} name={`${kind}-${i}-number`} inputMode='numeric' maxLength={50} value={entry.number} onChange={(number) => update(i, { number })} />
-          <TextField label={text.holder} maxLength={100} value={entry.holder} onChange={(holder) => update(i, { holder })} />
+          <TextField label={text.holder} name={`${kind}-${i}-holder`} optional maxLength={100} value={entry.holder} onChange={(holder) => update(i, { holder })} />
         </div>
       ))}
       {entries.length < 10 && (
@@ -96,7 +96,7 @@ export default function EditorGift({ data, hasTwoOwners, onChange }: Props) {
     <div className='space-y-10'>
       <TextField
         label='Alamat kirim hadiah' multiline maxLength={500} placeholder='Jl. Melati No. 5, Bandung'
-        name={hasAccounts ? undefined : 'address'}
+        name='address' optional={hasAccounts}
         value={data.address || ''} onChange={(address) => onChange({ ...data, address })}
       />
       <Entries

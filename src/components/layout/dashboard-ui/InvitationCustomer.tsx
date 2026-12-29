@@ -1,208 +1,401 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import Link from 'next/link';
-import { ArrowLeft, Calendar, Check, Eye, Gift, Image as ImageIcon, ListChecks, Loader2, Users } from 'lucide-react';
+import { mutate } from 'swr';
+import { toast } from 'sonner';
+import {
+  ArrowLeft, Calendar, Check, Gift, Image as ImageIcon, ListChecks, Loader2, Palette, Play, Redo2, Share2, TriangleAlert, Undo2, Users, X,
+} from 'lucide-react';
 import { appFont } from '@/lib/siteFont';
 import ThemePreview, { type PreviewPart } from '@/components/invitation/ThemePreview';
 import { useAutosave } from '@/hooks/useAutosave';
+import { useHistory } from '@/hooks/useHistory';
+import { useVisibleHeight } from '@/hooks/useVisibleHeight';
 import { getMissing, type Missing } from '@/lib/completeness';
+import { getEditorFields, type EditorField } from '@/lib/editorFields';
 import { toCategory } from '@/lib/eventCategory';
 import { invitationTitle } from '@/lib/invitation';
 import type { AllInvitationData, InvitationDataUser } from '@/types/interface';
 import EditorBasic from '../editor-ui/EditorBasic';
+import EditorCanvas from '../editor-ui/EditorCanvas';
 import EditorEvent from '../editor-ui/EditorEvent';
 import EditorGallery from '../editor-ui/EditorGallery';
 import EditorGift from '../editor-ui/EditorGift';
 import EditorOverview from '../editor-ui/EditorOverview';
-import EditorSlug from '../editor-ui/EditorSlug';
+import EditorShare from '../editor-ui/EditorShare';
+import EditorThemes from '../editor-ui/EditorThemes';
+import QuickEdit from '../editor-ui/QuickEdit';
+import { deleteDiscardedPhotos } from '../editor-ui/ImageUploadField';
 import { fieldId } from '../editor-ui/fields';
+import '../editor-ui/editor.css';
 
-type EditorTab = 'overview' | Missing['tab'];
+type EditorTab = 'overview' | 'theme' | 'share' | Missing['tab'];
 
 // Musik dan cerita belum ada di sini: kolom musik belum ada di database, dan tema belum menampilkan cerita
 const TABS = [
-  { id: 'overview', label: 'Lengkapi', icon: ListChecks },
-  { id: 'basic', label: 'Nama', icon: Users },
-  { id: 'event', label: 'Acara', icon: Calendar },
-  { id: 'gallery', label: 'Galeri', icon: ImageIcon },
-  { id: 'gift', label: 'Hadiah', icon: Gift },
-] as const;
+  { id: 'overview', label: 'Lengkapi', title: 'Lengkapi undangan', icon: ListChecks },
+  { id: 'theme', label: 'Tema', title: 'Ganti tema', icon: Palette, ownerOnly: true },
+  { id: 'basic', label: 'Nama', title: 'Nama dan foto', icon: Users },
+  { id: 'event', label: 'Acara', title: 'Waktu dan tempat', icon: Calendar },
+  { id: 'gallery', label: 'Galeri', title: 'Galeri foto', icon: ImageIcon },
+  { id: 'gift', label: 'Hadiah', title: 'Hadiah', icon: Gift },
+  { id: 'share', label: 'Bagikan', title: 'Bagikan', icon: Share2, ownerOnly: true },
+] as const satisfies { id: EditorTab; label: string; title: string; icon: unknown; ownerOnly?: boolean }[];
 
-const PREVIEW_PART: Record<EditorTab, PreviewPart> = { overview: 'top', basic: 'top', event: 'event', gallery: 'gallery', gift: 'gift' };
+const PREVIEW_PART: Partial<Record<EditorTab, PreviewPart>> = { basic: 'top', event: 'event', gallery: 'gallery', gift: 'gift' };
+const iconButton = 'flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl hover:bg-white/10 disabled:opacity-35 disabled:hover:bg-transparent';
+
+/** Undangan yang bisa dipakai seperti oleh tamu */
+function TryOut({ data, isDesktop, onClose }: { data: AllInvitationData; isDesktop: boolean; onClose: () => void }) {
+  return (
+    <div role='dialog' aria-modal='true' aria-label='Coba undangan' className='bg-gray-950 absolute inset-0 z-50 flex flex-col'>
+      <div className='flex items-center gap-3 border-b border-white/10 bg-gray-900 px-3 py-2'>
+        <p className='min-w-0 flex-1 pl-1 text-sm text-gray-300'>Begini tampilannya di HP tamu. Coba buka dan gulir.</p>
+        <button onClick={onClose} autoFocus className='flex min-h-11 items-center gap-2 rounded-xl bg-white/10 px-4 text-sm font-semibold hover:bg-white/20'>
+          <X size={18} aria-hidden='true' /> Kembali edit
+        </button>
+      </div>
+      <div className='min-h-0 flex-1'><ThemePreview data={data} startOpen={false} fill={!isDesktop} /></div>
+    </div>
+  );
+}
 
 export default function InvitationEditor({ data: initialData, isNew, isOwner }: {
   data: AllInvitationData;
   isNew: boolean;
   isOwner: boolean;
 }) {
-  const [data, setData] = useState<AllInvitationData>({
+  const { data: content, update, undo, redo, canUndo, canRedo, version } = useHistory<AllInvitationData>({
     ...initialData,
     invitationGift: initialData.invitationGift ?? {
       giftId: '', invitationId: initialData.invitationId, address: '', invitationGiftBank: [], invitationGiftWallet: [], createdAt: '', updatedAt: '',
     },
   });
-  const [tab, setTab] = useState<EditorTab>('overview');
-  const [showPreview, setShowPreview] = useState(isNew); // di HP pratinjau menutupi layar
-  const [fromCover, setFromCover] = useState(false);
+  // Link dan tema punya tombol simpan sendiri, jadi tidak ikut "urungkan"
+  const [invitationUrl, setInvitationUrl] = useState(initialData.invitationUrl);
+  const [product, setProduct] = useState(initialData.product);
+  const [trying, setTrying] = useState<typeof product>();
+  const [changingTheme, setChangingTheme] = useState(false);
+  const data = useMemo(() => ({ ...content, invitationUrl, product }), [content, invitationUrl, product]);
+  const shown = useMemo(() => (trying ? { ...data, product: trying } : data), [data, trying]);
+
   const save = useAutosave(data);
   const missing = useMemo(() => getMissing(data), [data]);
+  const fields = useMemo(() => getEditorFields(data), [data]);
 
-  // Dari daftar kelengkapan: buka tab-nya lalu langsung ke isian yang kosong
-  const [target, setTarget] = useState<string>();
-  const open = (next: Missing['tab'], field?: string) => {
-    setTab(next);
-    setTarget(field);
-  };
-  useEffect(() => {
-    if (!target) return;
-    const element = document.getElementById(fieldId(target));
-    element?.focus({ preventScroll: true });
-    element?.scrollIntoView({ block: 'center' });
-    setTarget(undefined);
-  }, [target]);
+  const [tab, setTab] = useState<EditorTab>('overview');
+  const [isPanelOpen, setIsPanelOpen] = useState(true); // desktop
+  const [isSheetOpen, setIsSheetOpen] = useState(false); // HP
+  const [part, setPart] = useState<PreviewPart>();
+  const [showCover, setShowCover] = useState(isNew);
+  const [isTrying, setIsTrying] = useState(false);
+  const [selected, setSelected] = useState<{ name: string; from: 'canvas' | 'panel' }>();
+  const field = fields.find((f) => f.name === selected?.name);
+  const panel = useRef<HTMLDivElement>(null);
 
-  // Tema berat, jadi dipasang hanya kalau terlihat
-  const [isDesktop, setIsDesktop] = useState(false);
+  // Tema berat, jadi hanya dipasang sekali: susunan HP dan desktop tidak dirender bersamaan
+  const [isDesktop, setIsDesktop] = useState<boolean>();
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 768px)');
-    const update = () => setIsDesktop(mq.matches);
-    update();
-    mq.addEventListener('change', update);
-    return () => mq.removeEventListener('change', update);
+    const change = () => setIsDesktop(mq.matches);
+    change();
+    mq.addEventListener('change', change);
+    return () => mq.removeEventListener('change', change);
+  }, []);
+  const typing = useVisibleHeight();
+
+  const latest = useRef({ data, isSaved: true });
+  latest.current = { data, isSaved: save.status === 'saved' };
+  useEffect(() => () => {
+    const { data: last, isSaved } = latest.current;
+    const user = last.invitationDataUser;
+    if (isSaved) deleteDiscardedPhotos([user.groomPhotoUrl, user.bridePhotoUrl, ...(user.galleryPhotos || [])]);
   }, []);
 
+  useEffect(() => {
+    const press = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (isTrying) setIsTrying(false);
+        else setSelected(undefined);
+      }
+      if (!(e.ctrlKey || e.metaKey) || e.altKey || isTrying) return;
+      // Link dan email punya isian sendiri yang tidak ikut riwayat ini
+      const active = document.activeElement;
+      if (active instanceof HTMLInputElement && active.id && !/^(isi|cepat)-/.test(active.id)) return;
+      const key = e.key.toLowerCase();
+      if (key === 'z' || key === 'y') {
+        e.preventDefault();
+        if (key === 'y' || e.shiftKey) redo();
+        else undo();
+      }
+    };
+    window.addEventListener('keydown', press);
+    return () => window.removeEventListener('keydown', press);
+  }, [undo, redo, isTrying]);
+
+  /** Menggulir panel ke isian; `focus` untuk langsung mengetik */
+  const reveal = (name: string, focus: boolean) => {
+    const input = document.getElementById(fieldId(name));
+    const box = panel.current;
+    if (!input || !box) return;
+    if (focus) input.focus({ preventScroll: true });
+    const offset = input.getBoundingClientRect().top - box.getBoundingClientRect().top;
+    box.scrollTo({ top: box.scrollTop + offset - Math.min(120, box.clientHeight / 3) });
+  };
+
+  const openTab = (next: EditorTab, name?: string) => {
+    flushSync(() => {
+      setTab(next);
+      setIsPanelOpen(true);
+      setIsSheetOpen(true);
+      setSelected(name ? { name, from: 'panel' } : undefined);
+      if (PREVIEW_PART[next]) {
+        setPart(PREVIEW_PART[next]);
+        setShowCover(false);
+      }
+    });
+    if (name) reveal(name, true);
+    else panel.current?.scrollTo({ top: 0 });
+  };
+
+  const clickTab = (next: EditorTab) => {
+    const isOpen = isDesktop ? isPanelOpen : isSheetOpen;
+    if (next !== tab || !isOpen) return openTab(next);
+    setIsPanelOpen(false);
+    setIsSheetOpen(false);
+  };
+
+  const selectOnCanvas = (next?: EditorField) => {
+    // flushSync: papan ketik di iPhone hanya terbuka kalau fokusnya terjadi di dalam ketukan ini
+    flushSync(() => {
+      setSelected(next && { name: next.name, from: 'canvas' });
+      if (next) {
+        setPart(undefined);
+        setIsSheetOpen(false);
+        if (tab !== 'theme' || !trying) setTab(next.tab);
+      }
+    });
+    if (next && isDesktop) reveal(next.name, false);
+  };
+
   const patchUser = useCallback(
-    (patch: Partial<InvitationDataUser>) =>
-      setData((prev) => ({ ...prev, invitationDataUser: { ...prev.invitationDataUser, ...patch } })),
-    []
+    (patch: Partial<InvitationDataUser>) => update(
+      (prev) => ({ ...prev, invitationDataUser: { ...prev.invitationDataUser, ...patch } }),
+      patch.galleryPhotos ? '' : Object.keys(patch).join()
+    ),
+    [update]
   );
 
-  const coverToggle = (
-    <button
-      onClick={() => setFromCover(!fromCover)}
-      className='min-h-11 rounded-full border border-white/20 bg-gray-900/80 px-5 text-sm font-medium text-white hover:border-white/50'
+  const saveTheme = async (theme: typeof product) => {
+    const before = product;
+    setChangingTheme(true);
+    try {
+      const res = await fetch(`/api/invitation/${data.invitationId}/theme`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ productId: theme.productId }),
+      });
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'Tema gagal diganti. Coba lagi.');
+      setProduct(theme);
+      setTrying(undefined);
+      mutate((key) => Array.isArray(key) && key[0] === 'user-invitations');
+      toast.success(`Undanganmu sekarang pakai tema ${theme.productName}`, {
+        action: { label: 'Kembalikan', onClick: () => saveThemeRef.current(before) },
+      });
+    } catch (error) {
+      toast.error(error instanceof TypeError ? 'Koneksi terputus. Tema belum diganti.' : (error as Error).message);
+    } finally {
+      setChangingTheme(false);
+    }
+  };
+  const saveThemeRef = useRef(saveTheme);
+  saveThemeRef.current = saveTheme;
+
+  const tabs = TABS.filter((t) => isOwner || !('ownerOnly' in t));
+  const title = TABS.find((t) => t.id === tab)!.title;
+
+  const quickEdit = field && selected?.from === 'canvas' && (
+    <QuickEdit
+      field={field} invitationId={data.invitationId} version={version}
+      onChange={(value) => update((prev) => field.set(prev, value), field.kind === 'photo' ? '' : field.name)}
+      onClose={() => setSelected(undefined)}
+      onMore={() => openTab(field.tab, field.name.startsWith('gallery-') ? undefined : field.name)}
+    />
+  );
+
+  const status = (
+    <span role='status' className='flex items-center gap-1.5 text-sm text-gray-400'>
+      {save.status === 'saving' && <><Loader2 size={14} className='animate-spin' /> Menyimpan…</>}
+      {save.status === 'saved' && <><Check size={14} className='text-green-400' /> Tersimpan</>}
+      {save.status === 'error' && <span className='flex items-center gap-1.5 text-red-300'><TriangleAlert size={14} /> Belum tersimpan</span>}
+    </span>
+  );
+
+  const panelBody = (
+    // relative: input foto yang tersembunyi (sr-only) ikut area ini. Tanpa itu, fokus ke sana menggeser seluruh halaman.
+    <div
+      ref={panel} key={tab} className='relative min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 pb-10 md:p-5'
+      onFocusCapture={(e) => {
+        const name = e.target.id.startsWith('isi-') ? e.target.id.slice(4) : '';
+        if (fields.some((f) => f.name === name)) setSelected({ name, from: 'panel' });
+      }}
     >
-      {fromCover ? 'Lihat isi' : 'Lihat pembuka'}
-    </button>
+      {tab === 'overview' && <EditorOverview missing={missing} isNew={isNew} onOpen={openTab} onShare={isOwner ? () => openTab('share') : undefined} />}
+      {tab === 'theme' && isOwner && (
+        <EditorThemes
+          current={product?.productId} shown={(trying || product)?.productId}
+          onTry={(theme) => {
+            setSelected(undefined);
+            setTrying(theme.productId === product?.productId ? undefined : { ...product, ...theme });
+          }}
+        />
+      )}
+      {tab === 'basic' && (
+        <EditorBasic data={data} onTitleChange={(eventTitle) => update((prev) => ({ ...prev, eventTitle }), 'eventTitle')} onChange={patchUser} />
+      )}
+      {tab === 'event' && (
+        <EditorEvent
+          key={version} events={data.invitationEvent}
+          onChange={(invitationEvent) => update((prev) => ({ ...prev, invitationEvent }), `event-${invitationEvent.length}-${selected?.name}`)}
+        />
+      )}
+      {tab === 'gallery' && (
+        <EditorGallery
+          photos={data.invitationDataUser.galleryPhotos || []}
+          folder={`invitations/${data.invitationId}/gallery`}
+          onChange={(galleryPhotos) => patchUser({ galleryPhotos })}
+        />
+      )}
+      {tab === 'gift' && (
+        <EditorGift
+          data={data.invitationGift}
+          hasTwoOwners={toCategory(data.eventCategory) === 'wedding'}
+          onChange={(invitationGift) => update((prev) => ({ ...prev, invitationGift }), selected?.name && `gift-${selected.name}`)}
+        />
+      )}
+      {tab === 'share' && isOwner && <EditorShare data={data} onSlugSaved={setInvitationUrl} />}
+    </div>
+  );
+
+  const canvas = isDesktop !== undefined && !isTrying && (
+    <EditorCanvas
+      data={shown} fields={fields} selected={field?.name} part={part} isDesktop={isDesktop}
+      showCover={showCover} onShowCover={(show) => {
+        setSelected(undefined);
+        setPart(undefined);
+        setShowCover(show);
+      }}
+      onSelect={selectOnCanvas}
+      toolbar={isDesktop && quickEdit}
+      notice={trying && (
+        <div className='pointer-events-auto flex items-center justify-between gap-2 rounded-2xl border border-white/15 bg-gray-900 p-2 shadow-lg'>
+          <p className='pl-2 text-sm'>Mencoba <strong className='block md:inline'>{trying.productName}</strong></p>
+          <div className='flex gap-2'>
+            <button onClick={() => setTrying(undefined)} disabled={changingTheme} className='min-h-11 rounded-xl px-3 text-sm font-semibold hover:bg-white/10'>Batal</button>
+            <button onClick={() => saveTheme(trying)} disabled={changingTheme} className='flex min-h-11 items-center gap-2 rounded-xl bg-pink-600 px-4 text-sm font-semibold text-white hover:bg-pink-500'>
+              {changingTheme && <Loader2 size={16} className='animate-spin' />} Pakai tema ini
+            </button>
+          </div>
+        </div>
+      )}
+    />
+  );
+
+  const rail = (
+    <nav
+      aria-label='Bagian undangan'
+      className={isDesktop
+        ? 'flex w-20 flex-shrink-0 flex-col gap-1 overflow-y-auto border-r border-white/10 bg-gray-900 p-2'
+        : 'scrollbar-hide flex flex-shrink-0 overflow-x-auto border-t border-white/10 bg-gray-900 px-1 pb-[env(safe-area-inset-bottom)]'}
+    >
+      {tabs.map(({ id, label, icon: Icon }) => {
+        const count = missing.filter((m) => m.tab === id).length;
+        const isActive = tab === id && (isDesktop ? isPanelOpen : isSheetOpen);
+        return (
+          <button
+            key={id} onClick={() => clickTab(id)} aria-expanded={isActive}
+            aria-label={count ? `${label}, ${count} belum diisi` : label}
+            className={`flex min-h-16 min-w-16 flex-1 flex-shrink-0 flex-col items-center justify-center gap-1 rounded-xl text-xs font-medium md:flex-none ${
+              isActive ? 'bg-pink-500/15 text-pink-400' : 'text-gray-400 hover:bg-white/5 hover:text-white'
+            }`}
+          >
+            <span className='relative'>
+              <Icon size={20} aria-hidden='true' />
+              {count > 0 && (
+                <span aria-hidden='true' className='absolute -right-4 -top-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-amber-400 px-1 text-[11px] font-bold text-[#1d2b6b]'>{count}</span>
+              )}
+            </span>
+            {label}
+          </button>
+        );
+      })}
+    </nav>
+  );
+
+  const panelHeader = (
+    <div className='flex flex-shrink-0 items-center gap-2 border-b border-white/10 py-1 pl-4 pr-2 md:pl-5'>
+      <h2 className='judul flex-1 text-2xl'>{title}</h2>
+      <button onClick={() => { setIsPanelOpen(false); setIsSheetOpen(false); }} aria-label='Tutup panel' className={iconButton}><X size={20} /></button>
+    </div>
   );
 
   return (
-    <div className={`${appFont} flex h-dvh flex-col bg-gray-900 text-white md:flex-row`}>
-      <div inert={showPreview && !isDesktop} className='flex min-h-0 flex-1 flex-col md:max-w-xl md:border-r md:border-white/10'>
-        <header className='flex items-center gap-3 border-b border-white/10 px-4 py-3'>
-          <Link href='/dashboard' aria-label='Kembali ke dashboard' className='flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-white/5 hover:bg-white/10'>
-            <ArrowLeft size={20} />
-          </Link>
-          <div className='min-w-0 flex-1'>
-            <h1 className='truncate font-bold'>{invitationTitle(data)}</h1>
-            <div role='status' className='flex items-center gap-1.5 text-sm'>
-              {save.status === 'saving' && <><Loader2 size={14} className='animate-spin text-gray-400' /><span className='text-gray-400'>Menyimpan…</span></>}
-              {save.status === 'saved' && <><Check size={14} className='text-green-400' /><span className='text-gray-400'>Tersimpan</span></>}
-              {save.status === 'error' && (
-                <span className='text-red-300'>
-                  {save.message}{' '}
-                  <button onClick={save.retry} className='font-semibold underline underline-offset-2'>Coba lagi</button>
-                </span>
-              )}
-            </div>
+    <div
+      className={`${appFont} fixed inset-x-0 top-0 flex h-dvh flex-col overflow-hidden bg-gray-900 text-white`}
+      style={typing && !isDesktop ? { height: typing.height, top: typing.top } : undefined}
+    >
+      <div inert={isTrying} className='flex min-h-0 flex-1 flex-col'>
+        <header className='flex flex-shrink-0 items-center gap-1 border-b border-white/10 px-2 py-1.5 md:gap-2 md:px-3'>
+          <Link href='/dashboard' aria-label='Kembali ke dashboard' className={iconButton}><ArrowLeft size={20} /></Link>
+          <div className='min-w-0 flex-1 md:flex md:items-center md:gap-4'>
+            <h1 className='truncate text-base font-bold md:text-xl'>{invitationTitle(data)}</h1>
+            {status}
           </div>
+          <button onClick={undo} disabled={!canUndo} aria-label='Urungkan' title='Urungkan (Ctrl+Z)' className={iconButton}><Undo2 size={20} /></button>
+          <button onClick={redo} disabled={!canRedo} aria-label='Ulangi' title='Ulangi (Ctrl+Y)' className={iconButton}><Redo2 size={20} /></button>
           <button
-            onClick={() => setShowPreview(true)}
-            className='flex min-h-11 flex-shrink-0 items-center gap-2 rounded-xl bg-white/10 px-4 text-sm font-semibold hover:bg-white/20 md:hidden'
+            onClick={() => { setSelected(undefined); setIsTrying(true); }}
+            aria-label='Coba undangan'
+            className='ml-1 flex min-h-11 min-w-11 flex-shrink-0 items-center justify-center gap-2 rounded-xl bg-pink-600 text-sm font-semibold text-white hover:bg-pink-500 md:px-5'
           >
-            <Eye size={18} /> Lihat
+            <Play size={18} aria-hidden='true' /> <span className='hidden md:inline'>Coba undangan</span>
           </button>
         </header>
+        {save.status === 'error' && (
+          <p role='alert' className='flex flex-shrink-0 items-center gap-3 border-b border-white/10 bg-red-500/10 px-4 py-1 text-sm text-red-300'>
+            <span className='flex-1'>{save.message}</span>
+            <button onClick={save.retry} className='min-h-11 font-semibold underline underline-offset-2'>Coba lagi</button>
+          </p>
+        )}
 
-        <nav aria-label='Bagian undangan' className='order-last flex border-t border-white/10 bg-gray-900 pb-[env(safe-area-inset-bottom)] md:order-none md:border-b md:border-t-0 md:pb-0'>
-          {TABS.map(({ id, label, icon: Icon }) => {
-            const count = missing.filter((m) => m.tab === id).length;
-            return (
-            <button
-              key={id}
-              onClick={() => setTab(id)}
-              aria-current={tab === id ? 'page' : undefined}
-              className={`flex min-h-16 flex-1 flex-col items-center justify-center gap-1 border-t-2 text-xs md:border-b-2 md:border-t-0 font-medium ${
-                tab === id ? 'border-pink-500 text-white' : 'border-transparent text-gray-400 hover:text-white'
-              }`}
-            >
-              <span className='relative'>
-                <Icon size={18} aria-hidden='true' />
-                {count > 0 && (
-                  <span className='absolute -right-4 -top-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-amber-400 px-1 text-[11px] font-bold text-[#1d2b6b]'>
-                    {count}<span className='sr-only'> belum diisi, </span>
-                  </span>
-                )}
-              </span>
-              {label}
-            </button>
-            );
-          })}
-        </nav>
-
-        {/* relative: input foto yang tersembunyi (sr-only) ikut area ini. Tanpa itu, fokus ke sana menggeser seluruh halaman. */}
-        <div key={tab} className='relative flex-1 overflow-y-auto p-4 pb-10 md:p-6'>
-          {tab === 'overview' && (
-            <EditorOverview
-              data={data} missing={missing} isNew={isNew} isOwner={isOwner}
-              onOpen={open} onPreview={() => setShowPreview(true)}
-            />
-          )}
-          {tab === 'basic' && (
-            <div className='space-y-10'>
-              <EditorBasic
-                data={data}
-                onTitleChange={(eventTitle) => setData((prev) => ({ ...prev, eventTitle }))}
-                onChange={patchUser}
-              />
-              {isOwner && <EditorSlug
-                invitationId={data.invitationId}
-                slug={data.invitationUrl}
-                isActive={data.invitationStatus === 'published'}
-                onSaved={(invitationUrl) => setData((prev) => ({ ...prev, invitationUrl }))}
-              />}
-            </div>
-          )}
-          {tab === 'event' && (
-            <EditorEvent
-              events={data.invitationEvent}
-              onChange={(invitationEvent) => setData((prev) => ({ ...prev, invitationEvent }))}
-            />
-          )}
-          {tab === 'gallery' && (
-            <EditorGallery
-              photos={data.invitationDataUser.galleryPhotos || []}
-              folder={`invitations/${data.invitationId}/gallery`}
-              onChange={(galleryPhotos) => patchUser({ galleryPhotos })}
-            />
-          )}
-          {tab === 'gift' && (
-            <EditorGift
-              data={data.invitationGift}
-              hasTwoOwners={toCategory(data.eventCategory) === 'wedding'}
-              onChange={(invitationGift) => setData((prev) => ({ ...prev, invitationGift }))}
-            />
-          )}
-        </div>
-      </div>
-
-      {isDesktop ? (
-        <section aria-label='Pratinjau' className='flex flex-1 flex-col items-center bg-gray-950 py-4'>
-          <div className='min-h-0 w-full flex-1'><ThemePreview data={data} startOpen={!fromCover} part={PREVIEW_PART[tab]} /></div>
-          {coverToggle}
-        </section>
-      ) : showPreview && (
-        <div role='dialog' aria-modal='true' aria-label='Pratinjau undangan' className='fixed inset-0 z-[2000] flex flex-col bg-gray-950'>
-          <div className='flex items-center justify-between gap-3 px-4 py-3'>
-            {coverToggle}
-            <button onClick={() => setShowPreview(false)} className='min-h-11 rounded-full bg-pink-600 px-5 text-sm font-semibold hover:bg-pink-500'>
-              {isNew ? 'Lengkapi' : 'Tutup'}
-            </button>
+        {isDesktop === undefined ? <div className='flex-1' /> : isDesktop ? (
+          <div className='flex min-h-0 flex-1'>
+            {rail}
+            {isPanelOpen && (
+              <section aria-label={title} className='flex w-80 flex-shrink-0 flex-col border-r border-white/10 bg-gray-900 lg:w-96'>
+                {panelHeader}
+                {panelBody}
+              </section>
+            )}
+            {canvas}
           </div>
-          <div className='min-h-0 flex-1'><ThemePreview data={data} startOpen={!fromCover} part={PREVIEW_PART[tab]} /></div>
-        </div>
-      )}
+        ) : (
+          <>
+            {canvas}
+            {quickEdit && <div className='editor-naik z-20 flex-shrink-0 border-t border-white/15 bg-gray-900 pb-[env(safe-area-inset-bottom)]'>{quickEdit}</div>}
+            {isSheetOpen && (
+              <section aria-label={title} className='editor-naik z-20 flex h-[58%] flex-shrink-0 flex-col rounded-t-2xl border-t border-white/15 bg-gray-900'>
+                {panelHeader}
+                {panelBody}
+              </section>
+            )}
+            {!quickEdit && !typing && rail}
+          </>
+        )}
+      </div>
+      {isTrying && isDesktop !== undefined && <TryOut data={shown} isDesktop={isDesktop} onClose={() => setIsTrying(false)} />}
     </div>
   );
 }

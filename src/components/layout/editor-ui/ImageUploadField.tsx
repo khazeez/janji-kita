@@ -14,13 +14,37 @@ export async function uploadPhoto(file: File, folder: string, prefix: string) {
   return uploadToR2(blob, `${folder}/${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.webp`);
 }
 
-/** Berkas yang gagal dihapus tidak menghalangi foto dilepas dari undangan */
-export async function deletePhoto(url: string) {
-  try {
-    await deleteFromR2(new URL(url).pathname.slice(1));
-  } catch (error) {
-    console.error('Error deleting photo:', error);
+// Foto yang dilepas baru dihapus dari penyimpanan saat editor ditutup, supaya masih bisa dikembalikan lewat "urungkan"
+const discarded = new Set<string>();
+export const discardPhoto = (url: string) => void (url && discarded.add(url));
+
+export function deleteDiscardedPhotos(inUse: (string | undefined)[]) {
+  for (const url of discarded) {
+    if (inUse.includes(url)) continue;
+    try {
+      deleteFromR2(new URL(url).pathname.slice(1)).catch(() => {});
+    } catch {}
   }
+  discarded.clear();
+}
+
+/** Mengunggah satu foto pengganti; foto lamanya dilepas */
+export function usePhotoUpload({ folder, prefix, value, onChange }: Pick<Props, 'folder' | 'prefix' | 'value' | 'onChange'>) {
+  const [uploading, setUploading] = useState(false);
+  const upload = async (file: File) => {
+    setUploading(true);
+    try {
+      const url = await uploadPhoto(file, folder, prefix);
+      discardPhoto(value);
+      onChange(url);
+    } catch (error) {
+      console.error('Upload error:', error);
+      toast.error('Foto gagal diunggah. Coba lagi ya.');
+    } finally {
+      setUploading(false);
+    }
+  };
+  return { uploading, upload };
 }
 
 interface Props {
@@ -31,23 +55,13 @@ interface Props {
   folder: string;
   prefix: string;
   name?: string;
+  /** Tidak ditandai walau kosong */
+  optional?: boolean;
 }
 
-export default function ImageUploadField({ label, value, onChange, folder, prefix, name }: Props) {
-  const [uploading, setUploading] = useState(false);
-  const isEmpty = !!name && !value;
-
-  const upload = async (file: File) => {
-    setUploading(true);
-    try {
-      onChange(await uploadPhoto(file, folder, prefix));
-    } catch (error) {
-      console.error('Upload error:', error);
-      toast.error('Foto gagal diunggah. Silakan coba lagi.');
-    } finally {
-      setUploading(false);
-    }
-  };
+export default function ImageUploadField({ label, value, onChange, folder, prefix, name, optional }: Props) {
+  const { uploading, upload } = usePhotoUpload({ folder, prefix, value, onChange });
+  const isEmpty = !!name && !optional && !value;
 
   return (
     <div>
@@ -77,7 +91,7 @@ export default function ImageUploadField({ label, value, onChange, folder, prefi
           <button
             onClick={() => {
               onChange('');
-              deletePhoto(value);
+              discardPhoto(value);
             }}
             aria-label={`Hapus ${label.toLowerCase()}`}
             className='flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg text-gray-300 hover:bg-white/10 hover:text-red-300'

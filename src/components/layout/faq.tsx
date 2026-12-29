@@ -33,7 +33,7 @@ const faqs = [
 
 export default function FAQ({ items = faqs }: { items?: typeof faqs }) {
   return (
-    <section id='faq' className='scroll-mt-16 kertas-kotak px-5 py-16 sm:px-8 lg:py-28'>
+    <section id='faq' className='scroll-mt-16 kertas-polos px-5 py-16 sm:px-8 lg:py-28'>
       <JsonLd
         data={{
           '@context': 'https://schema.org', '@type': 'FAQPage',

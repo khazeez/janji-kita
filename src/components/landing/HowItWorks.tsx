@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import Link from 'next/link';
 import { preload } from 'react-dom';
 import { Pause, Play, RotateCcw, Send } from 'lucide-react';
 import ThemeCover from '@/components/catalogue/ThemeCover';
@@ -144,11 +145,20 @@ export default function HowItWorks() {
   const [run, setRun] = useState(0);
   const [paused, setPaused] = useState(false);
   const [done, setDone] = useState(false);
+  const [seen, setSeen] = useState(false);
+  const stage = useRef<HTMLDivElement>(null);
   const Scene = SCENES[step];
 
+  // Baru diputar saat terlihat, jadi tidak ada adegan yang terlewat di bawah layar
   useEffect(() => {
-    // Supaya gambarnya sudah siap saat adegannya mulai
-    for (const name of ['beludru', 'jawa', 'aurora']) preload(`/images/tema/${name}.webp`, { as: 'image' });
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      for (const name of ['beludru', 'jawa', 'aurora']) preload(`/images/tema/${name}.webp`, { as: 'image' });
+      setSeen(true);
+    }, { threshold: 0.4 });
+    observer.observe(stage.current!);
+    return () => observer.disconnect();
   }, []);
 
   const go = (next: number) => {
@@ -161,9 +171,13 @@ export default function HowItWorks() {
   const [ControlIcon, control] = done ? [RotateCcw, 'Putar lagi'] : paused ? [Play, 'Lanjutkan'] : [Pause, 'Jeda'];
 
   return (
-    <section aria-label='Cara kerja' className={paused ? 'ck-jeda' : undefined}>
-      <div className='grid gap-5 md:grid-cols-[1fr_19rem] md:items-center md:gap-8'>
-        <div aria-hidden='true' className='kertas-kotak relative h-74 overflow-hidden coret md:h-96'>
+    <section id='cara' className={`scroll-mt-16 overflow-hidden px-5 py-20 sm:px-8 lg:py-28 ${paused || !seen ? 'ck-jeda' : ''}`}>
+      <div className='mx-auto max-w-6xl'>
+      <h2 className='judul mb-10 max-w-3xl text-balance text-4xl leading-[1.1] md:mb-14 md:text-6xl'>
+        Dari kertas kosong sampai <span className='stabilo'>tamunya bilang datang</span>
+      </h2>
+      <div className='grid gap-5 md:grid-cols-[1fr_19rem] md:items-center md:gap-10 lg:grid-cols-[1fr_24rem]'>
+        <div ref={stage} aria-hidden='true' className='bg-(--lembar) relative h-74 overflow-hidden coret md:h-96'>
           <div key={run} className='ck absolute left-1/2 top-1 -ml-35 h-72 w-70 md:top-11 md:scale-125'>
             <Scene />
           </div>
@@ -173,13 +187,13 @@ export default function HowItWorks() {
             <li key={item.title}>
               <button
                 onClick={() => go(i)} aria-current={i === step ? 'step' : undefined}
-                className='relative w-full py-3 text-left focus-visible:outline-2 focus-visible:outline-pink-500'
+                className='relative w-full py-3 text-left focus-visible:outline-2 focus-visible:outline-pink-600'
               >
-                <span className={`judul block text-2xl leading-tight transition-colors ${i === step ? 'text-pink-400' : 'text-white'}`}>
+                <span className={`judul block text-2xl leading-tight transition-colors ${i === step ? 'text-pink-700' : ''}`}>
                   {i + 1}. {item.title}
                 </span>
-                <span className={`mt-1 text-sm text-gray-300 md:block ${i === step ? 'block' : 'hidden'}`}>{item.text}</span>
-                <span className='absolute inset-x-0 bottom-0 h-0.5 bg-gray-700'>
+                <span className={`mt-1 text-(--redup) md:block ${i === step ? 'block' : 'hidden'}`}>{item.text}</span>
+                <span className='absolute inset-x-0 bottom-0 h-0.5 bg-(--garis)'>
                   {i === step && <span key={run} onAnimationEnd={finish} className='ck-waktu block h-full bg-pink-600' />}
                 </span>
               </button>
@@ -187,14 +201,15 @@ export default function HowItWorks() {
           ))}
         </ol>
       </div>
-      <div className='mt-5 flex items-center gap-3'>
-        <a href='#pilih-acara' className='flex min-h-11 items-center bg-pink-600 px-5 text-sm font-semibold hover:bg-pink-500'>Bikin undangan</a>
+      <div className='mt-8 flex items-center gap-3'>
+        <Link href='/create' className='tombol inline-flex min-h-14 items-center bg-pink-600 px-8 text-lg font-semibold text-white'>Bikin undangan</Link>
         <button
           onClick={() => (done ? go(0) : setPaused(!paused))}
-          className='flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-gray-300 hover:text-white motion-reduce:hidden'
+          className='flex min-h-11 items-center gap-2 px-3 font-semibold underline-offset-4 hover:underline motion-reduce:hidden'
         >
           <ControlIcon size={16} aria-hidden='true' /> {control}
         </button>
+      </div>
       </div>
     </section>
   );

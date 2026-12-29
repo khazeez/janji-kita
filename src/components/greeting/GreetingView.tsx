@@ -28,7 +28,7 @@ export default function GreetingView({ title, isWedding, guest, recent = [] }: P
       </div>
 
       {guest && (
-        <div key={guest.id} className='sapa-masuk absolute inset-0 flex flex-col items-center justify-center kertas-kotak px-[6cqw] text-[#1d2b6b]'>
+        <div key={guest.id} className='sapa-masuk absolute inset-0 flex flex-col items-center justify-center kertas-polos px-[6cqw] text-[#1d2b6b]'>
           <p style={{ fontSize: 'min(3.4cqw, 7cqh)' }}>Selamat datang,</p>
           <p className='judul mt-[2cqh] max-w-full text-balance break-words leading-[1.08] text-pink-700' style={{ fontSize: `min(${nameSize(guest.name)}cqw, 34cqh)` }}>{guest.name}</p>
           <p className='mt-[5cqh] max-w-full truncate' style={{ fontSize: 'min(2.2cqw, 4.4cqh)' }}>Terima kasih sudah hadir di {isWedding ? `pernikahan ${title}` : title}</p>

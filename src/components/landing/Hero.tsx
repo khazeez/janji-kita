@@ -50,7 +50,7 @@ export default function Hero() {
   };
 
   return (
-    <section className='kertas-kotak overflow-clip px-5 pb-16 pt-28 sm:px-8 lg:pb-24'>
+    <section className='kertas-polos overflow-clip px-5 pb-16 pt-28 sm:px-8 lg:pb-24'>
       <div className='mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] items-center gap-x-10 gap-y-12 lg:grid-cols-[minmax(0,1fr)_540px]'>
         <form onSubmit={create} className='min-w-0'>
           <h1 className='sr-only'>Undangan digital online dengan nama kalian, tinggal disebar</h1>

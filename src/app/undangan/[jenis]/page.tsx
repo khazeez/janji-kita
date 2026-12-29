@@ -35,7 +35,7 @@ export default async function EventPage({ params }: Props) {
       <JsonLd data={breadcrumbs([['Beranda', '/'], [page.label, `/undangan/${page.slug}`]])} />
       <Navbar />
       <main>
-        <section className='kertas-kotak overflow-hidden px-5 pb-20 pt-28 sm:px-8 lg:pb-28'>
+        <section className='kertas-polos overflow-hidden px-5 pb-20 pt-28 sm:px-8 lg:pb-28'>
           <div className='mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] items-center gap-x-10 gap-y-14 lg:grid-cols-[minmax(0,1fr)_460px]'>
             <div>
               <h1 className='judul text-balance text-5xl leading-[1.05] sm:text-6xl xl:text-[4.25rem]'>
