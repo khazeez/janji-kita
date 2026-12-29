@@ -56,7 +56,7 @@
 .mg-mata-2 { inset: calc(12px + 13%) 10px auto 34px; --bentuk: polygon(5% 14%, 100% 0, 100% 100%, 0 100%); animation: mg-dari-kanan .5s .25s steps(6) both; }
 .mg-mata img { width: 100%; height: 100%; object-fit: cover; }
 .tema-manga .s-hero-text { padding: calc(max(640px, var(--screen)) * .315) 1rem 0; gap: .6rem; justify-items: center; }
-.tema-manga .s-hero h1 { font-size: 2.9rem; padding: .1em .35em .2em; background: #fff; border: 5px solid #0d0d0d; box-shadow: 7px 7px 0 #0d0d0d; transform: rotate(-3deg); }
+.tema-manga .s-hero h1 { font-size: 2.5rem; padding: .1em .35em .2em; background: #fff; border: 5px solid #0d0d0d; box-shadow: 7px 7px 0 #0d0d0d; transform: rotate(-3deg); }
 .tema-manga .s-hero h1 em { display: block; line-height: .8; }
 .tema-manga .s-hero p { background: #0d0d0d; color: #fff; padding: .2rem 1rem; margin-top: .5rem; font-weight: 700; }
 .mg-kiri { inset: auto 47% 12px 10px; height: 37%; --bentuk: polygon(0 8%, 100% 0, 84% 100%, 0 100%); }

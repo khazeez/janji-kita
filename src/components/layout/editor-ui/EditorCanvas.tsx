@@ -1,7 +1,7 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Minus, MousePointerClick, Plus } from 'lucide-react';
+import { Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Loader2, Minus, MousePointerClick, Plus } from 'lucide-react';
 import ThemePreview, { type PreviewPart } from '@/components/invitation/ThemePreview';
 import { findField, hitTest, scrollToTarget, type Hit } from '@/lib/canvasHit';
 import type { EditorField } from '@/lib/editorFields';
@@ -202,7 +202,10 @@ export default function EditorCanvas({ data, fields, selected, showCover, onShow
         onPointerLeave={() => place(hover.current, null)}
         className={`kanvas relative min-h-0 flex-1 overflow-hidden ${isDesktop ? 'pt-14' : ''}`}
       >
-        <ThemePreview data={data} startOpen={!showCover} part={part} fill={!isDesktop} zoom={zoom} />
+        {/* Tema yang baru diunduh cukup mengganti kanvas, bukan seluruh editor */}
+        <Suspense fallback={<Loader2 aria-label='Memuat tema' className='absolute inset-0 m-auto h-8 w-8 animate-spin text-pink-500' />}>
+          <ThemePreview data={data} startOpen={!showCover} part={part} fill={!isDesktop} zoom={zoom} />
+        </Suspense>
         <div ref={hover} aria-hidden='true' style={{ visibility: 'hidden' }} className='pointer-events-none absolute left-0 top-0 rounded-md border-2 border-dashed border-[#e0166f]' />
         <div ref={outline} aria-hidden='true' style={{ visibility: 'hidden' }} className='pointer-events-none absolute left-0 top-0 rounded-md border-2 border-[#e0166f] shadow-[0_0_0_2px_#fff]' />
         {toolbar && (
