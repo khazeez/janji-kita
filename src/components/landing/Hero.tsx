@@ -1,21 +1,28 @@
 'use client';
 
 import { useState } from 'react';
+import { Courgette } from 'next/font/google';
 import { useRouter } from 'next/navigation';
 import { ArrowRight } from 'lucide-react';
 import Doodle from '@/components/coretan/Doodle';
 import InvitationDeck, { DECK } from './InvitationDeck';
 
-/** Nama yang ditulis langsung di dalam judul. Lebarnya mengikuti tulisan lewat salinan tak terlihat di belakangnya. */
+// Satu tulisan tangan yang rapi untuk seluruh judul, termasuk nama yang diketik
+const courgette = Courgette({ weight: '400', subsets: ['latin'] });
+
+/**
+ * Nama yang ditulis langsung di dalam judul. Yang terlihat adalah salinannya; input di atasnya transparan dan hanya memperlihatkan kursor,
+ * karena browser memotong ujung huruf miring di dalam input.
+ */
 function NameField({ label, placeholder, value, onChange }: { label: string; placeholder: string; value: string; onChange: (e: React.ChangeEvent<HTMLInputElement>) => void }) {
   return (
     <span className='relative inline-grid'>
-      <span aria-hidden='true' className='invisible col-start-1 row-start-1 whitespace-pre px-[.12em]'>{value || placeholder}</span>
+      <span aria-hidden='true' className={`col-start-1 row-start-1 whitespace-pre pl-[.12em] pr-[.24em] ${value ? 'text-pink-700' : 'text-pink-700/65'}`}>{value || placeholder}</span>
       <input
         aria-label={label} placeholder={placeholder} value={value} onChange={onChange} size={1} maxLength={12} autoComplete='off' spellCheck={false}
-        className='peer col-start-1 row-start-1 w-full min-w-0 bg-transparent px-[.12em] text-[length:inherit]! leading-[inherit] text-pink-700 caret-pink-700 placeholder:text-pink-700/65 focus:outline-none'
+        className='peer col-start-1 row-start-1 w-full min-w-0 bg-transparent pl-[.12em] pr-[.24em] text-[length:inherit]! leading-[inherit] text-transparent caret-pink-700 placeholder:text-transparent focus:outline-none'
       />
-      <svg aria-hidden='true' viewBox='0 0 200 12' preserveAspectRatio='none' className='pointer-events-none absolute inset-x-0 bottom-[.3em] h-[.1em] w-full text-pink-700/40 peer-hover:text-pink-700 peer-focus:text-pink-700'>
+      <svg aria-hidden='true' viewBox='0 0 200 12' preserveAspectRatio='none' className='pointer-events-none absolute inset-x-0 bottom-[.06em] h-[.1em] w-full text-pink-700/40 peer-hover:text-pink-700 peer-focus:text-pink-700'>
         <path d='M2 8C40 2 70 3 104 6s62 4 94-2' fill='none' stroke='currentColor' strokeWidth='3' strokeLinecap='round' vectorEffect='non-scaling-stroke' />
       </svg>
     </span>
@@ -33,7 +40,7 @@ export default function Hero() {
   };
 
   // Perkiraan lebar kedua nama (dalam satuan ukuran huruf) supaya selalu muat satu baris
-  const nameWidth = ((names.name || 'Budi').length + (names.partnerName || 'Siti').length) * 0.37 + 1.4;
+  const nameWidth = ((names.name || 'Budi').length + (names.partnerName || 'Siti').length) * 0.56 + 1.8;
 
   const typed = names.name.trim() || names.partnerName.trim();
 
@@ -54,14 +61,14 @@ export default function Hero() {
       <div className='mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] items-center gap-x-10 gap-y-12 lg:grid-cols-[minmax(0,1fr)_540px]'>
         <form onSubmit={create} className='min-w-0'>
           <h1 className='sr-only'>Undangan digital online dengan nama kalian, tinggal disebar</h1>
-          <div className='[container-type:inline-size]'>
-            <p aria-hidden='true' className='judul relative w-fit text-5xl leading-none sm:text-7xl'>Undangan<Doodle name='sorak' className='absolute -right-12 -top-3 h-9 w-10 text-pink-600' /></p>
-            <div role='group' aria-label='Nama kedua mempelai' style={{ fontSize: `min(7.5rem, ${96 / nameWidth}cqw)` }} className='flex items-baseline gap-[.14em] whitespace-nowrap font-madelyn leading-[1.4]'>
+          <div className={`${courgette.className} [container-type:inline-size]`}>
+            <p aria-hidden='true' className='relative w-fit text-[2.6rem] leading-[1.25] sm:text-6xl sm:leading-[1.25]'>Undangan<Doodle name='sorak' className='absolute -right-12 -top-1 h-9 w-10 text-pink-600' /></p>
+            <div role='group' aria-label='Nama kedua mempelai' style={{ fontSize: `min(5.5rem, ${96 / nameWidth}cqw)` }} className='-ml-[.12em] flex items-baseline gap-[.06em] whitespace-nowrap leading-[1.4]'>
               <NameField label='Nama mempelai pria' placeholder='Budi' value={names.name} onChange={change('name')} />
               <span aria-hidden='true'>&amp;</span>
               <NameField label='Nama mempelai wanita' placeholder='Siti' value={names.partnerName} onChange={change('partnerName')} />
             </div>
-            <p aria-hidden='true' className='judul text-5xl leading-[1.05] sm:text-7xl'>tinggal disebar.</p>
+            <p aria-hidden='true' className='mt-2 text-[2.6rem] leading-[1.25] sm:text-6xl sm:leading-[1.25]'>tinggal disebar.</p>
           </div>
 
           <p className='mt-6 max-w-md text-lg leading-relaxed text-(--redup)'>
