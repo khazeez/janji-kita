@@ -16,8 +16,8 @@ export default async function Catalogue({ searchParams }: { searchParams: Promis
   return (
     <div className='mx-auto max-w-6xl'>
       <h1 className='judul text-balance text-5xl leading-[1.05] sm:text-7xl'>Pilih yang <span className='stabilo'>kalian banget</span></h1>
-      <p className='mb-10 mt-4 max-w-xl text-lg leading-relaxed text-(--redup)'>
-        Tema undangan digital di sini nggak ada yang kembar. Ada yang dibuka seperti tirai panggung. Ada yang bikin tamu main gim dulu sebelum tahu alamatnya. Santai, buka saja semuanya.
+      <p className='mb-4 mt-4 max-w-xl text-lg leading-relaxed text-(--redup)'>
+        Tema undangan digital di sini nggak ada yang kembar. Coba semuanya dulu, bayarnya nanti kalau sudah ketemu yang cocok.
       </p>
       <ThemeBrowser key={`${segment}-${tier}`} light basePath='/catalogue' initialSegment={segment} initialTier={tier} />
     </div>

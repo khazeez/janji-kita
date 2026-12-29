@@ -18,6 +18,8 @@ export default function ThemeCover({ src, name, className = '' }: { src?: string
   return (
     <img
       key={sources[failed]}
+      // Gambar dari HTML server bisa gagal sebelum onError terpasang
+      ref={(img) => { if (img?.complete && img.currentSrc && !img.naturalWidth) setFailed(failed + 1); }}
       src={sources[failed]}
       alt={name}
       loading='lazy'

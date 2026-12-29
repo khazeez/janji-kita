@@ -29,7 +29,7 @@ const friend = { ...user, id: '88888888-8888-4888-8888-888888888888', email: 'te
 const SILVER = ['Coretan', 'Origami', 'Monokrom', 'Poster', 'Glasses', 'Aurora'];
 const PLATINUM = ['Jawa', 'Manga', 'Petualangan', 'Kinetik', 'Lorong'];
 const products = [
-  ['Glasses', 'modern', '/tidak-ada.webp'],
+  ['Glasses', 'modern', '/images/tema/glasses.webp'],
   ['Traditional', 'adat', '/tidak-ada.webp'],
   ['Aurora', 'modern', '/images/tema/aurora.webp'],
   ['Beludru', 'elegant', '/images/tema/beludru.webp'],
