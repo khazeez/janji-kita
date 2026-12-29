@@ -51,7 +51,8 @@ export async function createPayment({ orderId, amount, successUrl, cancelUrl }: 
   });
   const body = await res.json().catch(() => null);
   if (!res.ok || !body?.payment_link_url) {
-    throw new PaymentError(res.status, `Sumopod ${res.status}: ${body?.error || body?.message || 'balasan tidak dikenal'}`);
+    // Bukan JSON = ditolak penjaga jaringan di depan Sumopod (Cloudflare), bukan oleh Sumopod sendiri
+    throw new PaymentError(body ? res.status : `${res.status}-jaringan`, `Sumopod ${res.status}: ${body?.error || body?.message || 'balasan tidak dikenal'}`);
   }
   return body;
 }
