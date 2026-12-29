@@ -6,6 +6,9 @@ const apiUrl = () =>
   process.env.SUMOPOD_API_URL ||
   (process.env.NEXT_PUBLIC_IS_PRODUCTION === 'true' ? 'https://api-pay.sumopod.com' : 'https://api-pay-sandbox.sumopod.com');
 
+/** Spasi atau tanda kutip yang ikut tertempel di pengaturan server diabaikan */
+const readKey = (value?: string) => value?.trim().replace(/^(['"])(.*)\1$/, '$2').trim();
+
 interface CreatePayment {
   orderId: string;
   amount: number;
@@ -20,7 +23,7 @@ export interface SumopodPayment {
 }
 
 export async function createPayment({ orderId, amount, successUrl, cancelUrl }: CreatePayment): Promise<SumopodPayment> {
-  const key = process.env.SUMOPOD_API_KEY;
+  const key = readKey(process.env.SUMOPOD_API_KEY);
   if (!key) throw new Error('SUMOPOD_API_KEY belum diisi');
   const res = await fetch(`${apiUrl()}/api/v1/payments`, {
     method: 'POST',
@@ -45,7 +48,7 @@ export async function createPayment({ orderId, amount, successUrl, cancelUrl }: 
 
 /** Tanda tangan Svix: HMAC-SHA256 dari "id.timestamp.isi mentah", kuncinya base64 setelah "whsec_" */
 export function verifyWebhook(headers: Headers, rawBody: string) {
-  const secret = process.env.SUMOPOD_WEBHOOK_SECRET;
+  const secret = readKey(process.env.SUMOPOD_WEBHOOK_SECRET);
   const id = headers.get('svix-id');
   const timestamp = headers.get('svix-timestamp');
   const signatures = headers.get('svix-signature');
