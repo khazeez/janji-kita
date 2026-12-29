@@ -1,406 +1,180 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { 
-  Users, 
-  UserCheck, 
-  UserX, 
-  Search, 
-  Download, 
-  Loader2,
-  ChevronDown,
-  HelpCircle,
-} from 'lucide-react';
-import { useUserInvitations, useGuestBook } from '@/hooks/useData';
-import { GuestBook, AllInvitationData } from '@/types/interface';
-import { useCurrentUser } from '@/hooks/useData';
+import { Suspense, useState } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
+import { ArrowLeft, Download, Loader2, Search } from 'lucide-react';
+import LoadError from '@/components/layout/dashboard-ui/LoadError';
+import { field, primaryButton, quietButton, rows, tab, tabs } from '@/components/layout/dashboard-ui/styles';
+import { useCurrentUser, useGuestBook, useUserInvitations } from '@/hooks/useData';
 import { invitationTitle } from '@/lib/invitation';
+import type { GuestBook } from '@/types/interface';
 
-export default function GuestManagement() {
+const ANSWERS: Record<string, { label: string; style: string }> = {
+  ATTENDING: { label: 'Hadir', style: 'text-green-400' },
+  MAYBE: { label: 'Ragu-ragu', style: 'text-yellow-400' },
+  NOT_ATTENDING: { label: 'Tidak hadir', style: 'text-red-400' },
+};
+const FILTERS = [
+  { key: 'ALL', label: 'Semua' },
+  { key: 'MESSAGE', label: 'Ada ucapan' },
+  { key: 'ATTENDING', label: 'Hadir' },
+  { key: 'MAYBE', label: 'Ragu-ragu' },
+  { key: 'NOT_ATTENDING', label: 'Tidak hadir' },
+] as const;
+type Filter = (typeof FILTERS)[number]['key'];
+
+const matches = (g: GuestBook, filter: Filter) =>
+  filter === 'ALL' || (filter === 'MESSAGE' ? !!g.message?.trim() : g.attendanceStatus === filter);
+const people = (list: GuestBook[]) => list.reduce((sum, g) => sum + (g.guestCount || 0), 0);
+const answerOf = (g: GuestBook) => {
+  const { label, style } = ANSWERS[g.attendanceStatus] || { label: '–', style: 'text-gray-400' };
+  return { style, text: g.attendanceStatus !== 'NOT_ATTENDING' && g.guestCount ? `${label} (${g.guestCount})` : label };
+};
+const timeOf = (g: GuestBook) => new Date(g.createdAt).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+export default function GreetingsPage() {
+  return (
+    <Suspense>
+      <Greetings />
+    </Suspense>
+  );
+}
+
+function Greetings() {
   const { data: user, isLoading: loadingUser } = useCurrentUser();
-  const { data: invitations, isLoading: loadingInvitations } = useUserInvitations(user?.id);
-  
-  const [selectedInvitation, setSelectedInvitation] = useState<AllInvitationData | null>(null);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'ALL' | 'ATTENDING' | 'NOT_ATTENDING' | 'MAYBE'>('ALL');
-  const [showInvitationDropdown, setShowInvitationDropdown] = useState(false);
-  const [showStatusDropdown, setShowStatusDropdown] = useState(false);
+  const { data: invitations, error: invitationsError, isLoading: loadingInvitations, isValidating, mutate: reloadInvitations } = useUserInvitations(user?.id);
+  const [pickedId, setPickedId] = useState(useSearchParams().get('inv') || '');
+  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState<Filter>('ALL');
 
-  const { data: guestBookResult, isLoading: fetchingGuests } = useGuestBook(selectedInvitation?.invitationId);
-  const guests: GuestBook[] = guestBookResult?.data || [];
+  const invitation = invitations?.find((i) => i.invitationId === pickedId) || invitations?.[0];
+  const { data: book, error, isLoading, isValidating: isReloading, mutate } = useGuestBook(invitation?.invitationId);
 
-  // Satu tamu bisa menulis beberapa kali. Yang dihitung jawaban terakhirnya (data urut dari yang lama).
-  const answers = [...new Map(guests.map((g) => [g.guestName.trim().toLowerCase(), g])).values()];
-  const stats = {
-    total: answers.length,
-    attending: answers.filter(g => g.attendanceStatus === 'ATTENDING').length,
-    notAttending: answers.filter(g => g.attendanceStatus === 'NOT_ATTENDING').length,
-    maybe: answers.filter(g => g.attendanceStatus === 'MAYBE').length,
-    totalPax: answers.reduce((acc, curr) => acc + (curr.guestCount || 0), 0)
-  };
-
-  const filteredGuests = guests.filter(guest => {
-    const matchesSearch = guest.guestName.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesStatus = statusFilter === 'ALL' || guest.attendanceStatus === statusFilter;
-    return matchesSearch && matchesStatus;
-  });
-
-  const getStatusStyle = (status: string) => {
-    switch (status) {
-      case 'ATTENDING':
-        return 'bg-green-500/10 text-green-500 border-green-500/20';
-      case 'NOT_ATTENDING':
-        return 'bg-red-500/10 text-red-500 border-red-500/20';
-      case 'MAYBE':
-        return 'bg-yellow-500/10 text-yellow-500 border-yellow-500/20';
-      default:
-        return 'bg-gray-500/10 text-gray-400 border-gray-500/20';
-    }
-  };
-
-  const formatStatus = (status: string) => {
-    switch (status) {
-      case 'ATTENDING': return 'Hadir';
-      case 'NOT_ATTENDING': return 'Tidak Hadir';
-      case 'MAYBE': return 'Ragu-ragu';
-      default: return status;
-    }
-  };
-
-  const formatStatusShort = (status: string) => {
-    switch (status) {
-      case 'ATTENDING': return 'Hadir';
-      case 'NOT_ATTENDING': return 'Absen';
-      case 'MAYBE': return 'Ragu';
-      default: return status;
-    }
-  };
-
-  const exportToCSV = () => {
-    const headers = ['Nama Tamu', 'Status', 'Jumlah Pax', 'Pesan', 'Waktu RSVP'];
-    const rows = filteredGuests.map(guest => [
-      guest.guestName,
-      formatStatus(guest.attendanceStatus),
-      String(guest.guestCount ?? ''),
-      guest.message || '-',
-      new Date(guest.createdAt).toLocaleString('id-ID')
-    ]);
-
-    const csvContent = [
-      headers.join(','),
-      ...rows.map(row => row.map(cell => `"${cell.replace(/"/g, '""')}"`).join(','))
-    ].join('\n');
-
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = `daftar-tamu-${selectedInvitation?.invitationUrl || 'export'}.csv`;
-    link.click();
-  };
-
-  const loading = loadingUser || loadingInvitations;
-
-  const invList = (invitations || []) as AllInvitationData[];
-
-  useEffect(() => {
-    if (!selectedInvitation && invList.length > 0) {
-      setSelectedInvitation(invList[0]);
-    }
-  }, [invList, selectedInvitation]);
-
-  if (loading) {
+  if (loadingUser || loadingInvitations) {
+    return <Loader2 aria-label='Memuat ucapan' className='mx-auto my-32 h-8 w-8 animate-spin text-pink-500' />;
+  }
+  if (invitationsError || !invitations) {
+    return <LoadError message='Daftar undangan gagal dimuat.' busy={isValidating} onRetry={() => reloadInvitations()} />;
+  }
+  if (!invitation) {
     return (
-      <div className="min-h-[300px] flex items-center justify-center">
-        <div className="text-center space-y-3">
-          <Loader2 className="w-8 h-8 text-pink-500 animate-spin mx-auto" />
-          <p className="text-gray-400 text-xs">Memuat data...</p>
-        </div>
+      <div className='py-24 text-center'>
+        <h1 className='text-xl font-bold'>Belum ada undangan</h1>
+        <p className='mb-6 mt-2 text-sm text-gray-400'>Ucapan dari tamu muncul di sini setelah undanganmu disebar.</p>
+        <Link href='/create' className={`${primaryButton} mx-auto w-fit`}>Buat undangan</Link>
       </div>
     );
   }
 
+  // Yang terbaru di atas
+  const entries = ([...(book?.data || [])] as GuestBook[]).sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  // Satu tamu bisa menulis beberapa kali. Yang dihitung jawaban terakhirnya.
+  const answers = [...new Map([...entries].reverse().map((g) => [g.guestName.trim().toLowerCase(), g])).values()];
+  const answered = (status: string) => answers.filter((g) => g.attendanceStatus === status);
+  const stats = [
+    { label: 'Ucapan', value: entries.filter((g) => matches(g, 'MESSAGE')).length, note: `dari ${answers.length} tamu` },
+    { label: 'Hadir', value: answered('ATTENDING').length, note: `${people(answered('ATTENDING'))} orang` },
+    { label: 'Ragu-ragu', value: answered('MAYBE').length, note: `${people(answered('MAYBE'))} orang` },
+    { label: 'Tidak hadir', value: answered('NOT_ATTENDING').length, note: 'tamu' },
+  ];
+
+  const q = query.trim().toLowerCase();
+  const visible = entries.filter((g) => matches(g, filter) && `${g.guestName} ${g.message || ''}`.toLowerCase().includes(q));
+
+  const exportCsv = () => {
+    const table = [
+      ['Nama', 'Jawaban', 'Jumlah orang', 'Ucapan', 'Waktu'],
+      ...visible.map((g) => [
+        g.guestName, ANSWERS[g.attendanceStatus]?.label || '', String(g.guestCount ?? ''), g.message || '', new Date(g.createdAt).toLocaleString('id-ID'),
+      ]),
+    ];
+    // Isinya ditulis tamu: awalan seperti "=" jangan sampai dijalankan Excel sebagai rumus
+    const cell = (value: string) => `"${(/^[=+\-@\t\r]/.test(value) ? `'${value}` : value).replace(/"/g, '""')}"`;
+    const link = document.createElement('a');
+    // \uFEFF supaya Excel membaca huruf khusus dan emoji dengan benar
+    link.href = URL.createObjectURL(new Blob(['\uFEFF', table.map((row) => row.map(cell).join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' }));
+    link.download = `ucapan-${invitation.invitationUrl}.csv`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  };
+
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="space-y-3 sm:space-y-0 sm:flex sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-        <div>
-          <Link href="/dashboard/guests" className="inline-flex items-center min-h-11 text-sm text-pink-400 hover:text-pink-300">← Kembali ke Tamu</Link>
-          <h1 className="text-xl lg:text-2xl font-bold text-white">Ucapan & RSVP umum</h1>
-          <p className="text-gray-400 text-sm mt-1">Jawaban dari siapa pun yang mengisi formulir di halaman undangan.</p>
-        </div>
-
-        {/* Invitation Selector */}
-        {invList.length > 0 && (
-          <div className="relative">
-            <button 
-              onClick={() => setShowInvitationDropdown(!showInvitationDropdown)}
-              className="min-h-11 w-full sm:w-auto flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2 sm:py-2.5 bg-gray-800 border border-gray-700 rounded-lg sm:rounded-xl text-white hover:bg-gray-750 transition-all sm:min-w-[220px] justify-between"
-            >
-              <div className="flex items-center gap-2 min-w-0">
-                <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-pink-500 flex-shrink-0" />
-                <span className="text-xs sm:text-sm font-medium truncate">
-                  {selectedInvitation ? invitationTitle(selectedInvitation) : 'Pilih Undangan'}
-                </span>
-              </div>
-              <ChevronDown className={`w-3.5 h-3.5 sm:w-4 sm:h-4 text-gray-400 transition-transform flex-shrink-0 ${showInvitationDropdown ? 'rotate-180' : ''}`} />
-            </button>
-
-            {showInvitationDropdown && (
-              <div className="absolute top-full left-0 sm:right-0 sm:left-auto mt-1 w-full sm:w-auto sm:min-w-[220px] bg-gray-800 border border-gray-700 rounded-lg sm:rounded-xl shadow-2xl z-50 overflow-hidden">
-                {invList.map((inv) => (
-                  <button
-                    key={inv.invitationId}
-                    onClick={() => {
-                      setSelectedInvitation(inv);
-                      setShowInvitationDropdown(false);
-                    }}
-                    className={`min-h-11 w-full px-3 sm:px-4 py-2.5 sm:py-3 text-left text-sm hover:bg-gray-700 transition-colors flex items-center gap-2 sm:gap-3 ${selectedInvitation?.invitationId === inv.invitationId ? 'bg-pink-500/10 text-pink-400' : 'text-gray-300'}`}
-                  >
-                    <div className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${selectedInvitation?.invitationId === inv.invitationId ? 'bg-pink-500' : 'bg-gray-600'}`} />
-                    <span className="truncate">{invitationTitle(inv)}</span>
-                  </button>
-                ))}
-              </div>
-            )}
+    <div className='mx-auto max-w-4xl space-y-8 pb-8'>
+      <div>
+        <Link href={`/dashboard/guests?inv=${invitation.invitationId}`} className={`${quietButton} -ml-2 mb-1 w-fit`}><ArrowLeft size={16} aria-hidden='true' /> Tamu</Link>
+        <div className='flex flex-col justify-between gap-3 sm:flex-row sm:items-center'>
+          <div>
+            <h1 className='text-xl font-bold lg:text-2xl'>Ucapan</h1>
+            <p className='mt-1 text-sm text-gray-400'>Doa dan jawaban yang ditulis tamu di undanganmu.</p>
           </div>
-        )}
+          <select aria-label='Pilih undangan' value={invitation.invitationId} onChange={(e) => setPickedId(e.target.value)} className={`${field} font-semibold sm:max-w-72`}>
+            {invitations.map((i) => <option key={i.invitationId} value={i.invitationId}>{invitationTitle(i)}</option>)}
+          </select>
+        </div>
       </div>
 
-      {!selectedInvitation ? (
-        <div className="bg-gray-800/30 border border-dashed border-gray-700 rounded-2xl sm:rounded-3xl p-8 sm:p-12 text-center">
-          <Users className="w-10 h-10 sm:w-12 sm:h-12 text-gray-400 mx-auto mb-3 sm:mb-4" />
-          <h3 className="text-base sm:text-lg font-semibold text-white mb-1.5 sm:mb-2">Belum ada undangan</h3>
-          <p className="text-gray-400 text-xs sm:text-sm mb-4 sm:mb-6">Buat undangan terlebih dahulu untuk mengelola tamu.</p>
-          <button 
-            onClick={() => window.location.href = '/create'}
-            className="min-h-11 bg-pink-600 text-white px-5 py-2 sm:px-6 sm:py-2.5 rounded-lg sm:rounded-xl text-xs sm:text-sm font-bold hover:bg-pink-500 transition-all"
-          >
-            Buat Undangan Sekarang
-          </button>
+      {error && !book ? (
+        <LoadError message='Ucapan gagal dimuat.' busy={isReloading} onRetry={() => mutate()} />
+      ) : isLoading ? (
+        <Loader2 aria-label='Memuat ucapan' className='mx-auto my-20 h-7 w-7 animate-spin text-pink-500' />
+      ) : entries.length === 0 ? (
+        <div className='py-16 text-center'>
+          <p className='judul text-3xl'>Belum ada ucapan</p>
+          <p className='mt-2 text-sm text-gray-400'>Begitu tamu mengisi RSVP di undangan, tulisannya langsung muncul di sini.</p>
         </div>
       ) : (
         <>
-          {/* Stats Grid */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
-            <div className="bg-gray-800/50 border border-gray-700/50 p-3 sm:p-4 lg:p-5 rounded-xl sm:rounded-2xl space-y-1 sm:space-y-2">
-              <div className="flex items-center justify-between">
-                <p className="text-gray-400 text-xs font-medium">Total RSVP</p>
-                <Users className="w-5 h-5 sm:w-6 sm:h-6 text-gray-400" />
+          <dl className='grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4'>
+            {stats.map((s) => (
+              <div key={s.label} className='coret flex flex-col bg-(--lembar) px-4 py-3.5 sm:px-5 sm:py-4'>
+                <dt className='mt-1.5 text-sm font-medium leading-snug'>{s.label}</dt>
+                <dd className='judul order-first text-4xl leading-none tabular-nums sm:text-5xl'>{s.value}</dd>
+                <dd className='text-xs text-gray-400'>{s.note}</dd>
               </div>
-              <p className="text-lg sm:text-xl lg:text-2xl font-bold text-white">{stats.total}</p>
-              <p className="text-xs text-gray-400">Est. {stats.totalPax} orang</p>
+            ))}
+          </dl>
+
+          <section aria-label='Daftar ucapan'>
+            <div className='mb-2 flex items-center gap-2'>
+              <div className='relative min-w-0 flex-1'>
+                <Search size={16} aria-hidden='true' className='absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400' />
+                <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder='Cari ucapan' aria-label='Cari ucapan' className={`${field} w-full pl-9! pr-2!`} />
+              </div>
+              <button onClick={exportCsv} disabled={visible.length === 0} className={quietButton}><Download size={16} aria-hidden='true' /> Unduh</button>
             </div>
-
-            <div className="bg-gray-800/50 border border-gray-700/50 p-3 sm:p-4 lg:p-5 rounded-xl sm:rounded-2xl space-y-1 sm:space-y-2">
-              <div className="flex items-center justify-between">
-                <p className="text-gray-400 text-xs font-medium">Hadir</p>
-                <UserCheck className="w-5 h-5 sm:w-6 sm:h-6 text-green-500" />
-              </div>
-              <p className="text-lg sm:text-xl lg:text-2xl font-bold text-white">{stats.attending}</p>
-            </div>
-
-            <div className="bg-gray-800/50 border border-gray-700/50 p-3 sm:p-4 lg:p-5 rounded-xl sm:rounded-2xl space-y-1 sm:space-y-2">
-              <div className="flex items-center justify-between">
-                <p className="text-gray-400 text-xs font-medium">Tidak Hadir</p>
-                <UserX className="w-5 h-5 sm:w-6 sm:h-6 text-red-500" />
-              </div>
-              <p className="text-lg sm:text-xl lg:text-2xl font-bold text-white">{stats.notAttending}</p>
-            </div>
-
-            <div className="bg-gray-800/50 border border-gray-700/50 p-3 sm:p-4 lg:p-5 rounded-xl sm:rounded-2xl space-y-1 sm:space-y-2">
-              <div className="flex items-center justify-between">
-                <p className="text-gray-400 text-xs font-medium">Ragu</p>
-                <HelpCircle className="w-5 h-5 sm:w-6 sm:h-6 text-yellow-500" />
-              </div>
-              <p className="text-lg sm:text-xl lg:text-2xl font-bold text-white">{stats.maybe}</p>
-            </div>
-          </div>
-
-          {/* Main Content Card */}
-          <div className="bg-gray-800/50 border border-gray-700/50 rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl">
-            {/* Toolbar */}
-            <div className="p-3 sm:p-4 lg:p-6 border-b border-gray-700/50 flex flex-col sm:flex-row gap-2.5 sm:gap-4 justify-between items-stretch sm:items-center">
-              <div className="relative w-full sm:w-auto sm:flex-1 sm:max-w-sm lg:max-w-md">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 sm:w-4 sm:h-4 text-gray-400" />
-                <input 
-                  type="text" 
-                  placeholder="Cari nama tamu..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-9 sm:pl-10 pr-3 sm:pr-4 py-2 sm:py-2.5 bg-gray-900/50 border border-gray-700/50 rounded-lg sm:rounded-xl text-sm text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-pink-500/50 transition-all"
-                />
-              </div>
-
-              <div className="flex items-center gap-2 sm:gap-3">
-                <div className="relative flex-1 sm:flex-none">
-                  <button
-                    onClick={() => setShowStatusDropdown(!showStatusDropdown)}
-                    className="min-h-11 w-full sm:w-auto flex items-center gap-2 px-3 sm:px-4 py-2 sm:py-2.5 bg-gray-800 border border-gray-700 rounded-lg sm:rounded-xl text-white hover:bg-gray-750 transition-all sm:min-w-[140px] justify-between text-xs sm:text-sm"
-                  >
-                    <span>{statusFilter === 'ALL' ? 'Semua Status' : statusFilter === 'ATTENDING' ? 'Hadir' : statusFilter === 'NOT_ATTENDING' ? 'Tidak Hadir' : 'Ragu-ragu'}</span>
-                    <ChevronDown className={`w-3.5 h-3.5 text-gray-400 transition-transform flex-shrink-0 ${showStatusDropdown ? 'rotate-180' : ''}`} />
-                  </button>
-                  {showStatusDropdown && (
-                    <div className="absolute top-full left-0 mt-1 w-full sm:min-w-[140px] bg-gray-800 border border-gray-700 rounded-lg sm:rounded-xl shadow-2xl z-50 overflow-hidden">
-                      {(['ALL', 'ATTENDING', 'NOT_ATTENDING', 'MAYBE'] as const).map((val) => (
-                        <button
-                          key={val}
-                          onClick={() => {
-                            setStatusFilter(val);
-                            setShowStatusDropdown(false);
-                          }}
-                          className={`min-h-11 w-full px-3 sm:px-4 py-2.5 text-left text-sm hover:bg-gray-700 transition-colors ${statusFilter === val ? 'bg-pink-500/10 text-pink-400' : 'text-gray-300'}`}
-                        >
-                          {val === 'ALL' ? 'Semua Status' : val === 'ATTENDING' ? 'Hadir' : val === 'NOT_ATTENDING' ? 'Tidak Hadir' : 'Ragu-ragu'}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-
-                <button 
-                  onClick={exportToCSV}
-                  className="flex h-12 w-12 items-center justify-center bg-gray-800 border border-gray-700 rounded-lg sm:rounded-xl text-gray-400 hover:text-white hover:bg-gray-700 transition-colors flex-shrink-0"
-                  title="Unduh CSV"
-                  aria-label="Unduh CSV"
-                >
-                  <Download className="w-4 h-4 sm:w-5 sm:h-5" />
+            <div role='group' aria-label='Saring ucapan' className={tabs}>
+              {FILTERS.map((f) => (
+                <button key={f.key} onClick={() => setFilter(f.key)} aria-pressed={filter === f.key} className={tab(filter === f.key)}>
+                  {f.label} ({entries.filter((g) => matches(g, f.key)).length})
                 </button>
-              </div>
+              ))}
             </div>
 
-            {/* Mobile Card View */}
-            <div className="block sm:hidden">
-              {fetchingGuests ? (
-                <div className="p-8 text-center">
-                  <Loader2 className="w-6 h-6 text-pink-500 animate-spin mx-auto mb-3" />
-                  <p className="text-gray-400 text-xs">Memuat data tamu...</p>
+            {visible.length === 0 ? (
+              <p role='status' className='py-12 text-center text-sm text-gray-400'>Tidak ada ucapan yang cocok.</p>
+            ) : (
+              <>
+                {/* Kolomnya sama dengan baris di bawahnya; di HP isinya bertumpuk */}
+                <div aria-hidden='true' className='hidden grid-cols-[11rem_minmax(0,1fr)_7rem_7.5rem] gap-6 border-b-2 border-(--tinta) pb-2 pt-4 text-sm font-semibold sm:grid'>
+                  <span>Nama</span><span>Ucapan</span><span>Jawaban</span><span className='text-right'>Waktu</span>
                 </div>
-              ) : filteredGuests.length === 0 ? (
-                <div className="p-8 text-center">
-                  <div className="bg-gray-900/50 w-10 h-10 rounded-xl flex items-center justify-center mx-auto mb-3">
-                    <Users className="w-5 h-5 text-gray-700" />
-                  </div>
-                  <p className="text-gray-400 font-medium text-sm">Belum ada data tamu</p>
-                  <p className="text-gray-400 text-xs mt-1">Tamu yang mengisi RSVP akan muncul di sini.</p>
-                </div>
-              ) : (
-                <div className="divide-y divide-gray-700/50">
-                  {filteredGuests.map((guest) => (
-                    <div key={guest.guestId} className="p-3 hover:bg-gray-700/20 transition-colors">
-                      <div className="flex items-center gap-2.5 mb-2">
-                        <div className="w-8 h-8 rounded-full bg-gradient-to-br from-pink-500/20 to-rose-500/20 flex items-center justify-center text-pink-400 font-bold text-xs flex-shrink-0">
-                          {guest.guestName.charAt(0).toUpperCase()}
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <p className="text-xs font-semibold text-white truncate">{guest.guestName}</p>
-                          <p className="text-xs text-gray-400">
-                            {new Date(guest.createdAt).toLocaleDateString('id-ID', {
-                              day: 'numeric',
-                              month: 'short',
-                              hour: '2-digit',
-                              minute: '2-digit'
-                            })}
-                          </p>
-                        </div>
-                        <span className={`px-2 py-0.5 rounded-full text-xs font-bold uppercase border flex-shrink-0 ${getStatusStyle(guest.attendanceStatus)}`}>
-                          {formatStatusShort(guest.attendanceStatus)}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-3 pl-[42px] text-xs">
-                        <span className="text-gray-400">{guest.guestCount} orang</span>
-                        {guest.message && (
-                          <>
-                            <span className="text-gray-700">•</span>
-                            <p className="text-gray-400 truncate">{guest.message}</p>
-                          </>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* Desktop Table View */}
-            <div className="hidden sm:block overflow-x-auto">
-              <table className="w-full">
-                <thead>
-                  <tr className="bg-gray-900/30">
-                    <th className="px-4 lg:px-6 py-3 lg:py-4 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">Tamu</th>
-                    <th className="px-4 lg:px-6 py-3 lg:py-4 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">Status</th>
-                    <th className="px-4 lg:px-6 py-3 lg:py-4 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">Jumlah</th>
-                    <th className="px-4 lg:px-6 py-3 lg:py-4 text-left text-xs font-bold text-gray-400 uppercase tracking-wider hidden md:table-cell">Pesan</th>
-                    <th className="px-4 lg:px-6 py-3 lg:py-4 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">Waktu</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-700/50">
-                  {fetchingGuests ? (
-                    <tr>
-                      <td colSpan={5} className="px-4 lg:px-6 py-16 lg:py-20 text-center">
-                        <Loader2 className="w-6 h-6 lg:w-8 lg:h-8 text-pink-500 animate-spin mx-auto mb-3 lg:mb-4" />
-                        <p className="text-gray-400 text-xs sm:text-sm">Memuat data tamu...</p>
-                      </td>
-                    </tr>
-                  ) : filteredGuests.length === 0 ? (
-                    <tr>
-                      <td colSpan={5} className="px-4 lg:px-6 py-16 lg:py-20 text-center">
-                        <div className="bg-gray-900/50 w-10 h-10 lg:w-12 lg:h-12 rounded-xl lg:rounded-2xl flex items-center justify-center mx-auto mb-3 lg:mb-4">
-                          <Users className="w-5 h-5 lg:w-6 lg:h-6 text-gray-700" />
-                        </div>
-                        <p className="text-gray-400 font-medium text-sm">Belum ada data tamu</p>
-                        <p className="text-gray-400 text-xs mt-1">Tamu yang mengisi RSVP akan muncul di sini.</p>
-                      </td>
-                    </tr>
-                  ) : (
-                    filteredGuests.map((guest) => (
-                      <tr key={guest.guestId} className="hover:bg-gray-700/20 transition-colors group">
-                        <td className="px-4 lg:px-6 py-3 lg:py-4 whitespace-nowrap">
-                          <div className="flex items-center gap-2.5 lg:gap-3">
-                            <div className="w-7 h-7 lg:w-9 lg:h-9 rounded-full bg-gradient-to-br from-pink-500/20 to-rose-500/20 flex items-center justify-center text-pink-400 font-bold text-xs lg:text-sm flex-shrink-0">
-                              {guest.guestName.charAt(0).toUpperCase()}
-                            </div>
-                            <span className="text-xs lg:text-sm font-semibold text-white">{guest.guestName}</span>
-                          </div>
-                        </td>
-                        <td className="px-4 lg:px-6 py-3 lg:py-4 whitespace-nowrap">
-                          <span className={`px-2 lg:px-3 py-0.5 lg:py-1 rounded-full text-xs font-bold uppercase border ${getStatusStyle(guest.attendanceStatus)}`}>
-                            {formatStatus(guest.attendanceStatus)}
-                          </span>
-                        </td>
-                        <td className="px-4 lg:px-6 py-3 lg:py-4 whitespace-nowrap">
-                          <span className="text-xs lg:text-sm text-gray-300 font-medium">{guest.guestCount} Orang</span>
-                        </td>
-                        <td className="px-4 lg:px-6 py-3 lg:py-4 hidden md:table-cell">
-                          <p className="text-xs lg:text-sm text-gray-400 line-clamp-1 max-w-[160px] lg:max-w-[200px]" title={guest.message}>
-                            {guest.message || '-'}
-                          </p>
-                        </td>
-                        <td className="px-4 lg:px-6 py-3 lg:py-4 whitespace-nowrap">
-                          <span className="text-xs text-gray-400">
-                            {new Date(guest.createdAt).toLocaleDateString('id-ID', {
-                              day: 'numeric',
-                              month: 'short',
-                              hour: '2-digit',
-                              minute: '2-digit'
-                            })}
-                          </span>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-
-            {/* Footer */}
-            <div className="px-3 sm:px-4 lg:px-6 py-2.5 sm:py-3 lg:py-4 bg-gray-900/30 border-t border-gray-700/50 flex justify-between items-center">
-              <p className="text-xs text-gray-400">
-                Menampilkan <span className="font-bold text-white">{filteredGuests.length}</span> dari <span className="font-bold text-white">{guests.length}</span> tamu
-              </p>
-            </div>
-          </div>
+                <ul className={rows}>
+                  {visible.map((g) => {
+                    const answer = answerOf(g);
+                    return (
+                      <li key={g.guestId} className='grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 py-4 sm:grid-cols-[11rem_minmax(0,1fr)_7rem_7.5rem] sm:gap-6'>
+                        <p className='font-semibold wrap-anywhere'>{g.guestName}</p>
+                        <p className={`order-3 col-span-2 whitespace-pre-line leading-relaxed wrap-anywhere sm:order-none sm:col-span-1 sm:text-sm ${g.message ? '' : 'text-sm text-gray-400'}`}>{g.message || 'Tanpa ucapan'}</p>
+                        <p className={`text-right text-sm font-medium sm:text-left ${answer.style}`}>{answer.text}</p>
+                        <p className='order-4 col-span-2 text-xs text-gray-400 sm:order-none sm:col-span-1 sm:pt-0.5 sm:text-right'>{timeOf(g)}</p>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </>
+            )}
+          </section>
         </>
       )}
     </div>

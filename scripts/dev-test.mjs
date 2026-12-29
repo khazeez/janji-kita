@@ -174,6 +174,10 @@ if (invitations.length) await db.exec(`
     ('${INVITATION_ID}', 'UJTAMU3333', 'Rina Wijaya', NULL, 'Kantor', 2, 'PENDING', NULL),
     ('${INVITATION_ID}', 'UJTAMU4444', 'Dewi Lestari', NULL, 'Teman kuliah', 2, 'MAYBE', 1),
     ('${INVITATION_ID}', 'UJTAMU5555', 'Joko Susilo', NULL, 'Tetangga', 2, 'NOT_ATTENDING', 0);
+  INSERT INTO "GUEST_BOOK" ("INVITATION_ID", "GUEST_NAME", "ATTENDANCE_STATUS", "GUEST_COUNT", "MESSAGE", "CREATED_AT") VALUES
+    ('${INVITATION_ID}', 'Tante Rini', 'ATTENDING', 3, 'Selamat ya Budi dan Siti! Semoga jadi keluarga yang sakinah, mawaddah, warahmah. Tante, Om, dan adik-adik pasti datang, sudah tidak sabar ketemu semuanya di gedung nanti.', now() - interval '2 days'),
+    ('${INVITATION_ID}', 'Dimas', 'MAYBE', 1, 'Diusahakan ya bro, lagi nunggu jadwal kantor.', now() - interval '5 hours'),
+    ('${INVITATION_ID}', 'Muhammad Fathurrahman Al-Farisi', 'NOT_ATTENDING', 0, '', now() - interval '1 hour');
 `);
 
 const b64 = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');

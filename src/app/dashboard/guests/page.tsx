@@ -281,7 +281,7 @@ function Guests() {
           <button onClick={() => togglePanel('checkin')} aria-expanded={openPanel === 'checkin'} className={quietButton}>
             {openPanel === 'checkin' ? <X size={16} /> : <QrCode size={16} />} {openPanel === 'checkin' ? 'Tutup' : 'Check-in QR'}
           </button>
-          <Link href='/dashboard/attendance' className={quietButton}><MessageCircle size={16} aria-hidden='true' /> Ucapan</Link>
+          <Link href={`/dashboard/attendance?inv=${invitationId}`} className={quietButton}><MessageCircle size={16} aria-hidden='true' /> Ucapan</Link>
           {hasCheckin && <button onClick={exportGuests} disabled={guests.length === 0} className={quietButton}><Download size={16} aria-hidden='true' /> Rekap</button>}
         </div>
       </div>
