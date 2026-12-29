@@ -2,7 +2,7 @@ import Link from 'next/link';
 import ThemeMarquee from './ThemeMarquee';
 
 // Jumlahnya genap supaya miring kiri-kanannya tetap berselang di sambungan
-const THEMES = ['Jawa', 'Origami', 'Bali', 'Pahlawan', 'Aurora', 'Minang', 'Katolik', 'Petualangan', 'Beludru', 'Hindu', 'Samudra', 'Islami'];
+const THEMES = ['Jawa', 'Origami', 'Bali', 'Manga', 'Pahlawan', 'Aurora', 'Minang', 'Katolik', 'Petualangan', 'Beludru', 'Hindu', 'Samudra', 'Islami'];
 
 const STYLES = [['adat', 'Adat'], ['elegant', 'Elegan'], ['minimalis', 'Minimalis'], ['modern', 'Modern'], ['rustic', 'Kertas & kriya']];
 

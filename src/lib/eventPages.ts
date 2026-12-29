@@ -111,7 +111,7 @@ export const EVENT_PAGES: EventPage[] = [
       { title: 'Meja registrasi tanpa antre', text: 'Panitia memindai QR pakai HP, bisa beberapa HP sekaligus. QR yang sudah dipakai langsung ketahuan.' },
       { title: 'Laporannya sudah jadi', text: 'Selesai acara, unduh rekapnya sebagai Excel: siapa yang datang, jam berapa, dan berapa orang.' },
     ],
-    themes: ['Poster', 'Kinetik', 'Monokrom', 'Aurora', 'Lorong', 'Robotika', 'Origami', 'Beludru'],
+    themes: ['Poster', 'Manga', 'Kinetik', 'Monokrom', 'Aurora', 'Lorong', 'Robotika', 'Origami', 'Beludru'],
     questions: [
       { question: 'Panitianya harus punya akun?', answer: 'Nggak perlu. Kirim satu link check-in ke panitia, mereka langsung bisa memindai. Link-nya bisa kamu ganti kapan saja.' },
       { question: 'Bisa mencatat peserta yang datang tanpa mendaftar?', answer: 'Bisa. Tulis namanya di halaman check-in, nanti ikut masuk ke rekap.' },
