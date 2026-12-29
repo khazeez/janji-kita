@@ -29,6 +29,7 @@ export async function createPayment({ orderId, amount, successUrl, cancelUrl }: 
       order_id: orderId,
       amount,
       currency: 'IDR',
+      payment_method_type_code: 'QRIS', // wajib kalau akun Sumopod punya lebih dari satu metode aktif
       expires_in_hours: 24,
       success_return_url: successUrl,
       cancel_return_url: cancelUrl,
@@ -37,7 +38,7 @@ export async function createPayment({ orderId, amount, successUrl, cancelUrl }: 
   });
   const body = await res.json().catch(() => null);
   if (!res.ok || !body?.payment_link_url) {
-    throw new Error(`Sumopod ${res.status}: ${body?.message || 'balasan tidak dikenal'}`);
+    throw new Error(`Sumopod ${res.status}: ${body?.error || body?.message || 'balasan tidak dikenal'}`);
   }
   return body;
 }
