@@ -150,6 +150,7 @@ const transactions = invitations.length === 0 ? [] : [
   transaction(1, invitations[1], 'INITIATED', -1),
   transaction(2, invitations[0], 'PAID', -3),
   transaction(3, invitations[2], 'EXPIRED', -200),
+  { ...transaction(4, invitations[3], 'PENDING', 0), PACKAGE_TIER: 'gold', ORIGINAL_AMOUNT: 70000, FINAL_AMOUNT: 70000 },
 ];
 let favorites = [];
 

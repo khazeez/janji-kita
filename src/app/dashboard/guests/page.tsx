@@ -4,9 +4,10 @@ import { Suspense, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
-import { Copy, Download, ExternalLink, Loader2, Monitor, Plus, QrCode, RefreshCw, Search, Send, Trash2, Upload, Users, X } from 'lucide-react';
+import { Copy, Download, ExternalLink, Loader2, MessageCircle, Monitor, Plus, QrCode, RefreshCw, Search, Send, Trash2, Upload, Users, X } from 'lucide-react';
 import { useCurrentUser, useGuests, useUserInvitations } from '@/hooks/useData';
 import LoadError from '@/components/layout/dashboard-ui/LoadError';
+import { chip, field, panel as paper, primaryButton, secondaryButton } from '@/components/layout/dashboard-ui/styles';
 import { invitationTitle } from '@/lib/invitation';
 import { activeTier, PACKAGES } from '@/lib/packages';
 import { MESSAGE_TEMPLATES, toWhatsAppNumber } from '@/lib/messageTemplates';
@@ -35,13 +36,7 @@ function matchesFilter(g: Guest, filter: Filter) {
   return filter === 'UNSENT' ? !g.sentAt : g.rsvpStatus === filter;
 }
 
-const inputClass =
-  'w-full min-h-11 px-4 rounded-xl bg-gray-900/50 border border-gray-700 text-sm text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-pink-500/50';
-
-const primaryButton =
-  'flex items-center justify-center gap-2 whitespace-nowrap min-h-11 px-3 sm:px-4 rounded-xl bg-pink-600 hover:bg-pink-500 text-sm font-semibold transition-colors disabled:opacity-50';
-const secondaryButton =
-  'flex items-center justify-center gap-2 whitespace-nowrap min-h-11 px-3 sm:px-4 rounded-xl bg-gray-700 hover:bg-gray-600 text-sm font-medium transition-colors disabled:opacity-50';
+const inputClass = `${field} w-full`;
 
 export default function GuestsPage() {
   return (
@@ -250,10 +245,10 @@ function Guests() {
       <div className='flex flex-col sm:flex-row sm:items-center justify-between gap-3'>
         <div>
           <h1 className='text-xl lg:text-2xl font-bold'>Tamu</h1>
-          <Link href='/dashboard/attendance' className='inline-flex items-center min-h-11 text-sm text-pink-400 hover:text-pink-300'>Lihat ucapan & RSVP umum</Link>
+          <p className='mt-1 text-sm text-gray-400'>Catat tamunya, kirim undangannya, pantau siapa yang datang.</p>
         </div>
         <select aria-label='Pilih undangan' value={invitationId} onChange={(e) => setPickedId(e.target.value)}
-          className='min-h-11 px-4 rounded-xl bg-gray-800 border border-gray-700 text-sm'>
+          className={`${field} font-semibold sm:max-w-72`}>
           {list.map((i) => (
             <option key={i.invitationId} value={i.invitationId}>
               {invitationTitle(i)}
@@ -263,20 +258,20 @@ function Guests() {
       </div>
 
       {!published && (
-        <p className='p-4 rounded-xl bg-yellow-500/10 text-yellow-300 text-sm'>
+        <p className='border-l-4 border-yellow-500 py-1 pl-4 text-sm text-yellow-300'>
           Undangan belum aktif. Tamu bisa dicatat dari sekarang, tapi link baru bisa dikirim setelah aktivasi.
         </p>
       )}
 
-      <div className='grid grid-cols-2 lg:grid-cols-4 gap-3'>
+      <dl className={`${paper} grid grid-cols-2 px-2 py-3 lg:grid-cols-4 lg:py-5`}>
         {stats.map((s) => (
-          <div key={s.label} className='p-4 rounded-2xl bg-gray-800/50 border border-gray-700/50'>
-            <p className='text-xs text-gray-400'>{s.label}</p>
-            <p className='text-2xl font-bold'>{s.value}</p>
-            <p className='text-xs text-gray-400'>{s.note}</p>
+          <div key={s.label} className='flex flex-col px-3 py-3 even:border-l even:border-(--tinta)/20 lg:px-6 lg:[&:nth-child(3)]:border-l lg:[&:nth-child(3)]:border-(--tinta)/20'>
+            <dt className='text-sm font-medium'>{s.label}</dt>
+            <dd className='judul order-first text-5xl leading-none tabular-nums'>{s.value}</dd>
+            <dd className='text-xs text-gray-400'>{s.note}</dd>
           </div>
         ))}
-      </div>
+      </dl>
 
       <div className='grid grid-cols-2 sm:flex gap-3'>
         <button onClick={() => togglePanel('add')} aria-expanded={openPanel === 'add'} className={primaryButton}>
@@ -285,11 +280,13 @@ function Guests() {
         <button onClick={() => togglePanel('checkin')} aria-expanded={openPanel === 'checkin'} className={secondaryButton}>
           {openPanel === 'checkin' ? <X size={16} /> : <QrCode size={16} />} {openPanel === 'checkin' ? 'Tutup' : 'Check-in QR'}
         </button>
+        <Link href='/dashboard/attendance' className={secondaryButton}><MessageCircle size={16} aria-hidden='true' /> Ucapan</Link>
+        {hasCheckin && <button onClick={exportGuests} disabled={guests.length === 0} className={secondaryButton}><Download size={16} aria-hidden='true' /> Unduh rekap</button>}
       </div>
 
       {openPanel === 'checkin' && (
-        <section id='panel-checkin' className='p-4 sm:p-5 rounded-2xl bg-gray-800/50 border border-gray-700/50 space-y-3'>
-          <h2 className='font-bold flex items-center gap-2'><QrCode size={18} className='text-pink-500' /> Check-in hari H</h2>
+        <section id='panel-checkin' className={`${paper} space-y-3 p-5 sm:p-7`}>
+          <h2 className='judul text-3xl leading-tight'>Check-in hari H</h2>
           <p className='text-sm text-gray-400'>
             Kirim link ini ke penerima tamu. Mereka bisa scan QR tanpa login. Siapa pun yang memegang link bisa melihat nama tamu.
           </p>
@@ -302,24 +299,24 @@ function Guests() {
             <>
             <div className='flex flex-wrap gap-2'>
               <input readOnly value={activeCheckin.url} aria-label='Link check-in' className={`${inputClass} sm:flex-1 sm:w-auto`} />
-              <button onClick={() => copy(activeCheckin.url)} className='flex items-center gap-2 px-4 py-2.5 rounded-xl bg-pink-600 text-sm font-semibold'><Copy size={16} /> Salin</button>
-              <a href={activeCheckin.url} target='_blank' rel='noreferrer' className='flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gray-700 text-sm'><ExternalLink size={16} /> Buka</a>
-              <button disabled={busy} onClick={() => prepareCheckin(true)} className='flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gray-700 text-sm disabled:opacity-50'><RefreshCw size={16} /> Ganti link</button>
+              <button onClick={() => copy(activeCheckin.url)} className={primaryButton}><Copy size={16} /> Salin</button>
+              <a href={activeCheckin.url} target='_blank' rel='noreferrer' className={secondaryButton}><ExternalLink size={16} /> Buka</a>
+              <button disabled={busy} onClick={() => prepareCheckin(true)} className={secondaryButton}><RefreshCw size={16} /> Ganti link</button>
             </div>
-            <div className='border-t border-gray-700/50 pt-4 space-y-3'>
-              <h3 className='font-bold flex items-center gap-2'><Monitor size={18} className='text-pink-500' /> Layar sapa</h3>
+            <div className='border-t border-(--tinta)/20 pt-4 space-y-3'>
+              <h3 className='judul flex items-center gap-2 text-2xl leading-tight'><Monitor size={20} className='text-pink-500' aria-hidden='true' /> Layar sapa</h3>
               <p className='text-sm text-gray-400'>
                 Buka di TV atau laptop dekat pintu masuk. Nama tamu muncul begitu check-in. Link ini hanya menampilkan nama yang baru datang, tidak bisa dipakai untuk check-in.
               </p>
               <div className='flex flex-wrap gap-2'>
                 <input readOnly value={activeCheckin.greetingUrl} aria-label='Link layar sapa' className={`${inputClass} sm:flex-1 sm:w-auto`} />
-                <button onClick={() => copy(activeCheckin.greetingUrl)} className='flex items-center gap-2 px-4 py-2.5 rounded-xl bg-pink-600 text-sm font-semibold'><Copy size={16} /> Salin</button>
-                <a href={activeCheckin.greetingUrl} target='_blank' rel='noreferrer' className='flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gray-700 text-sm'><ExternalLink size={16} /> Buka</a>
+                <button onClick={() => copy(activeCheckin.greetingUrl)} className={primaryButton}><Copy size={16} /> Salin</button>
+                <a href={activeCheckin.greetingUrl} target='_blank' rel='noreferrer' className={secondaryButton}><ExternalLink size={16} /> Buka</a>
               </div>
             </div>
             </>
           ) : (
-            <button disabled={busy} onClick={() => prepareCheckin(false)} className='px-5 py-2.5 rounded-xl bg-pink-600 text-sm font-semibold disabled:opacity-50'>
+            <button disabled={busy} onClick={() => prepareCheckin(false)} className={primaryButton}>
               Tampilkan link check-in dan layar sapa
             </button>
           )}
@@ -327,8 +324,8 @@ function Guests() {
       )}
 
       {openPanel === 'add' && (
-        <section id='panel-add' className='p-4 sm:p-5 rounded-2xl bg-gray-800/50 border border-gray-700/50 space-y-4'>
-          <h2 className='font-bold'>Tambah tamu</h2>
+        <section id='panel-add' className={`${paper} space-y-4 p-5 sm:p-7`}>
+          <h2 className='judul text-3xl leading-tight'>Tambah tamu</h2>
           <form
             onSubmit={async (e) => {
               e.preventDefault();
@@ -359,7 +356,7 @@ function Guests() {
               {busy ? <Loader2 size={16} className='animate-spin' /> : <Plus size={16} />} Simpan
             </button>
           </form>
-          <div className='flex flex-wrap items-center gap-2 border-t border-gray-700/50 pt-4 text-sm text-gray-300'>
+          <div className='flex flex-wrap items-center gap-2 border-t border-(--tinta)/20 pt-4 text-sm text-gray-300'>
             <span className='w-full sm:w-auto sm:mr-1'>Tamunya banyak?</span>
             <button disabled={busy} onClick={() => fileRef.current?.click()} className={secondaryButton}><Upload size={16} /> Impor Excel</button>
             <button onClick={downloadTemplate} className='flex items-center gap-2 min-h-11 px-3 rounded-xl hover:bg-gray-700'><Download size={16} /> Unduh contoh file</button>
@@ -369,22 +366,22 @@ function Guests() {
         </section>
       )}
 
-      <section className='rounded-2xl bg-gray-800/50 border border-gray-700/50'>
-        <div className='p-4 sm:p-5 space-y-3 border-b border-gray-700/50'>
+      <section aria-labelledby='daftar-tamu'>
+        <h2 id='daftar-tamu' className='judul mb-3 text-3xl leading-tight'>Daftar tamu</h2>
+        <div className='mb-4 space-y-3'>
           <div className='flex flex-col sm:flex-row gap-2'>
             <div className='relative flex-1'>
               <Search size={16} className='absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400' />
               <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder='Cari nama, grup, atau nomor' aria-label='Cari tamu' className={`${inputClass} pl-10`} />
             </div>
-            <select aria-label='Gaya pesan WhatsApp' value={templateId} onChange={(e) => setTemplateId(e.target.value)} className='min-h-11 px-4 rounded-xl bg-gray-900/50 border border-gray-700 text-sm'>
+            <select aria-label='Gaya pesan WhatsApp' value={templateId} onChange={(e) => setTemplateId(e.target.value)} className={field}>
               {MESSAGE_TEMPLATES.map((t) => <option key={t.id} value={t.id}>Pesan: {t.name}</option>)}
             </select>
-            {hasCheckin && <button onClick={exportGuests} disabled={guests.length === 0} className={secondaryButton}><Download size={16} /> Unduh rekap</button>}
           </div>
-          <div className='flex gap-2 overflow-x-auto scrollbar-hide'>
+          <div role='group' aria-label='Saring tamu' className='scrollbar-hide -mx-1 flex gap-2 overflow-x-auto p-1'>
             {FILTERS.map((f) => (
               <button key={f.key} onClick={() => setFilter(f.key)} aria-pressed={filter === f.key}
-                className={`min-h-11 px-3 rounded-lg text-sm whitespace-nowrap ${filter === f.key ? 'bg-gray-700 text-white' : 'text-gray-400 hover:text-white'}`}>
+                className={chip(filter === f.key)}>
                 {f.label} ({guests.filter((g) => matchesFilter(g, f.key)).length})
               </button>
             ))}
@@ -394,7 +391,7 @@ function Guests() {
         {error ? (
           <div role='alert' className='p-10 text-center space-y-3'>
             <p className='text-gray-400'>{error.message}</p>
-            <button onClick={() => mutate()} className='px-5 py-2 rounded-xl bg-pink-600 text-sm font-semibold'>Coba lagi</button>
+            <button onClick={() => mutate()} className={`${primaryButton} mx-auto`}>Coba lagi</button>
           </div>
         ) : isLoading ? (
           <Loader2 className='w-7 h-7 my-12 mx-auto text-pink-500 animate-spin' />
@@ -403,11 +400,11 @@ function Guests() {
             {guests.length === 0 ? 'Belum ada tamu. Tambahkan satu per satu atau impor dari Excel.' : 'Tidak ada tamu yang cocok.'}
           </p>
         ) : (
-          <ul className='divide-y divide-gray-700/50'>
+          <ul className={`${paper} divide-y divide-(--tinta)/20 px-1 sm:px-3`}>
             {visible.map((g) => (
-              <li key={g.guestId} className='p-4 flex flex-col sm:flex-row sm:items-center gap-3'>
+              <li key={g.guestId} className='flex flex-col gap-x-3 px-4 pb-1.5 pt-3 sm:flex-row sm:items-center sm:py-3'>
                 <div className='flex-1 min-w-0'>
-                  <p className='font-medium truncate'>{g.guestName}</p>
+                  <p className='truncate text-base font-semibold'>{g.guestName}</p>
                   <p className='text-xs text-gray-400 truncate'>
                     {[g.guestGroup, g.phone, `maks. ${g.maxPax} orang`, g.sentAt && 'WhatsApp dibuka'].filter(Boolean).join(' • ')}
                   </p>
