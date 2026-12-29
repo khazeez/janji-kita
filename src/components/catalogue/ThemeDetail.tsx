@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Check, Heart, Loader2 } from 'lucide-react';
+import { ArrowLeft, Check, Heart, Loader2, Maximize2 } from 'lucide-react';
 import { toast } from 'sonner';
 import ThemePreview from '@/components/invitation/ThemePreview';
 import LoadError from '@/components/layout/dashboard-ui/LoadError';
@@ -39,12 +39,11 @@ function decode(value: string) {
 }
 
 /** Halaman satu tema, dipakai katalog publik dan dashboard. `backTo` = halaman daftar temanya. */
-export default function ThemeDetail({ productName, backTo, light = false }: { productName: string; backTo: string; light?: boolean }) {
+export default function ThemeDetail({ productName, backTo, light = false, initialCategory = null }: { productName: string; backTo: string; light?: boolean; initialCategory?: EventCategory | null }) {
   const { data: products, isLoading, isValidating, mutate } = useProducts();
   const { data: user } = useCurrentUser();
   const { data: favorites = [] } = useFavorites(user?.id);
-  const [category, setCategory] = useState<EventCategory | null>(null); // null = pengguna belum memilih
-  const [fromCover, setFromCover] = useState(false);
+  const [category, setCategory] = useState<EventCategory | null>(initialCategory); // null = pengguna belum memilih
   const [togglingFavorite, setTogglingFavorite] = useState(false);
 
   // Undangan contohnya memakai jam sekarang, jadi baru dipasang di browser
@@ -85,6 +84,8 @@ export default function ThemeDetail({ productName, backTo, light = false }: { pr
 
   // Jenis acara yang sudah dipilih di sini tidak ditanyakan lagi
   const createUrl = `/create?${new URLSearchParams({ theme: theme.productId, ...(category ? { category, step: 'data' } : {}) })}`;
+
+  const fullUrl = `/contoh/${encodeURIComponent(theme.productName)}?${new URLSearchParams({ acara: shown, ...(light ? {} : { dari: 'dashboard' }) })}`;
 
   const similar = products.filter((p) => p.segmentation === theme.segmentation && p.productId !== theme.productId).slice(0, 4);
   const buy = (
@@ -148,17 +149,21 @@ export default function ThemeDetail({ productName, backTo, light = false }: { pr
         </div>
 
         <div className='lg:row-span-2'>
-          <div className={`h-[560px] lg:h-[700px] ${light ? '[&_[data-frame]]:shadow-none' : ''}`}>
-            {inBrowser
-              ? <ThemePreview key={shown} data={demo} startOpen={!fromCover} />
-              : <div className='mx-auto aspect-[366/746] h-[calc(100%-24px)] overflow-hidden rounded-[36px]'><ThemeCover src={theme.coverImage} name={theme.productName} /></div>}
+          {/* Cukup sampulnya; isi lengkapnya dibuka satu layar penuh */}
+          <div className={`relative h-[440px] transition-transform hover:scale-[1.02] lg:h-[560px] ${light ? '[&_[data-frame]]:shadow-none' : ''}`}>
+            <div inert className='h-full'>
+              {inBrowser
+                ? <ThemePreview key={shown} data={demo} startOpen={false} />
+                : <div className='mx-auto aspect-[366/746] h-[calc(100%-24px)] overflow-hidden rounded-[36px]'><ThemeCover src={theme.coverImage} name={theme.productName} /></div>}
+            </div>
+            <Link href={fullUrl} tabIndex={-1} aria-hidden='true' className='absolute inset-0' />
           </div>
-          <button
-            onClick={() => setFromCover(!fromCover)}
-            className={`mx-auto mt-3 block min-h-11 rounded-full border px-5 text-sm font-medium ${tone.border}`}
+          <Link
+            href={fullUrl}
+            className={`mx-auto mt-3 flex min-h-12 w-fit items-center gap-2 rounded-full border px-6 font-semibold ${tone.border}`}
           >
-            {fromCover ? 'Langsung ke isi' : 'Buka dari awal'}
-          </button>
+            <Maximize2 size={18} aria-hidden='true' /> Lihat undangan full
+          </Link>
         </div>
 
         <div>

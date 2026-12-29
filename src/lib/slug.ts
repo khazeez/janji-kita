@@ -1,6 +1,6 @@
 // Undangan tampil di /<slug>, jadi nama halaman aplikasi tidak boleh dipakai
 const RESERVED = [
-  'about', 'api', 'auth', 'blog', 'buku-tamu', 'catalogue', 'checkin', 'create', 'dashboard', 'invitation', 'payment', 'sapa',
+  'about', 'api', 'auth', 'blog', 'buku-tamu', 'catalogue', 'checkin', 'contoh', 'create', 'dashboard', 'invitation', 'payment', 'sapa',
   'sign-in', 'sign-up', 'undangan', 'audio', 'images', 'fonts', 'admin',
 ];
 

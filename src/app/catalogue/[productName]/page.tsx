@@ -2,10 +2,11 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import ThemeDetail from '@/components/catalogue/ThemeDetail';
 import JsonLd from '@/components/seo/JsonLd';
+import { toCategory } from '@/lib/eventCategory';
 import { getPublicProducts } from '@/lib/products';
 import { breadcrumbs, pageMetadata } from '@/lib/site';
 
-type Props = { params: Promise<{ productName: string }> };
+type Props = { params: Promise<{ productName: string }>; searchParams: Promise<{ acara?: string | string[] }> };
 
 /** Tema menurut alamatnya. undefined = tidak ada, null = daftar tema gagal dimuat. */
 async function findTheme(params: Props['params']) {
@@ -28,13 +29,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
-export default async function ThemePage({ params }: Props) {
-  const theme = await findTheme(params);
+export default async function ThemePage({ params, searchParams }: Props) {
+  const [theme, { acara }] = await Promise.all([findTheme(params), searchParams]);
   if (theme === undefined) notFound();
   return (
     <>
       {theme && <JsonLd data={breadcrumbs([['Beranda', '/'], ['Tema undangan', '/catalogue'], [theme.productName, `/catalogue/${encodeURIComponent(theme.productName)}`]])} />}
-      <ThemeDetail light productName={(await params).productName} backTo='/catalogue' />
+      <ThemeDetail light productName={(await params).productName} backTo='/catalogue' initialCategory={acara ? toCategory(acara) : null} />
     </>
   );
 }
