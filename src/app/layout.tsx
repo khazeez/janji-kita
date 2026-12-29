@@ -22,6 +22,7 @@ const poppins = Poppins({
   variable: '--font-poppins',
   weight: ['300', '400', '500', '600', '700', '900'],
   subsets: ['latin'],
+  preload: false, // halaman publik memakai huruf tulisan tangan, jadi Poppins cukup diunduh di halaman yang memakainya
 });
 
 const merriweather = Merriweather({
@@ -52,9 +53,9 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: MODE_SCRIPT }} />
         <Script
           src='https://www.googletagmanager.com/gtag/js?id=G-TX735CEGWH'
-          strategy='afterInteractive'
+          strategy='lazyOnload'
         />
-        <Script id='google-analytics' strategy='afterInteractive'>
+        <Script id='google-analytics' strategy='lazyOnload'>
           {`
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}

@@ -11,7 +11,7 @@ const INCLUDED = [
 
 export default function Price() {
   return (
-    <section id='harga' className='scroll-mt-16 overflow-hidden px-5 py-20 sm:px-8 lg:py-28'>
+    <section id='harga' className='menyusul scroll-mt-16 overflow-hidden px-5 py-20 sm:px-8 lg:py-28'>
       <div className='mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] items-center gap-x-20 gap-y-14 lg:grid-cols-[1fr_520px]'>
         <div>
           <h2 className='judul text-balance text-4xl leading-[1.1] md:text-6xl'>Bikin dulu, <span className='stabilo'>bayarnya nanti</span></h2>

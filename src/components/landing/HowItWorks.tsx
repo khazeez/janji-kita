@@ -171,7 +171,7 @@ export default function HowItWorks() {
   const [ControlIcon, control] = done ? [RotateCcw, 'Putar lagi'] : paused ? [Play, 'Lanjutkan'] : [Pause, 'Jeda'];
 
   return (
-    <section id='cara' className={`scroll-mt-16 overflow-hidden px-5 py-20 sm:px-8 lg:py-28 ${paused || !seen ? 'ck-jeda' : ''}`}>
+    <section id='cara' className={`menyusul scroll-mt-16 overflow-hidden px-5 py-20 sm:px-8 lg:py-28 ${paused || !seen ? 'ck-jeda' : ''}`}>
       <div className='mx-auto max-w-6xl'>
       <h2 className='judul mb-10 max-w-3xl text-balance text-4xl leading-[1.1] md:mb-14 md:text-6xl'>
         Dari kertas kosong sampai <span className='stabilo'>tamunya bilang datang</span>

@@ -45,6 +45,8 @@ export default function Navbar() {
     let unsubscribe = () => {};
 
     (async () => {
+      // Tanpa cookie sesi berarti belum masuk, jadi pustaka Supabase tidak perlu diunduh
+      if (!/(^|; )sb-[^=]*auth-token/.test(document.cookie)) return setLoading(false);
       try {
         const supabase = await loadSupabase();
         if (cancelled) return;
@@ -130,7 +132,7 @@ export default function Navbar() {
             href='/'
           >
             <img
-              src='/janjiKitaPutih.png'
+              src='/janjiKitaPutih.webp'
               className='w-auto h-10 logo'
               alt='JanjiKita Logo'
             />

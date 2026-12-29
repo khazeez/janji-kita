@@ -37,7 +37,7 @@ export default function Thanks({ view, classes = {} }: ThanksProps) {
 
         <div className={`pt-8 flex flex-col items-center space-y-2 ${classes.brandingContainer || ''}`}>
           <p className={`text-xs opacity-80 ${classes.brandingLabel || ''}`}>Made with ❤️ by</p>
-          <img src='/janjiKitaPutih.png' alt='Janji Kita' className={`w-28 ${classes.brandingLogo || ''}`} />
+          <img src='/janjiKitaPutih.webp' alt='Janji Kita' className={`w-28 ${classes.brandingLogo || ''}`} />
         </div>
 
         <div className={`flex gap-4 pt-4 ${classes.socialContainer || ''}`}>

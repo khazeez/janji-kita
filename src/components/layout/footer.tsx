@@ -10,7 +10,7 @@ export default function Footer() {
         ))}
       </nav>
       <div className='max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6'>
-        <img src='/janjiKitaPutih.png' alt='JanjiKita' width={2000} height={917} loading='lazy' className='h-10 w-auto logo' />
+        <img src='/janjiKitaPutih.webp' alt='JanjiKita' width={2000} height={917} loading='lazy' className='h-10 w-auto logo' />
         <nav aria-label='Footer' className='flex gap-6'>
           <Link href='/buku-tamu' className='flex min-h-11 min-w-11 items-center justify-center hover:text-(--tinta)'>Buku tamu</Link>
           <Link href='/catalogue' className='flex min-h-11 min-w-11 items-center justify-center hover:text-(--tinta)'>Tema</Link>

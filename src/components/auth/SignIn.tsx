@@ -58,7 +58,7 @@ export default function LoginPage() {
     <div className={`${siteFont} kertas-polos flex min-h-dvh flex-col`}>
       <header className='mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-3 sm:px-8 xl:px-0'>
         <Link href='/' className='flex min-h-11 items-center'>
-          <img src='/janjiKitaPutih.png' alt='JanjiKita, ke beranda' width={2000} height={917} className='logo h-10 w-auto' />
+          <img src='/janjiKitaPutih.webp' alt='JanjiKita, ke beranda' width={2000} height={917} className='logo h-10 w-auto' />
         </Link>
         <ModeSwitch />
       </header>

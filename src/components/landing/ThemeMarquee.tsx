@@ -31,9 +31,19 @@ export default function ThemeMarquee({ themes }: { themes: string[] }) {
     return () => cancelAnimationFrame(frameRef.current);
   }, [paused, held, easeTo]);
 
+  // Di luar layar benar-benar berhenti, supaya HP tidak bekerja untuk gambar yang tidak terlihat
+  const wrapRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const wrap = wrapRef.current!;
+    const observer = new IntersectionObserver(([entry]) => wrap.toggleAttribute('data-terlihat', entry.isIntersecting));
+    observer.observe(wrap);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <div className='mt-4'>
       <div
+        ref={wrapRef}
         className='tema-berjalan overflow-hidden pb-10 pt-6'
         onPointerEnter={(e) => e.pointerType === 'mouse' && setHeld(true)}
         onPointerLeave={() => setHeld(false)}

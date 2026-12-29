@@ -24,7 +24,7 @@ const DIARY = [
 /** Cerita Budi dan Siti: repotnya mengurus tamu, lalu bagaimana JanjiKita membantu */
 export default function Story() {
   return (
-    <section className='overflow-hidden px-5 py-20 sm:px-8 lg:py-28'>
+    <section className='menyusul overflow-hidden px-5 py-20 sm:px-8 lg:py-28'>
       <div className='mx-auto max-w-6xl'>
         <h2 className='judul max-w-3xl text-balance text-4xl leading-[1.1] md:text-6xl'>
           Nikahnya sehari. <span className='stabilo'>Pusingnya berbulan-bulan.</span>

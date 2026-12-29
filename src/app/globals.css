@@ -495,8 +495,11 @@
 /* Deretan tema di beranda berjalan ke kiri. Tanpa animasi, deretannya digeser manual. */
 @media (prefers-reduced-motion: no-preference) {
   .tema-jalur {
-    animation: tema-jalan 80s linear infinite;
+    animation: tema-jalan 80s linear infinite paused;
     will-change: transform;
+  }
+  .tema-berjalan[data-terlihat] .tema-jalur {
+    animation-play-state: running;
   }
 }
 @keyframes tema-jalan {

@@ -140,7 +140,7 @@ export default function DashboardLayout({
         {/* Mobile row: logo + account */}
         <div className='flex items-center justify-between px-4 py-3 lg:hidden'>
           <Link className='flex min-h-11 flex-shrink-0 items-center' href='/'>
-            <img src='/janjiKitaPutih.png' alt='JanjiKita' width={2000} height={917} className='logo h-10 w-auto' />
+            <img src='/janjiKitaPutih.webp' alt='JanjiKita' width={2000} height={917} className='logo h-10 w-auto' />
           </Link>
           <div className='relative flex items-center gap-1'>
             <ModeSwitch />
@@ -162,7 +162,7 @@ export default function DashboardLayout({
         {/* Desktop row: logo + nav + account */}
         <div className='hidden lg:flex items-center justify-between px-8 py-3'>
           <Link className='flex min-h-11 flex-shrink-0 items-center' href='/'>
-            <img src='/janjiKitaPutih.png' alt='JanjiKita' width={2000} height={917} className='logo h-10 w-auto' />
+            <img src='/janjiKitaPutih.webp' alt='JanjiKita' width={2000} height={917} className='logo h-10 w-auto' />
           </Link>
           <nav aria-label='Menu utama' className='flex items-center gap-1'>
             {menuItems.map((item) => {

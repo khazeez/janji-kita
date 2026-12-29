@@ -25,7 +25,7 @@ export default function Guests() {
     setGuests(guests.map((g, i) => (i === index ? { ...g, pax: g.pax + by } : g)));
 
   return (
-    <section id='fitur' className='scroll-mt-16 kertas-garis overflow-hidden px-5 py-20 sm:px-8 lg:py-28'>
+    <section id='fitur' className='menyusul scroll-mt-16 kertas-garis overflow-hidden px-5 py-20 sm:px-8 lg:py-28'>
       <div className='mx-auto grid max-w-6xl items-center gap-x-20 gap-y-14 lg:grid-cols-2'>
         <div>
           <h2 className='judul max-w-lg text-balance text-4xl leading-[1.1] md:text-6xl'>

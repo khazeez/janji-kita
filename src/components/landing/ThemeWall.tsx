@@ -8,7 +8,7 @@ const STYLES = [['adat', 'Adat'], ['elegant', 'Elegan'], ['minimalis', 'Minimali
 
 export default function ThemeWall() {
   return (
-    <section className='overflow-hidden py-20 lg:py-28'>
+    <section className='menyusul overflow-hidden py-20 lg:py-28'>
       <div className='mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-x-6 gap-y-3 px-5 sm:px-8 xl:px-0'>
         <h2 className='judul text-balance text-4xl leading-[1.1] md:text-6xl'>Undangan kalian <span className='stabilo'>jangan yang itu-itu lagi</span></h2>
         <Link href='/catalogue' className='inline-flex min-h-11 items-center font-semibold text-pink-700 underline underline-offset-4 hover:text-(--tinta)'>
