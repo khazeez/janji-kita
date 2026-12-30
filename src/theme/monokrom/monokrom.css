@@ -39,7 +39,6 @@
 .tema-monokrom .s-gallery .k-photos { gap: 2px; }
 .tema-monokrom .s-closing { text-align: left; }
 .tema-monokrom .s-nama { font-size: 2.2rem; line-height: .9; letter-spacing: -.045em; font-weight: 500; }
-.tema-monokrom .a-adegan img { filter: grayscale(1) brightness(1.9) contrast(1.25); }
 
 .tema-monokrom .mo-day { font-size: 15rem; }
 .tema-monokrom .s-open { padding-top: 4.5rem; }
@@ -47,6 +46,6 @@
 
 .tema-monokrom .s-photo { --lega: 0px; }
 
-/* Gambar ukiran ikut berbalik warna: hitam di atas putih, putih di atas hitam */
-.tema-monokrom .a-sudut { mix-blend-mode: difference; }
-.tema-monokrom .a-sudut img { filter: grayscale(1) invert(1); }
+.mo-raksasa { mix-blend-mode: difference; color: #fff; }
+.mo-raksasa b { position: absolute; right: 1rem; top: 0; transform: translateY(-52%); font-size: 7.5rem; line-height: 1; font-weight: 700; letter-spacing: -.07em; font-variant-numeric: tabular-nums; }
+.mo-akhir { display: block; margin: 0 -.5rem 0 auto; font-size: 17rem; line-height: .95; font-weight: 700; }

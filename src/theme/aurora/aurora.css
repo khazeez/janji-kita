@@ -27,7 +27,6 @@
 .tema-aurora h2 { font-size: 1.35rem; } .tema-aurora h3 { font-size: 1.15rem; }
 /* Tanpa backdrop-filter di tiap kartu, supaya digulir tetap ringan */
 .tema-aurora .s-hero h1 { font-size: 2.15rem; font-weight: 800; line-height: 1.02; letter-spacing: -.04em; }
-.tema-aurora .s-tabur { --besar: 28px; }
 .tema-aurora :is(.s-person img, .s-inisial) { border-radius: 20px; }
 .tema-aurora .s-inisial { background: linear-gradient(150deg, #ff8a66, #ffd15c); color: #0f2f38; font-weight: 800; }
 .tema-aurora .k-count dd { font-size: 1.7rem; font-weight: 800; letter-spacing: -.04em; }
@@ -41,3 +40,7 @@
 .tema-aurora .s-story ol { --garis: #0f2f3877; }
 
 .tema-aurora .k-made { position: relative; }
+
+.au-bola { position: absolute; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 32% 26%, #fff 0 4%, #ffffffb0 9%, transparent 34%), radial-gradient(circle at 68% 82%, #ffffff90, transparent 40%), radial-gradient(circle at 40% 35%, color-mix(in srgb, var(--c) 45%, #fff), var(--c) 75%); box-shadow: 0 14px 30px rgb(15 47 56 / .2), inset 0 0 0 1px #ffffff80; }
+.au-akhir .au-bola { --c: #ffb45c; left: 20%; bottom: 6%; width: 60%; }
+.tema-aurora .s-hero { padding-top: 5.5rem; }

@@ -45,6 +45,15 @@
 .tema-beludru .s-events { background: #4c0c1b; }
 .tema-beludru .s-event + .s-event { padding-top: 1.5rem; border-top: 1px solid var(--line); }
 
-.bl-bunga { position: absolute; inset: 0; pointer-events: none; transition: transform .9s cubic-bezier(.6, 0, .8, .4); }
-[data-phase='opening'] .bl-bunga { transform: translateY(60%); }
-.tema-beludru .s-cover { padding-bottom: 6rem; }
+.bl-lampu { position: absolute; left: 50%; top: 0; z-index: 4; width: 116px; margin-left: -58px; --t: 5s; transition: transform 1.2s ease-in; }
+.bl-lampu img { width: 100%; height: auto; }
+.tema-beludru :is(.bl-lampu, .a-adegan) img { filter: sepia(.35) saturate(.75) drop-shadow(0 0 16px rgb(255 214 140 / .55)); }
+/* Cahaya lampu jatuh ke nama */
+.bl-lampu::after { content: ''; position: absolute; left: -90%; top: 45%; width: 280%; aspect-ratio: 1; z-index: -1; background: radial-gradient(rgb(255 210 140 / .3), transparent 65%); }
+[data-phase='opening'] .bl-lampu { transform: translateY(-110%); }
+.tema-beludru .s-cover { padding: 9rem 2rem 2rem; }
+.tema-beludru .s-hero { padding-top: 12.5rem; }
+.tema.tema-beludru .a-sudut + section { padding-top: 7rem; margin-top: 0; border-radius: 0; }
+.tema-beludru { --lega: 1.5rem; }
+
+

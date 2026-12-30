@@ -1,14 +1,13 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Fraunces, Outfit } from 'next/font/google';
+import { Cormorant, Jost } from 'next/font/google';
 import { ThemeShell, type ThemeContext, type ThemeProps } from '@/theme/kit';
-import Adegan, { Aset, Pasang, Semat, Sudut } from '@/theme/kit/Adegan';
-import Isi, { CoverText, Taburan } from '@/theme/kit/Isi';
+import Isi, { CoverText } from '@/theme/kit/Isi';
 import './glasses.css';
 
-const fraunces = Fraunces({ subsets: ['latin'], style: ['normal', 'italic'], variable: '--f-display', preload: false });
-const outfit = Outfit({ subsets: ['latin'], variable: '--f-body', preload: false });
+const cormorant = Cormorant({ subsets: ['latin'], style: ['normal', 'italic'], variable: '--f-display', preload: false });
+const jost = Jost({ subsets: ['latin'], variable: '--f-body', preload: false });
 
 /** Foto pasangan berganti pelan di belakang kaca. Hanya foto yang tampil dan yang berikutnya yang dimuat. */
 function Latar({ ctx, diam }: { ctx: ThemeContext; diam?: boolean }) {
@@ -29,24 +28,22 @@ function Latar({ ctx, diam }: { ctx: ThemeContext; diam?: boolean }) {
   );
 }
 
+/** Inisial di keping kaca */
+const Segel = ({ huruf }: { huruf: string[] }) => <div className='gl-segel' aria-hidden='true'><span>{huruf[0]}{huruf[1] && <><i>&amp;</i>{huruf[1]}</>}</span></div>;
+
 /** Kaca bening di atas foto kalian sendiri */
 export default function Glasses(props: ThemeProps) {
   return (
     <ThemeShell
-      {...props} name='glasses' fonts={`${fraunces.variable} ${outfit.variable}`} openMs={1000}
+      {...props} name='glasses' fonts={`${cormorant.variable} ${jost.variable}`} openMs={1000}
       cover={(ctx) => <><Latar ctx={ctx} diam /><div className='gl-kaca'><CoverText ctx={ctx} /></div></>}
     >
       {(ctx) => (
-        <><Latar ctx={ctx} /><Taburan gaya='lintas'><Aset n='kupu-biru' /></Taburan>
+        <><Latar ctx={ctx} />
         <Isi
           ctx={ctx} order={['open', 'people', 'quote', 'story', 'events', 'calendar', 'count', 'gallery', 'gift', 'rsvp', 'closing']}
           masuk='naik' gaya={{ people: 'hadap', story: 'garis', gallery: 'rol' }}
-          semat={<Semat n='semat-glasses' />}
-          before={{
-            open: <Sudut n='sisi-glasses' w={24} />, story: <Sudut n='sisi-glasses-2' w={24} sisi='kiri' y={50} />, calendar: <Sudut n='sisi-glasses' w={24} y={50} />,
-            gift: <Sudut n='sisi-glasses-2' w={24} sisi='kiri' y={50} />, closing: <Sudut n='sisi-glasses' w={24} y={50} />,
-          }}
-          bawah={{ closing: <Adegan t={52}><Pasang n='buket-glasses' w={58} jungkir balik /></Adegan> }}
+          bawah={{ closing: <Segel huruf={[...ctx.view.initials]} /> }}
           titles={{ story: 'Perjalanan kami', events: 'Hari bahagia', closing: 'Sampai bertemu' }}
         /></>
       )}

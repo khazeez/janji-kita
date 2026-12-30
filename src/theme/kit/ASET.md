@@ -13,9 +13,7 @@ Cara memasangnya: `Adegan.tsx`. Setelah menambah gambar, tambahkan ukurannya ke 
 | `merak-kipas` | [Openclipart 353806](https://openclipart.org/detail/353806) | CC0 |
 | `mawar-merah` | [Openclipart 336363](https://openclipart.org/detail/336363) | CC0 |
 | `delima` | [Openclipart 296116](https://openclipart.org/detail/296116) | CC0 |
-| `bunga-jingga` | [Openclipart 295809](https://openclipart.org/detail/295809) | CC0 |
 | `narsis` | [Openclipart 296114](https://openclipart.org/detail/296114) | CC0 |
-| `anggrek` | [Openclipart 295807](https://openclipart.org/detail/295807) | CC0 |
 | `melati` | [Openclipart 292195](https://openclipart.org/detail/292195) | CC0 |
 | `merpati` | [Openclipart 345323](https://openclipart.org/detail/345323) | CC0 |
 | `sejoli-gaun` | [Openclipart 329214](https://openclipart.org/detail/329214) | CC0 |
@@ -47,7 +45,6 @@ Cara memasangnya: `Adegan.tsx`. Setelah menambah gambar, tambahkan ukurannya ke 
 | `perahu-kertas, perahu-kertas-2` | [Openclipart 93823](https://openclipart.org/detail/93823) | CC0 |
 | `burung-lipat` | [Openclipart 22281](https://openclipart.org/detail/22281) | CC0 |
 | `dahan-ek` | [Openclipart 181660](https://openclipart.org/detail/181660) | CC0 |
-| `monstera` | [Openclipart 188430](https://openclipart.org/detail/188430) | CC0 |
 | `marigold, marigold-jingga` | [Openclipart 258594](https://openclipart.org/detail/258594) | CC0 |
 | `rumah-gonjong` | [KITLV - 37391 - Demmeni, J. - Tulp, De - Haarlem - A Minangkabau house at Kotagedang near Fort de Kock (Bukittinggi) - 1911](https://commons.wikimedia.org/wiki/File:KITLV_-_37391_-_Demmeni,_J._-_Tulp,_De_-_Haarlem_-_A_Minangkabau_house_at_Kotagedang_near_Fort_de_Kock_%28Bukittinggi%29_-_1911.tif) | Domain publik |
 | `rumah-gonjong-2` | [KITLV - 37418 - Demmeni, J. - Tulp, De - Haarlem - A Minangkabau house with its occupants at Tabu on Sumatra's west coast - 1911](https://commons.wikimedia.org/wiki/File:KITLV_-_37418_-_Demmeni,_J._-_Tulp,_De_-_Haarlem_-_A_Minangkabau_house_with_its_occupants_at_Tabu_on_Sumatra%27s_west_coast_-_1911.tif) | Domain publik |
@@ -61,9 +58,6 @@ Cara memasangnya: `Adegan.tsx`. Setelah menambah gambar, tambahkan ukurannya ke 
 | `tekstur-kayu` (dan `-terang`) | [Poly Haven dark_wooden_planks](https://polyhaven.com/a/dark_wooden_planks) | CC0 |
 | `tekstur-kanvas` (dan `-terang`) | [Poly Haven caban](https://polyhaven.com/a/caban) | CC0 |
 | `tekstur-buku` (dan `-terang`) | [Poly Haven book_pattern](https://polyhaven.com/a/book_pattern) | CC0 |
-| `mawar-ukir` | [Openclipart 336361](https://openclipart.org/detail/336361) | CC0 |
-| `peoni-garis` | [Openclipart 175534](https://openclipart.org/detail/175534) | CC0 |
-| `kolibri` | [Openclipart 180036](https://openclipart.org/detail/180036) | CC0 |
 | `piringan` | [Openclipart 168769](https://openclipart.org/detail/168769) | CC0 |
 | `mikrofon` | [Openclipart 20335](https://openclipart.org/detail/20335) | CC0 |
 | `kaset` | [Openclipart 99721](https://openclipart.org/detail/99721) | CC0 |
@@ -87,33 +81,28 @@ Cara memasangnya: `Adegan.tsx`. Setelah menambah gambar, tambahkan ukurannya ke 
 | `ufo, px-ufo` | [Openclipart 20155](https://openclipart.org/detail/20155) | CC0 |
 | `balon, px-balon` | [Openclipart 354854](https://openclipart.org/detail/354854) | CC0 |
 | `kota` | [Openclipart 262179](https://openclipart.org/detail/262179) | CC0 |
-| `kuning-kecil` | [Openclipart 296970](https://openclipart.org/detail/296970) | CC0 |
-| `anggrek-kuning` | [Openclipart 296593](https://openclipart.org/detail/296593) | CC0 |
-| `bintang-merah` | [Openclipart 295428](https://openclipart.org/detail/295428) | CC0 |
 | `pena` | [Openclipart 202661](https://openclipart.org/detail/202661) | CC0 |
+| `lampu-gantung` | [Openclipart 264696](https://openclipart.org/detail/264696) | CC0 |
+| `kandelabra` | [Openclipart 261050](https://openclipart.org/detail/261050) | CC0 |
 | `tekstur-lembah` | [Thomas Moran, Green River, Wyoming, 1883](https://commons.wikimedia.org/wiki/File:Green_River%2C_Wyoming_by_Thomas_Moran%2C_1883.jpg) | Domain publik |
 | `tekstur-awan` | [Frederic Edwin Church, Twilight in the Catskills](https://commons.wikimedia.org/wiki/File:'Twilight_in_the_Catskills'_by_Frederic_Edwin_Church%2C_High_Museum.JPG) | Domain publik |
 | `tekstur-danau` | [Sanford Robinson Gifford, In the Wilderness Twilight](https://commons.wikimedia.org/wiki/File:Gifford_Sanford_Robinson_In_the_Wilderness_Twilight.jpg) | Domain publik |
 | `tekstur-tanah` | [Poly Haven forrest_ground_01](https://polyhaven.com/a/forrest_ground_01) | CC0 |
 | `tekstur-batu` | [Poly Haven cobblestone_floor_04](https://polyhaven.com/a/cobblestone_floor_04) | CC0 |
 
-`buket-*` (pojok), `sisi-*` (tepi, dua susunan per tema), dan `semat-*` (di bingkai foto) adalah rangkaian dari gambar di atas ditambah gambar berikut, yang hanya ada di dalam rangkaian. Selain itu ada `melati`, `delima`, `monstera`, dan `dahan-ek`.
+`buket-*` (pojok), `sisi-*` (tepi, dua susunan per tema), dan `semat-*` (di bingkai foto) adalah rangkaian dari gambar di atas ditambah gambar berikut, yang hanya ada di dalam rangkaian. Selain itu ada `melati`, `delima`, dan `dahan-ek`.
 
 | Bahan rangkaian | Sumber | Lisensi |
 | --- | --- | --- |
 | `mawar-muda` | [Openclipart 241272](https://openclipart.org/detail/241272) | CC0 |
 | `mawar-tua` | [Openclipart 242092](https://openclipart.org/detail/242092) | CC0 |
 | `mawar-krem` | [Openclipart 241271](https://openclipart.org/detail/241271) | CC0 |
-| `hyacinth` | [Openclipart 241444](https://openclipart.org/detail/241444) | CC0 |
 | `kembang-merah` | [Openclipart 241446](https://openclipart.org/detail/241446) | CC0 |
 | `sepatu` | [Openclipart 241447](https://openclipart.org/detail/241447) | CC0 |
 | `terompet-biru` | [Openclipart 241448](https://openclipart.org/detail/241448) | CC0 |
 | `terompet-muda` | [Openclipart 300031](https://openclipart.org/detail/300031) | CC0 |
 | `krisan` | [Openclipart 273901](https://openclipart.org/detail/273901) | CC0 |
 | `iris` | [Openclipart 296588](https://openclipart.org/detail/296588) | CC0 |
-| `delphinium` | [Openclipart 295431](https://openclipart.org/detail/295431) | CC0 |
-| `biru` | [Openclipart 296122](https://openclipart.org/detail/296122) | CC0 |
-| `anemon` | [Openclipart 336856](https://openclipart.org/detail/336856) | CC0 |
 | `zaitun` | [Openclipart 163111](https://openclipart.org/detail/163111) | CC0 |
 | `zaitun-hijau` | [Openclipart 238689](https://openclipart.org/detail/238689) | CC0 |
 | `pakis` | [Openclipart 171185](https://openclipart.org/detail/171185) | CC0 |

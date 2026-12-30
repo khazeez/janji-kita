@@ -1,9 +1,10 @@
 'use client';
 
+import type { CSSProperties } from 'react';
 import { Plus_Jakarta_Sans } from 'next/font/google';
 import { GuestGreeting, ThemeShell, type ThemeProps } from '../kit';
-import Adegan, { Aset, Pasang, Pojok, Semat, Sudut, Tengah } from '../kit/Adegan';
-import Isi, { Taburan, Title } from '../kit/Isi';
+import Adegan, { Tengah } from '../kit/Adegan';
+import Isi, { Title } from '../kit/Isi';
 import './aurora.css';
 
 const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--f-body', preload: false });
@@ -15,6 +16,11 @@ function Sky({ photo }: { photo?: string }) {
     </div>
   );
 }
+
+/** Bola kaca berwarna di tepi halaman; `w` persen lebar halaman */
+const Bola = ({ w, x, y = 60, c, kiri }: { w: number; x: number; y?: number; c: string; kiri?: boolean }) => (
+  <div className='a-sudut' aria-hidden='true'><span className='au-bola g-apung' style={{ width: `${w}%`, [kiri ? 'left' : 'right']: `${-x}%`, translate: `0 -${y}%`, '--c': c } as CSSProperties} /></div>
+);
 
 /** Kaca modern: kartu bening di atas warna yang bergerak pelan */
 export default function Aurora(props: ThemeProps) {
@@ -36,17 +42,16 @@ export default function Aurora(props: ThemeProps) {
       )}
     >
       {(ctx) => (
-        <><Sky /><Taburan gaya='lintas'><Aset n='kupu-biru' /></Taburan>
+        <><Sky />
         <Isi
           ctx={ctx} order={['open', 'people', 'count', 'story', 'events', 'calendar', 'gallery', 'gift', 'rsvp', 'closing']}
-          masuk='naik' fotoAtas semat={<Semat n='semat-aurora' />}
-          hero={<><Pojok n='buket-aurora' w={36} di='kanan-atas' /><Pojok n='buket-aurora' w={44} di='kiri-bawah' /></>}
+          masuk='naik' fotoAtas
           before={{
-            people: <Sudut n='sisi-aurora' w={24} />, events: <Sudut n='sisi-aurora-2' w={24} sisi='kiri' />, calendar: <Sudut n='sisi-aurora' w={24} y={52} />,
-            gallery: <Sudut n='sisi-aurora-2' w={24} sisi='kiri' />, rsvp: <Sudut n='sisi-aurora' w={24} />,
+            people: <Bola w={26} x={9} c='#ff7a59' />, story: <Bola w={17} x={-4} y={40} c='#ffc93d' kiri />, events: <Bola w={30} x={13} c='#2fa3b4' kiri />,
+            calendar: <Bola w={18} x={-3} y={70} c='#ff7a59' />, gallery: <Bola w={26} x={10} c='#ffc93d' kiri />, rsvp: <Bola w={30} x={12} c='#2fa3b4' />,
           }}
           gaya={{ people: 'hadap', story: 'kelok', gallery: 'rapat', events: 'berdampingan' }}
-          bawah={{ closing: <Adegan t={62}><Pasang n='buket-aurora' w={60} jungkir balik />{ctx.view.isWedding && <Tengah n='sejoli-jalan' w={24} y={1} warna='#0f2f38' />}</Adegan> }}
+          bawah={{ closing: <Adegan t={78} className='au-akhir'><i className='au-bola' />{ctx.view.isWedding && <Tengah n='sejoli-jalan' w={36} y={0} warna='#0f2f38' />}</Adegan> }}
           titles={{ story: 'Cerita kami', events: 'Acara', count: 'Menuju acara', gift: 'Kirim hadiah', rsvp: 'Bisa hadir?' }}
         /></>
       )}

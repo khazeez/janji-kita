@@ -13,14 +13,10 @@
 .tema-coretan :is(h1, h2, h3) { font-family: var(--f-display), cursive; font-weight: 400; line-height: 1.1; }
 .tema-coretan h1 { font-size: 2.25rem; transform: rotate(-3deg); }
 .tema-coretan h2 { font-size: 1.6rem; margin-bottom: 1rem; transform: rotate(-1.5deg); }
-.tema-coretan h2::after {
-  content: ''; display: block; height: 9px; width: 150px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 9' fill='none' stroke='%23d8434e' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M2 5Q30 1 60 4T146 3M20 8Q70 5 120 7'/%3E%3C/svg%3E") no-repeat;
-}
 .tema-coretan mark { background: linear-gradient(100deg, transparent 1%, #ffe75e 3% 97%, transparent 99%); color: inherit; padding: .1em .35em; }
 .co-doodle { width: 170px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .co-doodle path { stroke-dasharray: 1; animation: co-draw 1.1s ease-out backwards; }
-@keyframes co-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes co-draw { 0% { stroke-dashoffset: 1; opacity: 0; } 4% { opacity: 1; } }
 .tema-coretan .k-count dt { font-size: .95rem; }
 .tema-coretan .k-photos li { background: #fff; padding: .5rem .5rem 1.4rem; box-shadow: 0 4px 12px rgb(34 64 143 / .22); overflow: visible; transform: rotate(-2deg); }
 .tema-coretan .k-photos li:nth-child(even) { transform: rotate(2deg); }
@@ -34,10 +30,6 @@
 .tema-coretan h1 em { display: inline; font-size: 1em; }
 .tema-coretan .co-doodle { flex-shrink: 0; }
 .co-cover { overflow: hidden; }
-.co-kering { position: absolute; right: -14px; bottom: -24px; width: min(118px, 17dvh); rotate: 10deg; }
-.co-kering img { width: 100%; height: auto; }
-.tema-coretan .a-adegan { margin-inline: -3.6rem -1.5rem; }
-.tema-coretan .s-tabur { --besar: 30px; }
 .tema-coretan .s-hero { align-items: flex-start; justify-content: flex-start; padding-top: 5rem; min-height: 0; }
 .tema-coretan .s-hero-text p { width: fit-content; background: linear-gradient(100deg, transparent 1%, #ffe75e 3% 97%, transparent 99%); padding: .1em .45em; }
 .tema-coretan .s-salam { font-family: var(--f-display), cursive; font-size: 1.35rem; }
@@ -54,3 +46,31 @@
 .tema-coretan .s-foto > img { background: #fff; padding: .45rem .45rem 1.5rem; }
 .tema-coretan .s-event + .s-event { padding-top: 1.25rem; }
 .tema-coretan .s-event h3 { width: fit-content; background: linear-gradient(transparent 55%, #ffe75e 55% 92%, transparent 92%); }
+
+/* Nama ditulis pelan dari kiri, pulpennya ikut jalan */
+.tema-coretan h1 { position: relative; width: fit-content; padding-right: .15em; }
+.co-cover h1, .tema-coretan .s-hero h1 { background: linear-gradient(90deg, #22408f 50%, #22408f00 54%) 0 0 / 210% 100% no-repeat; -webkit-background-clip: text; background-clip: text; animation: co-tulis 1.9s .9s linear backwards; }
+.tema-coretan h1::after { content: ''; position: absolute; left: 100%; bottom: .25em; width: 62px; aspect-ratio: 260 / 295; background: url(/images/aset/pena.webp) 0 0 / 100% 100%; transform: scaleX(-1); animation: co-pena 1.9s .9s linear backwards, co-getar .19s .9s linear 10 alternate; }
+/* Tintanya jadi warna biasa begitu selesai, supaya nama tidak bergantung pada efek ini */
+@keyframes co-tulis { from { color: #22408f00; background-position: 100% 0; } 99% { color: #22408f00; background-position: 0 0; } }
+@keyframes co-pena { from { left: 0; } }
+@keyframes co-getar { from { margin-bottom: -7px; } to { margin-bottom: 9px; } }
+/* Judul bagian ikut ditulis, lalu digarisbawahi */
+.tema-coretan section h2 { width: fit-content; background: linear-gradient(90deg, #22408f 50%, #22408f00 54%) 0 0 / 210% 100% no-repeat; -webkit-background-clip: text; background-clip: text; transition: opacity .3s, transform .3s, background-position 1s .15s linear, color 0s 1.2s; }
+.tema-coretan section[data-muncul='belum'] h2 { color: #22408f00; background-position: 100% 0; }
+.tema-coretan h2::after { content: ''; display: block; height: 9px; width: 150px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 9' fill='none' stroke='%23d8434e' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M2 5Q30 1 60 4T146 3M20 8Q70 5 120 7'/%3E%3C/svg%3E") no-repeat; transition: clip-path .5s 1.1s ease-out; clip-path: inset(0); }
+.tema-coretan section[data-muncul='belum'] h2::after { clip-path: inset(0 100% 0 0); }
+.co-gores svg { position: absolute; right: 1.25rem; top: 0; width: 92px; transform: translateY(-86%) rotate(5deg); }
+.co-gores[data-sisi='kiri'] svg { right: auto; left: 3.6rem; }
+.tema-coretan .co-doodle path { animation-duration: .8s; }
+.co-akhir { margin: 1.5rem 0 1rem; }
+.co-akhir svg { width: 100%; height: auto; stroke-width: 2; }
+.tema-coretan .co-akhir path { animation-duration: .6s; }
+/* Tanggalnya dilingkari, nama acaranya distabilo */
+.tema-coretan .s-kalender [data-acara] { color: #b32f3a; }
+.tema-coretan .s-kalender [data-acara]::before { inset: -5px -4px; border-radius: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 46' preserveAspectRatio='none' fill='none' stroke='%23d8434e' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M34 5C18 0 4 9 4 24 5 38 18 43 29 41 43 39 48 27 45 17 41 7 28 3 15 8'/%3E%3C/svg%3E") 0 0 / 100% 100%; }
+.tema-coretan .s-event h3 { background: linear-gradient(transparent 55%, #ffe75e 55% 92%, transparent 92%) 0 0 / 100% 100% no-repeat; transition: background-size .8s .9s ease-out; }
+.tema-coretan section[data-muncul='belum'] .s-event h3 { background-size: 0 100%; }
+.tema-coretan .s-closing { align-items: stretch; text-align: left; }
+
+
