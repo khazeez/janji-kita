@@ -1,17 +1,17 @@
 .tema-pecel-lele {
   --ink: #1b1b4b; --paper: #14183a; --accent: #c8141b; --on-accent: #fff; --line: #1b1b4b; --radius: 10px;
   --kain: #fff3cf; --kuning: #ffcc1a; --hijau: #0a7034;
-  font-family: var(--f-body), sans-serif; font-size: 1.1rem; font-weight: 500; line-height: 1.45;
+  font-family: var(--f-body), sans-serif; font-size: 0.99rem; font-weight: 500; line-height: 1.45;
 }
 .tema-pecel-lele :is(h1, h2, h3), .pl-kepala, .pl-pita p, .pl-dalam p { font-family: var(--f-display), sans-serif; font-weight: 400; }
 /* Huruf cat: isi merah, garis putih, bayangan biru. Satu text-shadow saja, tanpa blur. */
 .tema-pecel-lele h1 {
-  font-size: 2.75rem; line-height: 1.02; color: #d3181f; letter-spacing: .01em;
+  font-size: 1.88rem; line-height: 1.02; color: #d3181f; letter-spacing: .01em;
   -webkit-text-stroke: 9px #fff; paint-order: stroke fill; text-shadow: 4px 5px 0 #1440a0;
 }
 .tema-pecel-lele h1 em { font-size: .62em; color: var(--hijau); margin: .1em 0; }
-.tema-pecel-lele h2 { font-size: 1.75rem; line-height: 1.15; color: #c8141b; }
-.tema-pecel-lele h3 { font-size: 1.3rem; color: #1440a0; }
+.tema-pecel-lele h2 { font-size: 1.38rem; line-height: 1.15; color: #c8141b; }
+.tema-pecel-lele h3 { font-size: 1.15rem; color: #1440a0; }
 
 /* Tenda di halaman pembuka */
 .pl-tenda { position: absolute; inset: 0; overflow: hidden; background: #14183a; }
@@ -49,10 +49,10 @@
 .pl-kaki { position: absolute; inset: 0; width: 100%; height: 100%; }
 .pl-ajak { position: absolute; inset: auto 0 1.25rem; display: grid; justify-items: center; gap: .6rem; padding-inline: 1rem; text-align: center; }
 .pl-ajak .k-guest { padding: .35rem 1.1rem; background: #fff; border: 3px solid var(--ink); border-radius: 10px; line-height: 1.25; }
-.pl-ajak .k-button { min-height: 52px; padding-inline: 1.6rem; font-size: 1.15rem; border: 3px solid #fff; box-shadow: 0 5px 0 #6d070c; }
+.pl-ajak .k-button { min-height: 52px; padding-inline: 1.6rem; font-size: 1.07rem; border: 3px solid #fff; box-shadow: 0 5px 0 #6d070c; }
 
 .pl-dalam { position: absolute; inset: 58px 0 0; background: radial-gradient(90% 60% at 50% 25%, #ffe28a, #f59f32 70%, #c96a1c); }
-.pl-dalam > p { position: absolute; inset: 22% 1rem auto; text-align: center; font-size: 2rem; line-height: 1.1; color: #c8141b; -webkit-text-stroke: 8px #fff; paint-order: stroke fill; }
+.pl-dalam > p { position: absolute; inset: 22% 1rem auto; text-align: center; font-size: 1.5rem; line-height: 1.1; color: #c8141b; -webkit-text-stroke: 8px #fff; paint-order: stroke fill; }
 .pl-meja { position: absolute; inset: auto 0 0; width: 100%; aspect-ratio: 375 / 300; }
 .pl-asap { position: absolute; z-index: 2; left: 50%; bottom: 200px; width: 0; }
 .pl-asap i { position: absolute; bottom: 0; width: 46px; height: 70px; border-radius: 50%; background: radial-gradient(rgb(255 255 255 / .75), transparent 68%); opacity: 0; }
@@ -89,14 +89,14 @@
 .tema-pecel-lele section[data-muncul='belum']:not(.s-hero) { opacity: 0; transform: translateY(-26px) rotate(-2.5deg); }
 .tema-pecel-lele section[data-muncul='sudah'] { transition: opacity .35s, transform .8s cubic-bezier(.3, 1.7, .5, 1); }
 .tema-pecel-lele :is(.s-hero, [data-hiasan]):not([data-main]) * { animation-play-state: paused; }
-.tema-pecel-lele .s-salam { font-weight: 700; font-size: 1.35rem; color: var(--hijau); }
+.tema-pecel-lele .s-salam { font-weight: 700; font-size: 1.18rem; color: var(--hijau); }
 .tema-pecel-lele section.s-photo { padding: 1.9rem .8rem; }
 .tema-pecel-lele .s-photo img { border: 4px solid var(--ink); }
 
 .pl-pita { display: flex; align-items: center; justify-content: center; gap: .6rem; padding: 0 1rem; margin-bottom: -1.2rem; }
 .pl-pita svg { flex: 0 0 76px; width: 76px; animation: pl-angguk .9s ease-in-out infinite alternate; transform-origin: 50% 90%; }
 .pl-pita svg:last-child { animation-delay: -.45s; }
-.pl-pita p { font-size: 1.2rem; line-height: 1.15; text-align: center; color: var(--kuning); text-wrap: balance; }
+.pl-pita p { font-size: 1.1rem; line-height: 1.15; text-align: center; color: var(--kuning); text-wrap: balance; }
 @keyframes pl-angguk { from { transform: rotate(-4deg); } to { transform: rotate(5deg); } }
 
 /* Foto mempelai di atas piring enamel */
@@ -109,7 +109,7 @@
 .tema-pecel-lele .s-date { font-weight: 700; }
 .tema-pecel-lele .k-count div { padding: .6rem 0 .45rem; background: #1440a0; color: #fff; border-radius: 10px; }
 .tema-pecel-lele .k-count div:nth-child(even) { background: #c8141b; }
-.tema-pecel-lele .k-count dd { font-family: var(--f-display), sans-serif; font-size: 1.6rem; }
+.tema-pecel-lele .k-count dd { font-family: var(--f-display), sans-serif; font-size: 1.3rem; }
 .tema-pecel-lele .k-count dt { font-size: .9rem; font-weight: 700; }
 .tema-pecel-lele .k-photos li { border: 4px solid var(--ink); border-radius: 6px; }
 /* Bon warung */
@@ -122,4 +122,4 @@
 .tema-pecel-lele { --tekstur: url(/images/aset/tekstur-kanvas.webp); --tekstur-kuat: .7; }
 .tema-pecel-lele .s-kapan { color: #b3141c; }
 .tema-pecel-lele section.s-closing { min-height: 0; }
-.tema-pecel-lele .s-nama { color: #b3141c; font-size: 2.2rem; }
+.tema-pecel-lele .s-nama { color: #b3141c; font-size: 1.6rem; }

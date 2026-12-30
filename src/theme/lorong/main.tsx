@@ -2,7 +2,7 @@
 
 import { Gloock, Hanken_Grotesk } from 'next/font/google';
 import { ThemeShell, type ThemeProps } from '../kit';
-import Adegan, { Pasang, Tengah } from '../kit/Adegan';
+import Adegan, { Pasang, Semat, Sudut, Tengah } from '../kit/Adegan';
 import Isi, { CoverText } from '../kit/Isi';
 import Kanvas3D from '../kit/Kanvas3D';
 import './lorong.css';
@@ -18,9 +18,6 @@ const Tunnel = () => <div className='lr-tunnel' aria-hidden='true'><div>{WALLS.m
 const berdua = (k: HTMLCanvasElement) => import('./taman').then((m) => m.taman(k, true));
 const sendiri = (k: HTMLCanvasElement) => import('./taman').then((m) => m.taman(k, false));
 
-/** Magnolia mengapit kamelia, sama dengan bunga di gapuranya */
-const Rangkaian = () => <Adegan t={44}><Pasang n='magnolia' w={42} x={6} y={2} putar={-8} /><Tengah n='kamelia' w={30} y={1} /></Adegan>;
-
 /** Zoom 3D: berjalan menembus gapura bunga, lalu tiap bagian mendekat saat digulir */
 export default function Lorong(props: ThemeProps) {
   return (
@@ -31,14 +28,17 @@ export default function Lorong(props: ThemeProps) {
       {(ctx) => (
         <Isi
           ctx={ctx} order={['open', 'people', 'photo', 'story', 'events', 'calendar', 'count', 'gallery', 'gift', 'rsvp', 'closing']}
-          gaya={{ people: 'hadap', story: 'kartu', gallery: 'rol' }}
+          gaya={{ people: 'hadap', story: 'kelok', gallery: 'rol' }} semat={<Semat n='buket-lorong' />}
+          before={{
+            people: <Sudut n='sisi-lorong' />, story: <Sudut n='sisi-lorong' sisi='kiri' />, calendar: <Sudut n='sisi-lorong' y={74} />,
+            gallery: <Sudut n='sisi-lorong' sisi='kiri' />, rsvp: <Sudut n='sisi-lorong' />,
+          }}
           hero={props.isEditorMode ? <Tunnel /> : <Kanvas3D className='lr-jalan' muat={ctx.view.isWedding ? berdua : sendiri}><Tunnel /></Kanvas3D>}
           bawah={{
-            open: <Rangkaian />, calendar: <Rangkaian />, rsvp: <Rangkaian />,
             closing: (
               <Adegan t={104} className='lr-senja'>
                 {ctx.view.isWedding ? <Tengah n='sejoli-gaun' w={46} y={4} warna='#2a1540' /> : <Tengah n='kamelia' w={44} y={4} />}
-                <Pasang n='kamelia' w={30} x={12} y={-9} putar={-8} /><Pasang n='magnolia' w={48} x={-13} y={-3} putar={-12} />
+                <Pasang n='buket-lorong' w={46} jungkir balik />
               </Adegan>
             ),
           }}

@@ -73,19 +73,19 @@ function Calendar({ events, title }: { events: InvitationEvent[]; title: string 
   );
 }
 
-/** [kiri %, ukuran, lama detik, mulai detik] */
-const SPOTS = [[5, 1, 15, -3], [21, .7, 19, -11], [38, .85, 17, -7], [54, .65, 21, -16], [69, 1, 16, -1], [83, .75, 20, -13], [94, .9, 18, -9]];
+/** [kiri %, atas %, ukuran, lama detik, mulai detik]: hanya di jalur tepi, supaya tidak lewat di depan tulisan */
+const SPOTS = [[3, 24, .9, 15, -3], [90, 40, 1, 17, -9], [9, 66, .7, 19, -12], [96, 74, .75, 16, -5], [84, 12, .65, 21, -15]];
 
 /**
- * Hiasan kecil yang melintas di depan halaman. Cuma tujuh dan hanya `transform`, supaya HP lama tetap lancar.
- * jatuh: kelopak, salju · naik: gelembung, lentera · kelip: bintang · lintas: burung, awan
+ * Hiasan kecil yang bergerak di tepi layar pertama. Cuma lima dan hanya `transform`, supaya HP lama tetap lancar.
+ * jatuh: kelopak, salju · naik: gelembung, lentera · kelip: bintang · lintas: burung, kupu-kupu
  */
 export function Taburan({ gaya = 'jatuh', children }: { gaya?: 'jatuh' | 'naik' | 'kelip' | 'lintas'; children: ReactNode }) {
   const shapes = Array.isArray(children) ? children : [children];
   return (
     <div className={`s-tabur s-tabur-${gaya}`} aria-hidden='true'>
-      {SPOTS.map(([left, size, time, delay], i) => (
-        <span key={left} style={{ '--x': `${left}%`, '--y': `${(i * 37 + 8) % 88}%`, '--u': size, '--t': `${time}s`, '--d': `${delay}s` } as CSSProperties}>
+      {SPOTS.map(([left, top, size, time, delay], i) => (
+        <span key={left} style={{ '--x': `${left}%`, '--y': `${top}%`, '--u': size, '--t': `${time}s`, '--d': `${delay}s` } as CSSProperties}>
           <i>{shapes[i % shapes.length]}</i>
         </span>
       ))}
@@ -112,16 +112,20 @@ interface Props {
   bawah?: Partial<Record<Part | 'hero', ReactNode>>;
   /** Tata letak bagian; pilihannya ada di isi.css */
   gaya?: {
-    people?: 'hadap' | 'silang' | 'kartu';
+    people?: 'hadap' | 'silang' | 'kartu' | 'seling';
     gallery?: 'rol' | 'kipas' | 'tangga' | 'rapat';
-    story?: 'garis' | 'kartu' | 'nomor';
+    story?: 'garis' | 'kartu' | 'nomor' | 'kelok';
     events?: 'tiket' | 'berdampingan';
   };
+  /** Bunga atau hiasan (`Semat`) yang tersemat di bingkai foto */
+  semat?: ReactNode;
+  /** Foto utama ikut di bagian paling atas, jadi tidak perlu bagian foto sendiri */
+  fotoAtas?: boolean;
   /** Cara tiap bagian muncul saat digulir; kosong kalau tema mengaturnya sendiri */
   masuk?: 'naik' | 'samping' | 'zoom' | 'lipat' | 'pudar';
 }
 
-export default function Isi({ ctx, order = ORDER, titles, salam, quote, hero, before, hias, atas, bawah, gaya = {}, masuk }: Props) {
+export default function Isi({ ctx, order = ORDER, titles, salam, quote, hero, before, hias, atas, bawah, gaya = {}, semat, fotoAtas, masuk }: Props) {
   const { data, view } = ctx;
   const tepi = (part: Part | 'hero') => `s-${part}${atas?.[part] ? ' s-atap' : ''}${bawah?.[part] ? ' s-alas' : ''}`;
   const text = openingText(view);
@@ -138,14 +142,17 @@ export default function Isi({ ctx, order = ORDER, titles, salam, quote, hero, be
       </>
     ),
     quote: quote && view.isWedding && <figure><blockquote>{quote.text}</blockquote><figcaption>{quote.source}</figcaption></figure>,
-    photo: view.photos[0] && <img src={view.photos[0]} alt='' />,
+    photo: !fotoAtas && view.photos[0] && <div className='s-foto'><img src={view.photos[0]} alt='' />{semat}</div>,
     people: people.length > 0 && people.map((p, i) => (
       <Fragment key={p.role}>
         {i > 0 && gaya.people === 'hadap' && <b className='s-dan' aria-hidden='true'>&amp;</b>}
         <div className='s-person'>
-          {p.photo
-            ? <img src={p.photo} alt={p.name} loading='lazy' />
-            : <span className='s-inisial' aria-hidden='true'>{p.name.trim().charAt(0).toUpperCase()}</span>}
+          <div className='s-foto'>
+            {p.photo
+              ? <img src={p.photo} alt={p.name} loading='lazy' />
+              : <span className='s-inisial' aria-hidden='true'>{p.name.trim().charAt(0).toUpperCase()}</span>}
+            {semat}
+          </div>
           <p className='s-role'>{p.role}</p>
           <h3>{p.name}</h3>
           {p.parents && <p>{p.parents}</p>}
@@ -193,6 +200,7 @@ export default function Isi({ ctx, order = ORDER, titles, salam, quote, hero, be
         <div className='s-hero-text'>
           <Title ctx={ctx} />
           {first && <p>{formatEventDate(first.startTime)}</p>}
+          {fotoAtas && view.photos[0] && <div className='s-foto'><img src={view.photos[0]} alt='' />{semat}</div>}
         </div>
         {bawah?.hero}
       </section>

@@ -3,7 +3,7 @@
 import { Gochi_Hand, Patrick_Hand } from 'next/font/google';
 import { toCategory, type EventCategory } from '@/lib/eventCategory';
 import { GuestGreeting, ThemeShell, type ThemeProps } from '../kit';
-import Adegan, { Aset, Pasang, Tengah } from '../kit/Adegan';
+import Adegan, { Aset, Sudut, Tengah } from '../kit/Adegan';
 import Isi, { Taburan, Title } from '../kit/Isi';
 import './coretan.css';
 
@@ -34,9 +34,6 @@ function Doodle({ category }: { category: EventCategory }) {
   );
 }
 
-/** Bunga yang dikeringkan di antara halaman buku */
-const Bunga = () => <Adegan t={58}><Pasang n='anggrek' w={25} x={8} y={2} putar={-9} /><Tengah n='narsis' w={23} y={1} /></Adegan>;
-
 /** Coretan tangan: pulpen biru, stabilo, dan bunga kering di buku tulis */
 export default function Coretan(props: ThemeProps) {
   return (
@@ -58,7 +55,12 @@ export default function Coretan(props: ThemeProps) {
           ctx={ctx} order={['open', 'people', 'photo', 'story', 'events', 'calendar', 'count', 'gallery', 'gift', 'rsvp', 'closing']}
           masuk='naik' gaya={{ people: 'silang', story: 'garis', gallery: 'kipas' }}
           hero={<Doodle category={toCategory(ctx.data.eventCategory)} />}
-          bawah={{ hero: <Bunga />, calendar: <Adegan t={34}><Pasang n='kupu-biru' w={20} x={12} y={6} gerak='apung' /><Tengah n='kupu-emas' w={31} y={10} gerak='apung' d={-1} /></Adegan>, rsvp: <Bunga />, closing: <Adegan t={92}><Pasang n='bunga-jingga' w={26} x={3} y={1} putar={-8} /><Pasang n='anggrek' w={27} x={22} y={1} putar={-3} /><Tengah n='narsis' w={33} y={1} /></Adegan> }}
+          fotoAtas
+          before={{
+            people: <Sudut n='anggrek' w={19} x={4} y={74} putar={8} />, events: <Sudut n='bunga-jingga' w={19} x={3} y={64} putar={-6} />,
+            count: <Sudut n='narsis' w={18} x={5} y={66} putar={10} />, gift: <Sudut n='anggrek' w={19} x={4} y={66} putar={8} />,
+          }}
+          bawah={{ closing: <Adegan t={82}><Tengah n='buket-coretan' w={78} x={13} y={-3} /></Adegan> }}
           titles={{ story: 'Dari halaman pertama', events: 'Catat, ya!', count: 'Tinggal...', gallery: 'Tempelan foto', gift: 'Mau kirim hadiah?', rsvp: 'Datang, kan?', closing: 'Udah, segitu dulu' }}
         /></>
       )}

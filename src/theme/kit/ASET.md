@@ -59,9 +59,8 @@ Cara memasangnya: `Adegan.tsx`. Setelah menambah gambar, tambahkan ukurannya ke 
 | `tekstur-beludru` (dan `-terang`) | [Poly Haven velour_velvet](https://polyhaven.com/a/velour_velvet) | CC0 |
 | `tekstur-jacquard` (dan `-terang`) | [Poly Haven floral_jacquard](https://polyhaven.com/a/floral_jacquard) | CC0 |
 | `tekstur-goni` (dan `-terang`) | [Poly Haven hessian_380](https://polyhaven.com/a/hessian_380) | CC0 |
-| `tekstur-plester` (dan `-terang`) | [Poly Haven painted_plaster_wall](https://polyhaven.com/a/painted_plaster_wall) | CC0 |
 | `tekstur-kayu` (dan `-terang`) | [Poly Haven dark_wooden_planks](https://polyhaven.com/a/dark_wooden_planks) | CC0 |
 | `tekstur-kanvas` (dan `-terang`) | [Poly Haven caban](https://polyhaven.com/a/caban) | CC0 |
-| `tekstur-tembok` (dan `-terang`) | [Poly Haven concrete_wall_003](https://polyhaven.com/a/concrete_wall_003) | CC0 |
 | `tekstur-buku` (dan `-terang`) | [Poly Haven book_pattern](https://polyhaven.com/a/book_pattern) | CC0 |
-| `tekstur-serat` (dan `-terang`) | [Poly Haven fine_grained_wood](https://polyhaven.com/a/fine_grained_wood) | CC0 |
+
+`buket-*` (pojok) dan `sisi-*` (tepi) adalah rangkaian dari gambar di atas: magnolia, kamelia, kamboja, melati, mawar, marigold, delima, monstera, dahan ek, anggrek, narsis, bunga jingga, dan kupu-kupu. Gambar `melati`, `delima`, dan `monstera` hanya ada di dalam rangkaian itu.

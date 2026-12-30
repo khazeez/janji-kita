@@ -55,6 +55,37 @@ export const Pasang = (p: Gambar & { x?: number }) => <><Letak {...p} sisi='kiri
 /** Satu gambar di sumbu tengah; `x` geseran dari tengah */
 export const Tengah = (p: Gambar & { x?: number }) => <Letak {...p} sisi='tengah' />;
 
+/**
+ * Menempel di tepi layar, tepat di sambungan dua bagian. Gambarnya dibuat untuk sisi kanan; di kiri otomatis bercermin.
+ * `y` berapa persen gambarnya naik ke bagian sebelumnya, `x` seberapa jauh keluar dari tepi (persen lebar halaman).
+ */
+export function Sudut({ n, w = 22, sisi = 'kanan', x = 3, y = 65, balik, putar = 0, warna, gerak, d = 0 }: Omit<Gambar, 'w' | 'atas' | 'jungkir'> & { w?: number; sisi?: 'kiri' | 'kanan'; x?: number }) {
+  const cermin = (sisi === 'kiri') !== !!balik;
+  return (
+    <div className='a-sudut' aria-hidden='true'>
+      <span className='a-letak' style={{ width: `${w}%`, [sisi === 'kiri' ? 'left' : 'right']: `${-x}%`, transform: `translateY(-${y}%) scaleX(${cermin ? -1 : 1}) rotate(${putar}deg)` }}>
+        <span className={gerak ? `g-${gerak}` : undefined} style={gerak ? { '--d': `${d}s` } as CSSProperties : undefined}><Aset n={n} warna={warna} /></span>
+      </span>
+    </div>
+  );
+}
+
+/** Buket di pojok bagian. Gambarnya dibuat untuk pojok kanan atas; pojok lain otomatis bercermin. */
+export function Pojok({ n, w, di }: { n: NamaAset; w: number; di: 'kanan-atas' | 'kiri-atas' | 'kanan-bawah' | 'kiri-bawah' }) {
+  const [sisi, tegak] = di.split('-');
+  return (
+    <span className='a-letak a-pojok' aria-hidden='true' style={{ width: `${w}%`, [sisi === 'kiri' ? 'left' : 'right']: 0, [tegak === 'atas' ? 'top' : 'bottom']: 0, transform: `scale(${sisi === 'kiri' ? -1 : 1}, ${tegak === 'atas' ? 1 : -1})` }}>
+      <Aset n={n} />
+    </span>
+  );
+}
+
+/** Buket yang tersemat di bingkai foto; letaknya diatur `.a-semat` di isi.css */
+export function Semat({ n }: { n: NamaAset }) {
+  const [width, height] = UKURAN[n];
+  return <i className='a-semat' aria-hidden='true' style={{ aspectRatio: `${width} / ${height}`, backgroundImage: `url(/images/aset/${n}.webp)` }} />;
+}
+
 /** Untaian bunga: `lengkung` juluran, tiap juluran `isi` kuntum, simpulnya sedikit lebih besar */
 export function Untaian({ bunga, w, lengkung = 3, isi = 5, dalam = 9 }: { bunga: NamaAset[]; w: number; lengkung?: number; isi?: number; dalam?: number }) {
   return Array.from({ length: lengkung * isi + 1 }, (_, i) => {

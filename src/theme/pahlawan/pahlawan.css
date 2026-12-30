@@ -1,12 +1,12 @@
 .tema-pahlawan {
   --ink: #170a3d; --paper: #fffbe9; --accent: #5b2bd9; --on-accent: #fff; --line: #170a3d; --radius: 0px;
   --tekstur: url(/images/aset/tekstur-buku.webp); --tekstur-kuat: .5; --tepi: 1.25rem;
-  font-family: var(--f-body), sans-serif; font-size: 1.12rem; font-weight: 700; line-height: 1.45;
+  font-family: var(--f-body), sans-serif; font-size: 1.01rem; font-weight: 700; line-height: 1.45;
 }
 .tema-pahlawan :is(h1, h2, h3) { font-family: var(--f-display), sans-serif; font-weight: 400; letter-spacing: .02em; }
-.tema-pahlawan h1 { font-size: 3.7rem; line-height: .88; color: #fff; -webkit-text-stroke: 9px #170a3d; paint-order: stroke fill; rotate: -4deg; }
-.tema-pahlawan h2 { font-size: 2.6rem; line-height: 1; margin-bottom: 1rem; }
-.tema-pahlawan h3 { font-size: 2rem; }
+.tema-pahlawan h1 { font-size: 2.35rem; line-height: .88; color: #fff; -webkit-text-stroke: 9px #170a3d; paint-order: stroke fill; rotate: -4deg; }
+.tema-pahlawan h2 { font-size: 1.8rem; line-height: 1; margin-bottom: 1rem; }
+.tema-pahlawan h3 { font-size: 1.5rem; }
 .pa-page { position: absolute; inset: 0; overflow: hidden; background: #ff7a1a; }
 .pa-rays { position: absolute; left: 50%; top: 42%; width: 1100px; height: 1100px; margin: -550px; background: repeating-conic-gradient(#ffc62b 0 10deg, #ff9a1f 0 20deg); }
 .pa-page .s-cover { justify-content: flex-start; padding-top: 2rem; gap: 1rem; }
@@ -23,17 +23,16 @@
 .tema-pahlawan .s-open p { background: #fff; border: 3px solid; padding: .6rem .9rem; }
 .tema-pahlawan .s-open p + p { margin: -6px 0 0 1rem; }
 .tema-pahlawan .s-salam { font-size: 1.1rem; margin: 0; width: fit-content; }
-.pa-boom { width: fit-content; margin: 1.5rem auto -1.9rem; position: relative; z-index: 3; padding: 1.7rem 2.9rem; font-family: var(--f-display), sans-serif; font-size: 1.9rem; font-weight: 400; color: #170a3d; rotate: -6deg; background: #c6f135; clip-path: polygon(50% 0, 60% 16%, 78% 4%, 80% 22%, 100% 22%, 88% 46%, 100% 68%, 82% 74%, 80% 96%, 62% 84%, 48% 100%, 38% 84%, 18% 96%, 18% 74%, 0 70%, 12% 48%, 0 24%, 20% 22%, 22% 4%, 40% 16%); }
+.pa-boom { width: fit-content; margin: 1.5rem auto -1.9rem; position: relative; z-index: 3; padding: 1.7rem 2.9rem; font-family: var(--f-display), sans-serif; font-size: 1.45rem; font-weight: 400; color: #170a3d; rotate: -6deg; background: #c6f135; clip-path: polygon(50% 0, 60% 16%, 78% 4%, 80% 22%, 100% 22%, 88% 46%, 100% 68%, 82% 74%, 80% 96%, 62% 84%, 48% 100%, 38% 84%, 18% 96%, 18% 74%, 0 70%, 12% 48%, 0 24%, 20% 22%, 22% 4%, 40% 16%); }
 .pa-boom + section { padding-top: 2.5rem !important; }
 .tema-pahlawan section.s-count { background: #5b2bd9; color: #fff; border-color: #170a3d; }
-.tema-pahlawan .k-count dd { font-family: var(--f-display), sans-serif; font-size: 3rem; font-weight: 400; color: #ffc62b; }
+.tema-pahlawan .k-count dd { font-family: var(--f-display), sans-serif; font-size: 2rem; font-weight: 400; color: #ffc62b; }
 .tema-pahlawan .s-person img { width: 100%; height: 260px; margin: 0 0 1rem; border: 5px solid; }
 .tema-pahlawan .s-person + .s-person { border-top: 5px solid; margin: 0 -1.25rem; padding: 1.5rem 1.25rem 0; }
 .tema-pahlawan section.s-photo { padding: 0; }
 .tema-pahlawan .s-event { background: #8fe3ff; border: 4px solid; padding: 1.25rem; }
 .tema-pahlawan .s-event:nth-of-type(odd) { background: #ffd0e4; }
 .tema-pahlawan .k-photos li { border: 4px solid; }
-.tema-pahlawan .k-gift { border-width: 4px; }
 
 .tema-pahlawan section:not(.s-hero) { overflow: hidden; }
 .tema-pahlawan .s-people { gap: 0; padding-top: 2.750rem; }
@@ -41,7 +40,7 @@
 .tema-pahlawan .s-people[data-gaya='kartu'] :is(img, .s-inisial) { aspect-ratio: 5 / 4; height: auto; border: 5px solid; border-radius: 0; margin-bottom: 0; }
 .tema-pahlawan .s-inisial { background: radial-gradient(#e0337b 32%, transparent 34%) 0 0 / 14px 14px, #ffd0e4; color: #170a3d; font-size: 8rem; }
 .tema-pahlawan .s-person + .s-person { border: 0; margin: 0; padding: 1.500rem 0 0; }
-.tema-pahlawan .s-person { background: none; } .tema-pahlawan .s-person > :not(img, .s-inisial) { background: #fff; padding-inline: .900rem; }
+.tema-pahlawan .s-person { background: none; } .tema-pahlawan .s-person > :not(.s-foto) { background: #fff; padding-inline: .900rem; }
 .tema-pahlawan .s-role { background: #c6f135 !important; border: 4px solid; width: fit-content; margin-top: -1.300rem; position: relative; rotate: -3deg; }
 .tema-pahlawan .s-person > h3 { border: solid; border-width: 0 5px; padding-top: .600rem; margin-top: -1rem; padding-top: 1.300rem; } .tema-pahlawan .s-person > :last-child { border: solid; border-width: 0 5px 5px; padding-bottom: .800rem; } .tema-pahlawan .s-person > p:not(.s-role, :last-child) { border: solid; border-width: 0 5px; } .tema-pahlawan .s-person > a { display: block; }
 .tema-pahlawan .s-story li { background: #fff; border: 4px solid; box-shadow: 5px 5px 0 #170a3d; } .tema-pahlawan .s-kapan { background: #ffc62b; border: 3px solid; width: fit-content; padding: .100rem .600rem; margin: -2.200rem 0 .700rem -.500rem; rotate: -3deg; } .tema-pahlawan .s-story ol { padding-top: 1.500rem; }
@@ -53,4 +52,12 @@
 .pa-duo { position: absolute; inset: auto 0 6.5rem; --tepi: 0px; }
 .tema-pahlawan section.s-count { text-align: center; }
 .tema-pahlawan section.s-closing { background: radial-gradient(circle at 50% 72%, #ffc62b 0 34%, #5b2bd9 34.4%); color: #fff; border-color: #170a3d; margin-bottom: 1.5rem; }
-.tema-pahlawan .s-nama { color: #ffc62b; font-size: 3rem; }
+.tema-pahlawan .s-nama { color: #ffc62b; font-size: 2rem; }
+
+.tema-pahlawan section:not(.s-hero) { border-width: 3px; margin-block: .75rem; }
+.tema-pahlawan .s-hero { min-height: calc(var(--screen) * .82); }
+.tema-pahlawan h1 { -webkit-text-stroke-width: 7px; }
+.pa-boom { padding: 1.4rem 2.3rem; }
+.tema-pahlawan .s-event { background: none !important; border: 0; padding: 0; }
+.tema-pahlawan .s-event + .s-event { padding-top: 1.1rem; border-top: 3px dashed; }
+.tema-pahlawan section.s-events { background: linear-gradient(#d8f6ff, #fff); }

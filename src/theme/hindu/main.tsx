@@ -3,7 +3,7 @@
 import { Mukta, Yatra_One } from 'next/font/google';
 import { ThemeShell, type ThemeProps } from '../kit';
 import Isi, { CoverText, Taburan } from '../kit/Isi';
-import Adegan, { Aset, Pasang, Tengah, Untaian } from '../kit/Adegan';
+import Adegan, { Aset, Pasang, Semat, Sudut, Tengah, Untaian } from '../kit/Adegan';
 import './hindu.css';
 
 const yatra = Yatra_One({ weight: '400', subsets: ['latin'], variable: '--f-display', preload: false });
@@ -23,17 +23,18 @@ export default function Hindu(props: ThemeProps) {
         <><Taburan><Aset n='marigold' /><Aset n='marigold-jingga' /></Taburan>
         <Isi
           ctx={ctx} salam='Om Swastiastu,' order={['open', 'people', 'photo', 'quote', 'story', 'events', 'calendar', 'count', 'gallery', 'gift', 'rsvp', 'closing']}
-          masuk='zoom' gaya={{ people: 'hadap', story: 'kartu', gallery: 'rapat' }}
-          atas={{ hero: <Marigold />, people: <Marigold />, story: <Marigold />, count: <Marigold /> }}
+          masuk='zoom' gaya={{ people: 'hadap', story: 'kelok', gallery: 'rapat' }} semat={<Semat n='buket-hindu' />}
+          before={{
+            people: <Sudut n='sisi-hindu' />, quote: <Sudut n='sisi-hindu' sisi='kiri' />, events: <Sudut n='sisi-hindu' />,
+            calendar: <Sudut n='sisi-hindu' sisi='kiri' />, gift: <Sudut n='sisi-hindu' />,
+          }}
+          atas={{ hero: <Marigold />, count: <Marigold /> }}
           bawah={{
-            hero: <Adegan t={74}><Pasang n='merak' w={44} x={5} y={1} /></Adegan>,
-            open: <Adegan t={50}><Tengah n='merak-kipas' w={36} y={3} /><Pasang n='delima' w={27} x={1} y={1} putar={-6} /></Adegan>,
-            calendar: <Adegan t={46}><Pasang n='delima' w={29} x={2} putar={5} /></Adegan>,
-            rsvp: <Adegan t={46}><Pasang n='delima' w={29} x={2} putar={5} /></Adegan>,
+            hero: <Adegan t={76}><Pasang n='merak' w={48} x={2} y={0} /></Adegan>,
             closing: (
               <Adegan t={98} className='hi-surya'>
                 {ctx.view.isWedding ? <Tengah n='sejoli-berdiri' w={54} y={3} warna='#4a0724' /> : <Tengah n='merak-kipas' w={52} y={3} />}
-                <Pasang n='delima' w={34} x={-5} y={-3} putar={8} />
+                <Pasang n='buket-hindu' w={42} jungkir balik />
               </Adegan>
             ),
           }}

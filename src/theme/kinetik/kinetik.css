@@ -4,10 +4,10 @@
   font-family: var(--f-body), sans-serif; line-height: 1.6;
 }
 .tema-kinetik :is(h1, h2, h3) { font-family: var(--f-display), sans-serif; font-weight: 700; letter-spacing: -.04em; }
-.tema-kinetik h1 { font-size: 2.6rem; line-height: 1; }
+.tema-kinetik h1 { font-size: 1.8rem; line-height: 1; }
 .tema-kinetik h1 em { color: #ff5a1f; }
-.tema-kinetik h2 { font-size: 1.8rem; }
-.tema-kinetik h3 { font-size: 1.35rem; }
+.tema-kinetik h2 { font-size: 1.4rem; }
+.tema-kinetik h3 { font-size: 1.18rem; }
 .ki-stage { position: absolute; inset: 0; overflow: hidden; background: #2433e8; color: #fff; transition: opacity .3s .9s; }
 [data-phase='opening'] .ki-stage { opacity: 0; }
 .ki-stage .s-cover { transition-delay: .7s; }
@@ -32,7 +32,7 @@
 .ki-ticker { overflow: hidden; background: #ffd23c; color: #101430; font: 700 1.1rem/3.2rem var(--f-display), sans-serif; white-space: nowrap; }
 .ki-ticker p { width: max-content; animation: ki-run 24s linear infinite; }
 @keyframes ki-run { to { transform: translateX(-50%); } }
-.tema-kinetik .s-open { font-size: 1.2rem; }
+.tema-kinetik .s-open { font-size: 1.1rem; }
 .tema-kinetik .s-salam { font-weight: 700; }
 .tema-kinetik .s-person { background: #fff; border-radius: 28px; padding: 1.5rem; }
 .tema-kinetik .s-person img { width: 100%; height: 280px; border-radius: 16px; margin: 0 0 1.25rem; }
@@ -41,9 +41,8 @@
 .tema-kinetik .s-event:nth-of-type(odd) { background: #ffd23c; }
 .tema-kinetik .s-count { background: #101430; color: #fff; }
 .tema-kinetik .k-count { grid-template-columns: 1fr 1fr; gap: 1rem; text-align: left; }
-.tema-kinetik .k-count dd { font-family: var(--f-display), sans-serif; font-weight: 700; font-size: 3.4rem; letter-spacing: -.05em; color: #ffd23c; }
+.tema-kinetik .k-count dd { font-family: var(--f-display), sans-serif; font-weight: 700; font-size: 2.2rem; letter-spacing: -.05em; color: #ffd23c; }
 .tema-kinetik .k-photos li { border-radius: 16px; }
-.tema-kinetik .k-gift { background: #fff; }
 @supports (animation-timeline: view()) {
   .tema-kinetik :is(.s-person, .s-event, .s-photo img, .k-photos li) { transform-origin: 50% 100%; animation: ki-swing linear both; animation-timeline: view(); animation-range: entry 0% cover 35%; }
 }
@@ -59,5 +58,7 @@
 .tema-kinetik .s-kalender { background: #fff; border-radius: 24px; padding: 1.25rem 1rem; --tanda-radius: 10px; }
 .tema-kinetik .s-gallery { background: #dcd9ec; }
 .tema-kinetik .s-closing { background: #2433e8; color: #fff; }
-.tema-kinetik .s-nama { font-weight: 700; font-size: 2rem; letter-spacing: -.04em; }
+.tema-kinetik .s-nama { font-weight: 700; font-size: 1.5rem; letter-spacing: -.04em; }
 .ki-akhir { position: relative; height: 330px; margin: 1.5rem -1.5rem 0; overflow: hidden; display: grid; place-items: center; }
+
+

@@ -1,12 +1,12 @@
 .tema-samudra {
   --ink: #3a2212; --paper: #f4dfb0; --accent: #b93419; --on-accent: #fff6e0; --line: #8a4a24; --radius: 10px;
-  --tekstur: url(/images/aset/tekstur-tembok.webp); --tekstur-kuat: .45;
+  --tekstur: url(/images/aset/tekstur-goni.webp); --tekstur-kuat: .45;
   font-family: var(--f-body), sans-serif; line-height: 1.6; text-align: center;
 }
 .tema-samudra :is(h1, h2, h3) { font-family: var(--f-display), serif; font-weight: 400; }
-.tema-samudra h1 { font-size: 3.4rem; line-height: .95; }
-.tema-samudra h2 { font-size: 2.7rem; }
-.tema-samudra h3 { font-size: 2rem; }
+.tema-samudra h1 { font-size: 2.2rem; line-height: .95; }
+.tema-samudra h2 { font-size: 1.85rem; }
+.tema-samudra h3 { font-size: 1.5rem; }
 .sa-sky, .tema-samudra .s-hero { background: radial-gradient(circle at 50% 58%, #fff3c4 0 78px, #ffd766 80px 130px, transparent 132px), linear-gradient(#f79a4b, #ffc845 62%); }
 .sa-sky { position: absolute; inset: 0; overflow: hidden; }
 .sa-sky .s-cover { justify-content: flex-start; padding-top: 2.75rem; gap: .8rem; }
@@ -24,16 +24,15 @@
 @keyframes sa-wave { to { transform: translateX(90px); } }
 .tema-samudra .s-hero { justify-content: flex-start; padding-top: 4rem; min-height: 620px; }
 .tema-samudra .s-open { background: #0c4a57; color: #fdf3d8; }
-.tema-samudra .s-salam { font-family: var(--f-display), serif; font-size: 2rem; color: #ffc845; }
+.tema-samudra .s-salam { font-family: var(--f-display), serif; font-size: 1.5rem; color: #ffc845; }
 .tema-samudra .s-person img { border-radius: 50%; border: 12px solid #8a4a24; outline: 3px dotted #ffc845; outline-offset: -8px; }
 .tema-samudra .s-photo img { border: 10px solid #fdf3d8; rotate: -2deg; box-shadow: 0 8px 20px rgb(58 34 18 / .35); }
 .tema-samudra .s-events { text-align: left; background: #ecd096; }
 .tema-samudra .s-event { position: relative; padding: 0 0 2.5rem 3rem; margin: 0; border-left: 4px dashed #b93419; margin-left: .75rem; }
 .tema-samudra .s-event:last-child { border-color: transparent; padding-bottom: 0; }
-.tema-samudra .s-event::before { content: '✕'; position: absolute; left: -17px; top: -8px; width: 30px; background: #ecd096; color: #b93419; font-size: 1.9rem; line-height: 1.3; font-weight: 900; text-align: center; }
+.tema-samudra .s-event::before { content: '✕'; position: absolute; left: -17px; top: -8px; width: 30px; background: #ecd096; color: #b93419; font-size: 1.45rem; line-height: 1.3; font-weight: 900; text-align: center; }
 .tema-samudra .s-count { background: #11697a; color: #fff6e0; }
-.tema-samudra .k-count dd { font-family: var(--f-display), serif; font-size: 3rem; }
-.tema-samudra .k-gift { background: #fdf3d8; border-width: 3px; }
+.tema-samudra .k-count dd { font-family: var(--f-display), serif; font-size: 2rem; }
 .tema-samudra .k-photos img { border: 6px solid #fdf3d8; }
 
 .tema-samudra .s-tabur { --besar: 34px; }
@@ -51,12 +50,17 @@
 .tema-samudra .s-story ol { border-left: 4px dashed #b93419; }
 .tema-samudra .s-story li::before { width: 22px; height: 22px; left: calc(-1.750rem - 13px); border: 4px solid #f4dfb0; }
 .tema-samudra .s-kapan { color: #a02c13; }
-.tema-samudra .s-kalender > p:first-child { font-family: var(--f-display), serif; font-size: 1.900rem; font-weight: 400; }
-.tema-samudra .s-gallery { background: #ecd096; padding-bottom: 5rem; }
+.tema-samudra .s-kalender > p:first-child { font-family: var(--f-display), serif; font-size: 1.45rem; font-weight: 400; }
 
-.tema-samudra :is(.s-open, .s-count, .s-rsvp) { --tekstur: url(/images/aset/tekstur-tembok-terang.webp); }
+.tema-samudra :is(.s-open, .s-count, .s-rsvp) { --tekstur: url(/images/aset/tekstur-goni-terang.webp); }
 .tema-samudra :is(.s-people) { --tekstur: url(/images/aset/tekstur-kayu.webp); }
 .tema-samudra .s-rsvp.s-atap { padding-top: 5rem; }
 .tema-samudra .s-closing { background: linear-gradient(#f79a4b, #ffc845 60%, #ffd766); }
 .sa-pulau { background: linear-gradient(transparent 70%, #1a8a90 70%, #11697a 90%, #ecd096 90%); }
 .sa-pulau::before { content: ''; position: absolute; left: 24%; bottom: 29%; width: 52%; aspect-ratio: 1; border-radius: 50%; background: #fff3c4; }
+
+.tema-samudra .s-hero { min-height: calc(var(--screen) * .82); }
+.tema-samudra .s-gallery { background: #ecd096; padding-bottom: 4rem; }
+.tema-samudra .s-story { overflow: clip; }
+.tema-samudra .s-count { --busur: 50% 50% 0 0 / 30px 30px 0 0; --lekuk: 30px; }
+.tema-samudra .s-gift.s-alas { padding-bottom: 4.5rem; }

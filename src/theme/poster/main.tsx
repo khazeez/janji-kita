@@ -2,7 +2,7 @@
 
 import { Anton, Archivo } from 'next/font/google';
 import { dateParts, GuestGreeting, ThemeShell, type ThemeProps } from '../kit';
-import Adegan, { Pasang, Tengah } from '../kit/Adegan';
+import Adegan, { Sudut, Tengah } from '../kit/Adegan';
 import Isi, { Title } from '../kit/Isi';
 import './poster.css';
 
@@ -22,9 +22,6 @@ function BigDate({ iso }: { iso?: string }) {
 }
 
 const HITAM = '#131313';
-/** Dahan ek sablon, mengapit satu mawar */
-const Sablon = () => <Adegan t={44}><Pasang n='dahan-ek' w={35} x={1} y={5} balik warna={HITAM} /><Tengah n='mawar-merah' w={30} y={1} /></Adegan>;
-
 /** Tegas: kuning-hitam dengan tanggal sebesar poster konser */
 export default function Poster(props: ThemeProps) {
   return (
@@ -46,7 +43,11 @@ export default function Poster(props: ThemeProps) {
           ctx={ctx} order={['photo', 'open', 'people', 'story', 'events', 'calendar', 'count', 'gallery', 'gift', 'rsvp', 'closing']}
           masuk='samping' gaya={{ people: 'kartu', story: 'nomor', gallery: 'rapat' }}
           hero={<BigDate iso={ctx.view.events[0]?.startTime} />}
-          bawah={{ open: <Adegan t={34}><Pasang n='dahan-ek' w={42} x={5} y={3} balik warna='#ffcf0a' /></Adegan>, calendar: <Sablon />, rsvp: <Sablon />, closing: <Adegan t={84}><Pasang n='mawar-merah' w={40} x={-7} y={-4} putar={-8} /><Tengah n='mawar-merah' w={58} y={-3} /></Adegan> }}
+          before={{
+            people: <Sudut n='mawar-merah' w={42} x={12} y={38} putar={-12} />, events: <Sudut n='dahan-ek' w={40} x={6} y={8} warna={HITAM} />,
+            gallery: <Sudut n='mawar-merah' w={36} x={11} y={36} putar={-12} />, rsvp: <Sudut n='dahan-ek' w={40} x={6} y={70} warna={HITAM} />,
+          }}
+          bawah={{ closing: <Adegan t={116}><Tengah n='mawar-merah' w={88} x={17} y={-14} putar={-10} /></Adegan> }}
           titles={{ events: 'Catat', count: 'Hitung mundur', story: 'Ceritanya', gallery: 'Galeri', gift: 'Kirim hadiah', rsvp: 'Anda datang?', closing: 'Sampai jumpa' }}
         />
       )}

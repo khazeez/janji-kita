@@ -2,7 +2,7 @@
 
 import { Plus_Jakarta_Sans } from 'next/font/google';
 import { GuestGreeting, ThemeShell, type ThemeProps } from '../kit';
-import Adegan, { Aset, Pasang, Tengah } from '../kit/Adegan';
+import Adegan, { Aset, Pasang, Pojok, Semat, Sudut, Tengah } from '../kit/Adegan';
 import Isi, { Taburan, Title } from '../kit/Isi';
 import './aurora.css';
 
@@ -15,9 +15,6 @@ function Sky({ photo }: { photo?: string }) {
     </div>
   );
 }
-
-/** Magnolia di atas daun monstera */
-const Magnolia = () => <Adegan t={46}><Pasang n='monstera' w={42} x={3} y={6} putar={-10} /><Tengah n='magnolia' w={52} y={1} /></Adegan>;
 
 /** Kaca modern: kartu bening di atas warna yang bergerak pelan */
 export default function Aurora(props: ThemeProps) {
@@ -41,10 +38,16 @@ export default function Aurora(props: ThemeProps) {
       {(ctx) => (
         <><Sky /><Taburan gaya='lintas'><Aset n='kupu-biru' /></Taburan>
         <Isi
-          ctx={ctx} order={['photo', 'open', 'people', 'count', 'story', 'events', 'calendar', 'gallery', 'gift', 'rsvp', 'closing']}
-          masuk='naik' gaya={{ people: 'hadap', story: 'kartu', gallery: 'rapat', events: 'berdampingan' }}
-          bawah={{ hero: <Magnolia />, calendar: <Magnolia />, closing: <Adegan t={66}><Pasang n='monstera' w={56} x={-6} y={5} putar={-14} /><Pasang n='magnolia' w={44} x={3} y={3} putar={-10} /><Tengah n='magnolia' w={52} y={-2} /></Adegan> }}
-          titles={{ story: 'Cerita kami', events: 'Acara', count: 'Menuju acara', gift: 'Kirim hadiah' }}
+          ctx={ctx} order={['open', 'people', 'count', 'story', 'events', 'calendar', 'gallery', 'gift', 'rsvp', 'closing']}
+          masuk='naik' fotoAtas semat={<Semat n='buket-aurora' />}
+          hero={<><Pojok n='buket-aurora' w={52} di='kanan-atas' /><Pojok n='buket-aurora' w={44} di='kiri-bawah' /></>}
+          before={{
+            people: <Sudut n='sisi-aurora' w={25} />, events: <Sudut n='sisi-aurora' w={25} sisi='kiri' />, calendar: <Sudut n='sisi-aurora' y={52} />,
+            gallery: <Sudut n='sisi-aurora' w={25} sisi='kiri' />, rsvp: <Sudut n='sisi-aurora' w={25} />,
+          }}
+          gaya={{ people: 'hadap', story: 'kelok', gallery: 'rapat', events: 'berdampingan' }}
+          bawah={{ closing: <Adegan t={62}><Pasang n='buket-aurora' w={60} jungkir balik />{ctx.view.isWedding && <Tengah n='sejoli-jalan' w={24} y={1} warna='#0f2f38' />}</Adegan> }}
+          titles={{ story: 'Cerita kami', events: 'Acara', count: 'Menuju acara', gift: 'Kirim hadiah', rsvp: 'Bisa hadir?' }}
         /></>
       )}
     </ThemeShell>

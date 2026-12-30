@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import { Dela_Gothic_One, Shantell_Sans } from 'next/font/google';
 import { ThemeShell, type ThemeProps } from '../kit';
-import Adegan, { Pasang, Tengah } from '../kit/Adegan';
+import Adegan, { Tengah } from '../kit/Adegan';
 import Isi, { CoverText } from '../kit/Isi';
 import './manga.css';
 
@@ -101,7 +101,7 @@ export default function Manga(props: ThemeProps) {
             ),
           }}
           gaya={{ story: 'kartu', gallery: 'rapat' }}
-          bawah={{ closing: <Adegan t={78}><Pasang n='mawar-merah' w={38} x={-6} y={-3} putar={-8} /><Tengah n='mawar-merah' w={52} y={-2} /></Adegan> }}
+          bawah={{ closing: <Adegan t={110}><Tengah n='mawar-merah' w={84} x={16} y={-14} putar={-10} /></Adegan> }}
           titles={{ story: 'Kilas balik', closing: 'Bersambung...', people: ctx.view.isWedding ? 'Tokoh utama' : undefined, events: 'Jadwal acara', count: 'Bab puncak dimulai dalam', gallery: 'Potongan cerita', rsvp: 'Kamu ikut di bab ini?' }}
         />
       )}

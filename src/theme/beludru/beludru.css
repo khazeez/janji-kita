@@ -5,8 +5,8 @@
 }
 .tema-beludru .tema-page { background: radial-gradient(120% 420px at 50% 0, #6b1428, transparent), #21060d; }
 .tema-beludru :is(h1, h2, h3) { font-family: var(--f-display), serif; font-weight: 400; }
-.tema-beludru h2 { font-size: 2rem; line-height: 1.2; margin-bottom: 1.5rem; }
-.tema-beludru h1 { font-size: 3.6rem; line-height: 1.02; letter-spacing: -.02em; }
+.tema-beludru h2 { font-size: 1.5rem; line-height: 1.2; margin-bottom: 1.5rem; }
+.tema-beludru h1 { font-size: 2.3rem; line-height: 1.02; letter-spacing: -.02em; }
 .tema-beludru h1 em { display: block; font-size: 1.1em; line-height: .9; color: #e58c86; }
 .bl-valance {
   position: absolute; inset: 0 0 auto; height: 62px; z-index: 5;
@@ -14,7 +14,7 @@
   filter: drop-shadow(0 6px 8px rgb(0 0 0 / .5));
 }
 .tema-beludru .k-count { border-block: 1px solid var(--line); padding: 1.25rem 0; }
-.tema-beludru .k-count dd { font-family: var(--f-display), serif; font-size: 2.2rem; }
+.tema-beludru .k-count dd { font-family: var(--f-display), serif; font-size: 1.6rem; }
 .tema-beludru .k-gift { text-align: left; }
 .bl-curtain {
   position: absolute; inset: 0 50% 0 0; box-shadow: 0 0 40px rgb(0 0 0 / .6); transform-origin: left;
@@ -27,17 +27,24 @@
 .tema-beludru .s-cover { text-shadow: 0 2px 18px rgb(0 0 0 / .7); gap: 1.6rem; }
 .tema-beludru .s-cover .k-button { text-shadow: none; }
 .tema-beludru h3 { font-style: italic; }
-.tema-beludru .s-salam { font-family: var(--f-display), serif; font-style: italic; font-size: 1.5rem; }
-.tema-beludru .s-people { background: #3a0a17; }
+.tema-beludru .s-salam { font-family: var(--f-display), serif; font-style: italic; font-size: 1.25rem; }
 .tema-beludru .s-people[data-gaya='hadap'] :is(.s-person img, .s-inisial) { border-radius: 999px; }
 .tema-beludru .s-inisial { background: linear-gradient(#8d1c35, #4c0c1b); color: var(--ink); }
 .tema-beludru .s-dan { font-style: italic; color: #e58c86; }
-.tema-beludru .s-photo img { border-radius: 999px 999px 0 0; aspect-ratio: 3 / 4; }
 .tema-beludru .s-story ol { --accent: #e58c86; }
 .tema-beludru .s-kapan { color: #f0b3a4; }
-.tema-beludru .s-events { background: #4c0c1b; }
-.tema-beludru .s-event { padding: 1.75rem 0; border-top: 1px solid var(--line); margin: 0; }
 .tema-beludru .s-kalender { --accent: #a3213f; --on-accent: #fff; }
 .tema-beludru .s-count { background: #3a0a17; }
 .tema-beludru .s-closing { background: linear-gradient(#21060d, #5c1022); }
 .bl-sorot::before { content: ''; position: absolute; inset: 0 8%; background: linear-gradient(rgb(255 224 190 / .15), #f3c9a6); clip-path: polygon(38% 0, 62% 0, 100% 90%, 82% 97%, 50% 100%, 18% 97%, 0 90%); }
+
+.tema-beludru { --lekuk: 30px; --busur: 50% 50% 0 0 / 30px 30px 0 0; }
+.tema-beludru :where(section) { background: #2a0811; }
+.tema-beludru .s-hero { background: radial-gradient(120% 420px at 50% 0, #6b1428, transparent), #21060d; padding-top: 6rem; justify-content: flex-start; }
+.tema-beludru .s-foto > img { border-radius: 999px; aspect-ratio: 3 / 4; }
+.tema-beludru .s-events { background: #4c0c1b; }
+.tema-beludru .s-event + .s-event { padding-top: 1.5rem; border-top: 1px solid var(--line); }
+
+.bl-bunga { position: absolute; inset: 0; pointer-events: none; transition: transform .9s cubic-bezier(.6, 0, .8, .4); }
+[data-phase='opening'] .bl-bunga { transform: translateY(60%); }
+.tema-beludru .s-cover { padding-bottom: 6rem; }

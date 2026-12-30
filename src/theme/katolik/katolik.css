@@ -1,44 +1,43 @@
 .tema-katolik {
   --ink: #23253f; --paper: #f5f0e6; --accent: #8c1c33; --on-accent: #fff; --line: #23253f44; --radius: 3px;
-  --tekstur: url(/images/aset/tekstur-serat.webp);
+  --tekstur: url(/images/aset/tekstur-linen.webp);
   --lancip: polygon(0 100%, 0 42%, 8% 24%, 24% 10%, 50% 0, 76% 10%, 92% 24%, 100% 42%, 100% 100%);
-  font-family: var(--f-body), serif; font-size: 1.08rem; line-height: 1.7; text-align: center;
+  font-family: var(--f-body), serif; font-size: 0.97rem; line-height: 1.7; text-align: center;
 }
 .tema-katolik :is(h1, h2, h3) { font-family: var(--f-display), serif; font-weight: 500; }
-.tema-katolik h1 { font-size: 4.4rem; line-height: .9; }
-.tema-katolik h2 { font-size: 2.9rem; line-height: 1; }
-.tema-katolik h3 { font-size: 2.1rem; line-height: 1; }
-.tema-katolik :is(.s-quote, .s-count, .s-closing), .tema-katolik .tema-cover { --tekstur: url(/images/aset/tekstur-serat-terang.webp); }
+.tema-katolik h1 { font-size: 2.7rem; line-height: .9; }
+.tema-katolik h2 { font-size: 1.95rem; line-height: 1; }
+.tema-katolik h3 { font-size: 1.55rem; line-height: 1; }
+.tema-katolik :is(.s-quote, .s-count, .s-closing), .tema-katolik .tema-cover { --tekstur: url(/images/aset/tekstur-linen-terang.webp); }
 .ka-malam { position: absolute; inset: 0; background: radial-gradient(circle at 50% 28%, #5a5789, #2c2d58 45%, #181a35 85%); color: #f7eed6; transition: opacity .5s 1s; }
 [data-phase='opening'] .ka-malam { opacity: 0; }
-.ka-bunga { position: absolute; left: 50%; top: 9%; width: min(100%, 62dvh); translate: -50%; --tepi: 0px; transition: transform 1.5s cubic-bezier(.5, 0, .8, .3); }
-[data-phase='opening'] .ka-bunga { transform: scale(4); }
 .ka-malam .s-cover { justify-content: flex-end; padding-bottom: 2.5rem; gap: .7rem; }
 .ka-malam .k-button { background: #f4d58a; color: #23253f; margin-top: .5rem; }
 
 .tema-katolik .s-tabur { --besar: 38px; }
 .tema-katolik .s-hero { background: linear-gradient(#e2dcee, #f5f0e6); }
-.tema-katolik .s-hero h1 { color: #8c1c33; font-size: 5rem; }
-.tema-katolik .s-salam { font-family: var(--f-display), serif; font-size: 2rem; }
-.tema-katolik .s-people { background: #e6e1f0; }
+.tema-katolik .s-salam { font-family: var(--f-display), serif; font-size: 1.5rem; }
 .tema-katolik :is(.s-inisial, .s-people[data-gaya='silang'] .s-person img) { border-radius: 0; clip-path: var(--lancip); }
 .tema-katolik .s-inisial { background: linear-gradient(#8c1c33, #23253f); color: #f4d58a; padding-top: 12%; }
 .tema-katolik .s-photo img { clip-path: var(--lancip); }
 .tema-katolik .s-quote { background: #23253f; color: #f7eed6; padding-bottom: 5rem; }
 .tema-katolik .s-quote.s-atap { padding-top: 3.5rem; }
-.tema-katolik .s-quote blockquote { font-size: 1.35rem; }
+.tema-katolik .s-quote blockquote { font-size: 1.18rem; }
 .tema-katolik .s-quote figcaption { color: #f4d58a; }
-.tema-katolik .s-story { background: #fffdf8; }
 .tema-katolik .s-story h2 { text-align: left; }
 .tema-katolik .s-kapan { color: #8c1c33; }
-.tema-katolik .s-events { background: #dcd8ea; }
-.tema-katolik .s-event { background: #fff; padding: 4rem 1.25rem 2rem; clip-path: polygon(0 60px, 50% 0, 100% 60px, 100% 100%, 0 100%); }
-.tema-katolik .s-kalender > p:first-child { font-family: var(--f-display), serif; font-size: 2rem; }
+.tema-katolik .s-kalender > p:first-child { font-family: var(--f-display), serif; font-size: 1.5rem; }
 .tema-katolik .s-kalender { --tanda: polygon(50% 96%, 8% 56%, 2% 32%, 12% 12%, 32% 8%, 50% 26%, 68% 8%, 88% 12%, 98% 32%, 92% 56%); --tanda-radius: 0; }
 .tema-katolik .s-kalender [data-acara]::before { inset: -6px; }
 .tema-katolik .s-count { background: #8c1c33; color: #fff; }
-.tema-katolik .k-count dd { font-family: var(--f-display), serif; font-size: 3rem; }
-.tema-katolik .k-gift { background: #fff; }
-.tema-katolik .s-rsvp { background: #e6e1f0; }
+.tema-katolik .k-count dd { font-family: var(--f-display), serif; font-size: 2rem; }
 .tema-katolik .s-closing { background: linear-gradient(#2c2d58, #5b568f); color: #f7eed6; }
 .ka-lengkung::before { content: ''; position: absolute; inset: 3% 14% 0; clip-path: var(--lancip); background: linear-gradient(#f4d58a, #f7eed6); }
+
+.tema-katolik { --lekuk: 30px; --busur: 50% 50% 0 0 / 30px 30px 0 0; }
+.tema-katolik :where(section) { background: #f6f1e8; }
+.tema-katolik .s-hero h1 { color: #8c1c33; }
+.ka-bunga { position: absolute; inset: 0; transition: transform 1.5s cubic-bezier(.5, 0, .8, .3); }
+[data-phase='opening'] .ka-bunga { transform: scale(2.4); }
+.ka-malam .s-cover { justify-content: center; padding-bottom: 2rem; }
+.tema-katolik .s-event + .s-event { padding-top: 1.5rem; border-top: 1px solid var(--line); }

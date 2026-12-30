@@ -1,40 +1,32 @@
 .tema-bali {
   --ink: #2f2a25; --paper: #f8f1e1; --accent: #8f4125; --on-accent: #fff8ea; --line: #b8603a; --radius: 2px;
-  --tekstur: url(/images/aset/tekstur-plester.webp);
+  --tekstur: url(/images/aset/tekstur-linen.webp);
   font-family: var(--f-body), sans-serif; line-height: 1.65; text-align: center;
 }
 .tema-bali :is(h1, h2, h3) { font-family: var(--f-display), serif; font-weight: 400; }
 .ba-sky { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(#ffe7b0, #f9b27c 70%, #e98a5c); transition: opacity .5s 1.1s; }
 [data-phase='opening'] .ba-sky { opacity: 0; }
 .ba-sky .s-cover { justify-content: flex-start; padding: 1.5rem 1.5rem; gap: .6rem; }
-.ba-sky .s-cover h1 { font-size: 2.6rem; }
+.ba-sky .s-cover h1 { font-size: 1.8rem; }
 .tema-bali .s-hero { background: linear-gradient(#4c6b3c, #24402b); color: #fffaf0; }
-.tema-bali .s-salam { font-family: var(--f-display), serif; font-size: 1.8rem; color: #8f4125; }
+.tema-bali .s-salam { font-family: var(--f-display), serif; font-size: 1.4rem; color: #8f4125; }
 .tema-bali .s-person img { border-radius: 50%; border: 6px solid #fff; outline: 3px solid #e9b44c; }
 .tema-bali .s-events { background: #8f4125; color: #fff3dc; --accent: #f6c23c; --on-accent: #2f2a25; }
-/* Bertingkat seperti candi */
-.tema-bali .s-event { background: #74321a; padding: 3.25rem 1.25rem 1.75rem; clip-path: polygon(0 48px, 12% 48px, 12% 30px, 26% 30px, 26% 14px, 40% 14px, 40% 0, 60% 0, 60% 14px, 74% 14px, 74% 30px, 88% 30px, 88% 48px, 100% 48px, 100% 100%, 0 100%); }
-.tema-bali .s-count { background: #f6c23c; }
-.tema-bali .k-count dd { font-family: var(--f-display), serif; font-size: 2.5rem; }
-.tema-bali .k-gift { background: #fff; }
+.tema-bali .k-count dd { font-family: var(--f-display), serif; font-size: 1.75rem; }
 
-.tema-bali .s-people { background: linear-gradient(#f8f1e1, #f3dfb6); }
 .tema-bali :is(.s-inisial, .s-person img) { border-radius: 50% 50% 8px 8px / 38% 38% 8px 8px; border: 5px solid #fff; outline: 3px solid #e9b44c; }
 .tema-bali .s-inisial { background: radial-gradient(circle at 50% 50%, #b8603a 0 38%, transparent 38.500%), repeating-conic-gradient(#e9b44c 0 15deg, #8f4125 15deg 30deg); }
 .tema-bali .s-quote blockquote { font-family: var(--f-display), serif; }
 .tema-bali .s-quote figcaption { color: #f1cf6a; }
-.tema-bali .s-story { background: #fffaf0; }
 .tema-bali .s-story ol { --titik: 0; --accent: #e9b44c; }
 .tema-bali .s-story li::before { rotate: 45deg; }
 .tema-bali .s-kapan { color: #8f4125; }
 .tema-bali .s-kalender { font-size: .92rem; }
-.tema-bali .s-kalender > p:first-child { font-family: var(--f-display), serif; font-size: 1.6rem; font-weight: 400; }
-.tema-bali .k-photos li { border: 5px solid #fff; border-radius: 80px 80px 4px 4px; }
-.tema-bali .s-rsvp { background: #8f4125; color: #fff3dc; --accent: #f6c23c; --on-accent: #2f2a25; }
+.tema-bali .s-kalender > p:first-child { font-family: var(--f-display), serif; font-size: 1.3rem; font-weight: 400; }
 /* Kain endek */
 .ba-endek { height: 36px; border-block: 3px solid #e9b44c; background: conic-gradient(from 135deg at 50% 30%, #e9b44c 90deg, transparent 0) 0 0 / 24px 30px, conic-gradient(from 135deg at 50% 60%, #b3202a 90deg, #6d1530 0) 12px 0 / 24px 30px; }
 
-.tema-bali :is(.s-hero, .s-quote, .s-events, .s-rsvp) { --tekstur: url(/images/aset/tekstur-plester-terang.webp); }
+.tema-bali :is(.s-hero, .s-quote, .s-events, .s-rsvp) { --tekstur: url(/images/aset/tekstur-linen-terang.webp); }
 .ba-sky .k-button { background: #2f2a25; }
 .ba-gate { position: absolute; bottom: 36px; left: 0; width: min(43%, 27dvh); transition: transform 1.5s cubic-bezier(.7, 0, .3, 1); }
 .ba-gate img { width: 100%; height: auto; }
@@ -45,7 +37,15 @@
 .tema-bali .s-tabur { --besar: 22px; }
 .ba-aksara { font: 400 1.5rem/2 var(--f-aksara), sans-serif; color: #f1cf6a; padding-bottom: 2rem; }
 .tema-bali .s-quote { background: #24402b; color: #fffaf0; padding-bottom: 4.5rem; }
-.tema-bali .s-count { background: linear-gradient(#ffd98a, #f6c23c); }
 .tema-bali .s-closing { background: linear-gradient(#e98a5c, #ffc98a 60%, #ffdca4); }
 .ba-senja { background: linear-gradient(transparent 78%, #3b7076 78%, #234f55); }
 .ba-senja::before { content: ''; position: absolute; left: 27%; bottom: 14%; width: 46%; aspect-ratio: 1; border-radius: 50%; background: #fff0c0; clip-path: inset(0 0 16% 0); }
+
+.tema-bali { --lekuk: 30px; --busur: 50% 50% 0 0 / 30px 30px 0 0; }
+.tema-bali :where(section) { background: #f8f1e1; }
+.tema-bali .ba-endek + section { margin-top: 0; border-radius: 0; }
+.tema-bali .s-foto > img { border-radius: 50% 50% 8px 8px / 38% 38% 8px 8px; }
+.tema-bali .s-event + .s-event { padding-top: 1.5rem; border-top: 1px solid #f6c23c66; }
+.tema-bali .k-photos li { border-radius: 80px 80px 6px 6px; }
+
+.ba-aksara { position: relative; z-index: 2; padding-bottom: 3.5rem; }

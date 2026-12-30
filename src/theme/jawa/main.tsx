@@ -3,7 +3,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { Alegreya, Macondo_Swash_Caps, Noto_Sans_Javanese } from 'next/font/google';
 import { ThemeShell, type ThemeProps } from '../kit';
-import Adegan, { Pasang, Tengah } from '../kit/Adegan';
+import Adegan, { Pasang } from '../kit/Adegan';
 import Isi, { CoverText } from '../kit/Isi';
 import './jawa.css';
 
@@ -119,7 +119,7 @@ export default function Jawa(props: ThemeProps) {
             ),
           }}
           gaya={{ story: 'garis', gallery: 'rapat' }}
-          bawah={{ closing: <Adegan t={30}><Pasang n='kamboja' w={12} x={11} y={4} putar={-30} /><Pasang n='kamboja' w={17} x={24} y={4} putar={16} /><Tengah n='kamboja' w={25} y={4} /></Adegan> }}
+          bawah={{ closing: <Adegan t={46}><Pasang n='buket-jawa' w={46} jungkir balik /></Adegan> }}
           titles={{ story: 'Lakon kami berdua', closing: 'Matur nuwun', count: 'Menuju hari bahagia', gallery: 'Potret kami', rsvp: 'Mohon kabar kehadiran' }}
         />
       )}

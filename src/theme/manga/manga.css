@@ -3,7 +3,7 @@
   --ink: #0d0d0d; --paper: #fff; --accent: #0d0d0d; --on-accent: #fff; --line: #0d0d0d; --radius: 0px;
   --titik: radial-gradient(circle, #0d0d0d 24%, transparent 27%);
   --garis: repeating-conic-gradient(#0d0d0d 0 .7deg, transparent .8deg 3.1deg, #0d0d0d 3.2deg 3.5deg, transparent 3.6deg 5deg, #0d0d0d 5.1deg 6.2deg, transparent 6.3deg 9deg);
-  font-family: var(--f-body), sans-serif; font-size: 1.05rem; line-height: 1.55; text-align: center;
+  font-family: var(--f-body), sans-serif; font-size: 0.95rem; line-height: 1.55; text-align: center;
 }
 .tema-manga .tema-page { background: #fff; }
 @media (min-width: 640px) { .tema-manga:not(.tema-frame) { background: linear-gradient(#ffffffd9, #ffffffd9), var(--titik) 0 0 / 7px 7px, #fff; } }
@@ -32,7 +32,7 @@
 .mg-atas .mg-teman-pria { right: 6%; }
 .tema-manga .mg-sampul .s-cover { justify-content: flex-end; padding: 0 1.25rem 1.75rem; gap: .5rem; }
 .mg-sampul .s-label { background: #0d0d0d; color: #fff; padding: .15rem .9rem; transform: rotate(-2deg); font-weight: 600; }
-.mg-sampul h1 { font-size: 2.7rem; }
+.mg-sampul h1 { font-size: 1.85rem; }
 .tema-manga .mg-sampul .k-button { margin-top: .7rem; }
 .tema-manga h1 em { display: inline; }
 .mg-sampul .k-guest { background: #fff; padding: 0 .6rem; }
@@ -56,7 +56,7 @@
 .mg-mata-2 { inset: calc(12px + 13%) 10px auto 34px; --bentuk: polygon(5% 14%, 100% 0, 100% 100%, 0 100%); animation: mg-dari-kanan .5s .25s steps(6) both; }
 .mg-mata img { width: 100%; height: 100%; object-fit: cover; }
 .tema-manga .s-hero-text { padding: calc(max(640px, var(--screen)) * .315) 1rem 0; gap: .6rem; justify-items: center; }
-.tema-manga .s-hero h1 { font-size: 2.5rem; padding: .1em .35em .2em; background: #fff; border: 5px solid #0d0d0d; box-shadow: 7px 7px 0 #0d0d0d; transform: rotate(-3deg); }
+.tema-manga .s-hero h1 { font-size: 1.75rem; padding: .1em .35em .2em; background: #fff; border: 5px solid #0d0d0d; box-shadow: 7px 7px 0 #0d0d0d; transform: rotate(-3deg); }
 .tema-manga .s-hero h1 em { display: block; line-height: .8; }
 .tema-manga .s-hero p { background: #0d0d0d; color: #fff; padding: .2rem 1rem; margin-top: .5rem; font-weight: 700; }
 .mg-kiri { inset: auto 47% 12px 10px; height: 37%; --bentuk: polygon(0 8%, 100% 0, 84% 100%, 0 100%); }
@@ -66,7 +66,7 @@
 .mg-kiri img { height: 128%; width: auto; left: -8%; top: 4%; animation: mg-napas 1.6s steps(3) infinite alternate; }
 .mg-kanan img { height: 108%; width: auto; left: -52%; top: -4%; animation: mg-napas 2s -.8s steps(3) infinite alternate; }
 .mg-kanan .mg-teman-wanita { height: 128%; left: 4%; top: 4%; }
-.mg-deg { position: absolute; right: 4%; bottom: 29.5%; font-size: 1.8rem; line-height: .95; text-align: center; color: #0d0d0d; text-shadow: 3px 0 #fff, -3px 0 #fff, 0 3px #fff, 0 -3px #fff, 2px 2px #fff, -2px -2px #fff, 2px -2px #fff, -2px 2px #fff; transform: rotate(9deg); animation: mg-degup .9s steps(2) infinite; }
+.mg-deg { position: absolute; right: 4%; bottom: 29.5%; font-size: 1.4rem; line-height: .95; text-align: center; color: #0d0d0d; text-shadow: 3px 0 #fff, -3px 0 #fff, 0 3px #fff, 0 -3px #fff, 2px 2px #fff, -2px -2px #fff, 2px -2px #fff, -2px 2px #fff; transform: rotate(9deg); animation: mg-degup .9s steps(2) infinite; }
 .mg-halaman > .mg-sakura { position: absolute; top: -20px; left: -30px; width: 280px; height: auto; transform: scaleX(-1); }
 
 .mg-kelopak { position: absolute; inset: 0; overflow: hidden; }
@@ -84,7 +84,7 @@
 .mg-bunyi span { position: absolute; right: 10px; bottom: 6px; font-weight: 900; font-size: 1.1rem; writing-mode: vertical-rl; }
 
 /* Isi */
-.tema-manga h2 { font-size: 1.75rem; }
+.tema-manga h2 { font-size: 1.38rem; }
 .tema-manga .s-open { margin: -30px 1.25rem 3.5rem; padding: 1.9rem 1.4rem; border: 4px solid #0d0d0d; border-radius: 46% / 34%; }
 .tema-manga .s-salam { font-family: var(--f-display), sans-serif; font-size: 1.12rem; line-height: 1.3; }
 .tema-manga :is(.s-photo, .s-person, .s-gallery) img { filter: grayscale(1) contrast(1.15); }
@@ -94,7 +94,7 @@
 .tema-manga .s-people h2 { justify-self: center; background: #0d0d0d; color: #fff; padding: .3rem 1rem .45rem; margin: 0; transform: rotate(-2deg); }
 .tema-manga .s-person { background: #fff; border: 4px solid #0d0d0d; padding: 1.25rem 1rem 1.5rem; }
 .tema-manga .s-person img { width: 100%; height: 250px; object-position: 50% 25%; clip-path: polygon(0 0, 100% 0, 100% 88%, 0 100%); }
-.tema-manga .s-person h3 { font-size: 1.45rem; }
+.tema-manga .s-person h3 { font-size: 1.23rem; }
 .tema-manga .s-role { display: inline-block; background: #0d0d0d; color: #fff; padding: .1rem .8rem; margin-bottom: .5rem; }
 .tema-manga .s-people .k-link { display: inline-flex; align-items: center; min-height: 44px; }
 .tema-manga .s-event { border: 4px solid #0d0d0d; padding: 1.5rem 1rem; background: #fff; }
@@ -105,14 +105,13 @@
 .tema-manga .k-count div { background: #fff; color: #0d0d0d; padding: .6rem .2rem; }
 .tema-manga .k-count div:nth-child(odd) { transform: rotate(-3deg); }
 .tema-manga .k-count div:nth-child(even) { transform: rotate(3deg) translateY(6px); }
-.tema-manga .k-count dd { font-family: var(--f-display), sans-serif; font-size: 1.8rem; }
+.tema-manga .k-count dd { font-family: var(--f-display), sans-serif; font-size: 1.4rem; }
 .tema-manga .k-photos { gap: 8px; }
 .tema-manga .k-photos li { border: 4px solid #0d0d0d; }
 .mg-bunga { height: 250px; }
 .mg-bunga .mg-titik { opacity: .2; clip-path: ellipse(46% 46% at 50% 54%); }
 .mg-bunga img { position: absolute; left: 50%; bottom: 0; width: 160px; height: auto; margin-left: -80px; transform-origin: 50% 100%; animation: mg-goyang 2s steps(4) infinite alternate; }
 .tema-manga .s-gift { padding-top: 1.5rem; }
-.tema-manga .k-gift { border-width: 3px; }
 
 /* Penutup */
 .mg-geng { height: 370px; border-block: 6px solid #0d0d0d; }
@@ -122,7 +121,7 @@
 .mg-ucap { position: absolute; display: grid; place-items: center; width: 168px; transition: transform .35s .35s steps(5); transform-origin: 80% 100%; }
 .mg-ucap > * { grid-area: 1 / 1; }
 .mg-ucap img { width: 100%; height: auto; }
-.mg-ucap b { font-size: 1.25rem; line-height: 1.1; margin-bottom: 20%; }
+.mg-ucap b { font-size: 1.13rem; line-height: 1.1; margin-bottom: 20%; }
 .mg-ucap-1 { left: 26%; top: 8px; width: 158px; }
 [data-muncul='belum'] .mg-ucap { transform: scale(0); }
 
@@ -154,3 +153,5 @@
 .tema-manga .s-kalender { --tanda: polygon(50% 0, 62% 22%, 85% 12%, 80% 36%, 100% 50%, 80% 64%, 85% 88%, 62% 78%, 50% 100%, 38% 78%, 15% 88%, 20% 64%, 0 50%, 20% 36%, 15% 12%, 38% 22%); }
 .tema-manga .s-kalender [data-acara]::before { inset: -8px; }
 .tema-manga .s-closing .a-adegan img { filter: grayscale(1) brightness(2) contrast(1.3); }
+
+

@@ -4,21 +4,21 @@
   font-family: var(--f-body), sans-serif; line-height: 1.55;
 }
 .tema-monokrom :is(h1, h2, h3) { font-weight: 500; letter-spacing: -.045em; }
-.tema-monokrom h1 { font-size: 4.6rem; line-height: .88; }
-.tema-monokrom h2 { font-size: 3.4rem; line-height: .9; }
-.tema-monokrom h3 { font-size: 2.1rem; line-height: 1; letter-spacing: -.03em; }
+.tema-monokrom h1 { font-size: 2.8rem; line-height: .88; }
+.tema-monokrom h2 { font-size: 2.2rem; line-height: .9; }
+.tema-monokrom h3 { font-size: 1.55rem; line-height: 1; letter-spacing: -.03em; }
 .mo-half { position: absolute; inset: 0 50% 0 0; background: #000; transition: transform 1s cubic-bezier(.8, 0, .2, 1); }
 .mo-white { inset: 0 0 0 50%; background: #fff; }
 [data-phase='opening'] .mo-half { transform: translateY(-100%); }
 [data-phase='opening'] .mo-white { transform: translateY(100%); }
 .mo-mix { position: absolute; inset: 0; mix-blend-mode: difference; color: #fff; }
 .mo-mix .k-button { background: #fff; color: #000; }
-.mo-mix h1 { font-size: 5rem; }
+.mo-mix h1 { font-size: 3rem; }
 .tema-monokrom .s-hero { justify-content: flex-end; background: linear-gradient(90deg, #000 50%, #fff 50%); }
 .tema-monokrom .s-hero-text { mix-blend-mode: difference; color: #fff; }
 .mo-day { position: absolute; top: 1rem; left: 0; right: 0; text-align: center; font-size: 17rem; line-height: 1; font-weight: 700; letter-spacing: -.07em; color: #fff; mix-blend-mode: difference; font-variant-numeric: tabular-nums; }
 .tema-monokrom :is(.s-open, .s-events, .s-count, .s-rsvp) { background: #000; color: #fff; --accent: #fff; --on-accent: #000; }
-.tema-monokrom .s-open { font-size: 1.5rem; line-height: 1.3; letter-spacing: -.02em; }
+.tema-monokrom .s-open { font-size: 1.25rem; line-height: 1.3; letter-spacing: -.02em; }
 .tema-monokrom .s-salam { font-size: 1rem; letter-spacing: 0; }
 .tema-monokrom .s-photo { padding: 0; }
 .tema-monokrom img { filter: grayscale(1) contrast(1.1); }
@@ -27,8 +27,7 @@
 .tema-monokrom .s-person:nth-child(even) img { margin-left: auto; }
 .tema-monokrom .s-event { padding-top: 1.5rem; border-top: 1px solid; }
 .tema-monokrom .k-count { text-align: left; }
-.tema-monokrom .k-count dd { font-size: 3.2rem; line-height: 1; letter-spacing: -.05em; }
-.tema-monokrom .k-gift { border-radius: 0; border-width: 0 0 1px; padding-inline: 0; }
+.tema-monokrom .k-count dd { font-size: 2.1rem; line-height: 1; letter-spacing: -.05em; }
 .tema-monokrom .k-photos { gap: 2px; }
 .tema-monokrom .s-gallery { padding-inline: 0; }
 .tema-monokrom .s-gallery h2 { padding-inline: 1.5rem; }
@@ -39,6 +38,14 @@
 .tema-monokrom .s-person:nth-child(even) .s-inisial { margin-left: auto; }
 .tema-monokrom .s-gallery .k-photos { gap: 2px; }
 .tema-monokrom .s-closing { text-align: left; }
-.tema-monokrom .s-nama { font-size: 3.4rem; line-height: .9; letter-spacing: -.045em; font-weight: 500; }
+.tema-monokrom .s-nama { font-size: 2.2rem; line-height: .9; letter-spacing: -.045em; font-weight: 500; }
 .tema-monokrom .a-adegan img { filter: grayscale(1) brightness(1.9) contrast(1.25); }
-.tema-monokrom .s-open .a-adegan img { filter: grayscale(1) brightness(3.2); }
+
+.tema-monokrom :is(.a-adegan, .a-sudut) img { filter: grayscale(1) brightness(2.1) contrast(1.2); }
+.tema-monokrom .mo-day { font-size: 15rem; }
+.tema-monokrom .s-open { padding-top: 4.5rem; }
+.tema-monokrom .s-open > p { max-width: 74%; }
+
+.tema-monokrom .s-photo { --lega: 0px; }
+
+

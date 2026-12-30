@@ -41,11 +41,10 @@ export default function Petualangan(props: ThemeProps) {
           ctx={ctx} order={['open', 'people', 'photo', 'story', 'events', 'calendar', 'count', 'gallery', 'gift', 'rsvp', 'closing']}
           masuk='zoom' gaya={{ people: 'silang', story: 'kartu', gallery: 'rapat' }}
           before={{ gift: <div className='pe-bata' aria-hidden='true' /> }}
-          atas={{ gift: <Adegan t={44}><Tengah n='px-peti' w={38} y={3} gerak='apung' /></Adegan> }}
+          atas={{ gift: <Adegan t={30}><Tengah n='px-peti' w={26} y={3} gerak='apung' /></Adegan> }}
           bawah={{
-            hero: <><Adegan t={62}><Pasang n='px-kelapa' w={30} x={3} y={9} balik /><Tengah n='px-peti' w={28} y={9} /></Adegan><Tanah /></>,
-            open: <Adegan t={28}><Pasang n='px-kamelia' w={15} x={18} /><Tengah n='px-kamelia' w={21} /></Adegan>,
-            calendar: <Adegan t={28}><Pasang n='px-kamelia' w={15} x={18} /><Tengah n='px-kamelia' w={21} /></Adegan>,
+            hero: <><Adegan t={66}><Tengah n='px-kelapa' w={38} x={-30} y={9} balik /><Tengah n='px-kelapa' w={26} x={38} y={9} /><Tengah n='px-peti' w={24} x={14} y={9} /></Adegan><Tanah /></>,
+            calendar: <><Adegan t={52}><Tengah n='px-kelapa' w={28} x={32} y={9} /><Tengah n='px-kamelia' w={15} x={7} y={10} /><Tengah n='px-kamelia' w={11} x={-6} y={10} /></Adegan><Tanah /></>,
             closing: <><Adegan t={82}><Pasang n='px-kelapa' w={34} x={-3} y={9} balik />{ctx.view.isWedding ? <Tengah n='px-sejoli-gandeng' w={36} y={9} /> : <Tengah n='px-peti' w={36} y={9} />}</Adegan><Tanah /></>,
           }}
           titles={{ people: 'Pemain utama', story: 'Level demi level', events: 'Misi: datang tepat waktu', count: 'Waktu tersisa', gallery: 'Album', gift: 'Peti hadiah', rsvp: 'Ikut main?', closing: 'Level berikutnya' }}

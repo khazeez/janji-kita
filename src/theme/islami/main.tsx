@@ -3,7 +3,7 @@
 import { Aladin, Amiri, Readex_Pro } from 'next/font/google';
 import { ThemeShell, type ThemeProps } from '../kit';
 import Isi, { CoverText, Taburan } from '../kit/Isi';
-import Adegan, { Aset, Pasang, Tengah } from '../kit/Adegan';
+import Adegan, { Aset, Pasang, Pojok, Semat, Sudut, Tengah } from '../kit/Adegan';
 import './islami.css';
 
 // Huruf Latin bergaya khat untuk nama dan judul; Amiri untuk tulisan Arabnya
@@ -12,13 +12,6 @@ const amiri = Amiri({ weight: '700', subsets: ['arabic'], variable: '--f-arab', 
 const readex = Readex_Pro({ subsets: ['latin'], variable: '--f-body', preload: false });
 
 const Bismillah = () => <p className='is-bismillah' lang='ar' dir='rtl'>بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>;
-
-const Ubin = () => <div className='is-tile' aria-hidden='true' />;
-
-/** Buket menjuntai dari kedua sudut atas, atau tumbuh dari kedua sudut bawah */
-const Buket = ({ w = 40, bawah = false }: { w?: number; bawah?: boolean }) => (
-  <Adegan t={w * .92}><Pasang n='buket' w={w} x={-2} y={-2} balik jungkir={bawah} atas={!bawah} /></Adegan>
-);
 
 /** Islami: pintu berubin bintang yang terbuka ke taman bunga */
 export default function Islami(props: ThemeProps) {
@@ -37,12 +30,14 @@ export default function Islami(props: ThemeProps) {
         <><Taburan gaya='lintas'><Aset n='kupu-biru' /></Taburan>
         <Isi
           ctx={ctx} salam='Assalamu’alaikum Wr. Wb.' order={['open', 'people', 'photo', 'quote', 'story', 'events', 'calendar', 'count', 'gallery', 'gift', 'rsvp', 'closing']}
-          masuk='zoom' gaya={{ people: 'hadap', story: 'kartu', gallery: 'rol' }}
-          before={{ quote: <Ubin />, events: <Ubin />, gallery: <Ubin /> }}
-          atas={{ hero: <><Buket w={52} /><Bismillah /></>, story: <Buket w={34} /> }}
+          masuk='zoom' gaya={{ people: 'hadap', story: 'kelok', gallery: 'rol' }}
+          fotoAtas semat={<Semat n='buket' />}
+          hero={<><Pojok n='buket' w={58} di='kanan-atas' /><Pojok n='buket' w={40} di='kiri-bawah' /><Bismillah /></>}
+          before={{
+            people: <Sudut n='sisi-islami' />, story: <Sudut n='sisi-islami' sisi='kiri' />, calendar: <Sudut n='sisi-islami' />,
+            gallery: <Sudut n='sisi-islami' sisi='kiri' />, rsvp: <Sudut n='sisi-islami' />,
+          }}
           bawah={{
-            open: <Adegan t={24}><Tengah n='cincin' w={30} y={5} /><Pasang n='kupu-biru' w={15} x={13} y={6} gerak='apung' /></Adegan>,
-            calendar: <Buket bawah />, rsvp: <Buket bawah />,
             closing: (
               <Adegan t={104} className='is-malam'>
                 {ctx.view.isWedding ? <Tengah n='sejoli-gaun' w={46} y={4} warna='#0b2f3d' /> : <Tengah n='kupu-biru' w={40} y={42} gerak='apung' />}

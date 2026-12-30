@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Fraunces, Outfit } from 'next/font/google';
 import { ThemeShell, type ThemeContext, type ThemeProps } from '@/theme/kit';
-import Adegan, { Aset, Pasang, Tengah } from '@/theme/kit/Adegan';
+import Adegan, { Aset, Pasang, Semat, Sudut } from '@/theme/kit/Adegan';
 import Isi, { CoverText, Taburan } from '@/theme/kit/Isi';
 import './glasses.css';
 
@@ -29,8 +29,6 @@ function Latar({ ctx, diam }: { ctx: ThemeContext; diam?: boolean }) {
   );
 }
 
-const Magnolia = () => <Adegan t={36}><Pasang n='magnolia' w={36} x={10} y={1} putar={-12} /><Tengah n='magnolia' w={42} y={3} /></Adegan>;
-
 /** Kaca bening di atas foto kalian sendiri */
 export default function Glasses(props: ThemeProps) {
   return (
@@ -43,7 +41,12 @@ export default function Glasses(props: ThemeProps) {
         <Isi
           ctx={ctx} order={['open', 'people', 'quote', 'story', 'events', 'calendar', 'count', 'gallery', 'gift', 'rsvp', 'closing']}
           masuk='naik' gaya={{ people: 'hadap', story: 'garis', gallery: 'rol' }}
-          bawah={{ open: <Magnolia />, calendar: <Magnolia />, closing: <Adegan t={52}><Pasang n='monstera' w={48} x={1} y={8} putar={-12} /><Tengah n='magnolia' w={62} y={2} /></Adegan> }}
+          semat={<Semat n='buket-aurora' />}
+          before={{
+            open: <Sudut n='sisi-aurora' w={25} />, story: <Sudut n='sisi-aurora' sisi='kiri' y={50} />, calendar: <Sudut n='sisi-aurora' y={50} />,
+            gift: <Sudut n='sisi-aurora' sisi='kiri' y={50} />, closing: <Sudut n='sisi-aurora' y={50} />,
+          }}
+          bawah={{ closing: <Adegan t={52}><Pasang n='buket-aurora' w={58} jungkir balik /></Adegan> }}
           titles={{ story: 'Perjalanan kami', events: 'Hari bahagia', closing: 'Sampai bertemu' }}
         /></>
       )}
