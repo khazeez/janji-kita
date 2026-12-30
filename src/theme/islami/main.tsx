@@ -2,8 +2,8 @@
 
 import { Aladin, Amiri, Readex_Pro } from 'next/font/google';
 import { ThemeShell, type ThemeProps } from '../kit';
-import Isi, { CoverText, Taburan } from '../kit/Isi';
-import Adegan, { Aset, Pasang, Pojok, Semat, Sudut, Tengah } from '../kit/Adegan';
+import Isi, { CoverText } from '../kit/Isi';
+import Adegan, { Pojok, Semat, Sudut, Tengah } from '../kit/Adegan';
 import './islami.css';
 
 // Huruf Latin bergaya khat untuk nama dan judul; Amiri untuk tulisan Arabnya
@@ -13,41 +13,36 @@ const readex = Readex_Pro({ subsets: ['latin'], variable: '--f-body', preload: f
 
 const Bismillah = () => <p className='is-bismillah' lang='ar' dir='rtl'>بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>;
 
-/** Islami: pintu berubin bintang yang terbuka ke taman bunga */
+/** Sulur bunga dari album Mughal, selebar halaman */
+const Sulur = () => <div className='is-sulur' aria-hidden='true' />;
+
+/** Islami: jendela lengkung yang terbuka ke taman Taj Mahal, bangunan yang lahir dari kisah cinta */
 export default function Islami(props: ThemeProps) {
   return (
     <ThemeShell
-      {...props} name='islami' fonts={`${aladin.variable} ${amiri.variable} ${readex.variable}`} openMs={1600}
+      {...props} name='islami' fonts={`${aladin.variable} ${amiri.variable} ${readex.variable}`} openMs={1500}
       cover={(ctx) => (
         <div className='is-gate'>
-          <div className='is-door' aria-hidden='true' /><div className='is-door is-right' aria-hidden='true' />
-          <CoverText ctx={ctx} button='Buka pintu'><Bismillah /></CoverText>
-          <div className='is-bunga'><Adegan t={42}><Pasang n='buket-islami' w={46} x={-3} y={-3} balik jungkir /></Adegan></div>
+          <CoverText ctx={ctx} button='Buka jendela'><Bismillah /><div className='is-jendela' aria-hidden='true'><i /></div></CoverText>
+          <div className='is-rimbun' aria-hidden='true'><Pojok n='dahan-persik' w={56} di='kanan-atas' /><Pojok n='dahan-persik' w={42} di='kiri-atas' /></div>
         </div>
       )}
     >
       {(ctx) => (
-        <><Taburan gaya='lintas'><Aset n='kupu-biru' /></Taburan>
         <Isi
           ctx={ctx} salam='Assalamu’alaikum Wr. Wb.' order={['open', 'people', 'photo', 'quote', 'story', 'events', 'calendar', 'count', 'gallery', 'gift', 'rsvp', 'closing']}
-          masuk='zoom' gaya={{ people: 'hadap', story: 'kelok', gallery: 'rol' }}
-          fotoAtas semat={<Semat n='semat-islami' />}
-          hero={<><Pojok n='buket-islami' w={58} di='kanan-atas' /><Pojok n='buket-islami' w={40} di='kiri-bawah' /><Bismillah /></>}
-          before={{
-            people: <Sudut n='sisi-islami' w={24} />, story: <Sudut n='sisi-islami-2' w={24} sisi='kiri' />, calendar: <Sudut n='sisi-islami' w={24} />,
-            gallery: <Sudut n='sisi-islami-2' w={24} sisi='kiri' />, rsvp: <Sudut n='sisi-islami' w={24} />,
-          }}
+          masuk='naik' gaya={{ people: 'hadap', story: 'kelok', gallery: 'rol' }} semat={<Semat n='semat-islami' />}
+          hero={<><Pojok n='dahan-persik' w={56} di='kanan-atas' /><Pojok n='dahan-persik' w={42} di='kiri-atas' /><Bismillah /></>}
+          before={{ photo: <Sudut n='sisi-islami' w={27} />, events: <Sulur />, count: <Sudut n='sisi-islami-2' w={25} sisi='kiri' />, gift: <Sudut n='sisi-islami' w={26} />, rsvp: <Sulur /> }}
+          atas={{ story: <Adegan t={71} className='is-dahan'><Tengah n='layang-layang' w={100} /></Adegan> }}
           bawah={{
-            closing: (
-              <Adegan t={104} className='is-malam'>
-                {ctx.view.isWedding ? <Tengah n='sejoli-gaun' w={46} y={4} warna='#0b2f3d' /> : <Tengah n='kupu-biru' w={40} y={42} gerak='apung' />}
-                <Pasang n='buket-islami' w={48} x={-4} y={-3} balik jungkir />
-              </Adegan>
-            ),
+            hero: <Adegan t={98}><Tengah n='taman-taj' w={100} y={-3} /></Adegan>,
+            quote: <div className='is-bulan' aria-hidden='true' />,
+            closing: <Adegan t={134} className='is-senja'>{ctx.view.isWedding ? <Tengah n='sejoli-gaun' w={40} x={-20} y={5} warna='#13283c' /> : <Tengah n='kupu-biru' w={26} x={-22} y={18} gerak='apung' />}</Adegan>,
           }}
           quote={{ text: 'Dan di antara tanda-tanda (kebesaran)-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu cenderung dan merasa tenteram kepadanya, dan Dia menjadikan di antaramu rasa kasih dan sayang.', source: 'QS. Ar-Rum: 21' }}
           titles={{ story: 'Kisah dua hati', closing: 'Sampai jumpa, insya Allah', events: 'Waktu dan tempat', count: 'Insya Allah dalam', rsvp: 'Konfirmasi kehadiran' }}
-        /></>
+        />
       )}
     </ThemeShell>
   );

@@ -1,51 +1,67 @@
+/* Warnanya diambil dari lukisan: gading kertas, biru senja, merah bata, dan daun mawar */
 .tema-islami {
-  --ink: #17324a; --paper: #fbf8ef; --accent: #0b5f68; --on-accent: #fff; --line: #0b5f6855; --radius: 12px;
-  --tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Crect width='72' height='72' fill='%230b5f68'/%3E%3Cg fill='none' stroke='%235fb3b0' stroke-width='2'%3E%3Cpath d='M36 10l7.6 7.6H54.400v10.800L62 36l-7.600 7.600v10.800H43.600L36 62l-7.600-7.600H17.600V43.600L10 36l7.600-7.600V17.600h10.800z'/%3E%3Cpath d='M36 0v10M36 62v10M0 36h10M62 36h10M0 0l17.600 17.600M72 0L54.400 17.600M0 72l17.600-17.600M72 72L54.400 54.400'/%3E%3C/g%3E%3Cpath d='M36 26l3 7 7 3-7 3-3 7-3-7-7-3 7-3z' fill='%23e2b75a'/%3E%3C/svg%3E");
-  --tekstur: url(/images/aset/tekstur-linen.webp); --tekstur-kuat: .85;
-  font-family: var(--f-body), sans-serif; line-height: 1.75; text-align: center;
+  --ink: #223a4e; --paper: #fbf6ea; --accent: #23566f; --on-accent: #fff; --line: #23566f40; --radius: 999px; --emas: #b98a3a;
+  --tekstur: url(/images/aset/tekstur-linen.webp); --tekstur-kuat: .45;
+  font-family: var(--f-body), sans-serif; font-weight: 300; line-height: 1.75; text-align: center;
 }
-.tema-islami :is(h1, h2, h3) { font-family: var(--f-display), serif; font-weight: 400; }
-.tema-islami h1 { font-size: 2.6rem; line-height: 1; }
-.tema-islami h2 { font-size: 1.85rem; }
-.tema-islami h3 { font-size: 1.45rem; }
-.is-bismillah { font-family: var(--f-arab), serif; font-size: 1.38rem; line-height: 1.9; }
-.is-gate { position: absolute; inset: 0; perspective: 1000px; }
-.is-door { position: absolute; inset: 0 50% 0 0; background: var(--tile) 100% 50%; border-right: 3px solid #e2b75a; transform-origin: left; transition: transform 1.5s cubic-bezier(.6, 0, .3, 1); }
-.is-right { inset: 0 0 0 50%; background-position: 0 50%; transform-origin: right; border: 0; border-left: 3px solid #e2b75a; }
-[data-phase='opening'] .is-door { transform: rotateY(-100deg); }
-[data-phase='opening'] .is-right { transform: rotateY(100deg); }
-.is-gate .s-cover { position: absolute; inset: 11% 1.75rem; height: auto; padding: 4.5rem 1.25rem 1.5rem; gap: .9rem; background: #fbf8ef; border: 3px solid #e2b75a; border-radius: 50% 50% 12px 12px / 34% 34% 12px 12px; }
-.is-gate .s-cover h1 { font-size: 2rem; }
-.is-gate .is-bismillah { font-size: 1.23rem; }
-.tema-islami .s-salam { font-family: var(--f-display), serif; font-size: 1.3rem; }
-.tema-islami .k-count dd { font-family: var(--f-display), serif; font-size: 1.75rem; color: #f0cd80; }
-.tema-islami .k-photos li { border-radius: 12px; }
+.tema-islami :is(h1, h2, h3) { font-family: var(--f-display), serif; font-weight: 400; color: #23566f; }
+.tema-islami h1 { font-size: 2.5rem; line-height: 1; }
+.tema-islami h1 em { color: #b4513a; }
+.tema-islami h2 { font-size: 1.8rem; }
+.tema-islami h3 { font-size: 1.4rem; }
+.tema-islami :is(strong, .s-date, .s-kapan, .k-number, .k-button) { font-weight: 500; }
+.is-bismillah { font-family: var(--f-arab), serif; font-size: 1.25rem; line-height: 1.9; color: #23566f; }
 
-.tema-islami :is(.s-inisial, .s-person img) { border-radius: 50% 50% 10px 10px / 40% 40% 10px 10px; outline: 3px solid #e2b75a; outline-offset: 4px; }
-.tema-islami .s-inisial { background: linear-gradient(#0b5f68cc, #0b5f68cc), var(--tile) 50% 50%; }
-.tema-islami .s-quote blockquote { font-size: 1.080rem; }
-.tema-islami .s-quote figcaption { color: #f0cd80; }
-.tema-islami .s-kapan { color: #0b5f68; }
-.tema-islami .s-kalender { --tanda: polygon(50% 0, 65% 15%, 85% 15%, 85% 35%, 100% 50%, 85% 65%, 85% 85%, 65% 85%, 50% 100%, 35% 85%, 15% 85%, 15% 65%, 0 50%, 15% 35%, 15% 15%, 35% 15%); }
-.tema-islami .s-gallery .k-photos li { border-radius: 140px 140px 12px 12px; border: 4px solid #e2b75a; }
+/* Pembuka: mendekat lalu menembus jendela */
+.is-gate { position: absolute; inset: 0; overflow: hidden; background: var(--paper); transition: background 1s .3s; }
+.is-gate .s-cover { gap: .7rem; padding: 4.5rem 1.75rem 1.5rem; transition: none; }
+.is-jendela { width: min(56%, 27dvh); aspect-ratio: 3 / 4; padding: 7px; margin-bottom: .4rem; border: 1px solid var(--emas); border-radius: 999px 999px 6px 6px; transition: transform 1.4s cubic-bezier(.7, 0, .7, .5), opacity .5s .95s; }
+.is-jendela i { display: block; height: 100%; border-radius: 999px 999px 2px 2px; background: url(/images/aset/tekstur-taj-pagi.webp) 12% 0 / auto 112%; }
+.is-rimbun { position: absolute; inset: 0; z-index: 7; pointer-events: none; transition: scale 1.3s cubic-bezier(.7, 0, .7, .5), opacity .5s .8s; }
+[data-phase='opening'] .is-gate { background: #fbf6ea00; }
+[data-phase='opening'] .is-gate .s-cover { opacity: 1; }
+[data-phase='opening'] .is-gate .s-cover > :not(.is-jendela) { opacity: 0; transition: opacity .35s; }
+[data-phase='opening'] .is-jendela { transform: scale(5); opacity: 0; }
+[data-phase='opening'] .is-rimbun { scale: 2; opacity: 0; }
 
-.tema-islami .s-tabur { --besar: 26px; }
-.is-bunga { position: absolute; inset: auto 0 0; z-index: 7; --tepi: 0px; transition: transform .9s; pointer-events: none; }
-[data-phase='opening'] .is-bunga { transform: translateY(100%); }
-.is-gate .s-cover { inset: 9% 1.75rem 17%; justify-content: flex-start; }
-.tema-islami .s-hero h1 { color: #0b5f68; }
-.tema-islami :is(.s-quote, .s-count, .s-closing) { --tekstur: url(/images/aset/tekstur-linen-terang.webp); }
-.tema-islami .s-count { background: #0b5f68; color: #fff; }
-.tema-islami .s-closing { background: linear-gradient(#17324a, #2c6f82); color: #fff; }
-.is-malam::before { content: ''; position: absolute; left: 14%; bottom: 14%; width: 72%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(#fff3cf, #f3d894); }
-.tema-islami .s-nama { color: #f0cd80; font-size: 2.1rem; }
+/* Layar pertama: nama di langit, taman di bawahnya */
+.tema-islami :where(section) { background: var(--paper); }
+.tema-islami .s-hero { min-height: var(--screen); padding-top: 5.75rem; justify-content: space-between; }
+.tema-islami .s-hero .is-bismillah { position: relative; z-index: 2; }
+.tema-islami .s-hero .s-hero-text { margin-block: auto; padding-block: .5rem 0; }
+.tema-islami .s-hero h1 { font-size: 2.8rem; }
+.tema-islami .s-hero > .a-adegan { margin-top: 0; }
+.tema-islami .s-salam { font-family: var(--f-display), serif; font-size: 1.4rem; color: #23566f; }
+.is-sulur { position: relative; z-index: 2; aspect-ratio: 720 / 160; background: url(/images/aset/sulur-mughal.webp) 50% 50% / 100% auto, var(--paper); border-block: 1px solid #b98a3a66; }
 
-.tema-islami { --lekuk: 30px; --busur: 50% 50% 0 0 / 30px 30px 0 0; }
-.tema-islami :where(section) { background: #fbf8ef; }
-.tema-islami .s-hero { justify-content: flex-start; padding-top: 5.5rem; background: linear-gradient(#f6e7dd, #fbf8ef 45%); }
-.tema-islami .s-hero .is-bismillah { position: relative; z-index: 2; margin-bottom: .75rem; font-size: 1.25rem; }
-.tema-islami .s-foto > img { border-radius: 50% 50% 8px 8px / 40% 40% 8px 8px; outline: 2px solid #e2b75a; outline-offset: 5px; }
-.tema-islami .s-quote { background: linear-gradient(#17324af2, #17324ae6), var(--tile) 50% 0; color: #fbf8ef; padding-top: 4rem; }
-.tema-islami .s-story ol { --garis: #c99a3f; }
+.tema-islami .s-foto > img { border-radius: 999px 999px 6px 6px; }
+.tema-islami .s-people[data-gaya='hadap'] :is(.s-person img, .s-inisial) { border-radius: 999px 999px 6px 6px; outline: 1px solid var(--emas); outline-offset: 5px; }
+.tema-islami .s-inisial { background: url(/images/aset/tekstur-taj-pagi.webp) 20% 0 / 200%; color: #fff; text-shadow: 0 1px 12px #143247; }
+.tema-islami .s-dan { color: #b4513a; }
+.tema-islami .s-photo { padding-inline: 2.25rem; }
+.tema-islami .s-photo .s-foto { padding: 8px; border: 1px solid var(--emas); border-radius: 999px 999px 10px 10px; }
 
-.is-gate .s-cover { justify-content: center; padding-top: 2.5rem; }
+/* Ayat di langit malam, Taj Mahal terang bulan di bawahnya */
+.tema-islami .s-quote { padding-top: 4rem; color: #fff; background: #444d72; --tekstur: none; }
+.tema-islami .s-quote figure { position: relative; z-index: 1; }
+.tema-islami .s-quote blockquote { font-size: 1.05rem; font-weight: 400; }
+.tema-islami .s-quote figcaption { color: #ffe2a6; }
+.is-bulan { margin: -1.5rem -1.5rem 0; aspect-ratio: 860 / 700; background: linear-gradient(#444d72, #444d7200 32%), url(/images/aset/tekstur-taj-bulan.webp) 50% 100% / cover; }
+
+.tema-islami .s-story { background: linear-gradient(#fbf6ea, #f6ecda); }
+.tema-islami .s-story ol { --garis: #b98a3a; }
+.tema-islami .s-kapan { color: #a4472f; }
+.tema-islami .s-event + .s-event { padding-top: 1.75rem; margin-top: 1.75rem; border-top: 1px solid var(--line); }
+.tema-islami .s-kalender { --accent: #b4513a; }
+.tema-islami .s-count { padding-block: 3.5rem; background: linear-gradient(#23566f, #3d7f8f); color: #fff; --tekstur: url(/images/aset/tekstur-linen-terang.webp); }
+.tema-islami .s-count h2 { color: #fff; }
+.tema-islami .k-count dd { font-family: var(--f-display), serif; font-size: 1.9rem; color: #ffe2a6; }
+.tema-islami .s-gallery .k-photos li { border-radius: 999px 999px 6px 6px; }
+
+/* Penutup: langit cetakan kayu menyambung ke latar tulisannya */
+.tema-islami .s-closing { padding-top: 4rem; color: #fff; background: #23509a; --tekstur: none; }
+.tema-islami .s-closing h2 { color: #fff; }
+.tema-islami .s-nama { color: #ffe2a6; font-size: 2.1rem; }
+.tema-islami .is-senja { margin-top: .5rem; background: linear-gradient(#23509a, #23509a00 20%), url(/images/aset/tekstur-taj-senja.webp) 0 100% / cover; }
+/* Lukisannya habis di tepi bawah, jadi dilunturkan ke kertas */
+.is-dahan { -webkit-mask: linear-gradient(#000 74%, #0000 98%); mask: linear-gradient(#000 74%, #0000 98%); }

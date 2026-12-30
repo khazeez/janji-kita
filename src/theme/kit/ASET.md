@@ -114,3 +114,18 @@ Cara memasangnya: `Adegan.tsx`. Setelah menambah gambar, tambahkan ukurannya ke 
 | `kupu-hijau` | [Openclipart 261963](https://openclipart.org/detail/261963) | CC0 |
 | `bulu-merak` | [Openclipart 173168](https://openclipart.org/detail/173168) | CC0 |
 | `daun-pisang` | [Openclipart 292239](https://openclipart.org/detail/292239) | CC0 |
+
+Tema Islami dirangkai dari lukisan lama:
+
+| Berkas | Sumber | Lisensi |
+| --- | --- | --- |
+| `taman-taj (latar)` | [Miniatur Indien Taj Mahal](https://commons.wikimedia.org/wiki/File%3AMiniatur_Indien_Taj_Mahal.jpg) | Domain publik |
+| `tekstur-taj-bulan` | [Taj Mahal bij maanlicht Rijksmuseum SK-A-3629](https://commons.wikimedia.org/wiki/File%3ATaj_Mahal_bij_maanlicht_Rijksmuseum_SK-A-3629.jpeg) | Domain publik |
+| `tekstur-taj-senja` | ['Taj Mahal, Sunset', woodblock by Charles W. Bartlett, 1920](https://commons.wikimedia.org/wiki/File%3A'Taj_Mahal%2C_Sunset'%2C_woodblock_by_Charles_W._Bartlett%2C_1920.jpg) | Domain publik |
+| `tekstur-taj-pagi` | [Taj Mahal, Sunset by Charles Bartlett, woodblock, 1920 (Alt.)](https://commons.wikimedia.org/wiki/File%3ATaj_Mahal%2C_Sunset_by_Charles_Bartlett%2C_woodblock%2C_1920_%28Alt.%29.jpg) | Domain publik |
+| `layang-layang, dahan-persik` | [Xian'e Changchun Album 02](https://commons.wikimedia.org/wiki/File%3AXian'e_Changchun_Album_02.jpg) | Domain publik |
+| `taman-taj` | [Pasture Rose (Rosa Carolina Corymbosa)](https://clevelandart.org/art/1959.15), Cleveland Museum of Art | CC0 |
+| `taman-taj, dahan-persik, sisi-islami, semat-islami` | [Brier Bush Rose or Dog Rose (Rosa Sepium Rosea)](https://clevelandart.org/art/1959.18), Cleveland Museum of Art | CC0 |
+| `taman-taj, sisi-islami, semat-islami` | [Cabbage Rose (Rosa Centifolia Simplex)](https://clevelandart.org/art/1959.14), Cleveland Museum of Art | CC0 |
+| `taman-taj, sisi-islami-2` | [Star-glory Morning-glory](https://clevelandart.org/art/1939.292), Cleveland Museum of Art | CC0 |
+| `sulur-mughal` | [Scrolling Floral Vines (verso)](https://clevelandart.org/art/2013.343.b), Cleveland Museum of Art | CC0 |
