@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Pixelify_Sans, Space_Mono } from 'next/font/google';
 import { GuestGreeting, ThemeShell, type ThemeContext, type ThemeProps } from '../kit';
-import Adegan, { Aset, Pasang, Tengah } from '../kit/Adegan';
+import Adegan, { Aset, Pasang, Sudut, Tengah } from '../kit/Adegan';
 import Isi, { Taburan } from '../kit/Isi';
 import MiniGame from './MiniGame';
 import './petualangan.css';
@@ -40,7 +40,7 @@ export default function Petualangan(props: ThemeProps) {
         <Isi
           ctx={ctx} order={['open', 'people', 'photo', 'story', 'events', 'calendar', 'count', 'gallery', 'gift', 'rsvp', 'closing']}
           masuk='zoom' gaya={{ people: 'silang', story: 'kartu', gallery: 'rapat' }}
-          before={{ gift: <div className='pe-bata' aria-hidden='true' /> }}
+          before={{ photo: <Sudut n='px-balon' w={20} x={-4} y={78} gerak='apung' />, count: <Sudut n='px-ufo' w={24} x={-3} y={110} sisi='kiri' gerak='apung' />, rsvp: <Sudut n='px-balon' w={18} x={-5} y={84} sisi='kiri' gerak='apung' />, gift: <div className='pe-bata' aria-hidden='true' /> }}
           atas={{ gift: <Adegan t={30}><Tengah n='px-peti' w={26} y={3} gerak='apung' /></Adegan> }}
           bawah={{
             hero: <><Adegan t={66}><Tengah n='px-kelapa' w={38} x={-30} y={9} balik /><Tengah n='px-kelapa' w={26} x={38} y={9} /><Tengah n='px-peti' w={24} x={14} y={9} /></Adegan><Tanah /></>,

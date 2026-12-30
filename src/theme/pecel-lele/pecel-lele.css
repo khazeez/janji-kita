@@ -1,4 +1,5 @@
 .tema-pecel-lele {
+  --nav: #fff3cf; --nav-ink: #14183c;
   --ink: #1b1b4b; --paper: #14183a; --accent: #c8141b; --on-accent: #fff; --line: #1b1b4b; --radius: 10px;
   --kain: #fff3cf; --kuning: #ffcc1a; --hijau: #0a7034;
   font-family: var(--f-body), sans-serif; font-size: 0.99rem; font-weight: 500; line-height: 1.45;

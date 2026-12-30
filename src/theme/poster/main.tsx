@@ -44,10 +44,10 @@ export default function Poster(props: ThemeProps) {
           masuk='samping' gaya={{ people: 'kartu', story: 'nomor', gallery: 'rapat' }}
           hero={<BigDate iso={ctx.view.events[0]?.startTime} />}
           before={{
-            people: <Sudut n='mawar-merah' w={42} x={12} y={38} putar={-12} />, events: <Sudut n='dahan-ek' w={40} x={6} y={8} warna={HITAM} />,
-            gallery: <Sudut n='mawar-merah' w={36} x={11} y={36} putar={-12} />, rsvp: <Sudut n='dahan-ek' w={40} x={6} y={70} warna={HITAM} />,
+            people: <Sudut n='piringan' w={44} x={18} y={46} gerak='putar' />, events: <Sudut n='mikrofon' w={25} x={2} y={70} putar={12} />,
+            gallery: <Sudut n='kaset' w={34} x={6} y={58} putar={-10} />, rsvp: <Sudut n='piringan' w={38} x={15} y={62} sisi='kiri' gerak='putar' />,
           }}
-          bawah={{ closing: <Adegan t={116}><Tengah n='mawar-merah' w={88} x={17} y={-14} putar={-10} /></Adegan> }}
+          bawah={{ closing: <Adegan t={116}><Tengah n='piringan' w={96} x={18} y={-20} gerak='putar' /><Tengah n='mikrofon' w={46} x={-22} y={2} /></Adegan> }}
           titles={{ events: 'Catat', count: 'Hitung mundur', story: 'Ceritanya', gallery: 'Galeri', gift: 'Kirim hadiah', rsvp: 'Anda datang?', closing: 'Sampai jumpa' }}
         />
       )}

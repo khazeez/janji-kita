@@ -41,12 +41,12 @@ export default function Glasses(props: ThemeProps) {
         <Isi
           ctx={ctx} order={['open', 'people', 'quote', 'story', 'events', 'calendar', 'count', 'gallery', 'gift', 'rsvp', 'closing']}
           masuk='naik' gaya={{ people: 'hadap', story: 'garis', gallery: 'rol' }}
-          semat={<Semat n='buket-aurora' />}
+          semat={<Semat n='semat-glasses' />}
           before={{
-            open: <Sudut n='sisi-aurora' w={25} />, story: <Sudut n='sisi-aurora' sisi='kiri' y={50} />, calendar: <Sudut n='sisi-aurora' y={50} />,
-            gift: <Sudut n='sisi-aurora' sisi='kiri' y={50} />, closing: <Sudut n='sisi-aurora' y={50} />,
+            open: <Sudut n='sisi-glasses' w={24} />, story: <Sudut n='sisi-glasses-2' w={24} sisi='kiri' y={50} />, calendar: <Sudut n='sisi-glasses' w={24} y={50} />,
+            gift: <Sudut n='sisi-glasses-2' w={24} sisi='kiri' y={50} />, closing: <Sudut n='sisi-glasses' w={24} y={50} />,
           }}
-          bawah={{ closing: <Adegan t={52}><Pasang n='buket-aurora' w={58} jungkir balik /></Adegan> }}
+          bawah={{ closing: <Adegan t={52}><Pasang n='buket-glasses' w={58} jungkir balik /></Adegan> }}
           titles={{ story: 'Perjalanan kami', events: 'Hari bahagia', closing: 'Sampai bertemu' }}
         /></>
       )}

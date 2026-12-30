@@ -31,10 +31,10 @@ export default function Origami(props: ThemeProps) {
         <Isi
           ctx={ctx} masuk='lipat' gaya={{ people: 'hadap', story: 'kartu', gallery: 'tangga' }}
           before={{
-            people: <Fold />, story: <Sudut n='burung-kertas-merah' w={30} x={3} y={66} gerak='apung' />, events: <Fold />,
-            count: <Sudut n='burung-lipat' w={24} x={2} y={66} sisi='kiri' gerak='apung' />, gallery: <Sudut n='burung-kertas' w={30} x={4} y={70} gerak='apung' />, gift: <Fold />,
+            people: <Fold />, story: <Sudut n='pesawat' w={26} x={-3} y={82} gerak='apung' />, events: <Fold />,
+            count: <Sudut n='burung-lipat' w={24} x={2} y={66} sisi='kiri' gerak='apung' />, gallery: <Sudut n='kupu-kertas' w={27} x={2} y={84} putar={-14} gerak='apung' />, gift: <Fold />,
           }}
-          bawah={{ hero: <Kawanan />, open: <Perahu />, rsvp: <Perahu />, closing: <Adegan t={78} className='or-air'><Tengah n='burung-kertas' w={27} x={-28} y={50} gerak='apung' /><Tengah n='burung-kertas-merah' w={17} x={-6} y={63} gerak='apung' d={-1} /><Tengah n='perahu-kertas-2' w={58} x={10} y={5} gerak='apung' /></Adegan> }}
+          bawah={{ hero: <Kawanan />, open: <Perahu />, rsvp: <Perahu />, closing: <Adegan t={78} className='or-air'><Tengah n='burung-kertas' w={27} x={-28} y={50} gerak='apung' /><Tengah n='burung-kertas-merah' w={17} x={-6} y={63} gerak='apung' d={-1} /><Tengah n='perahu-kertas-2' w={52} x={18} y={9} gerak='apung' /><Tengah n='perahu-hijau' w={36} x={-24} y={3} gerak='apung' d={-1.5} /></Adegan> }}
           titles={{ events: 'Waktu dan tempat', gallery: 'Lembar kenangan', gift: 'Kirim hadiah', story: 'Dari selembar kertas', closing: 'Sampai jumpa' }}
         /></>
       )}

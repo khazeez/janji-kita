@@ -2,11 +2,12 @@
 
 // Bagian yang sama di semua tema baru. Tampilannya diatur CSS masing-masing tema lewat kelas `k-…`.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Check, Copy, MapPin, Music, VolumeX } from 'lucide-react';
+import { Check, Copy, MapPin } from 'lucide-react';
 import type { AllInvitationData, InvitationEvent, InvitationGift } from '@/types/interface';
 import { getInvitationView, type InvitationView } from '@/lib/invitation';
 import { useCountdown } from '@/hooks/useCountdown';
 import GuestChat from './GuestChat';
+import Navigasi from './Navigasi';
 import './kit.css';
 
 export { OpenRsvpButton } from './GuestChat';
@@ -41,6 +42,7 @@ export function ThemeShell({ data, isEditorMode = false, startOpen = false, name
   const [phase, setPhase] = useState<'cover' | 'opening' | 'open'>(startOpen ? 'open' : 'cover');
   const [isPlaying, setIsPlaying] = useState(false);
   const [guestName, setGuestName] = useState('');
+  const [belumDibaca, setBelumDibaca] = useState(0);
   const audioRef = useRef<HTMLAudioElement>(null);
   const view = useMemo(() => getInvitationView(data), [data]);
 
@@ -76,17 +78,12 @@ export function ThemeShell({ data, isEditorMode = false, startOpen = false, name
         {phase !== 'open' && <div className='tema-cover' inert={phase === 'opening'}>{cover(ctx)}</div>}
         {phase !== 'cover' && <div className='tema-main'>{children(ctx)}</div>}
       </div>
-      {phase !== 'cover' && (
-        <button
-          type='button'
-          className='k-music'
-          onClick={() => setIsPlaying(!isPlaying)}
-          aria-label={isPlaying ? 'Matikan musik' : 'Putar musik'}
-        >
-          {isPlaying ? <Music size={18} /> : <VolumeX size={18} />}
-        </button>
+      {phase === 'open' && (
+        <>
+          <Navigasi ctx={ctx} belumDibaca={belumDibaca} musik={isPlaying} gantiMusik={() => setIsPlaying(!isPlaying)} />
+          <GuestChat invitationId={data.invitationId} isDemo={ctx.isDemo} guestName={guestName} onUnread={setBelumDibaca} />
+        </>
       )}
-      {phase === 'open' && <GuestChat invitationId={data.invitationId} isDemo={ctx.isDemo} guestName={guestName} />}
       <audio ref={audioRef} src={data.invitationDataUser.audioUrl || '/audio/anugerah-terindah.mp3'} preload='none' loop />
     </div>
   );

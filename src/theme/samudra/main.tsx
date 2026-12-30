@@ -28,16 +28,16 @@ export default function Samudra(props: ThemeProps) {
           ctx={ctx} order={['open', 'people', 'photo', 'story', 'count', 'events', 'calendar', 'gallery', 'gift', 'rsvp', 'closing']}
           masuk='naik' gaya={{ people: 'hadap', story: 'garis', gallery: 'kipas' }}
           before={{
-            open: <Waves />, people: <Sudut n='kerang' w={27} x={6} y={62} putar={-24} warna={PASIR} />,
+            open: <Waves />, people: <Sudut n='penyu' w={32} x={6} y={64} gerak='apung' />,
             story: <Sudut n='kompas' w={46} x={19} y={34} warna={TINTA} />, events: <Sudut n='gurita' w={34} x={9} y={56} gerak='apung' />,
-            gallery: <Sudut n='kerang' w={25} x={5} y={60} sisi='kiri' putar={-20} warna='#d9824a' />, rsvp: <Waves />,
+            gift: <Sudut n='kemudi' w={34} x={14} y={58} sisi='kiri' gerak='putar' />, gallery: <Sudut n='beo' w={27} x={2} y={76} />, rsvp: <Waves />,
           }}
           hero={<><Kapal /><Waves /></>}
           atas={{
             rsvp: <Adegan t={24}><Tengah n='jangkar' w={19} y={2} gerak='ayun' /></Adegan>,
           }}
           bawah={{
-            gift: <Adegan t={34}><Tengah n='peti' w={34} x={24} y={7} /></Adegan>,
+            gift: <Adegan t={34}><Tengah n='koral-biru' w={19} x={-37} y={0} /><Tengah n='koral-merah' w={13} x={-23} y={0} /><Tengah n='badut' w={15} x={-6} y={15} gerak='apung' /><Tengah n='peti' w={31} x={26} y={2} /></Adegan>,
             closing: (
               <Adegan t={104} className='sa-pulau'>
                 <Tengah n='kapal' w={56} y={24} warna={TINTA} gerak='apung' />

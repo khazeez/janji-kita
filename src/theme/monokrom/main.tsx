@@ -21,8 +21,8 @@ export default function Monokrom(props: ThemeProps) {
           <Isi
             ctx={ctx} order={['photo', 'open', 'people', 'story', 'events', 'calendar', 'gallery', 'count', 'gift', 'rsvp', 'closing']}
             masuk='samping' gaya={{ story: 'nomor', gallery: 'rapat' }}
-            before={{ open: <Sudut n='mawar-merah' w={46} x={14} y={48} putar={-12} />, events: <Sudut n='mawar-merah' w={38} x={12} y={52} putar={-12} />, gallery: <Sudut n='mawar-merah' w={34} x={11} y={60} putar={-12} /> }}
-            bawah={{ closing: <Adegan t={118}><Tengah n='mawar-merah' w={90} x={18} y={-14} putar={-10} /></Adegan> }}
+            before={{ open: <Sudut n='mawar-ukir' w={32} x={8} y={62} putar={-14} />, events: <Sudut n='kolibri' w={36} x={3} y={78} />, gallery: <Sudut n='peoni-garis' w={34} x={8} y={62} putar={-12} /> }}
+            bawah={{ closing: <Adegan t={118}><Tengah n='peoni-garis' w={82} x={16} y={-10} putar={-8} /><Tengah n='kolibri' w={38} x={-28} y={62} balik gerak='apung' /></Adegan> }}
             hero={date && <p className='mo-day' aria-hidden='true'>{date.dayPadded}</p>}
             titles={{ events: 'Acara', count: 'Sebentar lagi', gallery: 'Foto', gift: 'Hadiah', rsvp: 'Hadir?', story: 'Cerita', calendar: 'Tanggalnya', closing: 'Sampai jumpa' }}
           />

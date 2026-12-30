@@ -29,7 +29,7 @@ export default function Pahlawan(props: ThemeProps) {
           hias={{ people: <div className='pa-rays' />, story: <div className='pa-rays' /> }}
           hero={<div className='pa-rays' aria-hidden='true' />}
           before={{ people: <Boom>Kenalan!</Boom>, story: <Boom>Awalnya...</Boom>, events: <Boom>Catat!</Boom>, gallery: <Boom>Jepret!</Boom>, rsvp: <Boom>Ayo!</Boom> }}
-          atas={{ calendar: <Adegan t={46}><Tengah n='roket' w={29} y={2} gerak='apung' /></Adegan> }}
+          atas={{ calendar: <Adegan t={46}><Tengah n='kota' w={108} y={0} warna='#170a3d' /><Tengah n='roket' w={25} x={20} y={9} gerak='apung' /></Adegan> }}
           bawah={{ hero: <Heroes />, count: <Heroes t={44} w={31} />, closing: <Heroes t={70} w={47} /> }}
           titles={{ story: 'Asal mula', closing: 'Bersambung...', events: 'Markas pertemuan', count: 'Aksi dimulai dalam', gallery: 'Edisi spesial', gift: 'Kirim hadiah', rsvp: 'Gabung dengan kami?' }}
         />

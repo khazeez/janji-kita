@@ -39,11 +39,11 @@ export default function Aurora(props: ThemeProps) {
         <><Sky /><Taburan gaya='lintas'><Aset n='kupu-biru' /></Taburan>
         <Isi
           ctx={ctx} order={['open', 'people', 'count', 'story', 'events', 'calendar', 'gallery', 'gift', 'rsvp', 'closing']}
-          masuk='naik' fotoAtas semat={<Semat n='buket-aurora' />}
-          hero={<><Pojok n='buket-aurora' w={52} di='kanan-atas' /><Pojok n='buket-aurora' w={44} di='kiri-bawah' /></>}
+          masuk='naik' fotoAtas semat={<Semat n='semat-aurora' />}
+          hero={<><Pojok n='buket-aurora' w={36} di='kanan-atas' /><Pojok n='buket-aurora' w={44} di='kiri-bawah' /></>}
           before={{
-            people: <Sudut n='sisi-aurora' w={25} />, events: <Sudut n='sisi-aurora' w={25} sisi='kiri' />, calendar: <Sudut n='sisi-aurora' y={52} />,
-            gallery: <Sudut n='sisi-aurora' w={25} sisi='kiri' />, rsvp: <Sudut n='sisi-aurora' w={25} />,
+            people: <Sudut n='sisi-aurora' w={24} />, events: <Sudut n='sisi-aurora-2' w={24} sisi='kiri' />, calendar: <Sudut n='sisi-aurora' w={24} y={52} />,
+            gallery: <Sudut n='sisi-aurora-2' w={24} sisi='kiri' />, rsvp: <Sudut n='sisi-aurora' w={24} />,
           }}
           gaya={{ people: 'hadap', story: 'kelok', gallery: 'rapat', events: 'berdampingan' }}
           bawah={{ closing: <Adegan t={62}><Pasang n='buket-aurora' w={60} jungkir balik />{ctx.view.isWedding && <Tengah n='sejoli-jalan' w={24} y={1} warna='#0f2f38' />}</Adegan> }}

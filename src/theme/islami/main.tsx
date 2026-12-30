@@ -22,7 +22,7 @@ export default function Islami(props: ThemeProps) {
         <div className='is-gate'>
           <div className='is-door' aria-hidden='true' /><div className='is-door is-right' aria-hidden='true' />
           <CoverText ctx={ctx} button='Buka pintu'><Bismillah /></CoverText>
-          <div className='is-bunga'><Adegan t={42}><Pasang n='buket' w={46} x={-3} y={-3} balik jungkir /></Adegan></div>
+          <div className='is-bunga'><Adegan t={42}><Pasang n='buket-islami' w={46} x={-3} y={-3} balik jungkir /></Adegan></div>
         </div>
       )}
     >
@@ -31,17 +31,17 @@ export default function Islami(props: ThemeProps) {
         <Isi
           ctx={ctx} salam='Assalamu’alaikum Wr. Wb.' order={['open', 'people', 'photo', 'quote', 'story', 'events', 'calendar', 'count', 'gallery', 'gift', 'rsvp', 'closing']}
           masuk='zoom' gaya={{ people: 'hadap', story: 'kelok', gallery: 'rol' }}
-          fotoAtas semat={<Semat n='buket' />}
-          hero={<><Pojok n='buket' w={58} di='kanan-atas' /><Pojok n='buket' w={40} di='kiri-bawah' /><Bismillah /></>}
+          fotoAtas semat={<Semat n='semat-islami' />}
+          hero={<><Pojok n='buket-islami' w={58} di='kanan-atas' /><Pojok n='buket-islami' w={40} di='kiri-bawah' /><Bismillah /></>}
           before={{
-            people: <Sudut n='sisi-islami' />, story: <Sudut n='sisi-islami' sisi='kiri' />, calendar: <Sudut n='sisi-islami' />,
-            gallery: <Sudut n='sisi-islami' sisi='kiri' />, rsvp: <Sudut n='sisi-islami' />,
+            people: <Sudut n='sisi-islami' w={24} />, story: <Sudut n='sisi-islami-2' w={24} sisi='kiri' />, calendar: <Sudut n='sisi-islami' w={24} />,
+            gallery: <Sudut n='sisi-islami-2' w={24} sisi='kiri' />, rsvp: <Sudut n='sisi-islami' w={24} />,
           }}
           bawah={{
             closing: (
               <Adegan t={104} className='is-malam'>
                 {ctx.view.isWedding ? <Tengah n='sejoli-gaun' w={46} y={4} warna='#0b2f3d' /> : <Tengah n='kupu-biru' w={40} y={42} gerak='apung' />}
-                <Pasang n='buket' w={48} x={-4} y={-3} balik jungkir />
+                <Pasang n='buket-islami' w={48} x={-4} y={-3} balik jungkir />
               </Adegan>
             ),
           }}

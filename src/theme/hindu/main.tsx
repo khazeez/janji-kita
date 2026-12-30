@@ -23,10 +23,10 @@ export default function Hindu(props: ThemeProps) {
         <><Taburan><Aset n='marigold' /><Aset n='marigold-jingga' /></Taburan>
         <Isi
           ctx={ctx} salam='Om Swastiastu,' order={['open', 'people', 'photo', 'quote', 'story', 'events', 'calendar', 'count', 'gallery', 'gift', 'rsvp', 'closing']}
-          masuk='zoom' gaya={{ people: 'hadap', story: 'kelok', gallery: 'rapat' }} semat={<Semat n='buket-hindu' />}
+          masuk='zoom' gaya={{ people: 'hadap', story: 'kelok', gallery: 'rapat' }} semat={<Semat n='semat-hindu' />}
           before={{
-            people: <Sudut n='sisi-hindu' />, quote: <Sudut n='sisi-hindu' sisi='kiri' />, events: <Sudut n='sisi-hindu' />,
-            calendar: <Sudut n='sisi-hindu' sisi='kiri' />, gift: <Sudut n='sisi-hindu' />,
+            people: <Sudut n='sisi-hindu' w={24} />, quote: <Sudut n='sisi-hindu-2' w={24} sisi='kiri' />, events: <Sudut n='sisi-hindu' w={24} />,
+            calendar: <Sudut n='sisi-hindu-2' w={24} sisi='kiri' />, gift: <Sudut n='sisi-hindu' w={24} />,
           }}
           atas={{ hero: <Marigold />, count: <Marigold /> }}
           bawah={{

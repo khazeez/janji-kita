@@ -29,11 +29,11 @@ export default function Bali(props: ThemeProps) {
         <><Taburan><Aset n='kamboja' /></Taburan>
         <Isi
           ctx={ctx} salam='Om Swastiastu,' order={['open', 'people', 'photo', 'quote', 'story', 'events', 'calendar', 'count', 'gallery', 'gift', 'rsvp', 'closing']}
-          masuk='naik' gaya={{ people: 'seling', story: 'garis', gallery: 'tangga' }} semat={<Semat n='buket-bali' />}
+          masuk='naik' gaya={{ people: 'seling', story: 'garis', gallery: 'tangga' }} semat={<Semat n='semat-bali' />}
           hero={<><Pojok n='buket-bali' w={78} di='kanan-atas' /><Pojok n='buket-bali' w={46} di='kiri-bawah' /></>}
           before={{
-            open: <Sudut n='sisi-bali' w={25} />, quote: <Sudut n='sisi-bali' w={25} sisi='kiri' />, story: <Sudut n='sisi-bali' w={25} />,
-            events: <Endek />, count: <Sudut n='sisi-bali' w={25} sisi='kiri' />, gift: <Sudut n='sisi-bali' w={25} />, closing: <Endek />,
+            open: <Sudut n='sisi-bali' w={24} />, quote: <Sudut n='sisi-bali-2' w={24} sisi='kiri' />, story: <Sudut n='sisi-bali' w={24} />,
+            events: <Endek />, count: <Sudut n='sisi-bali-2' w={24} sisi='kiri' />, gift: <Sudut n='sisi-bali' w={24} />, closing: <Endek />,
           }}
           bawah={{
             hero: <p className='ba-aksara' lang='ban-Bali'>ᬭᬳᬚᭂᬂᬭᬯᬸᬄ</p>,

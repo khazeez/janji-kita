@@ -21,11 +21,11 @@ export default function Katolik(props: ThemeProps) {
         <Isi
           ctx={ctx} salam='Salam damai sejahtera,' order={['open', 'people', 'photo', 'quote', 'story', 'events', 'calendar', 'count', 'gallery', 'gift', 'rsvp', 'closing']}
           masuk='pudar' gaya={{ people: 'silang', story: 'nomor', gallery: 'rapat' }}
-          semat={<Semat n='buket-katolik' />}
+          semat={<Semat n='semat-katolik' />}
           hero={<><Pojok n='buket-katolik' w={72} di='kanan-atas' /><Pojok n='buket-katolik' w={52} di='kiri-bawah' /></>}
           before={{
-            people: <Sudut n='sisi-katolik' sisi='kiri' />, story: <Sudut n='sisi-katolik' />, calendar: <Sudut n='sisi-katolik' sisi='kiri' />,
-            gallery: <Sudut n='sisi-katolik' />, rsvp: <Sudut n='sisi-katolik' sisi='kiri' />,
+            people: <Sudut n='sisi-katolik' w={24} sisi='kiri' />, story: <Sudut n='sisi-katolik-2' w={24} />, calendar: <Sudut n='sisi-katolik' w={24} sisi='kiri' />,
+            gallery: <Sudut n='sisi-katolik-2' w={24} />, rsvp: <Sudut n='sisi-katolik' w={24} sisi='kiri' />,
           }}
           atas={{ quote: <Adegan t={15}><Tengah n='cincin' w={23} y={1} /></Adegan> }}
           bawah={{

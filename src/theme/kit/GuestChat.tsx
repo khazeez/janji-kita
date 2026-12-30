@@ -20,6 +20,8 @@ export interface GuestChatProps {
   isDemo?: boolean;
   /** Nama tamu dari link undangan */
   guestName?: string;
+  /** Kalau diisi, jumlah pesan baru diteruskan ke sini dan tombol mengambangnya tidak ditampilkan */
+  onUnread?: (jumlah: number) => void;
 }
 
 const OPEN_EVENT = 'buka-rsvp';
@@ -65,7 +67,7 @@ export function OpenRsvpButton({ className = 'k-button' }: { className?: string 
 }
 
 /** RSVP dan ucapan bergaya WhatsApp. Satu tombol mengambang per undangan, sama di semua tema. */
-export default function GuestChat({ invitationId, isDemo = false, guestName = '' }: GuestChatProps) {
+export default function GuestChat({ invitationId, isDemo = false, guestName = '', onUnread }: GuestChatProps) {
   const answerKey = `rsvp-${invitationId}`;
   const readKey = `rsvp-dibaca-${invitationId}`;
   const [isOpen, setIsOpen] = useState(false);
@@ -92,6 +94,8 @@ export default function GuestChat({ invitationId, isDemo = false, guestName = ''
   const messages = isDemo ? demoMessages : data || [];
   const newest = messages[messages.length - 1]?.createdAt || '';
   const unread = isOpen ? 0 : messages.filter((m) => m.createdAt > readUntil && !mine.includes(m.guestId)).length;
+
+  useEffect(() => onUnread?.(unread), [onUnread, unread]);
 
   const fill = useCallback((a: Answer) => {
     setAnswer(a);
@@ -199,7 +203,7 @@ export default function GuestChat({ invitationId, isDemo = false, guestName = ''
 
   return (
     <div className='wa'>
-      <button
+      {!onUnread && <button
         type='button'
         className='wa-fab'
         onClick={() => setIsOpen(true)}
@@ -207,7 +211,7 @@ export default function GuestChat({ invitationId, isDemo = false, guestName = ''
       >
         <MessageCircle size={24} aria-hidden='true' />
         {unread > 0 && <span className='wa-badge'>{unread > 99 ? '99+' : unread}</span>}
-      </button>
+      </button>}
 
       {isOpen && (
         <div className='wa-overlay' onClick={() => setIsOpen(false)}>

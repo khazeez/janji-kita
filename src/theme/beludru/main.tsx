@@ -27,11 +27,11 @@ export default function Beludru(props: ThemeProps) {
         <Isi
           ctx={ctx} order={['open', 'people', 'photo', 'story', 'events', 'calendar', 'count', 'gallery', 'gift', 'rsvp', 'closing']}
           masuk='pudar' gaya={{ people: 'hadap', story: 'garis', gallery: 'rapat' }}
-          fotoAtas semat={<Semat n='buket-beludru' />}
+          fotoAtas semat={<Semat n='semat-beludru' />}
           hero={<><div className='bl-valance' aria-hidden='true' /><Pojok n='buket-beludru' w={56} di='kiri-bawah' /></>}
           before={{
-            people: <Sudut n='sisi-beludru' />, story: <Sudut n='sisi-beludru' sisi='kiri' />, calendar: <Sudut n='sisi-beludru' />,
-            gallery: <Sudut n='sisi-beludru' sisi='kiri' />, rsvp: <Sudut n='sisi-beludru' />,
+            people: <Sudut n='sisi-beludru' w={24} />, story: <Sudut n='sisi-beludru-2' w={24} sisi='kiri' />, calendar: <Sudut n='sisi-beludru' w={24} />,
+            gallery: <Sudut n='sisi-beludru-2' w={24} sisi='kiri' />, rsvp: <Sudut n='sisi-beludru' w={24} />,
           }}
           bawah={{
             closing: (

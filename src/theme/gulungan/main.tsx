@@ -32,8 +32,8 @@ export default function Gulungan(props: ThemeProps) {
           ctx={ctx} order={['open', 'people', 'photo', 'story', 'events', 'calendar', 'count', 'gallery', 'gift', 'rsvp', 'closing']}
           masuk='lipat' gaya={{ people: 'silang', story: 'nomor', gallery: 'tangga' }}
           before={{
-            people: <Sudut n='koi' w={24} x={2} y={70} gerak='apung' />, story: <Sudut n='koi' w={26} x={2} y={70} sisi='kiri' gerak='apung' />,
-            count: <Sudut n='bangau' w={34} x={3} y={62} gerak='apung' />, gift: <Sudut n='koi' w={24} x={2} y={70} sisi='kiri' gerak='apung' />, rsvp: <Sudut n='koi' w={26} x={2} y={70} gerak='apung' d={-1} />,
+            people: <Sudut n='kipas' w={34} x={8} y={66} putar={-18} />, story: <Sudut n='koi' w={24} x={2} y={74} sisi='kiri' gerak='apung' />,
+            count: <Sudut n='bangau' w={34} x={3} y={62} gerak='apung' />, gift: <Sudut n='kipas' w={32} x={8} y={66} putar={-18} sisi='kiri' />, rsvp: <Sudut n='kimono' w={21} x={-3} y={82} />,
           }}
           atas={{
             hero: <Sakura />, gallery: <Sakura w={48} />,

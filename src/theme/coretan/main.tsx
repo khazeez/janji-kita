@@ -57,8 +57,8 @@ export default function Coretan(props: ThemeProps) {
           hero={<Doodle category={toCategory(ctx.data.eventCategory)} />}
           fotoAtas
           before={{
-            people: <Sudut n='anggrek' w={19} x={4} y={74} putar={8} />, events: <Sudut n='bunga-jingga' w={19} x={3} y={64} putar={-6} />,
-            count: <Sudut n='narsis' w={18} x={5} y={66} putar={10} />, gift: <Sudut n='anggrek' w={19} x={4} y={66} putar={8} />,
+            people: <Sudut n='anggrek' w={19} x={4} y={74} putar={8} />, events: <Sudut n='anggrek-kuning' w={20} x={3} y={70} putar={8} />,
+            count: <Sudut n='maple' w={24} x={3} y={66} putar={-18} />, gallery: <Sudut n='bintang-merah' w={19} x={2} y={72} sisi='kiri' putar={6} />, gift: <Sudut n='kuning-kecil' w={20} x={3} y={70} putar={8} />, rsvp: <Sudut n='pena' w={26} x={3} y={74} />,
           }}
           bawah={{ closing: <Adegan t={82}><Tengah n='buket-coretan' w={78} x={13} y={-3} /></Adegan> }}
           titles={{ story: 'Dari halaman pertama', events: 'Catat, ya!', count: 'Tinggal...', gallery: 'Tempelan foto', gift: 'Mau kirim hadiah?', rsvp: 'Datang, kan?', closing: 'Udah, segitu dulu' }}

@@ -5,17 +5,8 @@
 }
 .tema-lorong :is(h1, h2, h3) { font-family: var(--f-display), serif; font-weight: 400; }
 .tema-lorong h2 { font-size: 1.8rem; }
-.lr-tunnel { position: absolute; inset: 0; overflow: hidden; perspective: 600px; background: radial-gradient(circle at 50% 60%, #fff1d8, #ffc793 60%); }
-.lr-tunnel > div { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 1.8s cubic-bezier(.6, 0, .8, .4); }
-.lr-tunnel svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.lr-tunnel svg:nth-child(5) { transform: translateZ(0); }
-.lr-tunnel svg:nth-child(4) { transform: translateZ(-45px); }
-.lr-tunnel svg:nth-child(3) { transform: translateZ(-95px); }
-.lr-tunnel svg:nth-child(2) { transform: translateZ(-150px); }
-.lr-tunnel svg:nth-child(1) { transform: translateZ(-210px); }
 [data-phase='opening'] .lr-tunnel > div { transform: translateZ(850px); }
 .tema-lorong .s-cover, .tema-lorong .s-hero { color: #2a1540; }
-.tema-lorong .s-cover { padding-inline: 5rem; }
 .tema-lorong .s-cover h1, .tema-lorong .s-hero h1 { font-size: 1.8rem; }
 .tema-lorong .s-cover .k-button { background: #2a1540; color: #ffe3c4; }
 .tema-lorong .s-hero { min-height: var(--screen); padding: 0; overflow: visible; }
@@ -29,24 +20,48 @@
 }
 @keyframes lr-near { from { transform: perspective(600px) translateZ(-700px); opacity: 0; } }
 /* Wadah 3D: setinggi layar, dan memanjang jadi jalan setapak kalau 3D-nya menyala */
-.lr-jalan { position: relative; height: var(--screen); background: linear-gradient(#f28f6a, #ffc793 45%, #fff1d8 62%, #a5566a 62%); }
+.lr-jalan { position: relative; height: var(--screen); background: var(--lembah) 42% 50% / auto 100%; }
 .lr-jalan > div { position: sticky; top: 0; height: var(--screen); overflow: hidden; }
-.lr-jalan[data-3d] { height: calc(var(--screen) * 2.8); background: linear-gradient(#8d3a6b, #f28f6a 30%, #ffd2a4); }
+.lr-jalan[data-3d] { height: calc(var(--screen) * 2.8); background: none; }
+.lr-jalan[data-3d] > div { background: var(--lembah) 42% 0 / auto 88% no-repeat; }
 .lr-jalan canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .tema-lorong .s-hero-text { position: absolute; inset: 0 0 auto; height: var(--screen); align-content: center; padding-inline: 5rem; }
-.tema-lorong .s-hero .lr-jalan[data-3d] + .s-hero-text { align-content: end; padding: 0 3rem 2.75rem; gap: .5rem; text-shadow: 0 0 14px #ffd9b0, 0 0 5px #ffd9b0; font-weight: 600; }
+.tema-lorong .s-hero .lr-jalan[data-3d] + .s-hero-text { align-content: end; padding: 0 3rem 6rem; gap: .5rem; color: #fff1d8; text-shadow: 0 1px 8px #23143a; font-weight: 600; }
 .tema-lorong :is(.s-person img, .s-inisial) { border-radius: 999px 999px 12px 12px; }
 .tema-lorong .s-inisial { background: linear-gradient(#cb5e68, #54255e); color: #fff1d8; }
-.tema-lorong .s-photo img { border-radius: 999px 999px 0 0; aspect-ratio: 3 / 4; }
 .tema-lorong .s-kapan { color: #ffb27a; }
 .tema-lorong .s-kalender { --tanda-radius: 50% 50% 12% 12%; }
-.tema-lorong .s-count { background: #54255e; }
 .tema-lorong .s-gallery .k-photos li { border-radius: 999px 999px 18px 18px; }
-.tema-lorong .s-closing { background: linear-gradient(#1d1230, #8d3a6b 55%, #f28f6a); }
-.lr-senja::before { content: ''; position: absolute; left: 14%; bottom: 12%; width: 72%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(#fff6dc, #ffd9a6); }
 
 .tema-lorong { --lekuk: 44px; --busur: 50% 50% 0 0 / 44px 44px 0 0; }
-.tema-lorong :where(section) { background: #23143a; }
-.tema-lorong .s-events { background: #54255e; padding-top: 4rem; }
 .tema-lorong .s-event + .s-event { padding-top: 1.5rem; border-top: 1px solid var(--line); }
-.tema-lorong .s-count { background: #3a1c52; }
+
+/* Pemandangannya lukisan, dinding dan jalannya foto batu; tiap bagian luntur ke ungu yang sama supaya sambungannya hilang */
+.tema-lorong { --lekuk: 0px; --busur: 0; --pl: #23143a; --awan: url(/images/aset/tekstur-awan.webp); --danau: url(/images/aset/tekstur-danau.webp); --lembah: url(/images/aset/tekstur-lembah.webp); --batu: url(/images/aset/tekstur-batu.webp); }
+.tema-lorong .tema-page { background: var(--pl); }
+.lr-tunnel { position: absolute; inset: 0; overflow: hidden; perspective: 600px; perspective-origin: 50% 100%; background: var(--lembah) 42% 50% / auto 100%; }
+.lr-tunnel > div { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 1.8s cubic-bezier(.6, 0, .8, .4); }
+.lr-tunnel i { position: absolute; inset: 0; background: linear-gradient(color-mix(in srgb, var(--w) 62%, transparent), color-mix(in srgb, var(--w) 88%, transparent)), var(--batu) 0 0 / 190px; --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 200' preserveAspectRatio='none'%3E%3Cpath fill-rule='evenodd' d='M0 0h100v200H0zM6 200V62Q6 16 50 14q44 2 44 48v138z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; -webkit-mask: var(--m); mask: var(--m); }
+.lr-tunnel i:nth-child(4) { transform: translateZ(-45px); }
+.lr-tunnel i:nth-child(3) { transform: translateZ(-95px); }
+.lr-tunnel i:nth-child(2) { transform: translateZ(-150px); }
+.lr-tunnel i:nth-child(1) { transform: translateZ(-210px); }
+[data-phase='opening'] .lr-tunnel > div { transform: translateZ(850px); }
+.lr-rimbun { position: absolute; inset: 0; z-index: 4; pointer-events: none; transition: scale 1.1s ease-in, opacity .7s .3s; }
+[data-phase='opening'] .lr-rimbun { scale: 1.9; opacity: 0; }
+.tema-lorong .s-cover { padding: 9rem 5rem 2rem; background: radial-gradient(48% 30% at 50% 57%, #ffe6c2e0 35%, #ffe6c200); text-shadow: 0 0 14px #ffe2b8, 0 0 6px #ffe2b8; }
+.tema-lorong .s-cover .k-button { text-shadow: none; }
+.tema-lorong .s-open { background: linear-gradient(#23143a, #23143a59 45%, #23143a), var(--awan) 50% 50% / cover; }
+.tema-lorong .s-people { background: linear-gradient(#23143a, #23143a99 30%, #23143aa3 65%, #23143a), var(--danau) 40% 50% / cover; }
+.tema-lorong :is(.s-story, .s-gallery) { background: linear-gradient(#23143a, #23143a4d 40%, #23143a), var(--awan) 60% 50% / cover; }
+.tema-lorong .s-events { background: linear-gradient(#23143a, #2f164599 25%, #2f1645a3 75%, #23143a), var(--lembah) 55% 50% / cover; }
+.tema-lorong .s-event + .s-event { border-top: 0; }
+.tema-lorong .s-rsvp { background: linear-gradient(#23143a, #23143a8c 50%, #23143a), var(--danau) 75% 60% / cover; }
+.tema-lorong .s-closing { background: linear-gradient(#23143a, #23143af0 32%, #23143a00 62%), var(--lembah) 40% 100% / auto 78% no-repeat, #23143a; }
+/* Bingkai foto utama: gapura batu yang sama */
+.tema-lorong .s-photo .s-foto { padding: 14px 14px 0; border-radius: 999px 999px 0 0; background: linear-gradient(#83396a80, #54255ea0), var(--batu) 0 0 / 150px; }
+.tema-lorong .s-photo img { border-radius: 999px 999px 0 0; aspect-ratio: 3 / 4; }
+
+.lr-jalan > div::after { content: ''; position: absolute; inset: 58% 0 0; background: linear-gradient(#23143a00, #23143a99 40%, #23143ab3 75%, #23143a); }
+
+

@@ -1,7 +1,7 @@
 // Jalan setapak di bawah gapura bunga. Bunganya foto dan lukisan asli (lihat kit/ASET.md), dipasang berulang lewat InstancedMesh.
 import {
-  AmbientLight, CatmullRomCurve3, CircleGeometry, DirectionalLight, DoubleSide, Fog, InstancedMesh, Mesh, MeshBasicMaterial, MeshLambertMaterial, Object3D,
-  PerspectiveCamera, PlaneGeometry, Scene, SRGBColorSpace, TextureLoader, TubeGeometry, Vector3, WebGLRenderer, type Texture,
+  AmbientLight, CatmullRomCurve3, DirectionalLight, DoubleSide, Fog, InstancedMesh, Mesh, MeshBasicMaterial, MeshLambertMaterial, Object3D,
+  PerspectiveCamera, PlaneGeometry, RepeatWrapping, Scene, SRGBColorSpace, TextureLoader, TubeGeometry, Vector3, WebGLRenderer, type Texture,
 } from 'three';
 import type { Panggung3D } from '../kit/Kanvas3D';
 import { UKURAN } from '../kit/ukuran';
@@ -21,10 +21,10 @@ function titik(u: number) {
 
 export async function taman(canvas: HTMLCanvasElement, pasangan: boolean): Promise<Panggung3D> {
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: 'low-power' });
-  const muat = (n: NamaAset) => new TextureLoader().loadAsync(`/images/aset/${n}.webp`).then((t) => { t.colorSpace = SRGBColorSpace; return t; });
+  const muat = (n: string) => new TextureLoader().loadAsync(`/images/aset/${n}.webp`).then((t) => { t.colorSpace = SRGBColorSpace; return t; });
   let foto: Texture[];
   try {
-    foto = await Promise.all([muat('magnolia'), muat('kamelia'), muat('narsis'), muat('sejoli-gaun')]);
+    foto = await Promise.all([muat('magnolia'), muat('kamelia'), muat('narsis'), muat('sejoli-gaun'), muat('tekstur-tanah'), muat('tekstur-batu')]);
   } catch (e) {
     renderer.dispose();
     throw e;
@@ -34,26 +34,26 @@ export async function taman(canvas: HTMLCanvasElement, pasangan: boolean): Promi
     renderer,
     bangun: () => {
       const scene = new Scene();
-      scene.fog = new Fog('#ffd2a4', 9, 40);
+      scene.fog = new Fog('#b9714c', 10, 46);
       const camera = new PerspectiveCamera(58, 1, .1, 70);
       scene.add(new AmbientLight('#ffe9d6', 2.2));
       const cahaya = new DirectionalLight('#fff1d8', 1.6);
       cahaya.position.set(0, 6, -10);
       scene.add(cahaya);
 
-      const tanah = new Mesh(new PlaneGeometry(40, 90), new MeshLambertMaterial({ color: '#a5566a' }));
+      const ulang = (t: Texture, x: number, y: number) => { t.wrapS = t.wrapT = RepeatWrapping; t.repeat.set(x, y); return t; };
+      const tanah = new Mesh(new PlaneGeometry(60, 90), new MeshLambertMaterial({ map: ulang(foto[4], 20, 30), color: '#f0a08c' }));
       tanah.rotation.x = -Math.PI / 2;
       tanah.position.z = -25;
-      const setapak = new Mesh(new PlaneGeometry(2.3, 90), new MeshLambertMaterial({ color: '#ffd9b0' }));
+      const setapak = new Mesh(new PlaneGeometry(2.3, 90), new MeshLambertMaterial({ map: ulang(foto[5], 1, 39), color: '#ffc9a4' }));
       setapak.rotation.x = -Math.PI / 2;
       setapak.position.set(0, .01, -25);
-      const surya = new Mesh(new CircleGeometry(4.6, 48), new MeshBasicMaterial({ color: '#fff3cf', fog: false }));
-      surya.position.set(0, 3.1, UJUNG - 6);
-      scene.add(tanah, setapak, surya);
+      scene.add(tanah, setapak);
 
-      const lengkung = new TubeGeometry(new CatmullRomCurve3(Array.from({ length: 25 }, (_, i) => titik(i / 24))), 48, .07, 6);
+      const lengkung = new TubeGeometry(new CatmullRomCurve3(Array.from({ length: 25 }, (_, i) => titik(i / 24))), 48, .13, 6);
+      const batang = ulang(foto[5].clone(), 14, 1);
       for (let i = 0; i < GAPURA; i++) {
-        const g = new Mesh(lengkung, new MeshLambertMaterial({ color: WARNA[i] }));
+        const g = new Mesh(lengkung, new MeshLambertMaterial({ map: batang, color: WARNA[i] }));
         g.position.z = -4 - i * JARAK;
         scene.add(g);
       }
@@ -94,7 +94,7 @@ export async function taman(canvas: HTMLCanvasElement, pasangan: boolean): Promi
       if (pasangan) {
         const [w, h] = UKURAN['sejoli-gaun'];
         const tinggi = 3;
-        const dua = new Mesh(new PlaneGeometry(tinggi * w / h, tinggi), new MeshBasicMaterial({ map: foto[3], alphaTest: .4, color: '#2a1540', fog: false }));
+        const dua = new Mesh(new PlaneGeometry(tinggi * w / h, tinggi), new MeshBasicMaterial({ map: foto[3], transparent: true, color: '#2a1540', fog: false }));
         dua.position.set(0, tinggi / 2, UJUNG);
         scene.add(dua);
       }
@@ -113,6 +113,7 @@ export async function taman(canvas: HTMLCanvasElement, pasangan: boolean): Promi
             (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => m.dispose());
             if (o instanceof InstancedMesh) o.dispose();
           });
+          batang.dispose();
           foto.forEach((t) => t.dispose());
         },
       };

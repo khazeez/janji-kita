@@ -20,10 +20,20 @@
   background: var(--accent); color: var(--on-accent); border: 0; border-radius: var(--radius); font-weight: 600; cursor: pointer;
 }
 .tema :is(button, a, input, select, textarea):focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-.k-music {
-  position: fixed; right: max(.6rem, calc(50% - 205px)); bottom: calc(4rem + env(safe-area-inset-bottom)); z-index: 40; width: 44px; height: 44px; display: grid; place-items: center;
-  background: var(--accent); color: var(--on-accent); background-clip: padding-box; border-radius: 50%; cursor: pointer;
+/* Navigasi bawah: satu pil sewarna tema */
+.k-nav {
+  position: fixed; left: 50%; bottom: calc(.6rem + env(safe-area-inset-bottom)); z-index: 40; translate: -50% 0; width: min(100% - 1.25rem, 400px);
+  display: flex; padding: .3rem; border-radius: var(--nav-radius, 22px); background: var(--nav, var(--paper)); color: var(--nav-ink, var(--ink));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--nav-ink, var(--ink)) 16%, transparent), 0 8px 24px rgb(0 0 0 / .28); animation: k-nav .6s cubic-bezier(.2, .7, .2, 1);
 }
+.k-nav button {
+  flex: 1 1 0; min-width: 0; min-height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .15rem; cursor: pointer;
+  border-radius: calc(var(--nav-radius, 22px) * .78); font: 600 min(.68rem, 2.9vw)/1.1 var(--f-body), sans-serif; letter-spacing: var(--nav-rapat, 0); text-transform: none; transition: background .25s, color .25s;
+}
+.k-nav button > span:first-child { position: relative; }
+.k-nav i { position: absolute; right: -5px; top: -3px; width: 9px; height: 9px; border-radius: 50%; background: var(--nav-titik, #d3222f); box-shadow: 0 0 0 2px var(--nav, var(--paper)); }
+.k-nav [aria-current] { background: var(--accent); color: var(--on-accent); }
+@keyframes k-nav { from { transform: translateY(130%); } }
 .k-guest { font-size: .9rem; line-height: 1.5; }
 .k-guest strong { font-size: 1.12em; }
 .k-count { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; text-align: center; font-variant-numeric: tabular-nums; }
@@ -42,7 +52,7 @@
 .k-gift > div { min-width: 0; }
 .k-gift .k-button { flex-shrink: 0; padding-inline: .9rem; }
 .k-number { font-size: 1rem; font-weight: 600; }
-.k-made { padding: 2rem 1.5rem 5.5rem; text-align: center; font-size: .85rem; }
+.k-made { padding: 2rem 1.5rem 6.5rem; text-align: center; font-size: .85rem; }
 .k-made a { text-decoration: underline; text-underline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) {
   .tema *, .tema *::before, .tema *::after { animation: none !important; transition: none !important; }

@@ -23,13 +23,13 @@ export default function Robotika(props: ThemeProps) {
           ctx={ctx} order={['open', 'count', 'people', 'photo', 'story', 'events', 'calendar', 'gallery', 'gift', 'rsvp', 'closing']}
           masuk='zoom' gaya={{ people: 'kartu', story: 'nomor', gallery: 'rapat' }}
           before={{
-            count: <Sudut n='gerigi' w={34} x={15} y={62} gerak='putar' />, people: <Sudut n='gerigi' w={26} x={11} y={55} sisi='kiri' gerak='putar' />,
+            count: <Sudut n='gerigi' w={34} x={15} y={62} gerak='putar' />, people: <Sudut n='saturnus' w={34} x={8} y={74} sisi='kiri' gerak='apung' />,
             events: <Sudut n='gerigi' w={36} x={17} y={62} gerak='putar' />, calendar: <Sudut n='roket' w={21} x={-4} y={76} gerak='apung' />,
-            gift: <Sudut n='gerigi' w={32} x={14} y={60} sisi='kiri' gerak='putar' />, closing: <Sudut n='gerigi' w={28} x={12} y={62} gerak='putar' />,
+            gift: <Sudut n='ufo' w={32} x={6} y={92} sisi='kiri' gerak='apung' />, closing: <Sudut n='saturnus' w={32} x={8} y={80} gerak='apung' />,
           }}
           bawah={{
             hero: <Adegan t={92}><Tengah n='gerigi' w={52} x={-34} y={-8} gerak='putar' /><Tengah n='gerigi' w={30} x={40} y={30} gerak='putar' /><Tengah n='robot' w={50} x={4} y={4} /></Adegan>,
-            closing: <Adegan t={66}><Tengah n='robot' w={40} x={-13} y={0} /><Tengah n='robot' w={30} x={19} y={0} balik /></Adegan>,
+            closing: <Adegan t={66}><Tengah n='robot-kotak' w={34} x={-29} y={2} /><Tengah n='robot' w={34} x={1} y={2} /><Tengah n='robot-kuning' w={26} x={30} y={2} /></Adegan>,
           }}
           titles={{ people: ctx.view.isWedding ? 'Dua unit utama' : undefined, story: 'Riwayat versi', closing: 'Sampai jumpa!', events: 'Titik temu', count: 'Siap menyala dalam', gallery: 'Rekaman memori', gift: 'Slot hadiah', rsvp: 'Kirim sinyal' }}
         /></>

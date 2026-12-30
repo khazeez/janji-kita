@@ -36,14 +36,14 @@ export default function Shinobi(props: ThemeProps) {
           ctx={ctx} order={['open', 'people', 'photo', 'story', 'events', 'calendar', 'count', 'gallery', 'gift', 'rsvp', 'closing']}
           masuk='samping' gaya={{ people: 'silang', story: 'garis', gallery: 'tangga', events: 'tiket' }}
           hero={<Night />} before={{ story: <Slash />, events: <Slash />,
-            photo: <Sudut n='shuriken' w={34} x={14} y={70} gerak='putar' />, gallery: <Sudut n='bambu' w={36} x={9} y={62} warna='#3c4080' />, gift: <Slash />,
+            photo: <Sudut n='katana' w={36} x={5} y={70} />, calendar: <Sudut n='shuriken' warna='#d62c33' w={30} x={12} y={64} gerak='putar' />, count: <Sudut n='maple' w={22} x={4} y={70} putar={-20} />, gallery: <Sudut n='shuriken' w={28} x={11} y={64} sisi='kiri' gerak='putar' />, gift: <Slash />,
           }}
           atas={{ people: <Lentera />, rsvp: <Lentera /> }}
           bawah={{
             closing: (
               <Adegan t={100} className='sh-purnama'>
                 {ctx.view.isWedding ? <Tengah n='sejoli-jalan' w={42} y={3} warna={GELAP} /> : <Tengah n='lampion' w={26} y={24} gerak='ayun' />}
-                <Pasang n='bambu' w={62} x={-24} y={-2} warna={GELAP} />
+                <Tengah n='pagoda' w={34} x={-30} y={1} warna={GELAP} /><Tengah n='bambu' w={62} x={43} y={-2} warna={GELAP} />
               </Adegan>
             ),
           }}

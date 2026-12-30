@@ -24,10 +24,10 @@ export default function Minang(props: ThemeProps) {
         <><Taburan gaya='lintas'><Aset n='kupu-emas' /></Taburan>
         <Isi
           ctx={ctx} order={['open', 'people', 'photo', 'story', 'events', 'calendar', 'count', 'gallery', 'gift', 'rsvp', 'closing']}
-          masuk='samping' gaya={{ people: 'silang', story: 'nomor', gallery: 'rapat' }} semat={<Semat n='buket-minang' />}
+          masuk='samping' gaya={{ people: 'silang', story: 'nomor', gallery: 'rapat' }} semat={<Semat n='semat-minang' />}
           before={{
-            open: <Songket />, people: <Sudut n='sisi-minang' />, story: <Sudut n='sisi-minang' sisi='kiri' />, events: <Ukiran />,
-            calendar: <Sudut n='sisi-minang' />, gallery: <Sudut n='sisi-minang' sisi='kiri' />, rsvp: <Sudut n='sisi-minang' />, closing: <Songket />,
+            open: <Songket />, people: <Sudut n='sisi-minang' w={24} />, story: <Sudut n='sisi-minang-2' w={24} sisi='kiri' />, events: <Ukiran />,
+            calendar: <Sudut n='sisi-minang' w={24} />, gallery: <Sudut n='sisi-minang-2' w={24} sisi='kiri' />, rsvp: <Sudut n='sisi-minang' w={24} />, closing: <Songket />,
           }}
           bawah={{
             hero: <Adegan t={86}><Tengah n='rumah-gonjong' w={100} y={-9} /></Adegan>,

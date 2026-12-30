@@ -24,7 +24,6 @@
 .tema-coretan .k-count dt { font-size: .95rem; }
 .tema-coretan .k-photos li { background: #fff; padding: .5rem .5rem 1.4rem; box-shadow: 0 4px 12px rgb(34 64 143 / .22); overflow: visible; transform: rotate(-2deg); }
 .tema-coretan .k-photos li:nth-child(even) { transform: rotate(2deg); }
-.tema-coretan .k-music { border-radius: 50%; }
 .co-cover {
   position: relative; height: 100%; padding: 2rem 1.5rem 2rem 3.6rem; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 1.75rem;
   transform-origin: left; transition: transform .8s ease-in; backface-visibility: hidden;

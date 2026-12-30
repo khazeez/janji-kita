@@ -1,4 +1,5 @@
 .tema-kinetik {
+  --nav-rapat: -.05em;
   --ink: #101430; --paper: #e9e7f2; --accent: #2433e8; --on-accent: #fff; --line: #101430; --radius: 16px;
   --tekstur: url(/images/aset/tekstur-kanvas.webp); --tekstur-kuat: .6;
   font-family: var(--f-body), sans-serif; line-height: 1.6;

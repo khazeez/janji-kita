@@ -1,4 +1,6 @@
 .tema-petualangan {
+  --nav-rapat: -.05em;
+  --nav-radius: 0px;
   --ink: #fff1e8; --paper: #14203f; --accent: #ffec27; --on-accent: #1d2b53; --line: #83a0dc; --radius: 0px;
   --tekstur: url(/images/aset/tekstur-kanvas-terang.webp); --tekstur-kuat: .5;
   font-family: var(--f-body), monospace; font-size: 0.85rem; line-height: 1.6;

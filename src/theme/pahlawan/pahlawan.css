@@ -1,4 +1,5 @@
 .tema-pahlawan {
+  --nav-radius: 0px;
   --ink: #170a3d; --paper: #fffbe9; --accent: #5b2bd9; --on-accent: #fff; --line: #170a3d; --radius: 0px;
   --tekstur: url(/images/aset/tekstur-buku.webp); --tekstur-kuat: .5; --tepi: 1.25rem;
   font-family: var(--f-body), sans-serif; font-size: 1.01rem; font-weight: 700; line-height: 1.45;

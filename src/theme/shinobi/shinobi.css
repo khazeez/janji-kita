@@ -1,4 +1,5 @@
 .tema-shinobi {
+  --nav-radius: 0px;
   --ink: #f6ead0; --paper: #15173a; --accent: #d62c33; --on-accent: #fff; --line: #5a5d9c; --radius: 0px;
   --tekstur: url(/images/aset/tekstur-goni-terang.webp); --tekstur-kuat: .5;
   font-family: var(--f-body), sans-serif; line-height: 1.65;

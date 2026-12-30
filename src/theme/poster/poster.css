@@ -1,4 +1,5 @@
 .tema-poster {
+  --nav-radius: 0px; --nav: #131313; --nav-ink: #fff;
   --ink: #131313; --paper: #ffcf0a; --accent: #131313; --on-accent: #ffcf0a; --line: #131313; --radius: 0px;
   --tekstur: url(/images/aset/tekstur-beludru.webp); --tekstur-kuat: .55;
   font-family: var(--f-body), sans-serif; line-height: 1.5; font-weight: 500;
@@ -15,7 +16,6 @@
 .tema-poster .k-count dt { font-size: 1rem; }
 .tema-poster .k-photos { gap: 0; }
 .tema-poster .k-photos img { filter: grayscale(1) contrast(1.15); }
-.tema-poster .k-music { border: 2px solid #ffcf0a; }
 .po-cover { height: 100%; background: #ffcf0a; padding: 1.25rem 1.5rem 2rem; display: flex; flex-direction: column; justify-content: space-between; gap: 1rem; transition: transform .7s cubic-bezier(.8, 0, .2, 1); }
 .po-cover h1 { font-size: 2rem; }
 .po-cover .k-guest { margin-bottom: 1rem; }
