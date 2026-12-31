@@ -1,7 +1,7 @@
 'use client';
 
 import { Nunito, Pirata_One } from 'next/font/google';
-import { ThemeShell, type ThemeProps } from '../kit';
+import { Hias, ThemeShell, type ThemeProps } from '../kit';
 import Isi, { CoverText, Taburan } from '../kit/Isi';
 import Adegan, { Aset, Pasang, Sudut, Tengah } from '../kit/Adegan';
 import './samudra.css';
@@ -12,15 +12,15 @@ const nunito = Nunito({ subsets: ['latin'], variable: '--f-body', preload: false
 const TINTA = '#4a2814';
 const PASIR = '#ecd096';
 
-const Waves = () => <div className='sa-waves' aria-hidden='true'><i /><i /><i /></div>;
+const Waves = () => <Hias el='waves' className='sa-waves'><i /><i /><i /></Hias>;
 /** Kapal layar dari ukiran kayu lama, dicetak sewarna tinta */
-const Kapal = () => <div className='sa-ship'><Aset n='kapal' warna={TINTA} /></div>;
+const Kapal = () => <Hias el='kapal' className='sa-ship'><Aset n='kapal' warna={TINTA} /></Hias>;
 /** Petualangan laut: kapal layar, ombak, dan peta perjalanan */
 export default function Samudra(props: ThemeProps) {
   return (
     <ThemeShell
       {...props} name='samudra' fonts={`${pirata.variable} ${nunito.variable}`} openMs={1700}
-      cover={(ctx) => <div className='sa-sky'><Kapal /><Waves /><CoverText ctx={ctx} button='Angkat jangkar' /></div>}
+      cover={(ctx) => <div className='sa-sky' data-latar='true'><Kapal /><Waves /><CoverText ctx={ctx} button='Angkat jangkar' /></div>}
     >
       {(ctx) => (
         <><Taburan gaya='lintas'><Aset n='merpati' /></Taburan>

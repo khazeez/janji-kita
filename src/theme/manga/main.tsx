@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { Dela_Gothic_One, Shantell_Sans } from 'next/font/google';
-import { ThemeShell, type ThemeProps } from '../kit';
+import { Hias, Tulis, useEl, ThemeShell, type ThemeProps } from '../kit';
 import Adegan, { Tengah } from '../kit/Adegan';
 import Isi, { CoverText } from '../kit/Isi';
 import './manga.css';
@@ -12,34 +12,34 @@ const shantell = Shantell_Sans({ subsets: ['latin'], variable: '--f-body', prelo
 
 // Gambar tinta CC0 dari Openclipart; asalnya dicatat di ASET.md.
 const Img = ({ name, w, h, lazy = true }: { name: string; w: number; h: number; lazy?: boolean }) => (
-  <img src={`/images/manga/${name}.webp`} width={w} height={h} alt='' className={`mg-${name}`} loading={lazy ? 'lazy' : undefined} decoding='async' draggable={false} />
+  <img {...useEl(`h-gambar_${name}`)} src={`/images/manga/${name}.webp`} width={w} height={h} alt='' className={`mg-${name}`} loading={lazy ? 'lazy' : undefined} decoding='async' draggable={false} />
 );
 
 /** Panel komik: bingkai tinta miring, dengan garis kecepatan atau titik screentone di belakang tokohnya */
 const Panel = ({ className, tone = 'kilat', children }: { className: string; tone?: 'kilat' | 'titik'; children: ReactNode }) => (
-  <div className={`mg-panel ${className}`}><div className='mg-isi'><i className={`mg-${tone}`} />{children}</div></div>
+  <Hias el={`panel${className.split(' ').at(-1)!.replace('mg', '')}`} className={`mg-panel ${className}`}><div className='mg-isi'><i className={`mg-${tone}`} />{children}</div></Hias>
 );
 const Hiasan = ({ className, children }: { className: string; children?: ReactNode }) => (
-  <div className={`mg-hiasan ${className}`} data-hiasan aria-hidden='true'>{children}</div>
+  <Hias el={className.replace('mg-', '')} className={`mg-hiasan ${className}`} data-hiasan>{children}</Hias>
 );
 /** Tulisan bunyi seperti di komik Jepang */
 const Bunyi = ({ jp, children }: { jp: string; children: string }) => (
-  <Hiasan className='mg-bunyi'><b>{children}</b><span>{jp}</span></Hiasan>
+  <Hiasan className='mg-bunyi'><Tulis as='b' el='h-bunyi_teks'>{children}</Tulis><Tulis as='span' el='h-bunyi_jepang'>{jp}</Tulis></Hiasan>
 );
 const Balon = ({ className, children }: { className: string; children: string }) => (
-  <div className={`mg-ucap ${className}`}><Img name='balon' w={340} h={310} /><b>{children}</b></div>
+  <Hias el='balon' className={`mg-ucap ${className}`}><Img name='balon' w={340} h={310} /><Tulis as='b' el='h-balon_teks'>{children}</Tulis></Hias>
 );
 
 /** Kelopak jatuh: [kiri %, ukuran px, lama detik, mulai detik] */
 const PETALS: [number, number, number, number][] = [[8, 20, 9, 0], [27, 13, 12, -6], [46, 17, 10, -3], [66, 12, 13, -9], [80, 21, 9, -5], [93, 14, 11, -2]];
 const Kelopak = () => (
-  <div className='mg-kelopak'>
+  <Hias el='kelopak' className='mg-kelopak'>
     {PETALS.map(([left, size, time, delay]) => (
       <span key={left} style={{ left: `${left}%`, animationDuration: `${time}s`, animationDelay: `${delay}s` }}>
         <img src='/images/manga/kembang.webp' width={size} height={size} alt='' />
       </span>
     ))}
-  </div>
+  </Hias>
 );
 
 /** Komik manga hitam putih: panel miring, garis kecepatan, screentone, dan balon kata */
@@ -48,8 +48,8 @@ export default function Manga(props: ThemeProps) {
     <ThemeShell
       {...props} name='manga' fonts={`${dela.variable} ${shantell.variable}`} openMs={1700}
       cover={({ view, ...ctx }) => (
-        <div className='mg-sampul'>
-          <i className='mg-titik mg-dasar' />
+        <div className='mg-sampul' data-latar='true'>
+          <Hias as='i' el='titik' latar className='mg-titik mg-dasar' />
           <Panel className='mg-atas'>
             {view.isWedding ? <Img name='pria' w={480} h={796} lazy={false} /> : <Img name='teman-pria' w={340} h={555} lazy={false} />}
           </Panel>
@@ -57,7 +57,7 @@ export default function Manga(props: ThemeProps) {
             {view.isWedding ? <Img name='wanita' w={560} h={371} lazy={false} /> : <Img name='teman-wanita' w={340} h={554} lazy={false} />}
           </Panel>
           <CoverText ctx={{ view, ...ctx }} button='Buka ceritanya' />
-          <div className='mg-taraa' aria-hidden='true'><i className='mg-kilat' /><Img name='ledakan' w={420} h={193} lazy={false} /><b>TARAA!</b></div>
+          <Hias el='taraa' className='mg-taraa'><i className='mg-kilat' /><Img name='ledakan' w={420} h={193} lazy={false} /><Tulis as='b' el='h-taraa_teks'>TARAA!</Tulis></Hias>
         </div>
       )}
     >
@@ -65,8 +65,8 @@ export default function Manga(props: ThemeProps) {
         <Isi
           ctx={ctx}
           hero={(
-            <div className='mg-halaman' aria-hidden='true'>
-              <i className='mg-kilat mg-pusat' />
+            <Hias el='halaman' className='mg-halaman'>
+              <Hias as='i' el='kilat' latar='hilang' className='mg-kilat mg-pusat' />
               <Kelopak />
               {ctx.view.isWedding ? (
                 <>
@@ -74,17 +74,17 @@ export default function Manga(props: ThemeProps) {
                   <Panel className='mg-mata mg-mata-2' tone='titik'><Img name='mata-wanita' w={420} h={132} lazy={false} /></Panel>
                   <Panel className='mg-kiri'><Img name='pria' w={480} h={796} lazy={false} /></Panel>
                   <Panel className='mg-kanan' tone='titik'><Img name='wanita' w={560} h={371} lazy={false} /></Panel>
-                  <b className='mg-deg'>DEG<br />DEG</b>
+                  <Tulis as='b' el='h-deg' className='mg-deg'>{'DEG\nDEG'}</Tulis>
                 </>
               ) : (
                 <>
                   <Img name='sakura' w={360} h={329} lazy={false} />
                   <Panel className='mg-kiri'><Img name='teman-pria' w={340} h={555} lazy={false} /></Panel>
                   <Panel className='mg-kanan' tone='titik'><Img name='teman-wanita' w={340} h={554} lazy={false} /></Panel>
-                  <b className='mg-deg'>ASYIK!</b>
+                  <Tulis as='b' el='h-deg' className='mg-deg'>ASYIK!</Tulis>
                 </>
               )}
-            </div>
+            </Hias>
           )}
           before={{
             open: <Hiasan className='mg-dahan'><Img name='sakura' w={360} h={329} /></Hiasan>,
@@ -94,7 +94,7 @@ export default function Manga(props: ThemeProps) {
             gift: <Hiasan className='mg-bunga'><i className='mg-titik' /><Img name='mawar' w={260} h={368} /></Hiasan>,
             rsvp: (
               <Hiasan className='mg-geng'>
-                <i className='mg-kilat mg-pusat' />
+                <Hias as='i' el='kilat' latar='hilang' className='mg-kilat mg-pusat' />
                 <Img name='teman-pria' w={340} h={555} /><Img name='teman-wanita' w={340} h={554} />
                 <Balon className='mg-ucap-1'>Datang, ya!</Balon>
               </Hiasan>

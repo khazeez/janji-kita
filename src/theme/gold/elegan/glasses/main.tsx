@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Cormorant, Jost } from 'next/font/google';
-import { ThemeShell, type ThemeContext, type ThemeProps } from '@/theme/kit';
+import { Hias, ThemeShell, type ThemeContext, type ThemeProps } from '@/theme/kit';
 import Isi, { CoverText } from '@/theme/kit/Isi';
 import './glasses.css';
 
@@ -20,16 +20,16 @@ function Latar({ ctx, diam }: { ctx: ThemeContext; diam?: boolean }) {
     return () => clearInterval(jam);
   }, [diam, banyak]);
   return (
-    <div className='gl-latar' aria-hidden='true'>
+    <Hias el='foto-latar' latar='isi' className='gl-latar'>
       {photos.map((src, i) => (i === kini % banyak || (!diam && i === (kini + 1) % banyak) || (kini > 0 && i === (kini - 1) % banyak)) && (
         <img key={src} src={src} alt='' decoding='async' data-tampil={i === kini % banyak || undefined} />
       ))}
-    </div>
+    </Hias>
   );
 }
 
 /** Inisial di keping kaca */
-const Segel = ({ huruf }: { huruf: string[] }) => <div className='gl-segel' aria-hidden='true'><span>{huruf[0]}{huruf[1] && <><i>&amp;</i>{huruf[1]}</>}</span></div>;
+const Segel = ({ huruf }: { huruf: string[] }) => <Hias el='segel' className='gl-segel'><span>{huruf[0]}{huruf[1] && <><i>&amp;</i>{huruf[1]}</>}</span></Hias>;
 
 /** Kaca bening di atas foto kalian sendiri */
 export default function Glasses(props: ThemeProps) {

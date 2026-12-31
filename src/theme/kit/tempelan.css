@@ -14,3 +14,5 @@
 [data-phase='opening'] .tema-cover .u-lapis { opacity: 0; }
 .tema .s-teks-isi { white-space: pre-line; }
 .tema .s-kosong { padding: 1.5rem; border: 2px dashed currentColor; border-radius: 12px; opacity: .65; }
+/* Kalimat yang diganti pengguna boleh berbaris-baris */
+.tema [data-tulis] { white-space: pre-line; }

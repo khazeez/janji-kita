@@ -6,13 +6,11 @@
 .kanvas [data-layar] * {
   cursor: inherit;
 }
-.kanvas [data-layar].bisa-diubah {
-  cursor: pointer;
-}
-/* Hiasan bisa dipegang di editor; di undangan tamu tidak pernah menghalangi tombol */
-.kanvas .u-isi { pointer-events: auto; }
-.kanvas-geser [data-layar] :is([data-geser], .u-isi) { cursor: move; }
-.kanvas-geser [data-layar] :is([data-geser], .u-isi):hover { outline: 2px dashed #e0166f; outline-offset: 3px; }
+/* Semua elemen bisa dipegang di editor; di undangan tamu hiasan tidak pernah menghalangi tombol */
+.kanvas [data-layar] :is([data-geser], .u-isi) { pointer-events: auto !important; cursor: move; }
+.kanvas [data-layar] :is([data-geser], .u-isi):hover:not(:has(:is([data-geser], .u-isi):hover)) { outline: 2px dashed #e0166f; outline-offset: 2px; }
+/* Panel di HP sudah mengambil separuh layar, jadi navigasi undangan disembunyikan dulu */
+.kanvas-sempit .k-nav { display: none; }
 .editor-naik {
   animation: editor-naik 0.22s ease-out;
 }

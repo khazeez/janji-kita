@@ -1,7 +1,7 @@
 'use client';
 
 import { Baloo_2, Share_Tech_Mono } from 'next/font/google';
-import { ThemeShell, type ThemeProps } from '../kit';
+import { Hias, ThemeShell, type ThemeProps } from '../kit';
 import Isi, { CoverText, Taburan } from '../kit/Isi';
 import Adegan, { Aset, Pasang, Sudut, Tengah } from '../kit/Adegan';
 import './robotika.css';
@@ -9,13 +9,13 @@ import './robotika.css';
 const baloo = Baloo_2({ subsets: ['latin'], variable: '--f-body', preload: false });
 const mono = Share_Tech_Mono({ weight: '400', subsets: ['latin'], variable: '--f-mono', preload: false });
 
-const Robot = () => <div className='ro-bot'><Aset n='robot' /></div>;
+const Robot = () => <Hias el='robot' className='ro-bot'><Aset n='robot' /></Hias>;
 /** Teman robot dari masa depan: mainan retro berwarna cerah */
 export default function Robotika(props: ThemeProps) {
   return (
     <ThemeShell
       {...props} name='robotika' fonts={`${baloo.variable} ${mono.variable}`} openMs={1300}
-      cover={(ctx) => <div className='ro-lab'><div className='ro-iris' aria-hidden='true' /><CoverText ctx={ctx} button='Nyalakan robot'><Robot /></CoverText></div>}
+      cover={(ctx) => <div className='ro-lab' data-latar='true'><Hias el='iris' className='ro-iris' /><CoverText ctx={ctx} button='Nyalakan robot'><Robot /></CoverText></div>}
     >
       {(ctx) => (
         <><Taburan gaya='naik'><Aset n='gerigi' /></Taburan>

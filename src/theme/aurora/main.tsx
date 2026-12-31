@@ -2,7 +2,7 @@
 
 import type { CSSProperties } from 'react';
 import { Plus_Jakarta_Sans } from 'next/font/google';
-import { GuestGreeting, ThemeShell, type ThemeProps } from '../kit';
+import { Tulis, TombolTema, Hias, GuestGreeting, ThemeShell, type ThemeProps } from '../kit';
 import Adegan, { Tengah } from '../kit/Adegan';
 import Isi, { Title } from '../kit/Isi';
 import './aurora.css';
@@ -11,15 +11,15 @@ const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--f-body', pr
 
 function Sky({ photo }: { photo?: string }) {
   return (
-    <div className='au-sky' aria-hidden='true'>
+    <Hias el='langit' latar='isi' className='au-sky'>
       {photo ? <img src={photo} alt='' /> : <><i /><i /><i /></>}
-    </div>
+    </Hias>
   );
 }
 
 /** Bola kaca berwarna di tepi halaman; `w` persen lebar halaman */
 const Bola = ({ w, x, y = 60, c, kiri }: { w: number; x: number; y?: number; c: string; kiri?: boolean }) => (
-  <div className='a-sudut' aria-hidden='true'><span className='au-bola g-apung' style={{ width: `${w}%`, [kiri ? 'left' : 'right']: `${-x}%`, translate: `0 -${y}%`, '--c': c } as CSSProperties} /></div>
+  <div className='a-sudut' aria-hidden='true'><Hias as='span' el={`bola_${Math.round(w)}`} className='au-bola g-apung' style={{ width: `${w}%`, [kiri ? 'left' : 'right']: `${-x}%`, translate: `0 -${y}%`, '--c': c } as CSSProperties} /></div>
 );
 
 /** Kaca modern: kartu bening di atas warna yang bergerak pelan */
@@ -32,10 +32,10 @@ export default function Aurora(props: ThemeProps) {
           <Sky photo={ctx.view.photos[0]} />
           <div className='au-cover'>
             <div className='au-glass'>
-              <p>{ctx.view.isWedding ? 'Undangan pernikahan' : 'Undangan'}</p>
+              <Tulis el='label'>{ctx.view.isWedding ? 'Undangan pernikahan' : 'Undangan'}</Tulis>
               <Title ctx={ctx} />
               <GuestGreeting name={ctx.guestName} />
-              <button type='button' className='k-button' onClick={ctx.open}>Buka undangan</button>
+              <TombolTema onClick={ctx.open}>Buka undangan</TombolTema>
             </div>
           </div>
         </>
@@ -51,7 +51,7 @@ export default function Aurora(props: ThemeProps) {
             calendar: <Bola w={18} x={-3} y={70} c='#ff7a59' />, gallery: <Bola w={26} x={10} c='#ffc93d' kiri />, rsvp: <Bola w={30} x={12} c='#2fa3b4' />,
           }}
           gaya={{ people: 'hadap', story: 'kelok', gallery: 'rapat', events: 'berdampingan' }}
-          bawah={{ closing: <Adegan t={78} className='au-akhir'><i className='au-bola' />{ctx.view.isWedding && <Tengah n='sejoli-jalan' w={36} y={0} warna='#0f2f38' />}</Adegan> }}
+          bawah={{ closing: <Adegan t={78} className='au-akhir'><Hias as='i' el='bola' className='au-bola' />{ctx.view.isWedding && <Tengah n='sejoli-jalan' w={36} y={0} warna='#0f2f38' />}</Adegan> }}
           titles={{ story: 'Cerita kami', events: 'Acara', count: 'Menuju acara', gift: 'Kirim hadiah', rsvp: 'Bisa hadir?' }}
         /></>
       )}

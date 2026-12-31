@@ -2,7 +2,7 @@
 
 import type { CSSProperties, ReactNode } from 'react';
 import { Alegreya, Macondo_Swash_Caps, Noto_Sans_Javanese } from 'next/font/google';
-import { ThemeShell, type ThemeProps } from '../kit';
+import { Tulis, useEl, Hias, ThemeShell, type ThemeProps } from '../kit';
 import Adegan, { Pasang } from '../kit/Adegan';
 import Isi, { CoverText } from '../kit/Isi';
 import './jawa.css';
@@ -14,8 +14,9 @@ const alegreya = Alegreya({ subsets: ['latin'], variable: '--f-body', preload: f
 
 // Semua gambar adalah foto benda asli berlisensi bebas; asalnya dicatat di ASET.md.
 const DIR = '/images/jawa';
-const Img = ({ name, w, h, className, lazy = true }: { name: string; w: number; h: number; className?: string; lazy?: boolean }) => (
-  <img src={`${DIR}/${name}.webp`} width={w} height={h} alt='' className={className} loading={lazy ? 'lazy' : undefined} decoding='async' draggable={false} />
+/** `utuh`: digeser bersama pembungkusnya, bukan sendiri */
+const Img = ({ name, w, h, className, lazy = true, el, utuh }: { name: string; w: number; h: number; className?: string; lazy?: boolean; el?: string; utuh?: boolean }) => (
+  <img {...useEl(`h-${el || name}`)} {...(utuh && { 'data-geser': undefined })} src={`${DIR}/${name}.webp`} width={w} height={h} alt='' className={className} loading={lazy ? 'lazy' : undefined} decoding='async' draggable={false} />
 );
 
 /** Letak lengan terhadap badan, dan sendi bahunya sebagai poros putar */
@@ -33,14 +34,14 @@ const ARMS: Record<'arjuna' | 'sembadra', { side: 'kiri' | 'kanan'; w: number; h
 /** Wayang yang lengannya bergerak di sendi bahu, seperti dimainkan dalang */
 function Wayang({ name }: { name: 'arjuna' | 'sembadra' }) {
   return (
-    <div className={`jw-wayang jw-${name}`}>
+    <Hias el={name} className={`jw-wayang jw-${name}`}>
       <div className='jw-badan'>
-        <Img name={name} w={name === 'arjuna' ? 330 : 380} h={name === 'arjuna' ? 597 : 579} lazy={false} />
+        <img src={`${DIR}/${name}.webp`} width={name === 'arjuna' ? 330 : 380} height={name === 'arjuna' ? 597 : 579} alt='' draggable={false} />
         {ARMS[name].map((arm) => (
           <img key={arm.side} src={`${DIR}/${name}-${arm.side}.webp`} width={arm.w} height={arm.h} alt='' style={arm.style} className={`jw-lengan jw-lengan-${arm.side}`} draggable={false} />
         ))}
       </div>
-    </div>
+    </Hias>
   );
 }
 
@@ -49,26 +50,26 @@ const PETALS: [number, number, number, number][] = [
   [6, 26, 11, 0], [22, 18, 14, -5], [38, 22, 12, -9], [55, 16, 15, -2], [70, 26, 13, -7], [84, 20, 11, -4], [93, 16, 14, -11],
 ];
 const Hujan = () => (
-  <div className='jw-hujan'>
+  <Hias el='hujan' className='jw-hujan'>
     {PETALS.map(([left, size, time, delay]) => (
       <span key={left} style={{ left: `${left}%`, animationDuration: `${time}s`, animationDelay: `${delay}s` }}>
         <img src={`${DIR}/kamboja.webp`} width={size} height={size} alt='' />
       </span>
     ))}
-  </div>
+  </Hias>
 );
 
 /** Roncean kembang yang digantung */
 const Ronce = () => (
-  <div className='jw-ronce'>
+  <Hias el='ronce' className='jw-ronce'>
     {[88, 142, 104, 66, 66, 104, 142, 88].map((height, i) => (
       <span key={i} style={{ height, animationDelay: `${i * -0.7}s` }}><img src={`${DIR}/kamboja.webp`} width={30} height={31} alt='' /></span>
     ))}
-  </div>
+  </Hias>
 );
 
 const Hiasan = ({ className, children }: { className: string; children?: ReactNode }) => (
-  <div className={`jw-hiasan ${className}`} data-hiasan aria-hidden='true'>{children}</div>
+  <Hias el={className.replace('jw-', '')} className={`jw-hiasan ${className}`} data-hiasan>{children}</Hias>
 );
 const Parang = () => <Hiasan className='jw-parang'><i /></Hiasan>;
 
@@ -79,10 +80,10 @@ export default function Jawa(props: ThemeProps) {
       {...props} name='jawa' fonts={`${macondo.variable} ${aksara.variable} ${alegreya.variable}`} openMs={2600}
       cover={(ctx) => (
         <div className='jw-panggung'>
-          <div className='jw-tirai jw-tirai-kiri'><i /></div>
-          <div className='jw-tirai jw-tirai-kanan'><i /></div>
-          <div className='jw-blencong' />
-          <div className='jw-kayon'><Img name='kayon' w={380} h={875} lazy={false} /></div>
+          <Hias el='tirai_kiri' latar className='jw-tirai jw-tirai-kiri'><i /></Hias>
+          <Hias el='tirai_kanan' latar className='jw-tirai jw-tirai-kanan'><i /></Hias>
+          <Hias el='lampu' className='jw-blencong' />
+          <Hias el='kayon' className='jw-kayon'><Img utuh name='kayon' w={380} h={875} lazy={false} /></Hias>
           <Hujan />
           <CoverText ctx={ctx} />
         </div>
@@ -92,28 +93,28 @@ export default function Jawa(props: ThemeProps) {
         <Isi
           ctx={ctx}
           hero={(
-            <div className='jw-lakon' aria-hidden='true'>
-              <div className='jw-blencong' />
+            <Hias el='lakon' className='jw-lakon'>
+              <Hias el='lampu' className='jw-blencong' />
               <Ronce />
               {ctx.view.isWedding
                 ? <><Wayang name='arjuna' /><Wayang name='sembadra' /></>
-                : <><Img name='kayon' w={380} h={875} className='jw-tengah' lazy={false} /><Img name='kijang' w={320} h={226} className='jw-kijang jw-kijang-kiri' /><Img name='kijang' w={320} h={226} className='jw-kijang jw-kijang-kanan' /></>}
+                : <><Img name='kayon' w={380} h={875} className='jw-tengah' lazy={false} /><Img name='kijang' w={320} h={226} className='jw-kijang jw-kijang-kiri' el='kijang_kiri' /><Img name='kijang' w={320} h={226} className='jw-kijang jw-kijang-kanan' el='kijang_kanan' /></>}
               <Hujan />
-            </div>
+            </Hias>
           )}
           before={{
-            open: <><Parang /><Hiasan className='jw-kembang'><Img name='kamboja-merah' w={300} h={248} /><Img name='melati-tangkai' w={220} h={278} /><p className='jw-aksara' lang='jv-Java'>ꦱꦸꦒꦼꦁꦫꦮꦸꦃ</p></Hiasan></>,
+            open: <><Parang /><Hiasan className='jw-kembang'><Img name='kamboja-merah' w={300} h={248} /><Img name='melati-tangkai' w={220} h={278} /><Tulis el='aksara' className='jw-aksara' lang='jv-Java'>ꦱꦸꦒꦼꦁꦫꦮꦸꦃ</Tulis></Hiasan></>,
             people: <Parang />,
             events: <Hiasan className='jw-kirab'><i /></Hiasan>,
             count: <Hiasan className='jw-langit'><div><Img name='garuda' w={360} h={380} /></div></Hiasan>,
             gallery: <Parang />,
-            gift: <Hiasan className='jw-taman'><Img name='kijang' w={320} h={226} className='jw-kijang' /><Img name='melati-tangkai' w={220} h={278} /><Img name='kijang' w={320} h={226} className='jw-kijang jw-kijang-kanan' /></Hiasan>,
+            gift: <Hiasan className='jw-taman'><Img name='kijang' w={320} h={226} className='jw-kijang' el='kijang_kiri' /><Img name='melati-tangkai' w={220} h={278} /><Img name='kijang' w={320} h={226} className='jw-kijang jw-kijang-kanan' el='kijang_kanan' /></Hiasan>,
             rsvp: (
               <Hiasan className='jw-punakawan'>
-                <div className='jw-blencong' />
+                <Hias el='lampu' className='jw-blencong' />
                 <Img name='kayon' w={380} h={875} className='jw-tancep' />
                 {([['gareng', 290, 285], ['petruk', 320, 385], ['semar', 320, 352], ['bagong', 290, 338]] as const).map(([name, w, h]) => (
-                  <div key={name} className={`jw-tokoh jw-${name}`}><Img name={name} w={w} h={h} /></div>
+                  <Hias el={name} key={name} className={`jw-tokoh jw-${name}`}><Img utuh name={name} w={w} h={h} /></Hias>
                 ))}
               </Hiasan>
             ),

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Check } from 'lucide-react';
 import ThemeCover from '@/components/catalogue/ThemeCover';
 import { segmentLabel } from '@/components/catalogue/ThemeBrowser';
@@ -19,7 +19,7 @@ interface Props {
 }
 
 /** Ganti tema: langsung dicoba di kanvas dengan isi undangan sendiri */
-export default function EditorThemes({ current, shown, onTry }: Props) {
+function DaftarTema({ current, shown, onTry }: Props) {
   const { data, error, isValidating, mutate } = useProducts();
   const [segment, setSegment] = useState('');
   const themes = (data || []).filter((t) => t && getTheme(t.productName));
@@ -28,12 +28,11 @@ export default function EditorThemes({ current, shown, onTry }: Props) {
   if (error && !data) return <LoadError message='Tema gagal dimuat.' busy={isValidating} onRetry={() => mutate()} />;
   return (
     <div className='space-y-5'>
-      <p className='text-sm text-gray-300'>Klik tema untuk mencobanya. Isi undanganmu tidak berubah, dan tamu baru melihatnya setelah kamu pakai.</p>
-      <div role='group' aria-label='Kategori tema' className='scrollbar-hide -mx-1 flex gap-2 overflow-x-auto p-1'>
+      <div role='group' aria-label='Kategori tema' className='scrollbar-hide -mx-4 flex gap-5 overflow-x-auto px-4 md:-mx-5 md:px-5'>
         {segments.map((s) => (
           <button
             key={s} onClick={() => setSegment(s)} aria-pressed={segment === s}
-            className={`min-h-11 flex-shrink-0 rounded-full border px-4 text-sm font-medium capitalize ${segment === s ? 'border-pink-600 bg-pink-600 text-white' : 'border-white/15 text-gray-300 hover:border-white/40'}`}
+            className={`min-h-11 flex-shrink-0 text-sm font-medium capitalize ${segment === s ? 'text-pink-400' : 'text-gray-400 hover:text-white'}`}
           >
             {s ? segmentLabel(s) : 'Semua'}
           </button>
@@ -58,6 +57,24 @@ export default function EditorThemes({ current, shown, onTry }: Props) {
           </li>
         ))}
       </ul>
+    </div>
+  );
+}
+
+/** Tema, lalu warna dan huruf untuk seluruh undangan */
+export default function EditorThemes({ warna, ...props }: Partial<Props> & { warna: ReactNode }) {
+  const bisaGanti = !!props.onTry; // hanya pemilik
+  const [buka, setBuka] = useState<'tema' | 'warna'>(bisaGanti ? 'tema' : 'warna');
+  return (
+    <div className='space-y-5'>
+      {bisaGanti && (
+        <div role='group' aria-label='Yang diubah' className='flex gap-5'>
+          {([['tema', 'Pilih tema'], ['warna', 'Warna dan huruf']] as const).map(([id, label]) => (
+            <button key={id} onClick={() => setBuka(id)} aria-pressed={buka === id} className={`min-h-11 border-b-2 font-semibold ${buka === id ? 'border-pink-500 text-white' : 'border-transparent text-gray-400 hover:text-white'}`}>{label}</button>
+          ))}
+        </div>
+      )}
+      {buka === 'tema' ? <DaftarTema {...(props as Props)} /> : warna}
     </div>
   );
 }

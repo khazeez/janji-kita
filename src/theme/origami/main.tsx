@@ -1,14 +1,14 @@
 'use client';
 
 import { Jost } from 'next/font/google';
-import { ThemeShell, type ThemeProps } from '../kit';
+import { Hias, ThemeShell, type ThemeProps } from '../kit';
 import Isi, { CoverText, Taburan } from '../kit/Isi';
 import Adegan, { Aset, Sudut, Tengah } from '../kit/Adegan';
 import './origami.css';
 
 const jost = Jost({ subsets: ['latin'], variable: '--f-body', preload: false });
 
-const Fold = () => <div className='or-fold' aria-hidden='true' />;
+const Fold = () => <Hias el='fold' className='or-fold' />;
 /** Burung kertas terbang menyerong, yang merah memimpin */
 const Kawanan = () => <Adegan t={58}><Tengah n='burung-kertas-merah' w={46} x={13} y={20} gerak='apung' d={-1} /><Tengah n='burung-kertas' w={25} x={-23} y={9} gerak='apung' /><Tengah n='burung-kertas' w={15} x={-39} y={1} gerak='apung' d={-2} /></Adegan>;
 /** Perahu kertas berlayar beriringan */
@@ -21,8 +21,8 @@ export default function Origami(props: ThemeProps) {
       {...props} name='origami' fonts={jost.variable} openMs={1500}
       cover={(ctx) => (
         <div className='or-pack'>
-          <i /><i /><i /><i />
-          <CoverText ctx={ctx} button='Buka lipatan'><div className='or-crane'><Aset n='burung-kertas-merah' /></div></CoverText>
+          <i data-latar='true' /><i data-latar='true' /><i data-latar='true' /><i data-latar='true' />
+          <CoverText ctx={ctx} button='Buka lipatan'><Hias el='burung' className='or-crane'><Aset n='burung-kertas-merah' /></Hias></CoverText>
         </div>
       )}
     >

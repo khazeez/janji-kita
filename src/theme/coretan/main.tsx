@@ -2,7 +2,7 @@
 
 import { Gochi_Hand, Patrick_Hand } from 'next/font/google';
 import { toCategory, type EventCategory } from '@/lib/eventCategory';
-import { GuestGreeting, ThemeShell, type ThemeProps } from '../kit';
+import { TombolTema, useEl, Hias, GuestGreeting, ThemeShell, type ThemeProps } from '../kit';
 import Isi, { Title } from '../kit/Isi';
 import './coretan.css';
 
@@ -27,7 +27,7 @@ const DOODLES: Record<EventCategory, string[]> = {
 
 function Doodle({ category }: { category: EventCategory }) {
   return (
-    <svg className='co-doodle' viewBox='0 0 120 100' aria-hidden='true'>
+    <svg className='co-doodle' viewBox='0 0 120 100' aria-hidden='true' {...useEl('h-gambar')}>
       {DOODLES[category].map((d, i) => <path key={d} d={d} pathLength={1} style={{ animationDelay: `${i * 0.45}s` }} />)}
     </svg>
   );
@@ -72,7 +72,7 @@ const Garis = ({ isi, jeda = .5 }: { isi: Goresan[]; jeda?: number }) => isi.map
 /** Gambar kecil di tepi kertas, digoreskan begitu terlihat */
 const Gores = ({ n, kiri }: { n: keyof typeof GAMBAR; kiri?: boolean }) => (
   <div className='a-sudut co-gores' data-sisi={kiri ? 'kiri' : undefined} aria-hidden='true'>
-    <svg className='co-doodle' viewBox='0 0 100 100' data-hiasan><Garis isi={GAMBAR[n]} /></svg>
+    <svg className='co-doodle' viewBox='0 0 100 100' data-hiasan {...useEl(`h-gambar_${n}`)}><Garis isi={GAMBAR[n]} /></svg>
   </div>
 );
 
@@ -94,11 +94,11 @@ export default function Coretan(props: ThemeProps) {
     <ThemeShell
       {...props} name='coretan' fonts={`${gochi.variable} ${patrick.variable}`} openMs={800}
       cover={(ctx) => (
-        <div className='co-cover'>
+        <div className='co-cover' data-latar='true'>
           <Doodle category={toCategory(ctx.data.eventCategory)} />
           <Title ctx={ctx} />
           <GuestGreeting name={ctx.guestName} />
-          <button type='button' className='k-button' onClick={ctx.open}>Buka halamannya</button>
+          <TombolTema onClick={ctx.open}>Buka halamannya</TombolTema>
         </div>
       )}
     >
@@ -112,9 +112,9 @@ export default function Coretan(props: ThemeProps) {
             people: <Gores n='cincin' />, story: <Gores n='surat' />, events: <Gores n='peta' />, count: <Gores n='jam' />, gallery: <Gores n='kamera' />, gift: <Gores n='kado' />, rsvp: <Gores n='pesawat' />,
           }}
           bawah={{
-            closing: <div className='co-akhir' aria-hidden='true'>{ctx.view.isWedding
+            closing: <Hias el='akhir' className='co-akhir'>{ctx.view.isWedding
               ? <svg className='co-doodle' viewBox='0 0 200 142' data-hiasan><Garis isi={SEJOLI} jeda={.26} /></svg>
-              : <Doodle category={toCategory(ctx.data.eventCategory)} />}</div>,
+              : <Doodle category={toCategory(ctx.data.eventCategory)} />}</Hias>,
           }}
           titles={{ story: 'Dari halaman pertama', events: 'Catat, ya!', count: 'Tinggal...', gallery: 'Tempelan foto', gift: 'Mau kirim hadiah?', rsvp: 'Datang, kan?', closing: 'Udah, segitu dulu' }}
         />

@@ -4,7 +4,7 @@ import type { CSSProperties } from 'react';
 import { Baloo_2, Chango } from 'next/font/google';
 import { formatEventTime } from '@/lib/eventTime';
 import { eventName } from '@/lib/invitation';
-import { dateParts, GuestGreeting, ThemeShell, type ThemeContext, type ThemeProps } from '../kit';
+import { Tulis, El, TombolTema, Hias, dateParts, GuestGreeting, ThemeShell, type ThemeContext, type ThemeProps } from '../kit';
 import Isi, { Title } from '../kit/Isi';
 import { Ayam, Bebek, Kaki, Lele, Meja } from './gambar';
 import './pecel-lele.css';
@@ -13,13 +13,13 @@ const chango = Chango({ weight: '400', subsets: ['latin'], variable: '--f-displa
 const baloo = Baloo_2({ weight: ['500', '700'], subsets: ['latin'], variable: '--f-body', preload: false });
 
 /** Lampu bohlam di bibir tenda */
-const Lampu = () => <div className='pl-lampu' aria-hidden='true'><i /><i /><i /><i /><i /></div>;
-const Atap = () => <div className='pl-atap' aria-hidden='true' />;
+const Lampu = () => <Hias el='lampu' className='pl-lampu'><i /><i /><i /><i /><i /></Hias>;
+const Atap = () => <Hias el='atap' className='pl-atap' />;
 
 /** Nama acara ditulis seperti daftar menu */
 const Sedia = ({ ctx }: { ctx: ThemeContext }) => {
   const names = [...new Set(ctx.view.events.map((e) => eventName(e)))].slice(0, 3);
-  return names.length > 0 && <p className='pl-sedia'>{names.map((name) => <span key={name}>{name}</span>)}</p>;
+  return names.length > 0 && <El el='menu' className='pl-sedia'>{names.map((name) => <span key={name}>{name}</span>)}</El>;
 };
 
 function Spanduk({ ctx }: { ctx: ThemeContext }) {
@@ -28,15 +28,15 @@ function Spanduk({ ctx }: { ctx: ThemeContext }) {
   // Huruf sebesar mungkin, tapi kata terpanjang tetap muat satu baris
   const longest = Math.max(4, ...(ctx.view.isWedding && groomNickName && brideNickName ? `${groomNickName} ${brideNickName}` : ctx.view.title).split(/\s+/).map((word) => word.length));
   return (
-    <div className='pl-spanduk' style={{ '--huruf': `${Math.round(380 / longest)}px` } as CSSProperties}>
-      <p className='pl-kepala'>{ctx.view.isWedding ? 'Warung cinta' : 'Undangan'}</p>
+    <div data-latar='true' className='pl-spanduk' style={{ '--huruf': `${Math.round(380 / longest)}px` } as CSSProperties}>
+      <Tulis el='kepala' className='pl-kepala'>{ctx.view.isWedding ? 'Warung cinta' : 'Undangan'}</Tulis>
       <Lele className='pl-lele' />
       <Title ctx={ctx} />
       <div className='pl-jejer'>
         <Ayam />
         <div>
           <Sedia ctx={ctx} />
-          {date && <p className='pl-tanggal'>{date.weekday}, <span>{date.day} {date.month} {date.year}</span></p>}
+          {date && <El el='tanggal' className='pl-tanggal'>{date.weekday}, <span>{date.day} {date.month} {date.year}</span></El>}
         </div>
         <Bebek />
       </div>
@@ -45,7 +45,7 @@ function Spanduk({ ctx }: { ctx: ThemeContext }) {
 }
 
 const Pita = ({ children }: { children: string }) => (
-  <div className='pl-pita' data-hiasan aria-hidden='true'><Ayam /><p>{children}</p><Bebek /></div>
+  <Hias el='pita' className='pl-pita' data-hiasan><Ayam /><Tulis el='h-pita_teks'>{children}</Tulis><Bebek /></Hias>
 );
 
 /** Warung tenda pinggir jalan: spanduk lukis tangan yang terangkat saat undangan dibuka */
@@ -54,10 +54,10 @@ export default function PecelLele(props: ThemeProps) {
     <ThemeShell
       {...props} name='pecel-lele' fonts={`${chango.variable} ${baloo.variable}`} openMs={2100}
       cover={(ctx) => (
-        <div className='pl-tenda'>
-          <div className='pl-dalam'>
-            <p>Silakan duduk!</p>
-            <div className='pl-asap' aria-hidden='true'><i /><i /><i /></div>
+        <div className='pl-tenda' data-latar='true'>
+          <div className='pl-dalam' data-latar='true'>
+            <Tulis el='sapaan'>Silakan duduk!</Tulis>
+            <Hias el='asap' className='pl-asap'><i /><i /><i /></Hias>
             <Meja />
           </div>
           <div className='pl-kain'>
@@ -66,7 +66,7 @@ export default function PecelLele(props: ThemeProps) {
               <Kaki />
               <div className='pl-ajak'>
                 <GuestGreeting name={ctx.guestName} />
-                <button type='button' className='k-button' onClick={ctx.open}>Masuk, duduk dulu</button>
+                <TombolTema onClick={ctx.open}>Masuk, duduk dulu</TombolTema>
               </div>
             </div>
           </div>

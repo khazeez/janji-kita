@@ -5,10 +5,10 @@ import { Eye, Loader2, RotateCcw, Trash2, Type, Upload } from 'lucide-react';
 import { toast } from 'sonner';
 import { cocokTema, KELOMPOK_ASET, namaAset } from '@/lib/asetHiasan';
 import type { Pilihan } from '@/lib/kanvasSusun';
-import { MAKS_TEMPELAN, namaBagian, type Bagian, type NamaAset, type Susunan, type Tempelan } from '@/lib/susunan';
+import { MAKS_TEMPELAN, type Bagian, type NamaAset, type Susunan, type Tempelan } from '@/lib/susunan';
 import type { InvitationEvent } from '@/types/interface';
 import { uploadPhoto } from './ImageUploadField';
-import { namaElemen } from './AlatSusun';
+import { namaElemen, namaTempat } from '@/lib/namaElemen';
 
 export type TempelanBaru = Pick<Tempelan, 'jenis' | 'isi' | 'lebar'> & Partial<Tempelan>;
 /** Nama data saat aset diseret dari panel ke kanvas */
@@ -43,12 +43,7 @@ export default function EditorHiasan({ invitationId, susunan, bagian, events, te
   const aset = kelompok === 'Cocok' ? cocokTema(tema) : KELOMPOK_ASET.find((k) => k.nama === kelompok)!.isi;
   const diubah = susunan.geseran.filter((g) => g.tema === tema);
   const hilang = diubah.filter((g) => g.sembunyi);
-  const tempat = (id: string) => {
-    if (id === 'cover') return 'Pembuka';
-    if (id === 'hero') return 'Paling atas';
-    const b = bagian.find((x) => x.id === id);
-    return b ? namaBagian(b, events) : 'Bagian yang sudah dihapus';
-  };
+  const tempat = (id: string) => namaTempat(id, bagian, events);
 
   const unggah = async (file: File) => {
     setMengunggah(true);
@@ -67,8 +62,6 @@ export default function EditorHiasan({ invitationId, susunan, bagian, events, te
 
   return (
     <div className='space-y-7'>
-      <p className='text-sm text-gray-300'>Klik atau seret hiasan ke undangan. Nama, tanggal, dan foto di undangan juga bisa digeser.</p>
-
       <div className='grid grid-cols-2 gap-2'>
         <button onClick={() => onTambah({ jenis: 'teks', isi: 'Tulis di sini', lebar: 60, huruf: 'tema', ukuran: 7 })} disabled={penuh} className={`${tombol} disabled:opacity-40`}><Type size={18} aria-hidden='true' /> Teks</button>
         <label className={`${tombol} relative cursor-pointer has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-pink-500 ${penuh ? 'pointer-events-none opacity-40' : ''}`}>

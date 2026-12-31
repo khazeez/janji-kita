@@ -2,7 +2,7 @@
 
 import type { CSSProperties } from 'react';
 import { Gloock, Hanken_Grotesk } from 'next/font/google';
-import { ThemeShell, type ThemeProps } from '../kit';
+import { Hias, ThemeShell, type ThemeProps } from '../kit';
 import Adegan, { Pasang, Pojok, Semat, Sudut, Tengah } from '../kit/Adegan';
 import Isi, { CoverText } from '../kit/Isi';
 import Kanvas3D from '../kit/Kanvas3D';
@@ -13,7 +13,7 @@ const hanken = Hanken_Grotesk({ subsets: ['latin'], variable: '--f-body', preloa
 
 /** Dinding batu berlubang gapura, dari yang terjauh. Seukuran layar saja supaya hemat memori. */
 const WALLS = ['#d9805f', '#b65a5e', '#83396a', '#54255e', '#2a1540'];
-const Tunnel = () => <div className='lr-tunnel' aria-hidden='true'><div>{WALLS.map((color) => <i key={color} style={{ '--w': color } as CSSProperties} />)}</div></div>;
+const Tunnel = ({ polos }: { polos?: boolean }) => <Hias el={polos ? 'gapura_css' : 'gapura'} latar className='lr-tunnel'><div>{WALLS.map((color) => <i key={color} style={{ '--w': color } as CSSProperties} />)}</div></Hias>;
 
 const berdua = (k: HTMLCanvasElement) => import('./taman').then((m) => m.taman(k, true));
 const sendiri = (k: HTMLCanvasElement) => import('./taman').then((m) => m.taman(k, false));
@@ -33,7 +33,7 @@ export default function Lorong(props: ThemeProps) {
             people: <Sudut n='sisi-lorong' w={24} />, story: <Sudut n='sisi-lorong-2' w={24} sisi='kiri' />, calendar: <Sudut n='sisi-lorong' w={24} y={74} />,
             gallery: <Sudut n='sisi-lorong-2' w={20} y={50} sisi='kiri' />, rsvp: <Sudut n='sisi-lorong' w={24} />,
           }}
-          hero={props.isEditorMode ? <Tunnel /> : <Kanvas3D className='lr-jalan' muat={ctx.view.isWedding ? berdua : sendiri}><Tunnel /></Kanvas3D>}
+          hero={props.isEditorMode ? <Tunnel /> : <Kanvas3D className='lr-jalan' tanda='h-gapura' muat={ctx.view.isWedding ? berdua : sendiri}><Tunnel polos /></Kanvas3D>}
           bawah={{
             closing: (
               <Adegan t={112}>

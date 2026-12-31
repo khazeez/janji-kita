@@ -1,7 +1,7 @@
 'use client';
 
 import { Bowlby_One, Kumbh_Sans } from 'next/font/google';
-import { ThemeShell, type ThemeProps } from '../kit';
+import { Hias, ThemeShell, type ThemeProps } from '../kit';
 import Isi, { CoverText, Taburan } from '../kit/Isi';
 import Adegan, { Aset, Pasang, Sudut, Tengah } from '../kit/Adegan';
 import './shinobi.css';
@@ -12,8 +12,8 @@ const kumbh = Kumbh_Sans({ subsets: ['latin'], variable: '--f-body', preload: fa
 const GELAP = '#0b0c20';
 
 /** Malam terang bulan di sela rumpun bambu */
-const Night = () => <div className='sh-malam' aria-hidden='true'><i /><Adegan t={96}><Pasang n='bambu' w={62} x={-24} y={-2} warna={GELAP} /></Adegan></div>;
-const Slash = () => <div className='sh-slash' aria-hidden='true' />;
+const Night = () => <Hias el='malam' latar className='sh-malam'><Hias as='i' el='bulan' latar='hilang' /><Adegan t={96}><Pasang n='bambu' w={62} x={-24} y={-2} warna={GELAP} /></Adegan></Hias>;
+const Slash = () => <Hias el='slash' className='sh-slash' />;
 /** Tiga lentera menggantung di satu sisi, makin jauh makin kecil */
 const Lentera = () => <Adegan t={34}><Tengah n='lentera' w={17} x={-37} y={-4} atas gerak='ayun' /><Tengah n='lentera' w={12} x={-20} y={-7} atas gerak='ayun' d={-.7} /><Tengah n='lentera' w={9} x={-8} y={-5} atas gerak='ayun' d={-2} /></Adegan>;
 /** Malam ninja: bulan besar di sela bambu, layar terbelah satu tebasan */
@@ -26,7 +26,7 @@ export default function Shinobi(props: ThemeProps) {
           <div className='sh-half'><Night /></div>
           <div className='sh-half sh-low'><Night /></div>
           <Slash />
-          <CoverText ctx={ctx} button='Buka pesan rahasia'><div className='sh-star'><Aset n='shuriken' /></div></CoverText>
+          <CoverText ctx={ctx} button='Buka pesan rahasia'><Hias el='bintang' className='sh-star'><Aset n='shuriken' /></Hias></CoverText>
         </>
       )}
     >

@@ -1,7 +1,7 @@
 'use client';
 
 import { Kaushan_Script, Libre_Caslon_Text } from 'next/font/google';
-import { ThemeShell, type ThemeProps } from '../kit';
+import { Hias, ThemeShell, type ThemeProps } from '../kit';
 import Isi, { CoverText, Taburan } from '../kit/Isi';
 import Adegan, { Aset, Pasang, Sudut, Tengah } from '../kit/Adegan';
 import './gulungan.css';
@@ -19,9 +19,9 @@ export default function Gulungan(props: ThemeProps) {
     <ThemeShell
       {...props} name='gulungan' fonts={`${kaushan.variable} ${caslon.variable}`} openMs={1700}
       cover={(ctx) => (
-        <div className='gu-table'>
-          <div className='gu-sheet' aria-hidden='true'><Adegan t={34}><Pasang n='sakura' w={40} x={-5} y={-3} balik jungkir atas /></Adegan></div>
-          <div className='gu-rod' aria-hidden='true' /><div className='gu-rod gu-bottom' aria-hidden='true' />
+        <div className='gu-table' data-latar='true'>
+          <Hias el='sheet' latar className='gu-sheet'><Adegan t={34}><Pasang n='sakura' w={40} x={-5} y={-3} balik jungkir atas /></Adegan></Hias>
+          <Hias el='rod' className='gu-rod' /><Hias el='rod_bottom' className='gu-rod gu-bottom' />
           <CoverText ctx={ctx} button='Buka gulungan' />
         </div>
       )}

@@ -1,7 +1,6 @@
 'use client';
 
-import { useLayoutEffect, useRef } from 'react';
-import { Check, ImagePlus, Loader2, SlidersHorizontal, Trash2 } from 'lucide-react';
+import { ImagePlus, Loader2, Trash2 } from 'lucide-react';
 import type { EditorField } from '@/lib/editorFields';
 import { fromWibInput, toWibInput } from '@/lib/eventTime';
 import { inputClass } from './fields';
@@ -18,8 +17,6 @@ interface Props {
   onMore: () => void;
 }
 
-const iconButton = 'flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl hover:bg-white/10';
-
 function PhotoActions({ field, invitationId, onChange, onClose }: Pick<Props, 'field' | 'invitationId' | 'onChange' | 'onClose'>) {
   const isGallery = field.tab === 'gallery';
   const { uploading, upload } = usePhotoUpload({
@@ -34,7 +31,7 @@ function PhotoActions({ field, invitationId, onChange, onClose }: Pick<Props, 'f
         {uploading ? <Loader2 size={18} className='animate-spin' /> : <ImagePlus size={18} aria-hidden='true' />}
         {uploading ? 'Mengunggah…' : 'Ganti foto'}
         <input
-          type='file' accept='image/*' className='sr-only' disabled={uploading} autoFocus
+          type='file' accept='image/*' className='sr-only' disabled={uploading}
           onChange={(e) => {
             const file = e.target.files?.[0];
             e.target.value = '';
@@ -57,35 +54,21 @@ function PhotoActions({ field, invitationId, onChange, onClose }: Pick<Props, 'f
   );
 }
 
-/** Kotak kecil untuk mengubah bagian yang diklik di kanvas */
+/** Isian untuk nama, tanggal, lokasi, atau foto yang terpilih di kanvas */
 export default function QuickEdit({ field, invitationId, version, onChange, onClose, onMore }: Props) {
-  const ref = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
   const id = `cepat-${field.name}`;
 
-  useLayoutEffect(() => {
-    const input = ref.current;
-    if (!input) return;
-    input.focus({ preventScroll: true });
-    if (input.type !== 'datetime-local') input.setSelectionRange(input.value.length, input.value.length);
-  }, [field.name]);
-
-  const shared = { ref, id, className: inputClass };
+  const shared = { id, className: inputClass };
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault();
         onClose();
       }}
-      className='p-3'
     >
-      <div className='mb-1 flex items-center gap-1'>
-        <label htmlFor={field.kind === 'photo' ? undefined : id} className='min-w-0 flex-1 truncate pl-1 text-sm font-semibold'>{field.label}</label>
-        <button type='button' onClick={onMore} aria-label='Buka semua isian' title='Buka semua isian' className={`${iconButton} text-gray-300`}>
-          <SlidersHorizontal size={18} />
-        </button>
-        <button type='submit' aria-label='Selesai' title='Selesai' className={`${iconButton} text-pink-400`}>
-          <Check size={22} />
-        </button>
+      <div className='mb-1 flex items-center justify-between gap-3'>
+        <label htmlFor={field.kind === 'photo' ? undefined : id} className='min-w-0 truncate text-sm text-gray-300'>{field.label}</label>
+        <button type='button' onClick={onMore} className='min-h-11 flex-shrink-0 text-sm font-semibold text-pink-400 hover:underline'>Isian lengkap</button>
       </div>
       {field.kind === 'photo' ? (
         <PhotoActions key={field.name} {...{ field, invitationId, onChange, onClose }} />

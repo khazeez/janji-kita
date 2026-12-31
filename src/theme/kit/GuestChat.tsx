@@ -5,6 +5,7 @@ import useSWR from 'swr';
 import { MessageCircle, Send, X } from 'lucide-react';
 import type { GuestBook } from '@/types/interface';
 import './chat.css';
+import { TombolTema } from './Elemen';
 
 type Status = GuestBook['attendanceStatus'];
 type ChatMessage = Pick<GuestBook, 'guestId' | 'guestName' | 'message' | 'createdAt'>;
@@ -60,9 +61,7 @@ async function request(url: string, body?: object) {
 /** Tombol di dalam halaman undangan yang membuka jendela RSVP */
 export function OpenRsvpButton({ className = 'k-button' }: { className?: string }) {
   return (
-    <button type='button' data-geser='tombol' className={className} onClick={() => window.dispatchEvent(new Event(OPEN_EVENT))}>
-      <MessageCircle size={18} aria-hidden='true' /> Isi RSVP dan ucapan
-    </button>
+    <TombolTema className={className} onClick={() => window.dispatchEvent(new Event(OPEN_EVENT))} ikon={<MessageCircle size={18} aria-hidden='true' />}>Isi RSVP dan ucapan</TombolTema>
   );
 }
 

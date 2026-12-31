@@ -2,10 +2,10 @@ import type { CSSProperties } from 'react';
 import type { Susunan, Tempelan as Item } from '@/lib/susunan';
 import { UKURAN } from './ukuran';
 import { KELUARGA } from './hurufTempelan';
+import { gayaSusun, warnaCss } from './gayaSusun';
 import './tempelan.css';
 
 const lb = (n: number) => `calc(var(--lb) * ${n})`;
-export const warnaCss = (w?: string) => (w === 'ink' || w === 'accent' ? `var(--${w})` : w);
 const ATAS = { atas: '0%', tengah: '50%', bawah: '100%' };
 
 function Satu({ item: t }: { item: Item }) {
@@ -48,18 +48,8 @@ export default function Tempelan({ susunan, bagian }: { susunan: Susunan; bagian
   });
 }
 
-/** Elemen tema yang digeser pengguna. Isinya sudah disaring `bacaSusunan`, jadi aman ditulis sebagai CSS. */
-export function Geseran({ susunan, tema }: { susunan: Susunan; tema: string }) {
-  const css = susunan.geseran.filter((g) => g.tema === tema).map((g) => {
-    const di = `.tema [data-susun="${g.bagian}"] [data-geser="${g.el}"]`;
-    if (g.sembunyi) return `${di}{display:none!important}`;
-    const warna = warnaCss(g.warna);
-    return `${di}{${[
-      (g.x || g.y) && `translate:${lb(g.x || 0)} ${lb(g.y || 0)}`,
-      g.skala && `scale:${g.skala}`,
-      g.putar && `rotate:${g.putar}deg`,
-      'position:relative;z-index:2',
-    ].filter(Boolean).join(';')}}${warna ? `${di},${di} *{color:${warna}!important;-webkit-text-fill-color:${warna}!important}` : ''}`;
-  }).join('\n');
+/** Semua perubahan pengguna pada tampilan tema */
+export function GayaSusun({ susunan, tema }: { susunan: Susunan; tema: string }) {
+  const css = gayaSusun(susunan, tema);
   return css ? <style dangerouslySetInnerHTML={{ __html: css }} /> : null;
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import { Akaya_Kanadaka, Karla, Noto_Sans_Balinese } from 'next/font/google';
-import { ThemeShell, type ThemeProps } from '../kit';
+import { Tulis, Hias, ThemeShell, type ThemeProps } from '../kit';
 import Isi, { CoverText, Taburan } from '../kit/Isi';
 import Adegan, { Aset, Pasang, Pojok, Semat, Sudut, Tengah } from '../kit/Adegan';
 import './bali.css';
@@ -11,7 +11,7 @@ const akaya = Akaya_Kanadaka({ weight: '400', subsets: ['latin'], variable: '--f
 const aksara = Noto_Sans_Balinese({ weight: '400', subsets: ['balinese'], variable: '--f-aksara', preload: false });
 const karla = Karla({ subsets: ['latin'], variable: '--f-body', preload: false });
 
-const Endek = () => <div className='ba-endek' aria-hidden='true' />;
+const Endek = () => <Hias el='endek' className='ba-endek' />;
 
 /** Adat Bali: candi bentar yang terbuka, kamboja, dan senja di pantai */
 export default function Bali(props: ThemeProps) {
@@ -19,9 +19,9 @@ export default function Bali(props: ThemeProps) {
     <ThemeShell
       {...props} name='bali' fonts={`${akaya.variable} ${aksara.variable} ${karla.variable}`} openMs={1700}
       cover={(ctx) => (
-        <div className='ba-sky'>
+        <div className='ba-sky' data-latar='true'>
           <CoverText ctx={ctx} button='Masuk' />
-          <div className='ba-gate'><Aset n='gapura' /></div><div className='ba-gate ba-right'><Aset n='gapura' /></div><Endek />
+          <Hias el='gapura_kiri' className='ba-gate'><Aset n='gapura' /></Hias><Hias el='gapura_kanan' className='ba-gate ba-right'><Aset n='gapura' /></Hias><Endek />
         </div>
       )}
     >
@@ -36,7 +36,7 @@ export default function Bali(props: ThemeProps) {
             events: <Endek />, count: <Sudut n='sisi-bali-2' w={24} sisi='kiri' />, gift: <Sudut n='sisi-bali' w={24} />, closing: <Endek />,
           }}
           bawah={{
-            hero: <p className='ba-aksara' lang='ban-Bali'>ᬭᬳᬚᭂᬂᬭᬯᬸᬄ</p>,
+            hero: <Tulis el='aksara' className='ba-aksara' lang='ban-Bali'>ᬭᬳᬚᭂᬂᬭᬯᬸᬄ</Tulis>,
             closing: (
               <Adegan t={112} className='ba-senja'>
                 <Pasang n='kelapa' w={34} x={15} y={14} balik warna='#7a3a24' />

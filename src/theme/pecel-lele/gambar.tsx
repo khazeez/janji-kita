@@ -1,9 +1,11 @@
 // Gambar spanduk warung tenda, digaya cat tangan: garis tebal, warna rata, dan satu sapuan terang
 
+import { useEl } from '../kit/Elemen';
+
 const INK = '#1b1b4b';
 
 export const Lele = ({ className = '' }: { className?: string }) => (
-  <svg className={className} viewBox='0 0 320 130' aria-hidden='true'>
+  <svg {...useEl('h-lele')} className={className} viewBox='0 0 320 130' aria-hidden='true'>
     <g stroke={INK} strokeWidth='5' strokeLinejoin='round' strokeLinecap='round'>
       <path d='M246 66q34-34 62-40-14 24-10 40 0 20 14 40-36-8-66-32z' fill='#3d5a80' />
       <path d='M112 34q60-30 132 22l-8 12-124-16z' fill='#56789f' />
@@ -22,7 +24,7 @@ export const Lele = ({ className = '' }: { className?: string }) => (
 );
 
 export const Ayam = () => (
-  <svg viewBox='0 0 140 140' aria-hidden='true'>
+  <svg {...useEl('h-ayam')} viewBox='0 0 140 140' aria-hidden='true'>
     <g stroke={INK} strokeWidth='5' strokeLinejoin='round' strokeLinecap='round'>
       <path d='M46 82Q16 78 10 40q14 6 20 14 0-22 12-34 6 16 8 28 8-12 20-16 0 26-6 42z' fill='#0a7d3c' />
       <path d='M66 112l-4 20m-8 0h16M86 112l4 20m-8 0h16' fill='none' stroke='#e8890c' />
@@ -37,7 +39,7 @@ export const Ayam = () => (
 );
 
 export const Bebek = () => (
-  <svg viewBox='0 0 140 140' aria-hidden='true'>
+  <svg {...useEl('h-bebek')} viewBox='0 0 140 140' aria-hidden='true'>
     <g stroke={INK} strokeWidth='5' strokeLinejoin='round' strokeLinecap='round'>
       <path d='M62 114l-4 18h-12M84 114l2 18H74' fill='none' stroke='#e8890c' />
       <path d='M8 66q18 4 30 10 20 2 34-8 12-8 6-24-4-22 16-28 24-2 26 20 0 14-8 24 12 46-26 56-60 8-78-50z' fill='#fff' />
@@ -50,7 +52,7 @@ export const Bebek = () => (
 
 /** Bangku plastik dan kaki tamu yang terlihat di bawah spanduk */
 export const Kaki = () => (
-  <svg className='pl-kaki' viewBox='0 0 375 130' preserveAspectRatio='xMidYMax slice' aria-hidden='true'>
+  <svg {...useEl('h-kaki')} className='pl-kaki' viewBox='0 0 375 130' preserveAspectRatio='xMidYMax slice' aria-hidden='true'>
     <path d='M0 0h375v130H0z' fill='#ffb84a' /><path d='M0 0h375v40H0z' fill='#d9822b' opacity='.6' /><path d='M0 100h375v30H0z' fill='#4b4a5e' /><path d='M0 100h375v5H0z' fill='#2c2b40' />
     <g fill='#6b3b1e'><path d='M12 0h10v104H12zM353 0h10v104h-10z' /></g>
     <g fill='#d3181f'><path d='M62 34h62l8 72h-11l-5-50H70l-5 50H54z' /><path d='M66 70h54v7H66z' /></g>
@@ -65,7 +67,7 @@ export const Kaki = () => (
 
 /** Bagian dalam tenda: meja, sepiring lele, dan sambalnya */
 export const Meja = () => (
-  <svg className='pl-meja' viewBox='0 0 375 300' preserveAspectRatio='xMidYMax slice' aria-hidden='true'>
+  <svg {...useEl('h-meja')} className='pl-meja' viewBox='0 0 375 300' preserveAspectRatio='xMidYMax slice' aria-hidden='true'>
     <path d='M0 150h375v150H0z' fill='#1766b5' /><path d='M0 150h375v10H0z' fill='#0f4a88' />
     <g fill='#fff' opacity='.22'><path d='M0 180h375v12H0zM0 226h375v12H0zM0 272h375v12H0zM40 160h14v140H40zM118 160h14v140h-14zM243 160h14v140h-14zM321 160h14v140h-14z' /></g>
     <ellipse cx='188' cy='212' rx='138' ry='48' fill='#0f4a88' /><ellipse cx='188' cy='204' rx='138' ry='48' fill='#fff' stroke={INK} strokeWidth='5' /><ellipse cx='188' cy='203' rx='108' ry='34' fill='none' stroke='#1766b5' strokeWidth='4' />

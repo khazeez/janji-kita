@@ -1,7 +1,7 @@
 'use client';
 
 import { Mulish, Rakkas } from 'next/font/google';
-import { ThemeShell, type ThemeProps } from '../kit';
+import { Hias, ThemeShell, type ThemeProps } from '../kit';
 import Isi, { CoverText, Taburan } from '../kit/Isi';
 import Adegan, { Aset, Pasang, Semat, Sudut, Tengah } from '../kit/Adegan';
 import './minang.css';
@@ -10,15 +10,15 @@ import './minang.css';
 const rakkas = Rakkas({ weight: '400', subsets: ['latin'], variable: '--f-display', preload: false });
 const mulish = Mulish({ subsets: ['latin'], variable: '--f-body', preload: false });
 
-const Songket = () => <div className='mi-songket' aria-hidden='true' />;
+const Songket = () => <Hias el='songket' className='mi-songket' />;
 /** Dinding berukir rumah gadang */
-const Ukiran = () => <div className='mi-ukiran' aria-hidden='true' />;
+const Ukiran = () => <Hias el='ukiran' className='mi-ukiran' />;
 /** Adat Minang: rumah gadang dari foto lama, ukiran dinding, dan songket pucuk rebung */
 export default function Minang(props: ThemeProps) {
   return (
     <ThemeShell
       {...props} name='minang' fonts={`${rakkas.variable} ${mulish.variable}`} openMs={1500}
-      cover={(ctx) => <><div className='mi-marawa' aria-hidden='true'><i /><i /><i /></div><div className='mi-front'><CoverText ctx={ctx} button='Masuk ke rumah' /><div className='mi-foto'><Aset n='rumah-gonjong-2' /></div></div></>}
+      cover={(ctx) => <><Hias el='marawa' className='mi-marawa'><i /><i /><i /></Hias><div className='mi-front' data-latar='true'><CoverText ctx={ctx} button='Masuk ke rumah' /><Hias el='rumah' className='mi-foto'><Aset n='rumah-gonjong-2' /></Hias></div></>}
     >
       {(ctx) => (
         <><Taburan gaya='lintas'><Aset n='kupu-emas' /></Taburan>

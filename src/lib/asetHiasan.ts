@@ -69,5 +69,17 @@ const COCOK: Record<string, NamaAset[]> = {
 const NAMA = new Map(KELOMPOK_ASET.flatMap((k) => k.isi));
 export const namaAset = (n: string) => NAMA.get(n as NamaAset) || 'Hiasan';
 export const cocokTema = (tema?: string) => (COCOK[tema || ''] || ['cincin', 'sejoli-gandeng', 'kupu-biru', 'merpati']).map((n): [NamaAset, string] => [n, namaAset(n)]);
+const HIASAN: [RegExp, string][] = [
+  [/^semat/, 'Hiasan di foto'], [/^sisi-/, 'Bunga di tepi'], [/^panggung/, 'Satu rangkaian hiasan'], [/^px-/, 'Hiasan piksel'], [/^gambar/, 'Gambar'], [/^bola/, 'Bola warna'], [/^foto-latar/, 'Foto latar'],
+];
+/** Nama hiasan bawaan tema dari kuncinya, misalnya `h-kupu-biru_kanan_24` */
+export function namaHiasan(kunci: string) {
+  const inti = kunci.replace(/^h-/, '');
+  const [depan] = inti.split('_');
+  const tebak = NAMA.get(depan as NamaAset) || HIASAN.find(([pola]) => pola.test(inti))?.[1];
+  if (tebak) return tebak;
+  const kata = inti.replace(/[_-]+/g, ' ').replace(/ css$/, '');
+  return kata.charAt(0).toUpperCase() + kata.slice(1);
+}
 /** Siluet satu warna, jadi warnanya bisa diganti */
 export const bisaDiwarnai = (n: string) => n.startsWith('sejoli-');

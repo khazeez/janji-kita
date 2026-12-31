@@ -2,6 +2,7 @@
 // Semua jarak dan ukuran dalam persen lebar halaman, jadi hasilnya sama di semua HP.
 // Kunci JSON harus huruf kecil semua: `transformKeys` mengubah kunci lain saat dibaca dari database.
 import { UKURAN } from '@/theme/kit/ukuran';
+import { LATAR } from './latar';
 import { eventName } from '@/lib/invitation';
 import type { AllInvitationData, InvitationEvent } from '@/types/interface';
 
@@ -24,7 +25,10 @@ export interface Bagian {
 }
 
 export type Jangkar = 'atas' | 'tengah' | 'bawah';
-export const HURUF = ['tema', 'isi', 'sambung', 'tangan', 'klasik'] as const;
+export const HURUF = ['tema', 'isi', 'sambung', 'tangan', 'klasik', 'anggun', 'tegas', 'ceria', 'mesin'] as const;
+export type Huruf = (typeof HURUF)[number];
+export const RATA = ['kiri', 'tengah', 'kanan'] as const;
+export type Rata = (typeof RATA)[number];
 export interface Tempelan {
   id: string;
   /** `cover`, `hero`, atau id bagian */
@@ -56,8 +60,51 @@ export interface Geseran {
   y?: number;
   skala?: number;
   putar?: number;
+  balik?: boolean;
+  lapis?: 'depan' | 'belakang';
+  /** Tembus pandang, 0,1 sampai 1 */
+  pudar?: number;
+  /** Tumpul sudut foto, persen */
+  lengkung?: number;
+  /** Lebar kolom tulisan, persen lebar halaman */
+  lebar?: number;
   warna?: string;
+  /** Warna di belakang tulisan, atau warna tombol */
+  latar?: string;
+  huruf?: Huruf;
+  tebal?: 'ya' | 'tidak';
+  miring?: 'ya' | 'tidak';
+  rata?: Rata;
   sembunyi?: boolean;
+}
+
+/** Kalimat bawaan yang diganti pengguna. Ikut terbawa saat ganti tema. */
+export interface Tulisan {
+  bagian: string;
+  el: string;
+  isi: string;
+}
+
+/** Tampilan satu bagian, atau seluruh undangan kalau `bagian` berisi `semua`. Hanya untuk tema tempat ia diatur. */
+export interface Latar {
+  tema: string;
+  bagian: string;
+  warna?: string;
+  /** Ada: gradasi dari `warna` ke sini */
+  warna2?: string;
+  /** Nama latar bawaan, atau alamat foto */
+  gambar?: string;
+  /** Seberapa pekat `warna` menutupi gambarnya, 0 sampai 0,95 */
+  tutup?: number;
+  judul?: string;
+  tulisan?: string;
+  tombol?: string;
+  kartu?: string;
+  hurufjudul?: Huruf;
+  hurufisi?: Huruf;
+  rata?: Rata;
+  /** Ruang kosong atas dan bawah, persen lebar halaman */
+  jarak?: number;
 }
 
 export interface Susunan {
@@ -65,11 +112,13 @@ export interface Susunan {
   bagian: Bagian[];
   tempelan: Tempelan[];
   geseran: Geseran[];
+  tulisan: Tulisan[];
+  latar: Latar[];
 }
 
 export const MAKS_TEMPELAN = 20;
 export const MAKS_BAGIAN_BARU = 8;
-export const SUSUNAN_KOSONG: Susunan = { bagian: [], tempelan: [], geseran: [] };
+export const SUSUNAN_KOSONG: Susunan = { bagian: [], tempelan: [], geseran: [], tulisan: [], latar: [] };
 
 type Mentah = Record<string, unknown>;
 const daftar = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is Mentah => !!x && typeof x === 'object') : []);
@@ -88,7 +137,7 @@ const ringkas = <T extends object>(o: T) => Object.fromEntries(Object.entries(o)
 /** Merapikan data dari database atau dari pengguna. Yang tidak dikenal dibuang, jadi hasilnya aman masuk ke CSS. */
 export function bacaSusunan(raw: unknown): Susunan {
   if (!raw || typeof raw !== 'object') return SUSUNAN_KOSONG;
-  const { bagian, tempelan, geseran } = raw as Mentah;
+  const { bagian, tempelan, geseran, tulisan, latar } = raw as Mentah;
   const dipakai = new Set<string>();
   let baru = 0;
   return {
@@ -117,15 +166,35 @@ export function bacaSusunan(raw: unknown): Susunan {
         warna: warna(t.warna),
       })];
     }),
-    geseran: daftar(geseran).slice(0, 200).flatMap((g): Geseran[] => {
-      const [tema, tempat, el] = [kata(g.tema, 40), kata(g.bagian, 60), kata(g.el, 80)];
+    geseran: daftar(geseran).slice(0, 400).flatMap((g): Geseran[] => {
+      const [tema, tempat, el] = [kata(g.tema, 40), kata(g.bagian, 60), kata(g.el, 90)];
       if (!/^[\w ]+$/.test(tema) || !ID.test(tempat) || !/^[\w-]+$/.test(el)) return [];
       const rapi = ringkas({
         tema, bagian: tempat, el, x: angka(g.x, -120, 120, 0) || undefined, y: angka(g.y, -400, 400, 0) || undefined,
         skala: g.skala === undefined ? undefined : angka(g.skala, 0.3, 3, 1), putar: angka(g.putar, -180, 180, 0) || undefined,
-        warna: warna(g.warna), sembunyi: g.sembunyi === true,
+        balik: g.balik === true, lapis: satu(g.lapis, ['depan', 'belakang'] as const),
+        pudar: g.pudar === undefined ? undefined : angka(g.pudar, 0.1, 1, 1), lengkung: g.lengkung === undefined ? undefined : angka(g.lengkung, 0, 50, 0),
+        lebar: g.lebar === undefined ? undefined : angka(g.lebar, 10, 100, 80),
+        warna: warna(g.warna), latar: warna(g.latar), huruf: satu(g.huruf, HURUF),
+        tebal: satu(g.tebal, ['ya', 'tidak'] as const), miring: satu(g.miring, ['ya', 'tidak'] as const), rata: satu(g.rata, RATA), sembunyi: g.sembunyi === true,
       });
       return Object.keys(rapi).length > 3 ? [rapi] : [];
+    }),
+    tulisan: daftar(tulisan).slice(0, 150).flatMap((t): Tulisan[] => {
+      const [tempat, el, isi] = [kata(t.bagian, 60), kata(t.el, 90), kata(t.isi, 1000)];
+      return ID.test(tempat) && /^[\w-]+$/.test(el) && isi ? [{ bagian: tempat, el, isi }] : [];
+    }),
+    latar: daftar(latar).slice(0, 200).flatMap((l): Latar[] => {
+      const [tema, tempat, gambar] = [kata(l.tema, 40), kata(l.bagian, 60), kata(l.gambar, 900)];
+      if (!/^[\w ]+$/.test(tema) || !ID.test(tempat)) return [];
+      const rapi = ringkas({
+        tema, bagian: tempat, warna: warna(l.warna), warna2: warna(l.warna2), gambar: Object.hasOwn(LATAR, gambar) ? gambar : alamat(gambar),
+        tutup: l.tutup === undefined ? undefined : angka(l.tutup, 0, 0.95, 0),
+        judul: warna(l.judul), tulisan: warna(l.tulisan), tombol: warna(l.tombol), kartu: warna(l.kartu),
+        hurufjudul: satu(l.hurufjudul, HURUF), hurufisi: satu(l.hurufisi, HURUF), rata: satu(l.rata, RATA),
+        jarak: l.jarak === undefined ? undefined : angka(l.jarak, 0, 60, 13),
+      });
+      return Object.keys(rapi).length > 2 ? [rapi] : [];
     }),
   };
 }
@@ -166,4 +235,5 @@ export function namaBagian(b: Bagian, events: InvitationEvent[]) {
 }
 
 /** Foto di dalam susunan, supaya tidak ikut terhapus dari penyimpanan */
-export const fotoSusunan = (s: Susunan) => [...s.bagian.flatMap((b) => b.foto || []), ...s.tempelan.filter((t) => t.jenis === 'foto').map((t) => t.isi)];
+const buatanSendiri = (g?: string): g is string => !!g?.startsWith('https://');
+export const fotoSusunan = (s: Susunan) => [...s.latar.map((l) => l.gambar).filter(buatanSendiri), ...s.bagian.flatMap((b) => b.foto || []), ...s.tempelan.filter((t) => t.jenis === 'foto').map((t) => t.isi)];

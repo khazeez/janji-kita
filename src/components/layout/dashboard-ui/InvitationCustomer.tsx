@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { mutate } from 'swr';
 import { toast } from 'sonner';
 import {
-  ArrowLeft, BookHeart, LayoutList, Sticker, Calendar, Check, Gift, Image as ImageIcon, ListChecks, Loader2, Palette, Play, Redo2, Share2, TriangleAlert, Undo2, Users, X,
+  ArrowLeft, Check, LayoutList, Loader2, Palette, PencilLine, Play, Redo2, Share2, Sticker, TriangleAlert, Undo2, X,
 } from 'lucide-react';
 import { appFont } from '@/lib/siteFont';
 import ThemePreview, { type PreviewPart } from '@/components/invitation/ThemePreview';
@@ -17,12 +17,14 @@ import { getMissing, type Missing } from '@/lib/completeness';
 import { getEditorFields, type EditorField } from '@/lib/editorFields';
 import { toCategory } from '@/lib/eventCategory';
 import { invitationTitle } from '@/lib/invitation';
-import { cariEl, layarKanvas, letakDi, ubahGeseran, type Pilihan } from '@/lib/kanvasSusun';
+import { cariEl, latarDi, layarKanvas, letakDi, pilihanDi, samaPilihan, ubahGeseran, ubahLatar, type Pilihan } from '@/lib/kanvasSusun';
 import { bacaSusunan, BAGIAN_TEMA, fotoSusunan, MAKS_TEMPELAN, urutkan, type Part, type Susunan, type Tempelan } from '@/lib/susunan';
-import { scrollToTarget } from '@/lib/canvasHit';
+import { hitTest, scrollToTarget } from '@/lib/canvasHit';
 import { SusunContext } from '@/theme/kit/susun';
-import AlatSusun from '../editor-ui/AlatSusun';
-import EditorBagian from '../editor-ui/EditorBagian';
+import EditorBagian, { bagianBaru, type AturBagian } from '../editor-ui/EditorBagian';
+import PanelPilihan from '../editor-ui/PanelPilihan';
+import { useAturLatar } from '../editor-ui/AturLatar';
+import { KelompokAtur } from '../editor-ui/kontrol';
 import EditorHiasan, { type TempelanBaru } from '../editor-ui/EditorHiasan';
 import type { AllInvitationData, InvitationDataUser } from '@/types/interface';
 import EditorBasic from '../editor-ui/EditorBasic';
@@ -43,20 +45,31 @@ type EditorTab = 'overview' | 'theme' | 'bagian' | 'hiasan' | 'story' | 'share' 
 
 // Musik belum ada di sini karena kolomnya belum ada di database
 const TABS = [
-  { id: 'overview', label: 'Lengkapi', title: 'Lengkapi undangan', icon: ListChecks },
-  { id: 'theme', label: 'Tema', title: 'Ganti tema', icon: Palette, ownerOnly: true },
-  { id: 'bagian', label: 'Bagian', title: 'Atur bagian', icon: LayoutList },
+  { id: 'overview', label: 'Isi', title: 'Isi undangan', icon: PencilLine },
+  { id: 'theme', label: 'Tema', title: 'Tema', icon: Palette },
+  { id: 'bagian', label: 'Bagian', title: 'Bagian', icon: LayoutList },
   { id: 'hiasan', label: 'Hiasan', title: 'Hiasan', icon: Sticker },
-  { id: 'basic', label: 'Nama', title: 'Nama dan foto', icon: Users },
-  { id: 'event', label: 'Acara', title: 'Waktu dan tempat', icon: Calendar },
-  { id: 'gallery', label: 'Galeri', title: 'Galeri foto', icon: ImageIcon },
-  { id: 'story', label: 'Cerita', title: 'Cerita kalian', icon: BookHeart },
-  { id: 'gift', label: 'Hadiah', title: 'Hadiah', icon: Gift },
   { id: 'share', label: 'Bagikan', title: 'Bagikan', icon: Share2, ownerOnly: true },
 ] as const satisfies { id: EditorTab; label: string; title: string; icon: unknown; ownerOnly?: boolean }[];
 
+/** Dibuka dari dalam tab Isi */
+const ISIAN: Partial<Record<EditorTab, string>> = { basic: 'Nama dan foto', event: 'Waktu dan tempat', gallery: 'Galeri foto', story: 'Cerita kalian', gift: 'Hadiah' };
+
 const PREVIEW_PART: Partial<Record<EditorTab, PreviewPart>> = { basic: 'top', event: 'event', gallery: 'gallery', story: 'story', gift: 'gift' };
 const iconButton = 'flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl hover:bg-white/10 disabled:opacity-35 disabled:hover:bg-transparent';
+
+/** Latar, warna, dan huruf untuk seluruh undangan */
+function WarnaSemua(props: Omit<Parameters<typeof useAturLatar>[0], 'id'>) {
+  const { susunan, tema, onUbah } = props;
+  return (
+    <>
+      <KelompokAtur kelompok={useAturLatar({ id: 'semua', ...props })} aktif='' onAktif={() => {}} isDesktop />
+      {latarDi(susunan, tema, 'semua') && (
+        <button type='button' onClick={() => onUbah((s) => ubahLatar(s, tema, 'semua', null))} className='mt-6 min-h-11 text-sm font-semibold text-gray-300 hover:text-white'>Kembalikan semua bagian</button>
+      )}
+    </>
+  );
+}
 
 /** Undangan yang bisa dipakai seperti oleh tamu */
 function TryOut({ data, isDesktop, onClose }: { data: AllInvitationData; isDesktop: boolean; onClose: () => void }) {
@@ -102,8 +115,9 @@ export default function InvitationEditor({ data: initialData, isNew, isOwner }: 
   const [part, setPart] = useState<PreviewPart>();
   const [showCover, setShowCover] = useState(isNew);
   const [isTrying, setIsTrying] = useState(false);
-  const [geser, setGeser] = useState(false);
   const [pilihan, setPilihan] = useState<Pilihan>();
+  const [tumpukan, setTumpukan] = useState<Pilihan[]>([]);
+  const [kelompok, setKelompok] = useState('isi');
   const [menutupi, setMenutupi] = useState(false);
   const [urutanTema, setUrutanTema] = useState<Part[]>([...BAGIAN_TEMA]);
   const [selected, setSelected] = useState<{ name: string; from: 'canvas' | 'panel' }>();
@@ -170,7 +184,6 @@ export default function InvitationEditor({ data: initialData, isNew, isOwner }: 
       setIsSheetOpen(true);
       setSelected(name ? { name, from: 'panel' } : undefined);
       setPilihan(undefined);
-      setGeser(next === 'hiasan');
       if (PREVIEW_PART[next]) {
         setPart(PREVIEW_PART[next]);
         setShowCover(false);
@@ -182,22 +195,9 @@ export default function InvitationEditor({ data: initialData, isNew, isOwner }: 
 
   const clickTab = (next: EditorTab) => {
     const isOpen = isDesktop ? isPanelOpen : isSheetOpen;
-    if (next !== tab || !isOpen) return openTab(next);
+    if (next !== tab || !isOpen || pilihan) return openTab(next);
     setIsPanelOpen(false);
     setIsSheetOpen(false);
-  };
-
-  const selectOnCanvas = (next?: EditorField) => {
-    // flushSync: papan ketik di iPhone hanya terbuka kalau fokusnya terjadi di dalam ketukan ini
-    flushSync(() => {
-      setSelected(next && { name: next.name, from: 'canvas' });
-      if (next) {
-        setPart(undefined);
-        setIsSheetOpen(false);
-        if (tab !== 'theme' || !trying) setTab(next.tab);
-      }
-    });
-    if (next && isDesktop) reveal(next.name, false);
   };
 
   const patchUser = useCallback(
@@ -217,15 +217,50 @@ export default function InvitationEditor({ data: initialData, isNew, isOwner }: 
     ...prev, invitationDataUser: { ...prev.invitationDataUser, layout: bacaSusunan(ubah(bacaSusunan(prev.invitationDataUser.layout))) },
   }), kunci), [update]);
 
-  const pilih = useCallback((p?: Pilihan) => {
+  const isDesktopRef = useRef(isDesktop);
+  isDesktopRef.current = isDesktop;
+  const fieldsRef = useRef(fields);
+  fieldsRef.current = fields;
+  const pilih = useCallback((p?: Pilihan, titik?: { x: number; y: number }) => {
     setPilihan(p);
-    if (!p) return;
-    setGeser(true);
-    setTab('hiasan');
-    setSelected(undefined);
+    setTumpukan((lama) => (titik && layarKanvas() ? pilihanDi(layarKanvas()!, titik.x, titik.y) : lama.some((t) => samaPilihan(t, p)) ? lama : []));
+    if (!p) {
+      setSelected(undefined);
+      return;
+    }
+    setPart(undefined);
     setIsSheetOpen(false);
     setIsPanelOpen(true);
+    // Nama, tanggal, dan foto yang diklik langsung bisa diisi
+    const layar = layarKanvas();
+    const el = layar && p.jenis === 'geser' ? cariEl(layar, p) : null;
+    let isian: string | undefined;
+    if (layar && el) {
+      const r = el.getBoundingClientRect();
+      const hit = hitTest(layar, fieldsRef.current, titik?.x ?? r.left + r.width / 2, titik?.y ?? r.top + r.height / 2);
+      const node = hit?.target instanceof Range ? hit.target.startContainer : hit?.target;
+      if (node && el.contains(node)) isian = hit!.field.name;
+    }
+    setSelected(isian ? { name: isian, from: 'canvas' } : undefined);
+    // Di HP panelnya mengambil separuh layar, jadi yang dipilih digulir ke bagian yang terlihat
+    if (!isDesktopRef.current) setTimeout(() => {
+      const kini = layarKanvas();
+      const kena = kini && p.jenis !== 'bagian' && cariEl(kini, p);
+      if (!kini || !kena) return;
+      const [r, lihat] = [kena.getBoundingClientRect(), kini.getBoundingClientRect()];
+      if (r.bottom > lihat.bottom - 12 || r.top < lihat.top + 48) scrollToTarget(kini, kena);
+    }, 260);
   }, []);
+
+  /** Klik dua kali di kanvas: langsung mengetik */
+  const ketik = () => {
+    // flushSync: papan ketik di iPhone hanya terbuka kalau fokusnya terjadi di dalam ketukan ini
+    flushSync(() => setKelompok('isi'));
+    const isian = document.querySelector<HTMLInputElement | HTMLTextAreaElement>('[data-panel-pilihan] [data-kelompok=isi] :is(input, textarea)');
+    isian?.focus();
+    // Kursornya di ujung kalimat; isian tanggal dan jam tidak mengenal kursor
+    if (isian instanceof HTMLTextAreaElement || isian?.type === 'text') isian.setSelectionRange(isian.value.length, isian.value.length);
+  };
 
   const tambahTempelan = (item: TempelanBaru, x?: number, y?: number) => {
     const layar = layarKanvas();
@@ -252,10 +287,11 @@ export default function InvitationEditor({ data: initialData, isNew, isOwner }: 
       const t = susunan.tempelan.find((i) => i.id === p.id);
       if (t?.jenis === 'foto') discardPhoto(t.isi);
       ubahSusunan((s) => ({ ...s, tempelan: s.tempelan.filter((i) => i.id !== p.id) }));
-    } else {
+    } else if (p.jenis === 'geser') {
       ubahSusunan((s) => ubahGeseran(s, namaTema, p, { sembunyi: true }));
-      toast('Disembunyikan. Bisa ditampilkan lagi dari panel Hiasan.');
+      toast('Disembunyikan. Bisa ditampilkan lagi dari panel Bagian.');
     }
+    setSelected(undefined);
     setPilihan(undefined);
   };
 
@@ -272,7 +308,7 @@ export default function InvitationEditor({ data: initialData, isNew, isOwner }: 
   };
 
   const lihatBagian = (id: string) => {
-    setShowCover(false);
+    setShowCover(id === 'cover');
     setPart(undefined);
     setTimeout(() => {
       const layar = layarKanvas();
@@ -307,19 +343,37 @@ export default function InvitationEditor({ data: initialData, isNew, isOwner }: 
   saveThemeRef.current = saveTheme;
 
   const tabs = TABS.filter((t) => isOwner || !('ownerOnly' in t));
-  const title = TABS.find((t) => t.id === tab)!.title;
+  const title = ISIAN[tab] || TABS.find((t) => t.id === tab)!.title;
 
-  const quickEdit = field && selected?.from === 'canvas' && (
+  const isianCepat = field && selected?.from === 'canvas' && (
     <QuickEdit
       field={field} invitationId={data.invitationId} version={version}
       onChange={(value) => update((prev) => field.set(prev, value), field.kind === 'photo' ? '' : field.name)}
-      onClose={() => setSelected(undefined)}
+      onClose={() => pilih(undefined)}
       onMore={() => openTab(field.tab, field.name.startsWith('gallery-') ? undefined : field.name)}
     />
   );
 
-  const alatSusun = pilihan && (
-    <AlatSusun pilihan={pilihan} susunan={susunan} tema={namaTema} menutupi={menutupi} onPilih={pilih} onUbah={ubahSusunan} onHapus={() => hapusPilihan(pilihan)} onGandakan={gandakan} />
+  const atur: AturBagian = {
+    onUbah: (baru, kunci) => ubahSusunan((s) => ({ ...s, bagian: baru }), kunci),
+    onPindah: (id, ke) => {
+      const sisa = bagian.filter((b) => b.id !== id);
+      ubahSusunan((s) => ({ ...s, bagian: [...sisa.slice(0, ke), bagian.find((b) => b.id === id)!, ...sisa.slice(ke)] }));
+      lihatBagian(id);
+    },
+    onLepas: (b) => {
+      if (bagianBaru(b)) b.foto?.forEach(discardPhoto);
+      ubahSusunan((s) => ({ ...s, bagian: bagianBaru(b) ? bagian.filter((x) => x.id !== b.id) : bagian.map((x) => (x.id === b.id ? { ...x, sembunyi: true } : x)) }));
+      if (pilihan?.jenis === 'bagian' && pilihan.bagian === b.id) pilih(undefined);
+    },
+    onBuka: openTab,
+  };
+
+  const panelPilihan = pilihan && (
+    <PanelPilihan
+      pilihan={pilihan} data={data} susunan={susunan} bagian={bagian} tema={namaTema} isDesktop={!!isDesktop} menutupi={menutupi} isian={isianCepat || undefined}
+      tumpukan={tumpukan} kelompok={kelompok} onKelompok={setKelompok} onPilih={pilih} onUbah={ubahSusunan} onHapus={() => hapusPilihan(pilihan)} onGandakan={gandakan} atur={atur}
+    />
   );
 
   const status = (
@@ -340,20 +394,23 @@ export default function InvitationEditor({ data: initialData, isNew, isOwner }: 
       }}
     >
       {tab === 'overview' && <EditorOverview missing={missing} isNew={isNew} onOpen={openTab} onShare={isOwner ? () => openTab('share') : undefined} />}
-      {tab === 'theme' && isOwner && (
+      {tab === 'theme' && (
         <EditorThemes
           current={product?.productId} shown={(trying || product)?.productId}
-          onTry={(theme) => {
-            setSelected(undefined);
+          onTry={isOwner ? (theme) => {
+            pilih(undefined);
             setTrying(theme.productId === product?.productId ? undefined : { ...product, ...theme });
-          }}
+          } : undefined}
+          warna={<WarnaSemua susunan={susunan} tema={namaTema} invitationId={data.invitationId} onUbah={ubahSusunan} />}
         />
       )}
       {tab === 'bagian' && (
         <EditorBagian
-          data={data} bagian={bagian} diubah={susunan.bagian.length > 0}
-          onUbah={(baru, kunci) => ubahSusunan((s) => ({ ...s, bagian: baru }), kunci)} onAsli={() => ubahSusunan((s) => ({ ...s, bagian: [] }))}
-          onLihat={lihatBagian} onBuka={openTab}
+          data={data} bagian={bagian} diubah={susunan.bagian.length > 0} atur={atur} onAsli={() => ubahSusunan((s) => ({ ...s, bagian: [] }))}
+          onPilih={(id) => {
+            lihatBagian(id);
+            pilih({ jenis: 'bagian', bagian: id });
+          }}
         />
       )}
       {tab === 'hiasan' && (
@@ -409,23 +466,14 @@ export default function InvitationEditor({ data: initialData, isNew, isOwner }: 
 
   const canvas = isDesktop !== undefined && !isTrying && (
     <EditorCanvas
-      data={shown} fields={fields} selected={field?.name} part={part} isDesktop={isDesktop}
+      data={shown} fields={fields} selected={pilihan ? undefined : field?.name} part={part} isDesktop={isDesktop}
       showCover={showCover} onShowCover={(show) => {
         setSelected(undefined);
         setPilihan(undefined);
         setPart(undefined);
         setShowCover(show);
       }}
-      onSelect={selectOnCanvas}
-      sempit={!isDesktop && isSheetOpen}
-      geser={geser} onGeser={(next) => {
-        setGeser(next);
-        setSelected(undefined);
-        setPilihan(undefined);
-        if (next) setTab('hiasan');
-      }}
-      susun={{ susunan, tema: namaTema, pilihan, onPilih: pilih, onUbah: ubahSusunan, onHapus: () => pilihan && hapusPilihan(pilihan), onMenutupi: setMenutupi, onTambah: tambahTempelan }}
-      toolbar={isDesktop && quickEdit}
+      susun={{ susunan, tema: namaTema, pilihan, onPilih: pilih, onKetik: ketik, onUbah: ubahSusunan, onHapus: () => pilihan && hapusPilihan(pilihan), onMenutupi: setMenutupi, onTambah: tambahTempelan }}
       notice={trying && (
         <div className='pointer-events-auto flex items-center justify-between gap-2 rounded-2xl border border-white/15 bg-gray-900 p-2 shadow-lg'>
           <p className='pl-2 text-sm'>Mencoba <strong className='block md:inline'>{trying.productName}</strong></p>
@@ -440,7 +488,7 @@ export default function InvitationEditor({ data: initialData, isNew, isOwner }: 
     />
   );
 
-  const kanvas = <SusunContext value={setUrutanTema}>{canvas}</SusunContext>;
+  const kanvas = <SusunContext value={setUrutanTema}><div className={`flex min-h-0 min-w-0 flex-1 ${!isDesktop && (pilihan || isSheetOpen) ? 'kanvas-sempit' : ''}`}>{canvas}</div></SusunContext>;
 
   const rail = (
     <nav
@@ -450,8 +498,8 @@ export default function InvitationEditor({ data: initialData, isNew, isOwner }: 
         : 'scrollbar-hide flex flex-shrink-0 overflow-x-auto border-t border-white/10 bg-gray-900 px-1 pb-[env(safe-area-inset-bottom)]'}
     >
       {tabs.map(({ id, label, icon: Icon }) => {
-        const count = missing.filter((m) => m.tab === id).length;
-        const isActive = tab === id && (isDesktop ? isPanelOpen : isSheetOpen);
+        const count = id === 'overview' ? missing.length : 0;
+        const isActive = (tab === id || (id === 'overview' && !!ISIAN[tab])) && (isDesktop ? isPanelOpen && !pilihan : isSheetOpen);
         return (
           <button
             key={id} onClick={() => clickTab(id)} aria-expanded={isActive}
@@ -474,7 +522,8 @@ export default function InvitationEditor({ data: initialData, isNew, isOwner }: 
   );
 
   const panelHeader = (
-    <div className='flex flex-shrink-0 items-center gap-2 border-b border-white/10 py-1 pl-4 pr-2 md:pl-5'>
+    <div className={`flex flex-shrink-0 items-center gap-1 border-b border-white/10 py-1 pr-2 ${ISIAN[tab] ? 'pl-2' : 'pl-4 md:pl-5'}`}>
+      {ISIAN[tab] && <button onClick={() => openTab('overview')} aria-label='Kembali ke isi undangan' className={iconButton}><ArrowLeft size={20} /></button>}
       <h2 className='judul flex-1 text-2xl'>{title}</h2>
       <button onClick={() => { setIsPanelOpen(false); setIsSheetOpen(false); }} aria-label='Tutup panel' className={iconButton}><X size={20} /></button>
     </div>
@@ -514,9 +563,7 @@ export default function InvitationEditor({ data: initialData, isNew, isOwner }: 
             {rail}
             {isPanelOpen && (
               <section aria-label={title} className='flex w-80 flex-shrink-0 flex-col border-r border-white/10 bg-gray-900 lg:w-96'>
-                {panelHeader}
-                {alatSusun && <div className='flex-shrink-0 border-b border-white/10 px-1.5'>{alatSusun}</div>}
-                {panelBody}
+                {panelPilihan || <>{panelHeader}{panelBody}</>}
               </section>
             )}
             {kanvas}
@@ -524,15 +571,14 @@ export default function InvitationEditor({ data: initialData, isNew, isOwner }: 
         ) : (
           <>
             {kanvas}
-            {pilihan && !isSheetOpen && <div className='editor-naik z-20 flex-shrink-0 border-t border-white/15 bg-gray-900 pb-[env(safe-area-inset-bottom)]'>{alatSusun}</div>}
-            {quickEdit && <div className='editor-naik z-20 flex-shrink-0 border-t border-white/15 bg-gray-900 pb-[env(safe-area-inset-bottom)]'>{quickEdit}</div>}
+            {pilihan && !isSheetOpen && <div className='editor-naik z-20 flex-shrink-0 border-t border-white/15 bg-gray-900 pb-[env(safe-area-inset-bottom)]'>{panelPilihan}</div>}
             {isSheetOpen && (
               <section aria-label={title} className='editor-naik z-20 flex h-[58%] flex-shrink-0 flex-col rounded-t-2xl border-t border-white/15 bg-gray-900'>
                 {panelHeader}
                 {panelBody}
               </section>
             )}
-            {!quickEdit && !(pilihan && !isSheetOpen) && !typing && rail}
+            {!(pilihan && !isSheetOpen) && !typing && rail}
           </>
         )}
       </div>

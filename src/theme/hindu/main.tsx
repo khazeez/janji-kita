@@ -1,7 +1,7 @@
 'use client';
 
 import { Mukta, Yatra_One } from 'next/font/google';
-import { ThemeShell, type ThemeProps } from '../kit';
+import { Hias, ThemeShell, type ThemeProps } from '../kit';
 import Isi, { CoverText, Taburan } from '../kit/Isi';
 import Adegan, { Aset, Pasang, Semat, Sudut, Tengah, Untaian } from '../kit/Adegan';
 import './hindu.css';
@@ -17,7 +17,7 @@ export default function Hindu(props: ThemeProps) {
   return (
     <ThemeShell
       {...props} name='hindu' fonts={`${yatra.variable} ${mukta.variable}`} openMs={1500}
-      cover={(ctx) => <div className='hi-room'><Marigold /><div className='hi-merak'><Aset n='merak-kipas' /></div><CoverText ctx={ctx} /></div>}
+      cover={(ctx) => <div className='hi-room' data-latar='true'><Marigold /><Hias el='merak' className='hi-merak'><Aset n='merak-kipas' /></Hias><CoverText ctx={ctx} /></div>}
     >
       {(ctx) => (
         <><Taburan><Aset n='marigold' /><Aset n='marigold-jingga' /></Taburan>

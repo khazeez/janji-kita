@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Pixelify_Sans, Space_Mono } from 'next/font/google';
-import { GuestGreeting, ThemeShell, type ThemeContext, type ThemeProps } from '../kit';
+import { El, Tulis, TombolTema, Hias, GuestGreeting, ThemeShell, type ThemeContext, type ThemeProps } from '../kit';
 import Adegan, { Aset, Pasang, Sudut, Tengah } from '../kit/Adegan';
 import Isi, { Taburan } from '../kit/Isi';
 import MiniGame from './MiniGame';
@@ -14,22 +14,22 @@ const mono = Space_Mono({ weight: ['400', '700'], subsets: ['latin'], variable: 
 function Cover({ ctx }: { ctx: ThemeContext }) {
   const [playing, setPlaying] = useState(false);
   return (
-    <div className='pe-cover'>
-      <h1>{ctx.view.title}</h1>
+    <div className='pe-cover' data-latar='true'>
+      <El as='h1' el='nama'>{ctx.view.title}</El>
       {playing ? <MiniGame onWin={ctx.open} /> : (
         <>
           <GuestGreeting name={ctx.guestName} />
-          <p>Kumpulkan 5 bintang untuk membuka undangan ini.</p>
-          <button type='button' className='k-button' onClick={() => setPlaying(true)}>Mulai main</button>
+          <Tulis el='isi'>Kumpulkan 5 bintang untuk membuka undangan ini.</Tulis>
+          <TombolTema onClick={() => setPlaying(true)}>Mulai main</TombolTema>
         </>
       )}
-      <button type='button' className='pe-skip' onClick={ctx.open}>Langsung lihat undangan</button>
-      <div className='pe-ground' aria-hidden='true' />
+      <TombolTema el='tombol-lewati' className='pe-skip' onClick={ctx.open}>Langsung lihat undangan</TombolTema>
+      <Hias el='ground' className='pe-ground' />
     </div>
   );
 }
 
-const Tanah = () => <div className='pe-ground' aria-hidden='true' />;
+const Tanah = () => <Hias el='ground' className='pe-ground' />;
 
 /** Permainan piksel sederhana. Selalu ada jalan pintas untuk tamu yang tidak ingin main. */
 export default function Petualangan(props: ThemeProps) {
@@ -40,7 +40,7 @@ export default function Petualangan(props: ThemeProps) {
         <Isi
           ctx={ctx} order={['open', 'people', 'photo', 'story', 'events', 'calendar', 'count', 'gallery', 'gift', 'rsvp', 'closing']}
           masuk='zoom' gaya={{ people: 'silang', story: 'kartu', gallery: 'rapat' }}
-          before={{ photo: <Sudut n='px-balon' w={20} x={-4} y={78} gerak='apung' />, count: <Sudut n='px-ufo' w={24} x={-3} y={110} sisi='kiri' gerak='apung' />, rsvp: <Sudut n='px-balon' w={18} x={-5} y={84} sisi='kiri' gerak='apung' />, gift: <div className='pe-bata' aria-hidden='true' /> }}
+          before={{ photo: <Sudut n='px-balon' w={20} x={-4} y={78} gerak='apung' />, count: <Sudut n='px-ufo' w={24} x={-3} y={110} sisi='kiri' gerak='apung' />, rsvp: <Sudut n='px-balon' w={18} x={-5} y={84} sisi='kiri' gerak='apung' />, gift: <Hias el='bata' className='pe-bata' /> }}
           atas={{ gift: <Adegan t={30}><Tengah n='px-peti' w={26} y={3} gerak='apung' /></Adegan> }}
           bawah={{
             hero: <><Adegan t={66}><Tengah n='px-kelapa' w={38} x={-30} y={9} balik /><Tengah n='px-kelapa' w={26} x={38} y={9} /><Tengah n='px-peti' w={24} x={14} y={9} /></Adegan><Tanah /></>,

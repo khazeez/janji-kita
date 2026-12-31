@@ -14,7 +14,7 @@ export default function Katolik(props: ThemeProps) {
   return (
     <ThemeShell
       {...props} name='katolik' fonts={`${grenze.variable} ${spectral.variable}`} openMs={1500}
-      cover={(ctx) => <div className='ka-malam'><div className='ka-bunga'><Pojok n='buket-katolik' w={74} di='kanan-atas' /><Pojok n='buket-katolik' w={52} di='kiri-bawah' /></div><CoverText ctx={ctx} /></div>}
+      cover={(ctx) => <div className='ka-malam' data-latar='true'><div className='ka-bunga'><Pojok n='buket-katolik' w={74} di='kanan-atas' /><Pojok n='buket-katolik' w={52} di='kiri-bawah' /></div><CoverText ctx={ctx} /></div>}
     >
       {(ctx) => (
         <><Taburan gaya='lintas'><Aset n='merpati' /></Taburan>

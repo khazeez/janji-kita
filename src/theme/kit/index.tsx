@@ -9,10 +9,12 @@ import { bacaSusunan, dilepas, type Susunan } from '@/lib/susunan';
 import { useCountdown } from '@/hooks/useCountdown';
 import GuestChat from './GuestChat';
 import Navigasi from './Navigasi';
-import Tempelan, { Geseran } from './Tempelan';
+import { Di, El, KalimatProvider, TautanTema, Tulis, useEl } from './Elemen';
+import Tempelan, { GayaSusun } from './Tempelan';
 import './kit.css';
 
 export { OpenRsvpButton } from './GuestChat';
+export { El, Hias, TombolTema, Tulis, useEl, useKalimat } from './Elemen';
 
 export interface ThemeProps {
   data: AllInvitationData;
@@ -81,11 +83,12 @@ export function ThemeShell({ data, isEditorMode = false, startOpen = false, name
   };
 
   return (
+    <KalimatProvider value={susunan.tulisan}>
     <div className={`tema tema-${name} ${fonts} ${isEditorMode ? 'tema-frame' : ''}`} data-phase={phase}>
-      <Geseran susunan={susunan} tema={data.product?.productName || ''} />
+      <GayaSusun susunan={susunan} tema={data.product?.productName || ''} />
       <div className='tema-page'>
-        {phase !== 'open' && <div className='tema-cover' data-susun='cover' inert={phase === 'opening'}>{cover(ctx)}<Tempelan susunan={susunan} bagian='cover' /></div>}
-        {phase !== 'cover' && <div className='tema-main'>{children(ctx)}</div>}
+        {phase !== 'open' && <div className='tema-cover' data-susun='cover' inert={phase === 'opening'}><Di id='cover'>{cover(ctx)}</Di><Tempelan susunan={susunan} bagian='cover' /></div>}
+        {phase !== 'cover' && <div className='tema-main'><Di id='hero' luar>{children(ctx)}</Di></div>}
       </div>
       {phase === 'open' && (
         <>
@@ -95,14 +98,16 @@ export function ThemeShell({ data, isEditorMode = false, startOpen = false, name
       )}
       <audio ref={audioRef} src={data.invitationDataUser.audioUrl || '/audio/anugerah-terindah.mp3'} preload='none' loop />
     </div>
+    </KalimatProvider>
   );
 }
 
 export function GuestGreeting({ name }: { name: string }) {
+  const tanda = useEl('tamu');
   if (!name) return null;
   return (
-    <p className='k-guest' data-geser='tamu'>
-      Kepada Yth.<br /><strong>{name}</strong>
+    <p className='k-guest' {...tanda}>
+      <Tulis as='span' el='tamu-sapa'>Kepada Yth.</Tulis><br /><strong>{name}</strong>
     </p>
   );
 }
@@ -145,9 +150,10 @@ export function getPeople(data: AllInvitationData, view: InvitationView): Person
   }];
 }
 
-export function Instagram({ name }: { name: string }) {
+export function Instagram({ name, el = 'ig' }: { name: string; el?: string }) {
+  const tanda = useEl(el);
   if (!name) return null;
-  return <a className='k-link' href={`https://instagram.com/${name}`} target='_blank' rel='noopener noreferrer'>@{name}</a>;
+  return <a className='k-link' {...tanda} href={`https://instagram.com/${name}`} target='_blank' rel='noopener noreferrer'>@{name}</a>;
 }
 
 /** Potongan tanggal WIB untuk tipografi besar */
@@ -167,43 +173,44 @@ export function dateParts(iso?: string) {
 
 export function Countdown({ target }: { target?: string }) {
   const left = useCountdown(target);
+  const tanda = useEl('hitung');
   return (
-    <dl className='k-count' data-geser='hitung'>
-      {Object.entries(left).map(([label, value]) => (
-        <div key={label}>
+    <dl className='k-count' {...tanda}>
+      {Object.entries(left).map(([label, value], i) => (
+        <El as='div' el={`hitung${i}`} key={label}>
           <dd>{String(value).padStart(2, '0')}</dd>
           <dt>{label}</dt>
-        </div>
+        </El>
       ))}
     </dl>
   );
 }
 
 export function Place({ event }: { event: InvitationEvent }) {
+  const el = `acara-${event.eventId}`;
   return (
     <div className='k-place' data-bagian='event'>
-      <p><strong>{event.location || 'Lokasi menyusul'}</strong></p>
-      {event.locationDetail && <p>{event.locationDetail}</p>}
+      <El el={`${el}-lokasi`}><strong>{event.location || 'Lokasi menyusul'}</strong></El>
+      {event.locationDetail && <El el={`${el}-alamat`}>{event.locationDetail}</El>}
       {event.mapsUrl && (
-        <a className='k-button' href={event.mapsUrl} target='_blank' rel='noopener noreferrer'>
-          <MapPin size={16} aria-hidden='true' /> Buka peta
-        </a>
+        <TautanTema el={`${el}-tombol`} href={event.mapsUrl} ikon={<MapPin size={16} aria-hidden='true' />}>Buka peta</TautanTema>
       )}
     </div>
   );
 }
 
 export function Photos({ photos }: { photos: string[] }) {
+  const tanda = useEl('galeri');
   return (
-    <ul className='k-photos' data-bagian='gallery' data-geser='galeri'>
+    <ul className='k-photos' data-bagian='gallery' {...tanda}>
       {photos.map((photo, i) => (
-        <li key={`${photo}-${i}`} data-geser={`foto${i}`}><img src={photo} alt={`Foto ${i + 1}`} loading='lazy' decoding='async' /></li>
+        <El as='li' el={`foto${i}`} key={`${photo}-${i}`}><img src={photo} alt={`Foto ${i + 1}`} loading='lazy' decoding='async' /></El>
       ))}
     </ul>
   );
 }
 
-function CopyRow({ title, number, owner }: { title: string; number: string; owner?: string }) {
+function CopyRow({ el, title, number, owner }: { el: string; title: string; number: string; owner?: string }) {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     try {
@@ -213,16 +220,16 @@ function CopyRow({ title, number, owner }: { title: string; number: string; owne
     } catch {}
   };
   return (
-    <li className='k-gift'>
+    <El as='li' el={el} className='k-gift'>
       <div>
-        <p>{title}</p>
-        <p className='k-number'>{number}</p>
-        {owner && <p>a.n. {owner}</p>}
+        <El el={`${el}-judul`}>{title}</El>
+        <El el={`${el}-nomor`} className='k-number'>{number}</El>
+        {owner && <El el={`${el}-pemilik`}>a.n. {owner}</El>}
       </div>
-      <button type='button' className='k-button' onClick={copy}>
+      <button type='button' className='k-button' {...useEl(`${el}-tombol`)} onClick={copy}>
         {copied ? <Check size={16} aria-hidden='true' /> : <Copy size={16} aria-hidden='true' />} {copied ? 'Tersalin' : 'Salin'}
       </button>
-    </li>
+    </El>
   );
 }
 
@@ -231,13 +238,14 @@ export function hasGifts(gift?: InvitationGift) {
 }
 
 export function Gifts({ gift }: { gift: InvitationGift }) {
+  const tanda = useEl('hadiah');
   const accounts = (gift.invitationGiftBank || []).flatMap((b) => b.account || []);
   const wallets = (gift.invitationGiftWallet || []).flatMap((w) => w.address || []);
   return (
-    <ul className='k-gifts' data-bagian='gift' data-geser='hadiah'>
-      {accounts.map((a, i) => <CopyRow key={`b${i}`} title={a.bankName} number={a.accountNumber || ''} owner={a.accountName} />)}
-      {wallets.map((w, i) => <CopyRow key={`w${i}`} title={w.walletName} number={w.walletNumber || ''} owner={w.walletHolder} />)}
-      {gift.address && <CopyRow title='Alamat kirim hadiah' number={gift.address} />}
+    <ul className='k-gifts' data-bagian='gift' {...tanda}>
+      {accounts.map((a, i) => <CopyRow key={`b${i}`} el={`hadiah${i}`} title={a.bankName} number={a.accountNumber || ''} owner={a.accountName} />)}
+      {wallets.map((w, i) => <CopyRow key={`w${i}`} el={`hadiah${accounts.length + i}`} title={w.walletName} number={w.walletNumber || ''} owner={w.walletHolder} />)}
+      {gift.address && <CopyRow el='hadiah99' title='Alamat kirim hadiah' number={gift.address} />}
     </ul>
   );
 }

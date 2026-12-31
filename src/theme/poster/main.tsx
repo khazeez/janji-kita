@@ -1,7 +1,7 @@
 'use client';
 
 import { Anton, Archivo } from 'next/font/google';
-import { dateParts, GuestGreeting, ThemeShell, type ThemeProps } from '../kit';
+import { El, TombolTema, dateParts, GuestGreeting, ThemeShell, type ThemeProps } from '../kit';
 import Adegan, { Sudut, Tengah } from '../kit/Adegan';
 import Isi, { Title } from '../kit/Isi';
 import './poster.css';
@@ -13,11 +13,11 @@ function BigDate({ iso }: { iso?: string }) {
   const date = dateParts(iso);
   if (!date) return null;
   return (
-    <p className='po-date'>
+    <El el='tanggal-besar' className='po-date'>
       <span className='sr-only'>{date.day} {date.month} {date.year}</span>
       <span aria-hidden='true'>{date.dayPadded}</span>
       <span aria-hidden='true'>{date.monthNumber}</span>
-    </p>
+    </El>
   );
 }
 
@@ -28,12 +28,12 @@ export default function Poster(props: ThemeProps) {
     <ThemeShell
       {...props} name='poster' fonts={`${anton.variable} ${archivo.variable}`} openMs={700}
       cover={(ctx) => (
-        <div className='po-cover'>
+        <div className='po-cover' data-latar='true'>
           <BigDate iso={ctx.view.events[0]?.startTime} />
           <Title ctx={ctx} />
           <div>
             <GuestGreeting name={ctx.guestName} />
-            <button type='button' className='k-button' onClick={ctx.open}>Buka undangan</button>
+            <TombolTema onClick={ctx.open}>Buka undangan</TombolTema>
           </div>
         </div>
       )}

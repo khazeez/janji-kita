@@ -12,6 +12,7 @@ import {
   Countdown, getPeople, Gifts, GuestGreeting, hasGifts, Instagram, MadeBy, openingText, OpenRsvpButton, Photos, Place,
   type ThemeContext,
 } from './index';
+import { Di, El, Hias, TautanTema, TombolTema, Tulis, useEl, NomorProvider } from './Elemen';
 import { useSusun } from './susun';
 import Tempelan from './Tempelan';
 import './isi.css';
@@ -29,8 +30,9 @@ const KELAS: Partial<Record<Bagian['jenis'], string>> = { foto: 'photo', galeri:
 
 export function Title({ ctx }: { ctx: ThemeContext }) {
   const { groomNickName, brideNickName } = ctx.data.invitationDataUser;
-  if (!ctx.view.isWedding || !groomNickName || !brideNickName) return <h1 data-geser='nama'>{ctx.view.title}</h1>;
-  return <h1 data-geser='nama'>{groomNickName} <em>&amp;</em> {brideNickName}</h1>;
+  const tanda = useEl('nama');
+  if (!ctx.view.isWedding || !groomNickName || !brideNickName) return <h1 {...tanda}>{ctx.view.title}</h1>;
+  return <h1 {...tanda}>{groomNickName} <em>&amp;</em> {brideNickName}</h1>;
 }
 
 /** Tulisan di halaman pembuka: nama, tamu, dan tombol buka */
@@ -38,10 +40,10 @@ export function CoverText({ ctx, button = 'Buka undangan', children }: { ctx: Th
   return (
     <div className='s-cover'>
       {children}
-      <p className='s-label' data-geser='label'>{ctx.view.isWedding ? 'Undangan pernikahan' : 'Undangan'}</p>
+      <Tulis className='s-label' el='label'>{ctx.view.isWedding ? 'Undangan pernikahan' : 'Undangan'}</Tulis>
       <Title ctx={ctx} />
       <GuestGreeting name={ctx.guestName} />
-      <button type='button' className='k-button' data-geser='tombol' onClick={ctx.open}>{button}</button>
+      <TombolTema onClick={ctx.open}>{button}</TombolTema>
     </div>
   );
 }
@@ -64,7 +66,7 @@ function Calendar({ events, title }: { events: InvitationEvent[]; title: string 
   })}`;
   return (
     <>
-      <div className='s-kalender' data-geser='kalender'>
+      <El as='div' el='kalender' className='s-kalender'>
         <p>{new Date(Date.UTC(year, month - 1, 1)).toLocaleDateString('id-ID', { month: 'long', year: 'numeric', timeZone: 'UTC' })}</p>
         <p className='sr-only'>Tanggal acara: {formatEventDate(first.startTime)}</p>
         <div aria-hidden='true'>
@@ -73,8 +75,8 @@ function Calendar({ events, title }: { events: InvitationEvent[]; title: string 
             <span key={i} style={i === 0 ? { gridColumnStart: offset + 1 } : undefined} data-acara={marked.has(i + 1) || undefined}>{i + 1}</span>
           ))}
         </div>
-      </div>
-      <a className='k-button' data-geser='tombol' href={link} target='_blank' rel='noopener noreferrer'><CalendarPlus size={16} aria-hidden='true' /> Simpan ke kalender</a>
+      </El>
+      <TautanTema href={link} ikon={<CalendarPlus size={16} aria-hidden='true' />}>Simpan ke kalender</TautanTema>
     </>
   );
 }
@@ -89,13 +91,13 @@ const SPOTS = [[3, 24, .9, 15, -3], [90, 40, 1, 17, -9], [9, 66, .7, 19, -12], [
 export function Taburan({ gaya = 'jatuh', children }: { gaya?: 'jatuh' | 'naik' | 'kelip' | 'lintas'; children: ReactNode }) {
   const shapes = Array.isArray(children) ? children : [children];
   return (
-    <div className={`s-tabur s-tabur-${gaya}`} aria-hidden='true'>
+    <Hias el='taburan' className={`s-tabur s-tabur-${gaya}`}>
       {SPOTS.map(([left, top, size, time, delay], i) => (
         <span key={left} style={{ '--x': `${left}%`, '--y': `${top}%`, '--u': size, '--t': `${time}s`, '--d': `${delay}s` } as CSSProperties}>
           <i>{shapes[i % shapes.length]}</i>
         </span>
       ))}
-    </div>
+    </Hias>
   );
 }
 
@@ -147,26 +149,26 @@ export default function Isi({ ctx, order = ORDER, titles, salam, quote, hero, be
   const parts: Record<Part, ReactNode> = {
     open: (
       <>
-        <p className='s-salam' data-geser='salam'>{salam && view.info.salam ? salam : text.salam}</p>
-        <p data-geser='isi'>{text.body}</p>
+        <Tulis className='s-salam' el='salam'>{salam && view.info.salam ? salam : text.salam}</Tulis>
+        <Tulis el='isi'>{text.body}</Tulis>
       </>
     ),
-    quote: quote && view.isWedding && <figure data-geser='kutipan'><blockquote>{quote.text}</blockquote><figcaption>{quote.source}</figcaption></figure>,
+    quote: quote && view.isWedding && <figure data-geser='kutipan'><Tulis as='blockquote' el='kutipan-isi'>{quote.text}</Tulis><Tulis as='figcaption' el='kutipan-asal'>{quote.source}</Tulis></figure>,
     photo: !fotoAtas && view.photos[0] && <div className='s-foto' data-geser='foto'><img src={view.photos[0]} alt='' />{semat}</div>,
     people: people.length > 0 && people.map((p, i) => (
       <Fragment key={p.role}>
-        {i > 0 && gaya.people === 'hadap' && <b className='s-dan' aria-hidden='true'>&amp;</b>}
+        {i > 0 && gaya.people === 'hadap' && <Tulis as='b' el='dan' className='s-dan' aria-hidden='true'>&amp;</Tulis>}
         <div className='s-person' data-geser={`orang${i}`}>
           <div className='s-foto' data-geser={`foto${i}`}>
             {p.photo
               ? <img src={p.photo} alt={p.name} loading='lazy' />
               : <span className='s-inisial' aria-hidden='true'>{p.name.trim().charAt(0).toUpperCase()}</span>}
-            {semat}
+            <NomorProvider value={`_${i}`}>{semat}</NomorProvider>
           </div>
-          <p className='s-role'>{p.role}</p>
+          <Tulis className='s-role' el={`peran${i}`}>{p.role}</Tulis>
           <h3 data-geser={`nama${i}`}>{p.name}</h3>
-          {p.parents && <p>{p.parents}</p>}
-          <Instagram name={p.instagram} />
+          {p.parents && <El el={`ortu${i}`}>{p.parents}</El>}
+          <Instagram name={p.instagram} el={`ig${i}`} />
         </div>
       </Fragment>
     )),
@@ -174,9 +176,9 @@ export default function Isi({ ctx, order = ORDER, titles, salam, quote, hero, be
       <ol data-bagian='story' data-geser='cerita'>
         {story.map((m, i) => (
           <li key={m.id || i} data-geser={`momen${i}`}>
-            {m.date && <p className='s-kapan'>{m.date}</p>}
-            {m.title && <h3>{m.title}</h3>}
-            {m.description && <p>{m.description}</p>}
+            {m.date && <El el={`momen${i}-kapan`} className='s-kapan'>{m.date}</El>}
+            {m.title && <El as='h3' el={`momen${i}-judul`}>{m.title}</El>}
+            {m.description && <El el={`momen${i}-isi`}>{m.description}</El>}
           </li>
         ))}
       </ol>
@@ -189,7 +191,7 @@ export default function Isi({ ctx, order = ORDER, titles, salam, quote, hero, be
     rsvp: <OpenRsvpButton />,
     closing: (
       <>
-        <p data-geser='isi'>{view.isWedding ? 'Terima kasih sudah membaca sampai sini. Kehadiran dan doa Anda berarti banyak bagi kami.' : 'Terima kasih sudah membaca sampai sini. Kami tunggu di acaranya.'}</p>
+        <Tulis el='isi'>{view.isWedding ? 'Terima kasih sudah membaca sampai sini. Kehadiran dan doa Anda berarti banyak bagi kami.' : 'Terima kasih sudah membaca sampai sini. Kami tunggu di acaranya.'}</Tulis>
         <p className='s-nama' data-geser='nama'>{view.title}</p>
       </>
     ),
@@ -208,16 +210,16 @@ export default function Isi({ ctx, order = ORDER, titles, salam, quote, hero, be
           judul: sendiri ? eventName(acara[0]) : heading.events,
           isi: acara.map((e) => (
             <div key={e.eventId} className='s-event' data-geser={`acara-${e.eventId}`}>
-              {!sendiri && <h3>{eventName(e)}</h3>}
-              <p className='s-date'>{formatEventDate(e.startTime)}</p>
-              <p>{formatEventTime(e.startTime, e.endTime)}</p>
+              {!sendiri && <El as='h3' el={`acara-${e.eventId}-nama`}>{eventName(e)}</El>}
+              <El el={`acara-${e.eventId}-tanggal`} className='s-date'>{formatEventDate(e.startTime)}</El>
+              <El el={`acara-${e.eventId}-jam`}>{formatEventTime(e.startTime, e.endTime)}</El>
               <Place event={e} />
             </div>
           )),
         };
       }
       case 'teks':
-        return b.teks ? { isi: <p className='s-teks-isi' data-geser='isi'>{b.teks}</p> } : b.judul ? { isi: <></> } : kosong('Teksnya masih kosong. Tulis lewat panel Bagian.');
+        return b.teks ? { isi: <p className='s-teks-isi' data-geser='isi' data-tulis=''>{b.teks}</p> } : b.judul ? { isi: <></> } : kosong('Teksnya masih kosong. Tulis lewat panel Bagian.');
       case 'foto':
         return foto[0] ? { isi: <div className='s-foto' data-geser='foto'><img src={foto[0]} alt='' loading='lazy' /></div> } : kosong('Pilih fotonya lewat panel Bagian.');
       case 'galeri':
@@ -231,6 +233,7 @@ export default function Isi({ ctx, order = ORDER, titles, salam, quote, hero, be
     <Gerak masuk={masuk}>
       <section className={`${tepi('hero')}${berhias('hero')}`} data-susun='hero'>
         <Tempelan susunan={susunan} bagian='hero' />
+        <Di id='hero'>
         {hero}
         {atas?.hero}
         <div className='s-hero-text'>
@@ -239,6 +242,7 @@ export default function Isi({ ctx, order = ORDER, titles, salam, quote, hero, be
           {fotoAtas && view.photos[0] && <div className='s-foto' data-geser='foto'><img src={view.photos[0]} alt='' />{semat}</div>}
         </div>
         {bawah?.hero}
+        </Di>
       </section>
       {semua.map((b) => {
         const isi = !b.sembunyi && isiBagian(b);
@@ -248,14 +252,16 @@ export default function Isi({ ctx, order = ORDER, titles, salam, quote, hero, be
         const judul = b.judul || isi.judul;
         return (
           <Fragment key={b.id}>
-            {part && before?.[part]}
+            {part && before?.[part] && <Di id={part} luar>{before[part]}</Di>}
             <section className={`${part ? tepi(part) : `s-${KELAS[b.jenis] || b.jenis}`}${berhias(b.id)}`} data-gaya={(gaya as Partial<Record<string, string>>)[KELAS[b.jenis] || b.jenis]} data-susun={b.id}>
               <Tempelan susunan={susunan} bagian={b.id} />
+              <Di id={b.id}>
               {part && hias?.[part] && <div className='s-hias' aria-hidden='true'>{hias[part]}</div>}
               {part && atas?.[part]}
-              {judul && <h2 data-geser='judul'>{judul}</h2>}
+              {judul && <h2 data-geser='judul' data-tulis=''>{judul}</h2>}
               {isi.isi}
               {part && bawah?.[part]}
+              </Di>
             </section>
           </Fragment>
         );

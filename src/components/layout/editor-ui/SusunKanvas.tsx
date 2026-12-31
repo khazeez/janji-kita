@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, type RefObject } from 'react';
 import { flushSync } from 'react-dom';
 import { MoveDiagonal2, RotateCw } from 'lucide-react';
 import {
-  cariEl, dasarGeser, layarKanvas, LB, letakDi, menutupiTulisan, pilihanDi, samaPilihan, skalaLayar, ubahGeseran, ubahTempelan, type Pilihan,
+  cariEl, dasarGeser, hiasanTema, layarKanvas, LB, letakDi, menutupiTulisan, pilihanDi, samaPilihan, skalaLayar, ubahGeseran, ubahTempelan, type Pilihan, type PilihanGeser,
 } from '@/lib/kanvasSusun';
 import type { Susunan } from '@/lib/susunan';
 
@@ -13,7 +13,10 @@ interface Props {
   susunan: Susunan;
   tema: string;
   pilihan?: Pilihan;
-  onPilih: (p?: Pilihan) => void;
+  /** `titik`: tempat yang diklik, untuk menemukan isiannya */
+  onPilih: (p?: Pilihan, titik?: { x: number; y: number }) => void;
+  /** Klik dua kali: langsung mengetik */
+  onKetik: () => void;
   onUbah: (ubah: (s: Susunan) => Susunan) => void;
   onHapus: () => void;
   onMenutupi: (menutupi: boolean) => void;
@@ -22,7 +25,7 @@ interface Props {
 type Cara = 'geser' | 'ukur' | 'putar';
 interface Gerakan {
   cara: Cara;
-  p: Pilihan;
+  p: Exclude<Pilihan, { jenis: 'bagian' }>;
   el: HTMLElement;
   /** Yang ditulisi gaya sementara: titik tempelan, atau elemen temanya sendiri */
   sasaran: HTMLElement;
@@ -45,13 +48,13 @@ const DEKAT = 5;
 const bulat = (derajat: number) => ((derajat + 540) % 360) - 180;
 
 /** Kotak pilihan di atas kanvas: geser, ubah ukuran, dan putar dengan mouse atau jari */
-export default function SusunKanvas({ wrap, susunan, tema, pilihan, onPilih, onUbah, onHapus, onMenutupi }: Props) {
+export default function SusunKanvas({ wrap, susunan, tema, pilihan, onPilih, onKetik, onUbah, onHapus, onMenutupi }: Props) {
   const kotak = useRef<HTMLDivElement>(null);
   const tegak = useRef<HTMLDivElement>(null);
   const datar = useRef<HTMLDivElement>(null);
   const gerakan = useRef<Gerakan | null>(null);
-  const kini = useRef({ susunan, tema, pilihan, onPilih, onUbah, onHapus });
-  kini.current = { susunan, tema, pilihan, onPilih, onUbah, onHapus };
+  const kini = useRef({ susunan, tema, pilihan, onPilih, onKetik, onUbah, onHapus });
+  kini.current = { susunan, tema, pilihan, onPilih, onKetik, onUbah, onHapus };
 
   // Kotaknya mengikuti elemen yang terpilih, termasuk saat digulir atau beranimasi
   useEffect(() => {
@@ -66,6 +69,8 @@ export default function SusunKanvas({ wrap, susunan, tema, pilihan, onPilih, onU
       const r = el?.getBoundingClientRect();
       const lihat = layar?.getBoundingClientRect();
       const tampak = !!r && !!lihat && r.width > 0 && r.bottom > lihat.top && r.top < lihat.bottom;
+      // Yang hampir setinggi layar tetap bisa dilewati saat menggulir dengan jari
+      if (r && lihat) box.style.setProperty('--sentuh', r.height > lihat.height * 0.55 ? 'pan-y' : 'none');
       box.style.visibility = tampak ? 'visible' : 'hidden';
       if (!tampak) return;
       const asal = wrap.current.getBoundingClientRect();
@@ -82,7 +87,7 @@ export default function SusunKanvas({ wrap, susunan, tema, pilihan, onPilih, onU
       const layar = layarKanvas();
       const el = layar && pilihan && cariEl(layar, pilihan);
       const tempelan = pilihan?.jenis === 'tempel' && susunan.tempelan.find((t) => t.id === pilihan.id);
-      const hasil = !!el && !(tempelan && tempelan.belakang) && (pilihan?.jenis === 'tempel' || susunan.geseran.some((g) => g.tema === tema && g.bagian === pilihan?.bagian && g.el === pilihan.el))
+      const hasil = !!el && !(tempelan && tempelan.belakang) && (pilihan?.jenis === 'tempel' || (pilihan?.jenis === 'geser' && !hiasanTema(pilihan) && susunan.geseran.some((g) => (g.x || g.y || g.skala) && g.tema === tema && g.bagian === pilihan.bagian && g.el === pilihan.el)))
         && menutupiTulisan(layar, el);
       onMenutupi(hasil);
     }, 350);
@@ -192,6 +197,7 @@ export default function SusunKanvas({ wrap, susunan, tema, pilihan, onPilih, onU
   }, []);
 
   const mulai = useCallback((e: PointerEvent | React.PointerEvent, p: Pilihan, cara: Cara) => {
+    if (p.jenis === 'bagian') return;
     const layar = layarKanvas();
     const el = layar && cariEl(layar, p);
     if (!layar || !el) return;
@@ -208,13 +214,10 @@ export default function SusunKanvas({ wrap, susunan, tema, pilihan, onPilih, onU
     };
   }, []);
 
-  // Mengetuk titik yang sama lagi memilih yang ada di bawahnya
   const pilihDi = useCallback((x: number, y: number) => {
     const layar = layarKanvas();
     if (!layar) return;
-    const ada = pilihanDi(layar, x, y);
-    const di = ada.findIndex((p) => samaPilihan(p, kini.current.pilihan));
-    kini.current.onPilih(ada[(di + 1) % ada.length]);
+    kini.current.onPilih(pilihanDi(layar, x, y)[0], { x, y });
   }, []);
 
   useEffect(() => {
@@ -294,12 +297,13 @@ export default function SusunKanvas({ wrap, susunan, tema, pilihan, onPilih, onU
         terakhir.geser = false;
         return;
       }
-      if (e.detail > 0) pilihDi(e.clientX, e.clientY);
+      if (e.detail === 2) kini.current.onKetik();
+      else if (e.detail === 1) pilihDi(e.clientX, e.clientY);
     };
     const tekan = (e: KeyboardEvent) => {
       const { pilihan: p, susunan: s, tema: t, onUbah: ubah, onHapus: hapus } = kini.current;
       const aktif = document.activeElement;
-      if (!p || (aktif && /^(INPUT|TEXTAREA|SELECT)$/.test(aktif.tagName)) || e.ctrlKey || e.metaKey) return;
+      if (!p || p.jenis === 'bagian' || (aktif && (/^(INPUT|TEXTAREA|SELECT)$/.test(aktif.tagName) || aktif.closest('[data-panel-pilihan]'))) || e.ctrlKey || e.metaKey) return;
       const langkah = e.shiftKey ? 2.5 : 0.5;
       const arah = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
       if (arah) {
@@ -344,9 +348,10 @@ export default function SusunKanvas({ wrap, susunan, tema, pilihan, onPilih, onU
     <>
       <div ref={tegak} aria-hidden='true' style={{ visibility: 'hidden' }} className='pointer-events-none absolute left-0 top-0 z-10 h-full w-px bg-[#e0166f]' />
       <div ref={datar} aria-hidden='true' style={{ visibility: 'hidden' }} className='pointer-events-none absolute left-0 top-0 z-10 h-px w-full bg-[#e0166f]' />
-      {pilihan && (
+      {pilihan?.jenis === 'bagian' && <div ref={kotak} aria-hidden='true' style={{ visibility: 'hidden' }} className='pointer-events-none absolute left-0 top-0 z-10 border-2 border-dashed border-[#e0166f]' />}
+      {pilihan && pilihan.jenis !== 'bagian' && (
         <div ref={kotak} data-kotak style={{ visibility: 'hidden' }} className='pointer-events-none absolute left-0 top-0 z-10 rounded-md border-2 border-[#e0166f]'>
-          <div data-gagang='geser' className='pointer-events-auto absolute inset-0 cursor-move touch-none' />
+          <div data-gagang='geser' className='pointer-events-auto absolute inset-0 cursor-move' style={{ touchAction: 'var(--sentuh, none)' }} />
           <div data-gagang='putar' className={`${gagang} -top-11 left-1/2 -translate-x-1/2 cursor-grab`}><span className={bulatan}><RotateCw size={15} /></span></div>
           <div data-gagang='ukur' className={`${gagang} -bottom-5 -right-5 cursor-nwse-resize`}><span className={bulatan}><MoveDiagonal2 size={15} /></span></div>
         </div>

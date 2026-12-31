@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { PerspectiveCamera, Scene, WebGLRenderer } from 'three';
+import { useEl } from './Elemen';
 
 export interface Adegan3D {
   scene: Scene;
@@ -27,12 +28,15 @@ interface Props {
   /** Dipanggil hanya di HP yang sanggup, jadi three.js tidak pernah diunduh di HP lama */
   muat: (kanvas: HTMLCanvasElement) => Promise<Panggung3D>;
   className: string;
+  /** Kunci hiasan untuk editor */
+  tanda: string;
   /** Tampilan CSS: selalu muncul lebih dulu, dan tetap dipakai kalau 3D tidak jadi */
   children: ReactNode;
 }
 
 /** Gambar 3D yang mundur sendiri ke versi CSS kalau HP-nya kewalahan. */
-export default function Kanvas3D({ muat, className, children }: Props) {
+export default function Kanvas3D({ muat, className, tanda, children }: Props) {
+  const kunci = useEl(tanda);
   const wadah = useRef<HTMLDivElement>(null);
   const kanvas = useRef<HTMLCanvasElement>(null);
   const [hidup, setHidup] = useState(false);
@@ -113,7 +117,7 @@ export default function Kanvas3D({ muat, className, children }: Props) {
   }, [muat, menyerah]);
 
   return (
-    <div ref={wadah} className={className} data-3d={hidup || undefined} aria-hidden='true'>
+    <div ref={wadah} {...kunci} className={className} data-3d={hidup || undefined} aria-hidden='true'>
       <div>
         {!hidup && children}
         {!menyerah && <canvas ref={kanvas} style={{ visibility: hidup ? 'visible' : 'hidden' }} />}
