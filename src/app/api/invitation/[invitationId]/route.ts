@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAdminClient } from '@/lib/supabase/admin';
 import { denyUnlessEditor, fail, toText } from '@/lib/guests';
+import { bacaSusunan } from '@/lib/susunan';
 import { convertKeysToSnakeCase } from '@/lib/toSnackCase';
 
 /** Error yang pesannya boleh dibaca pengguna */
@@ -51,6 +52,10 @@ async function saveDataUser(invitationId: string, isWedding: boolean, input: Jso
     row.LOVE_STORY = (input.loveStory as Json[]).slice(0, 8).map((m) => ({
       id: toText(m?.id, 60), title: toText(m?.title, 60), date: toText(m?.date, 40), description: toText(m?.description, 300),
     }));
+  }
+  if (input.layout !== undefined) {
+    const susunan = bacaSusunan(input.layout);
+    row.LAYOUT = Object.values(susunan).some((list) => list.length) ? susunan : null;
   }
   check(await getAdminClient().from('INVITATION_DATA_USER').update(row).eq('INVITATION_ID', invitationId));
 }

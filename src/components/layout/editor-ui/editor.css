@@ -9,6 +9,10 @@
 .kanvas [data-layar].bisa-diubah {
   cursor: pointer;
 }
+/* Hiasan bisa dipegang di editor; di undangan tamu tidak pernah menghalangi tombol */
+.kanvas .u-isi { pointer-events: auto; }
+.kanvas-geser [data-layar] :is([data-geser], .u-isi) { cursor: move; }
+.kanvas-geser [data-layar] :is([data-geser], .u-isi):hover { outline: 2px dashed #e0166f; outline-offset: 3px; }
 .editor-naik {
   animation: editor-naik 0.22s ease-out;
 }

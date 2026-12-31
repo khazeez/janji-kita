@@ -4,15 +4,16 @@ import { Suspense, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
-import { Copy, Download, ExternalLink, Loader2, MessageCircle, Monitor, Plus, QrCode, RefreshCw, Search, Send, Trash2, Upload, Users, X } from 'lucide-react';
+import { CalendarCheck, Copy, Download, ExternalLink, Loader2, MessageCircle, Monitor, Plus, QrCode, RefreshCw, Search, Send, Trash2, Upload, Users, X } from 'lucide-react';
 import { useCurrentUser, useGuests, useUserInvitations } from '@/hooks/useData';
 import LoadError from '@/components/layout/dashboard-ui/LoadError';
 import { field, primaryButton, quietButton, rows, secondaryButton, tab, tabs } from '@/components/layout/dashboard-ui/styles';
-import { invitationTitle } from '@/lib/invitation';
+import { eventName, invitationTitle } from '@/lib/invitation';
 import { activeTier, PACKAGES } from '@/lib/packages';
 import { MESSAGE_TEMPLATES, toWhatsAppNumber } from '@/lib/messageTemplates';
 import { requestJson as api, showError } from '@/lib/requestJson';
 import type { Guest, RsvpStatus } from '@/types/guest';
+import type { InvitationEvent } from '@/types/interface';
 
 const RSVP: Record<RsvpStatus, { label: string; style: string }> = {
   PENDING: { label: 'Belum jawab', style: 'text-gray-400' },
@@ -37,6 +38,28 @@ function matchesFilter(g: Guest, filter: Filter) {
 }
 
 const inputClass = `${field} w-full`;
+
+/** Pilihan acara: tanpa yang dicentang berarti semua */
+function EventPicker({ events, value, onChange }: { events: InvitationEvent[]; value: string[]; onChange: (ids: string[]) => void }) {
+  return (
+    <fieldset className='text-sm text-gray-300'>
+      <legend>Acara yang dilihat tamu</legend>
+      <div className='mt-1 flex flex-wrap gap-x-5'>
+        {events.map((e) => (
+          <label key={e.eventId} className='flex min-h-11 cursor-pointer items-center gap-2'>
+            <input type='checkbox' className='h-5 w-5 accent-pink-600' checked={!value.length || value.includes(e.eventId)}
+              onChange={(input) => {
+                const now = value.length ? value : events.map((x) => x.eventId);
+                const next = input.target.checked ? [...now, e.eventId] : now.filter((id) => id !== e.eventId);
+                if (next.length) onChange(next.length === events.length ? [] : next); // minimal satu acara
+              }} />
+            {eventName(e)}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
 
 export default function GuestsPage() {
   return (
@@ -63,7 +86,9 @@ function Guests() {
   const [templateId, setTemplateId] = useState(MESSAGE_TEMPLATES[0].id);
   const [busy, setBusy] = useState(false);
   const [checkinUrl, setCheckinUrl] = useState<{ invitationId: string; url: string; greetingUrl: string } | null>(null);
-  const [panel, setPanel] = useState<'add' | 'checkin' | 'none' | null>(null);
+  const [panel, setPanel] = useState<'add' | 'checkin' | 'events' | 'none' | null>(null);
+  const [picked, setPicked] = useState<string[]>([]);
+  const [group, setGroup] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
   const nameRef = useRef<HTMLInputElement>(null);
 
@@ -77,7 +102,7 @@ function Guests() {
 
   // Belum ada tamu: formulir langsung terbuka
   const openPanel = panel ?? (!isLoading && !error && guests.length === 0 ? 'add' : 'none');
-  const togglePanel = (name: 'add' | 'checkin') => setPanel(openPanel === name ? 'none' : name);
+  const togglePanel = (name: 'add' | 'checkin' | 'events') => setPanel(openPanel === name ? 'none' : name);
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -116,10 +141,20 @@ function Guests() {
   const tier = activeTier(invitation);
   const paid = tier && PACKAGES[tier]; // null = masih draf, semua boleh dicoba
   const hasCheckin = !paid || paid.hasCheckin;
+  const events = invitation.invitationEvent || [];
+  const hasEvents = events.length > 1;
+  // Acara yang sudah dihapus tidak dihitung; tanpa pilihan yang tersisa berarti semua
+  const eventsOf = (g: Guest) => {
+    const ids = events.filter((e) => g.eventIds?.includes(e.eventId)).map((e) => e.eventId);
+    return ids.length === events.length ? [] : ids;
+  };
+  const eventLabel = (ids: string[]) => (ids.length ? events.filter((e) => ids.includes(e.eventId)).map(eventName).join(', ') : 'Semua acara');
+  const groups = [...new Set(invited.map((g) => g.guestGroup).filter((g): g is string => !!g))].sort();
+  const inGroup = invited.filter((g) => !group || g.guestGroup === group);
   const guestLink = (g: Guest) =>
     `${window.location.origin}/${invitation.invitationUrl}?to=${encodeURIComponent(g.guestName)}&g=${g.guestCode}`;
 
-  const addGuests = async (rows: { name: string; phone?: string; group?: string; maxPax?: string | number }[]) => {
+  const addGuests = async (rows: { name: string; phone?: string; group?: string; maxPax?: string | number; eventIds?: string[] }[]) => {
     setBusy(true);
     try {
       const { count } = await api<{ count: number }>('/api/guests', 'POST', { invitationId, guests: rows });
@@ -129,6 +164,19 @@ function Guests() {
     } catch (err) {
       showError(err);
       return false;
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const setGuestEvents = async (target: Guest[], eventIds: string[]) => {
+    setBusy(true);
+    try {
+      await api('/api/guests', 'PATCH', { invitationId, guestIds: target.map((g) => g.guestId), eventIds });
+      await mutate();
+      toast.success(`${target.length === 1 ? target[0].guestName : `${target.length} tamu`} sekarang melihat: ${eventLabel(eventIds)}`);
+    } catch (err) {
+      showError(err);
     } finally {
       setBusy(false);
     }
@@ -147,6 +195,7 @@ function Guests() {
           phone: cell.telepon || cell.phone || cell.hp || '',
           group: cell.grup || cell.group || '',
           maxPax: cell.jumlah || cell.pax || 2,
+          eventIds: (cell.acara || '').split(',').flatMap((name) => events.filter((e) => eventName(e).toLowerCase() === name.trim().toLowerCase()).map((e) => e.eventId)),
         };
       }).filter((g) => g.name);
       if (parsed.length === 0) {
@@ -171,8 +220,8 @@ function Guests() {
 
   const downloadTemplate = () =>
     writeExcel([
-      { Nama: 'Bpk. Ahmad Setiawan', Telepon: '081234567890', Grup: 'Keluarga', Jumlah: 2 },
-      { Nama: 'Ibu Siti Rahmawati', Telepon: '081234567891', Grup: 'Kantor', Jumlah: 1 },
+      { Nama: 'Bpk. Ahmad Setiawan', Telepon: '081234567890', Grup: 'Keluarga', Jumlah: 2, ...(hasEvents && { Acara: events.map(eventName).join(', ') }) },
+      { Nama: 'Ibu Siti Rahmawati', Telepon: '081234567891', Grup: 'Kantor', Jumlah: 1, ...(hasEvents && { Acara: eventName(events[events.length - 1]) }) },
     ], 'Daftar Tamu', 'Template_Daftar_Tamu.xlsx');
 
   const exportGuests = () =>
@@ -181,6 +230,7 @@ function Guests() {
       Telepon: g.phone || '',
       Grup: g.guestGroup || '',
       Jatah: g.maxPax,
+      ...(hasEvents && { Acara: eventLabel(eventsOf(g)) }),
       RSVP: g.isWalkIn ? 'Tamu tambahan' : RSVP[g.rsvpStatus].label,
       'Jumlah RSVP': g.rsvpPax ?? '',
       'Jam datang': g.checkedInAt ? new Date(g.checkedInAt).toLocaleString('id-ID') : '',
@@ -277,7 +327,12 @@ function Guests() {
         <button onClick={() => togglePanel('add')} aria-expanded={openPanel === 'add'} className={`${primaryButton} max-sm:w-full`}>
           {openPanel === 'add' ? <X size={16} /> : <Plus size={16} />} {openPanel === 'add' ? 'Tutup' : 'Tambah tamu'}
         </button>
-        <div className='flex flex-1 justify-between sm:justify-start sm:gap-4'>
+        <div className='grid flex-1 grid-cols-2 justify-items-start sm:flex sm:gap-4'>
+          {hasEvents && invited.length > 0 && (
+            <button onClick={() => togglePanel('events')} aria-expanded={openPanel === 'events'} className={quietButton}>
+              {openPanel === 'events' ? <X size={16} /> : <CalendarCheck size={16} />} {openPanel === 'events' ? 'Tutup' : 'Acara tamu'}
+            </button>
+          )}
           <button onClick={() => togglePanel('checkin')} aria-expanded={openPanel === 'checkin'} className={quietButton}>
             {openPanel === 'checkin' ? <X size={16} /> : <QrCode size={16} />} {openPanel === 'checkin' ? 'Tutup' : 'Check-in QR'}
           </button>
@@ -325,13 +380,31 @@ function Guests() {
         </section>
       )}
 
+      {openPanel === 'events' && hasEvents && (
+        <section className='space-y-4'>
+          <h2 className='judul text-3xl leading-tight'>Siapa diundang ke acara mana</h2>
+          <p className='text-sm text-gray-400'>Tamu hanya melihat acaranya sendiri saat membuka link pribadinya, dan hitung mundurnya mengikuti acara itu. Link umum tanpa nama tetap menampilkan semua acara.</p>
+          <label className='block max-w-sm space-y-1.5 text-sm text-gray-300'>
+            <span>Untuk siapa</span>
+            <select value={group} onChange={(e) => setGroup(e.target.value)} className={inputClass}>
+              <option value=''>Semua tamu ({invited.length})</option>
+              {groups.map((name) => <option key={name} value={name}>Grup {name} ({invited.filter((g) => g.guestGroup === name).length})</option>)}
+            </select>
+          </label>
+          <EventPicker events={events} value={picked} onChange={setPicked} />
+          <button disabled={busy || !inGroup.length} onClick={() => setGuestEvents(inGroup, picked)} className={`${primaryButton} max-sm:w-full`}>
+            {busy && <Loader2 size={16} className='animate-spin' />} Terapkan ke {inGroup.length} tamu
+          </button>
+        </section>
+      )}
+
       {openPanel === 'add' && (
         <section id='panel-add' className='space-y-4'>
           <h2 className='judul text-3xl leading-tight'>Tambah tamu</h2>
           <form
             onSubmit={async (e) => {
               e.preventDefault();
-              if (await addGuests([form])) {
+              if (await addGuests([{ ...form, eventIds: hasEvents ? picked : [] }])) {
                 setForm({ ...form, name: '', phone: '' });
                 nameRef.current?.focus();
               }
@@ -357,6 +430,7 @@ function Guests() {
             <button disabled={busy} className={`${primaryButton} col-span-2 lg:col-span-1`}>
               {busy ? <Loader2 size={16} className='animate-spin' /> : <Plus size={16} />} Simpan
             </button>
+            {hasEvents && <div className='col-span-full'><EventPicker events={events} value={picked} onChange={setPicked} /></div>}
           </form>
           <div className='flex flex-wrap items-center gap-2 text-sm text-gray-300'>
             <span className='w-full sm:w-auto sm:mr-1'>Tamunya banyak?</span>
@@ -409,7 +483,7 @@ function Guests() {
           <div aria-hidden='true' className='hidden items-center gap-6 border-b-2 border-(--tinta) pb-2 pt-4 text-sm font-semibold sm:flex'>
             <div className='flex min-w-0 flex-1 gap-6'>
               <span className='flex-1'>Nama</span>
-              <span className='hidden w-32 lg:block'>Grup</span>
+              {hasEvents ? <span className='w-36'>Acara</span> : <span className='hidden w-32 lg:block'>Grup</span>}
               <span className='w-24'>Jatah</span>
               <span className='w-32'>Jawaban</span>
             </div>
@@ -421,9 +495,19 @@ function Guests() {
                 <div className='min-w-0 flex-1 sm:flex sm:items-center sm:gap-6'>
                   <div className='min-w-0 sm:flex-1'>
                     <p className='truncate font-semibold'>{g.guestName}</p>
-                    <p className='hidden truncate text-xs text-gray-400 sm:block'>{[g.phone, g.sentAt && 'WhatsApp dibuka'].filter(Boolean).join(' · ') || 'Tanpa nomor'}</p>
+                    <p className='hidden truncate text-xs text-gray-400 sm:block'>{[hasEvents && g.guestGroup, g.phone, g.sentAt && 'WhatsApp dibuka'].filter(Boolean).join(' · ') || 'Tanpa nomor'}</p>
                   </div>
-                  <p className='hidden w-32 truncate text-sm text-gray-300 lg:block'>{g.guestGroup || '–'}</p>
+                  {hasEvents ? (
+                    <select
+                      aria-label={`Acara untuk ${g.guestName}`} disabled={busy || g.isWalkIn} value={eventsOf(g).join()}
+                      onChange={(e) => setGuestEvents([g], e.target.value ? e.target.value.split(',') : [])}
+                      className='-ml-1 min-h-11 max-w-full cursor-pointer truncate rounded-lg bg-transparent px-0 text-sm text-gray-300 hover:text-white sm:w-36'
+                    >
+                      <option value=''>Semua acara</option>
+                      {events.map((e) => <option key={e.eventId} value={e.eventId}>{eventName(e)}</option>)}
+                      {eventsOf(g).length > 1 && <option value={eventsOf(g).join()}>{eventLabel(eventsOf(g))}</option>}
+                    </select>
+                  ) : <p className='hidden w-32 truncate text-sm text-gray-300 lg:block'>{g.guestGroup || '–'}</p>}
                   <p className='hidden w-24 text-sm text-gray-300 sm:block'>{g.maxPax} orang</p>
                   <p className='truncate text-sm sm:w-32'>
                     <span className={`font-medium ${g.checkedInAt ? 'text-pink-400' : g.isWalkIn ? 'text-blue-400' : RSVP[g.rsvpStatus].style}`}>

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { CalendarHeart, Gift, Images, MailCheck, Music, UserRound, UsersRound, VolumeX, type LucideIcon } from 'lucide-react';
+import { dilepas, type Part } from '@/lib/susunan';
 import { getPeople, hasGifts, type ThemeContext } from './index';
 
 /** Bagian lain yang masih satu urusan, supaya penandanya tidak padam di tengah jalan */
@@ -26,7 +27,7 @@ export default function Navigasi({ ctx, belumDibaca, musik, gantiMusik }: Props)
     ['gallery', 'Galeri', Images, view.photos.length > 1],
     ['gift', 'Hadiah', Gift, hasGifts(data.invitationGift)],
     ['rsvp', 'RSVP', MailCheck, true],
-  ] as [string, string, LucideIcon, boolean][]).filter(([, , , ada]) => ada);
+  ] as [string, string, LucideIcon, boolean][]).filter(([bagian, , , ada]) => ada && !dilepas(data, bagian as Part));
 
   useEffect(() => {
     const tema = ref.current?.closest('.tema');

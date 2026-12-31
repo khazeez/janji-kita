@@ -25,6 +25,20 @@ export function toText(value: unknown, max: number) {
   return String(value ?? '').trim().slice(0, max);
 }
 
+/** Daftar acara untuk seorang tamu. Kosong berarti semua acara. */
+export function toEventIds(value: unknown) {
+  const ids = Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string' && /^[\w-]{1,60}$/.test(v)).slice(0, 10) : [];
+  return ids.length ? ids : null;
+}
+
+/** Acara yang boleh dilihat pemegang kode ini, atau null kalau tidak dibatasi */
+export async function getGuestEventIds(invitationId: string, code: string) {
+  const { data, error } = await getAdminClient()
+    .from('INVITATION_GUEST').select('EVENT_IDS').eq('INVITATION_ID', invitationId).eq('GUEST_CODE', code.toUpperCase()).maybeSingle();
+  if (error) console.error('Error loading guest events:', error);
+  return toEventIds(data?.EVENT_IDS);
+}
+
 export function fail(error: string, status: number) {
   return NextResponse.json({ error }, { status });
 }

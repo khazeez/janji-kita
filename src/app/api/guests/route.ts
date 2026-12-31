@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAdminClient } from '@/lib/supabase/admin';
 import { transformKeys } from '@/lib/utils';
-import { createGuestCode, denyUnlessOwner, fail, toPax, toText } from '@/lib/guests';
+import { createGuestCode, denyUnlessOwner, fail, toEventIds, toPax, toText } from '@/lib/guests';
 import { getPaidPackage } from '@/lib/packageAccess';
 
 const PAGE = 1000; // batas baris per permintaan di Supabase
@@ -30,6 +30,25 @@ export async function GET(req: NextRequest) {
   return NextResponse.json({ data: transformKeys(rows) });
 }
 
+/** Mengatur acara yang dilihat sekelompok tamu */
+export async function PATCH(req: NextRequest) {
+  const body = await req.json().catch(() => null);
+  const denied = await denyUnlessOwner(body?.invitationId);
+  if (denied) return denied;
+  const ids = Array.isArray(body.guestIds) ? body.guestIds.map(String).slice(0, 5000) : [];
+  if (!ids.length) return fail('Pilih tamunya dulu', 400);
+  // Dibagi supaya alamat permintaannya tidak kepanjangan
+  for (let i = 0; i < ids.length; i += 100) {
+    const { error } = await getAdminClient().from('INVITATION_GUEST').update({ EVENT_IDS: toEventIds(body.eventIds) })
+      .eq('INVITATION_ID', body.invitationId).in('GUEST_ID', ids.slice(i, i + 100));
+    if (error) {
+      console.error('Error updating guest events:', error);
+      return fail('Acara tamu gagal disimpan', 500);
+    }
+  }
+  return NextResponse.json({ count: ids.length });
+}
+
 export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => null);
   const denied = await denyUnlessOwner(body?.invitationId);
@@ -46,6 +65,7 @@ export async function POST(req: NextRequest) {
       PHONE: toText(g?.phone, 30) || null,
       GUEST_GROUP: toText(g?.group, 60) || null,
       MAX_PAX: toPax(g?.maxPax, 50, 2),
+      EVENT_IDS: toEventIds(g?.eventIds),
     }))
     .filter((g: { GUEST_NAME: string }) => g.GUEST_NAME);
   if (rows.length === 0) return fail('Nama tamu wajib diisi', 400);

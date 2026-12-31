@@ -6,7 +6,7 @@ export async function uploadToR2(
   const res = await fetch('/api/r2/presign', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ key, contentType }),
+    body: JSON.stringify({ key, contentType, fileSize: blob.size }),
   });
 
   if (!res.ok) {
@@ -48,8 +48,6 @@ export async function deleteFromR2(key: string): Promise<void> {
       throw new Error(error.error || 'Failed to delete file');
     }
 
-    const result = await res.json();
-    console.log('Delete successful:', result);
   } catch (error) {
     console.error('Delete from R2 error:', error);
     throw error;

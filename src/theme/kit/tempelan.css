@@ -1,0 +1,16 @@
+/* --lb: satu persen lebar halaman undangan. Bingkai HP di editor selalu 360px. */
+.tema { --lb: min(1vw, 4.3px); }
+.tema-frame { --lb: 3.6px; }
+.tema .u-lapis { position: absolute !important; inset: 0; margin: 0; padding: 0; pointer-events: none; }
+.tema .u-belakang { z-index: -1; }
+.tema .u-depan { z-index: 7; }
+.tema .u-titik { position: absolute; display: block; width: 0; height: 0; }
+.tema .u-isi { position: absolute; left: 0; top: 0; display: block; }
+.tema .u-isi :is(img, i) { display: block; width: 100%; height: 100%; max-width: none; }
+.tema .u-teks { text-align: center; line-height: 1.25; white-space: pre-line; overflow-wrap: break-word; }
+/* Hiasan boleh keluar sedikit dari bagiannya */
+.tema section.u-berhias { content-visibility: visible !important; z-index: 1; }
+.tema-cover .u-lapis { transition: opacity .4s; }
+[data-phase='opening'] .tema-cover .u-lapis { opacity: 0; }
+.tema .s-teks-isi { white-space: pre-line; }
+.tema .s-kosong { padding: 1.5rem; border: 2px dashed currentColor; border-radius: 12px; opacity: .65; }

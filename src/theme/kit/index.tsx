@@ -5,9 +5,11 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Check, Copy, MapPin } from 'lucide-react';
 import type { AllInvitationData, InvitationEvent, InvitationGift } from '@/types/interface';
 import { getInvitationView, type InvitationView } from '@/lib/invitation';
+import { bacaSusunan, dilepas, type Susunan } from '@/lib/susunan';
 import { useCountdown } from '@/hooks/useCountdown';
 import GuestChat from './GuestChat';
 import Navigasi from './Navigasi';
+import Tempelan, { Geseran } from './Tempelan';
 import './kit.css';
 
 export { OpenRsvpButton } from './GuestChat';
@@ -26,6 +28,8 @@ export interface ThemeContext {
   guestName: string;
   /** Buku tamu tidak boleh terisi dari contoh atau pratinjau */
   isDemo: boolean;
+  isEditor: boolean;
+  susunan: Susunan;
   open: () => void;
 }
 
@@ -45,6 +49,8 @@ export function ThemeShell({ data, isEditorMode = false, startOpen = false, name
   const [belumDibaca, setBelumDibaca] = useState(0);
   const audioRef = useRef<HTMLAudioElement>(null);
   const view = useMemo(() => getInvitationView(data), [data]);
+  const mentah = data.invitationDataUser.layout;
+  const susunan = useMemo(() => bacaSusunan(mentah), [mentah]);
 
   useEffect(() => {
     setGuestName(new URLSearchParams(window.location.search).get('to') || '');
@@ -66,6 +72,8 @@ export function ThemeShell({ data, isEditorMode = false, startOpen = false, name
   const ctx: ThemeContext = {
     data, view, guestName,
     isDemo: view.isSample || isEditorMode,
+    isEditor: isEditorMode,
+    susunan,
     open: () => {
       setIsPlaying(true);
       setPhase('opening');
@@ -74,14 +82,15 @@ export function ThemeShell({ data, isEditorMode = false, startOpen = false, name
 
   return (
     <div className={`tema tema-${name} ${fonts} ${isEditorMode ? 'tema-frame' : ''}`} data-phase={phase}>
+      <Geseran susunan={susunan} tema={data.product?.productName || ''} />
       <div className='tema-page'>
-        {phase !== 'open' && <div className='tema-cover' inert={phase === 'opening'}>{cover(ctx)}</div>}
+        {phase !== 'open' && <div className='tema-cover' data-susun='cover' inert={phase === 'opening'}>{cover(ctx)}<Tempelan susunan={susunan} bagian='cover' /></div>}
         {phase !== 'cover' && <div className='tema-main'>{children(ctx)}</div>}
       </div>
       {phase === 'open' && (
         <>
           <Navigasi ctx={ctx} belumDibaca={belumDibaca} musik={isPlaying} gantiMusik={() => setIsPlaying(!isPlaying)} />
-          <GuestChat invitationId={data.invitationId} isDemo={ctx.isDemo} guestName={guestName} onUnread={setBelumDibaca} />
+          {!dilepas(data, 'rsvp') && <GuestChat invitationId={data.invitationId} isDemo={ctx.isDemo} guestName={guestName} onUnread={setBelumDibaca} />}
         </>
       )}
       <audio ref={audioRef} src={data.invitationDataUser.audioUrl || '/audio/anugerah-terindah.mp3'} preload='none' loop />
@@ -92,7 +101,7 @@ export function ThemeShell({ data, isEditorMode = false, startOpen = false, name
 export function GuestGreeting({ name }: { name: string }) {
   if (!name) return null;
   return (
-    <p className='k-guest'>
+    <p className='k-guest' data-geser='tamu'>
       Kepada Yth.<br /><strong>{name}</strong>
     </p>
   );
@@ -159,7 +168,7 @@ export function dateParts(iso?: string) {
 export function Countdown({ target }: { target?: string }) {
   const left = useCountdown(target);
   return (
-    <dl className='k-count'>
+    <dl className='k-count' data-geser='hitung'>
       {Object.entries(left).map(([label, value]) => (
         <div key={label}>
           <dd>{String(value).padStart(2, '0')}</dd>
@@ -186,9 +195,9 @@ export function Place({ event }: { event: InvitationEvent }) {
 
 export function Photos({ photos }: { photos: string[] }) {
   return (
-    <ul className='k-photos' data-bagian='gallery'>
+    <ul className='k-photos' data-bagian='gallery' data-geser='galeri'>
       {photos.map((photo, i) => (
-        <li key={`${photo}-${i}`}><img src={photo} alt={`Foto ${i + 1}`} loading='lazy' decoding='async' /></li>
+        <li key={`${photo}-${i}`} data-geser={`foto${i}`}><img src={photo} alt={`Foto ${i + 1}`} loading='lazy' decoding='async' /></li>
       ))}
     </ul>
   );
@@ -225,7 +234,7 @@ export function Gifts({ gift }: { gift: InvitationGift }) {
   const accounts = (gift.invitationGiftBank || []).flatMap((b) => b.account || []);
   const wallets = (gift.invitationGiftWallet || []).flatMap((w) => w.address || []);
   return (
-    <ul className='k-gifts' data-bagian='gift'>
+    <ul className='k-gifts' data-bagian='gift' data-geser='hadiah'>
       {accounts.map((a, i) => <CopyRow key={`b${i}`} title={a.bankName} number={a.accountNumber || ''} owner={a.accountName} />)}
       {wallets.map((w, i) => <CopyRow key={`w${i}`} title={w.walletName} number={w.walletNumber || ''} owner={w.walletHolder} />)}
       {gift.address && <CopyRow title='Alamat kirim hadiah' number={gift.address} />}

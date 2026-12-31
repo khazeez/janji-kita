@@ -60,7 +60,7 @@ async function request(url: string, body?: object) {
 /** Tombol di dalam halaman undangan yang membuka jendela RSVP */
 export function OpenRsvpButton({ className = 'k-button' }: { className?: string }) {
   return (
-    <button type='button' className={className} onClick={() => window.dispatchEvent(new Event(OPEN_EVENT))}>
+    <button type='button' data-geser='tombol' className={className} onClick={() => window.dispatchEvent(new Event(OPEN_EVENT))}>
       <MessageCircle size={18} aria-hidden='true' /> Isi RSVP dan ucapan
     </button>
   );

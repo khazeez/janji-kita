@@ -1,3 +1,5 @@
+import type { Susunan } from '@/lib/susunan';
+
 export interface Profile {
   userId: string;
   email: string;
@@ -137,6 +139,8 @@ export interface InvitationDataUser {
   // Gallery & Story
   galleryPhotos: any[];
   loveStory: LoveMoment[];
+  /** Mentah dari database, baca lewat `bacaSusunan` di lib/susunan */
+  layout?: Susunan | null;
   audioUrl?: string;
 
   // Meta

@@ -8,6 +8,8 @@ export interface Guest {
   phone: string | null;
   guestGroup: string | null;
   maxPax: number;
+  /** Acara yang tampil di undangan tamu ini; null = semua */
+  eventIds: string[] | null;
   rsvpStatus: RsvpStatus;
   rsvpPax: number | null;
   rsvpAt: string | null;

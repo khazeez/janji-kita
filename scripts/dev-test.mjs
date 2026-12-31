@@ -167,6 +167,7 @@ await db.exec(`
 for (const file of ['00003_create_guest_management.sql', '00004_add_event_category.sql', '00005_create_invitation_collaborator.sql', '00007_create_invitation_plan.sql']) {
   await db.exec(readFileSync(new URL(`../supabase/migrations/${file}`, import.meta.url), 'utf8'));
 }
+await db.exec('ALTER TABLE "INVITATION_GUEST" ADD COLUMN "EVENT_IDS" jsonb'); // migrasi 00014
 if (invitations.length) await db.exec(`
   INSERT INTO "INVITATION_GUEST"
     ("INVITATION_ID", "GUEST_CODE", "GUEST_NAME", "PHONE", "GUEST_GROUP", "MAX_PAX", "RSVP_STATUS", "RSVP_PAX") VALUES
@@ -202,6 +203,7 @@ async function queryTable(req, table, params, body) {
     const parts = [...params].filter(([k]) => !NOT_FILTERS.includes(k)).map(([k, v]) => {
       if (v.startsWith('eq.')) return `${q(k)} = ${bind(v.slice(3))}`;
       if (v.startsWith('neq.')) return `${q(k)} <> ${bind(v.slice(4))}`;
+      if (v.startsWith('in.')) return `${q(k)}::text = ANY(${bind(v.slice(4, -1).split(','))})`;
       if (v === 'is.null') return `${q(k)} IS NULL`;
       if (v === 'not.is.null') return `${q(k)} IS NOT NULL`;
       throw new Error(`Filter belum didukung di mode uji: ${k}=${v}`);

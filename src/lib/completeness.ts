@@ -1,6 +1,7 @@
 import type { AllInvitationData, InvitationDataUser } from '@/types/interface';
 import { CATEGORY_INFO, toCategory } from '@/lib/eventCategory';
 import { eventName } from '@/lib/invitation';
+import { dilepas } from '@/lib/susunan';
 
 export interface Missing {
   tab: 'basic' | 'event' | 'gallery' | 'gift';
@@ -41,12 +42,13 @@ export function getMissing(data: AllInvitationData): Missing[] {
     need('event', `${event.eventId}-maps`, `Link Google Maps${suffix}`, event.mapsUrl);
   });
 
-  need('gallery', 'gallery', 'Foto galeri', user.galleryPhotos?.find(Boolean));
+  // Bagian yang dilepas dari undangan tidak perlu ditagih
+  if (!dilepas(data, 'gallery')) need('gallery', 'gallery', 'Foto galeri', user.galleryPhotos?.find(Boolean));
 
   const gift = data.invitationGift;
   const accounts = (gift?.invitationGiftBank || []).flatMap((b) => b.account || []);
   const wallets = (gift?.invitationGiftWallet || []).flatMap((w) => w.address || []);
-  if (!accounts.length && !wallets.length) need('gift', 'address', 'Alamat, rekening, atau e-wallet', gift?.address);
+  if (!accounts.length && !wallets.length && !dilepas(data, 'gift')) need('gift', 'address', 'Alamat, rekening, atau e-wallet', gift?.address);
   accounts.forEach((a, i) => need('gift', `bank-${i}-number`, `Nomor rekening ${a.bankName || i + 1}`, a.accountNumber));
   wallets.forEach((w, i) => need('gift', `wallet-${i}-number`, `Nomor e-wallet ${w.walletName || i + 1}`, w.walletNumber));
   return missing;
