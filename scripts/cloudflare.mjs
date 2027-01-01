@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { parseEnv } from 'node:util';
 
-const SECRETS = ['SUPABASE_SERVICE_ROLE_KEY', 'R2_ACCOUNT_ID', 'R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_KEY', 'R2_BUCKET', 'R2_PUBLIC_URL', 'SUMOPOD_API_KEY', 'SUMOPOD_WEBHOOK_SECRET'];
+const SECRETS = ['SUPABASE_SERVICE_ROLE_KEY', 'R2_ACCOUNT_ID', 'R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_KEY', 'R2_BUCKET', 'SUMOPOD_API_KEY', 'SUMOPOD_WEBHOOK_SECRET'];
 const NEXT_ENV = '.open-next/cloudflare/next-env.mjs';
 
 function run(script, args, env = {}) {

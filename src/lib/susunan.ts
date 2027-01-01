@@ -2,6 +2,7 @@
 // Semua jarak dan ukuran dalam persen lebar halaman, jadi hasilnya sama di semua HP.
 // Kunci JSON harus huruf kecil semua: `transformKeys` mengubah kunci lain saat dibaca dari database.
 import { UKURAN } from '@/theme/kit/ukuran';
+import { fotoSendiri, kunciFoto } from './foto';
 import { LATAR } from './latar';
 import { eventName } from '@/lib/invitation';
 import type { AllInvitationData, InvitationEvent } from '@/types/interface';
@@ -129,7 +130,7 @@ const angka = (v: unknown, min: number, maks: number, awal: number) => {
   return Math.round(Math.min(Math.max(n, min), maks) * 100) / 100;
 };
 const warna = (v: unknown) => (typeof v === 'string' && /^(#[0-9a-f]{6}|ink|accent)$/i.test(v) ? v : undefined);
-const alamat = (v: unknown) => (typeof v === 'string' && /^https:\/\/[^\s"'()<>\\]{4,900}$/.test(v) ? v : '');
+const alamat = (v: unknown) => (typeof v === 'string' && (/^https:\/\/[^\s"'()<>\\]{4,900}$/.test(v) || (fotoSendiri(v) && kunciFoto(v))) ? v : '');
 const satu = <T extends string>(v: unknown, pilihan: readonly T[]) => pilihan.find((p) => p === v);
 /** Nilai bawaan tidak ikut disimpan */
 const ringkas = <T extends object>(o: T) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== false && v !== '')) as T;
@@ -235,5 +236,4 @@ export function namaBagian(b: Bagian, events: InvitationEvent[]) {
 }
 
 /** Foto di dalam susunan, supaya tidak ikut terhapus dari penyimpanan */
-const buatanSendiri = (g?: string): g is string => !!g?.startsWith('https://');
-export const fotoSusunan = (s: Susunan) => [...s.latar.map((l) => l.gambar).filter(buatanSendiri), ...s.bagian.flatMap((b) => b.foto || []), ...s.tempelan.filter((t) => t.jenis === 'foto').map((t) => t.isi)];
+export const fotoSusunan = (s: Susunan) => [...s.latar.map((l) => l.gambar).filter(fotoSendiri), ...s.bagian.flatMap((b) => b.foto || []), ...s.tempelan.filter((t) => t.jenis === 'foto').map((t) => t.isi)];

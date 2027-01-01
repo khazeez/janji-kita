@@ -2,6 +2,7 @@
 
 import React, { useState, useRef } from 'react';
 import { Upload, Loader2, X, Music } from 'lucide-react';
+import { kunciFoto } from '@/lib/foto';
 import { uploadToR2, deleteFromR2 } from '@/lib/uploadToR2';
 import { toast } from 'sonner';
 
@@ -63,11 +64,8 @@ export default function MusicUploadField({
     if (!value) return;
     
     try {
-      // Extract key from URL
-      const urlObj = new URL(value);
-      const key = urlObj.pathname.substring(1); // Remove leading slash
-
-      await deleteFromR2(key);
+      const key = kunciFoto(value);
+      if (key) await deleteFromR2(key);
       onChange('');
       if (audioRef.current) {
           audioRef.current.pause();

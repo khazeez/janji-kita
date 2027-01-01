@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { AlignCenter, AlignLeft, AlignRight, Loader2, Upload } from 'lucide-react';
 import { toast } from 'sonner';
+import { fotoSendiri } from '@/lib/foto';
 import { alamatLatar, LATAR } from '@/lib/latar';
 import { latarDi, ubahLatar } from '@/lib/kanvasSusun';
 import type { Latar, Rata, Susunan } from '@/lib/susunan';
@@ -19,7 +20,7 @@ export function useAturLatar({ id, susunan, tema, invitationId, onUbah }: {
   const l: Partial<Latar> = latarDi(susunan, tema, id) || {};
   const ubah = (isi: Partial<Latar>, kunci?: string) => onUbah((s) => ubahLatar(s, tema, id, isi), kunci && `latar-${id}-${kunci}`);
   const gambar = (g?: string) => {
-    if (l.gambar?.startsWith('https')) discardPhoto(l.gambar);
+    if (fotoSendiri(l.gambar)) discardPhoto(l.gambar);
     // Foto dan pemandangan diberi lapisan warna supaya tulisannya tetap terbaca; motif cukup di atas warnanya
     const penuh = g && !LATAR[g]?.ubin;
     ubah({ gambar: g, tutup: penuh ? l.tutup || 0.45 : undefined, warna: g ? l.warna || (penuh ? '#1a1a1a' : '#f6efe2') : l.warna });
@@ -45,8 +46,8 @@ export function useAturLatar({ id, susunan, tema, invitationId, onUbah }: {
         {l.gambar && <Penggeser label='Pekat warna' nilai={(l.tutup || 0) * 100} min={0} maks={95} satuan='%' onUbah={(n) => ubah({ tutup: n / 100 }, 'tutup')} />}
         <ul className='mt-2 grid grid-cols-4 gap-2.5'>
           <li>
-            <label className={`${kotak(!!l.gambar?.startsWith('https'))} flex cursor-pointer items-center justify-center bg-white/10 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-pink-500`} title='Pakai foto sendiri'>
-              {l.gambar?.startsWith('https') && <img src={l.gambar} alt='' className='absolute inset-0 h-full w-full object-cover opacity-50' />}
+            <label className={`${kotak(fotoSendiri(l.gambar))} flex cursor-pointer items-center justify-center bg-white/10 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-pink-500`} title='Pakai foto sendiri'>
+              {fotoSendiri(l.gambar) && <img src={l.gambar} alt='' className='absolute inset-0 h-full w-full object-cover opacity-50' />}
               <span className='relative'>{mengunggah ? <Loader2 size={20} className='animate-spin' /> : <Upload size={20} aria-hidden='true' />}</span>
               <span className='sr-only'>{mengunggah ? 'Mengunggah' : 'Pakai foto sendiri'}</span>
               <input type='file' accept='image/*' className='sr-only' disabled={mengunggah} onChange={(e) => {

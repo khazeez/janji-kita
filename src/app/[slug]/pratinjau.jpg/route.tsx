@@ -2,6 +2,8 @@ import { ImageResponse } from 'next/og';
 import { cardTools, type CardTools } from '@/lib/cardImage';
 import { invitationState } from '@/lib/invitationState';
 import { previewContent } from '@/lib/preview';
+import { kunciFoto } from '@/lib/foto';
+import { readFile } from '@/lib/r2';
 import { SITE_URL } from '@/lib/site';
 import { getDataInvitationUser } from '@/models/invitationDetail';
 import { kontras } from '@/lib/kontras';
@@ -12,9 +14,9 @@ const PAPER = { r: 255, g: 253, b: 246 };
 
 /** Foto sendiri hanya diambil dari penyimpanan aplikasi; selain itu dipakai gambar temanya */
 async function loadArt(photo: string, theme: string, tools: CardTools) {
-  const own = process.env.R2_PUBLIC_URL && photo.startsWith(`${process.env.R2_PUBLIC_URL}/`);
+  const own = kunciFoto(photo);
   const sources = [
-    ...(own ? [() => fetch(photo, { signal: AbortSignal.timeout(6000) })] : []),
+    ...(own ? [() => readFile(own)] : []),
     () => tools.asset(`/images/pratinjau/${encodeURIComponent(theme)}.jpg`),
     () => tools.asset('/images/pratinjau/coretan.jpg'),
   ];

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Loader2, Trash2, Upload } from 'lucide-react';
 import { toast } from 'sonner';
 import { convertToWebP } from '@/lib/imageConverter';
+import { kunciFoto } from '@/lib/foto';
 import { deleteFromR2, uploadToR2 } from '@/lib/uploadToR2';
 import { EmptyTag, emptyClass, fieldId } from './fields';
 
@@ -21,9 +22,8 @@ export const discardPhoto = (url: string) => void (url && discarded.add(url));
 export function deleteDiscardedPhotos(inUse: (string | undefined)[]) {
   for (const url of discarded) {
     if (inUse.includes(url)) continue;
-    try {
-      deleteFromR2(new URL(url).pathname.slice(1)).catch(() => {});
-    } catch {}
+    const key = kunciFoto(url);
+    if (key) deleteFromR2(key).catch(() => {});
   }
   discarded.clear();
 }

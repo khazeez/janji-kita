@@ -1,4 +1,6 @@
-import { S3Client } from '@aws-sdk/client-s3';
+import { GetObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
+import { pemilikBerkas } from '@/lib/foto';
 import { denyUnlessEditor, fail } from '@/lib/guests';
 
 export const r2 = new S3Client({
@@ -10,10 +12,15 @@ export const r2 = new S3Client({
   },
 });
 
+export const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+
+export async function readFile(key: string) {
+  const url = await getSignedUrl(r2, new GetObjectCommand({ Bucket: process.env.R2_BUCKET!, Key: key }), { expiresIn: 60 });
+  return fetch(url, { signal: AbortSignal.timeout(10000) });
+}
+
 /** Berkas hanya boleh disentuh oleh pemilik atau editor undangan yang namanya ada di alamat berkas itu */
 export async function denyUnlessOwnFile(key: unknown) {
-  const id = typeof key === 'string' && key.match(
-    /^invitations\/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\/[\w-]{1,40}\/[\w-]{1,100}\.[a-z0-9]{2,5}$/i
-  )?.[1];
+  const id = pemilikBerkas(key);
   return id ? denyUnlessEditor(id) : fail('Alamat berkas tidak valid.', 400);
 }
