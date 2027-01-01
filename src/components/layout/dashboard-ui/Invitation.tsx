@@ -110,7 +110,7 @@ export default function InvitationComponents({ data, shared }: Props) {
       {visible.length === 0 ? (
         <p className='py-16 text-center text-gray-400'>Tidak ada undangan dengan status ini.</p>
       ) : (
-        <div className='grid grid-cols-1 gap-6 lg:grid-cols-2'>
+        <div className='grid grid-cols-1 gap-x-8 gap-y-10 sm:grid-cols-[repeat(auto-fill,minmax(18rem,1fr))]'>
           {visible.map((invitation) => (
             <InvitationCard
               key={invitation.invitationId}

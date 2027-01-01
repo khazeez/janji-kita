@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { toast } from 'sonner';
 import { Copy, ExternalLink, Loader2, Pencil, Users, Zap } from 'lucide-react';
+import Doodle from '@/components/coretan/Doodle';
 import ThemeCover from '@/components/catalogue/ThemeCover';
 import { useGuests } from '@/hooks/useData';
 import { CATEGORY_INFO, toCategory } from '@/lib/eventCategory';
@@ -27,8 +28,8 @@ function daysUntil(date: Date) {
 }
 
 const actionStyle =
-  'flex min-h-12 w-12 flex-shrink-0 flex-col items-center justify-center gap-0.5 rounded-lg text-xs font-medium sm:w-14 text-gray-300 transition-colors hover:bg-white/10 hover:text-white';
-const mainStyle = 'flex min-h-11 flex-1 items-center justify-center gap-2 whitespace-nowrap px-2 text-sm font-semibold transition-colors';
+  'flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg text-sm font-medium text-gray-300 transition-colors hover:bg-white/10 hover:text-white';
+const mainStyle = 'flex min-h-12 w-full items-center justify-center gap-2 whitespace-nowrap px-2 text-sm font-semibold transition-colors';
 
 function GuestSummary({ invitationId }: { invitationId: string }) {
   const { data: guests } = useGuests(invitationId);
@@ -64,57 +65,69 @@ export default function InvitationCard({ invitation, activating, onActivate }: {
     }
   };
 
-  const cover = <ThemeCover sizes='128px' name={invitation.product?.productName || ''} src={invitation.product?.coverImage} />;
-  const coverStyle = `block aspect-[7/10] w-24 flex-shrink-0 sm:w-32 self-start overflow-hidden rounded-md ${state === 'expired' ? 'opacity-60 grayscale' : ''}`;
+  const cover = <ThemeCover sizes='160px' name={invitation.product?.productName || ''} src={invitation.product?.coverImage} />;
+  const coverStyle = `relative mx-auto block aspect-[7/10] w-40 overflow-hidden rounded-sm border-4 border-[#fff] bg-[#fff] shadow-md ${state === 'expired' ? 'brightness-90 grayscale' : 'transition-transform hover:-translate-y-2'}`;
 
   return (
-    <article className='coret flex flex-col bg-(--lembar) text-white'>
-      <div className='flex flex-1 gap-4 p-5 sm:gap-6 sm:p-6'>
-        {state === 'expired'
-          ? <div className={coverStyle}>{cover}</div>
-          : <Link href={editor} tabIndex={-1} aria-hidden='true' className={coverStyle}>{cover}</Link>}
-        <div className='flex min-w-0 flex-1 flex-col'>
-          <div className='flex items-center justify-between gap-2 text-xs font-semibold'>
-            <p>
-              <span className={STATES[state].style}>{STATES[state].label}</span>
-              <span className='text-gray-300'> · {tier && state === 'active' ? PACKAGES[tier].name : CATEGORY_INFO[category].label}</span>
-            </p>
+    // Amplop terbuka: bagian dalamnya di belakang, undangannya menyembul, lalu badan amplop di depan
+    <article className='relative mx-auto flex w-full max-w-88 flex-col text-white sm:mx-0'>
+      <div aria-hidden='true' className='absolute inset-x-0 top-25 h-16 rounded-t-lg border-2 border-b-0 border-(--tinta) bg-[#f7b3cb]' />
+      {state === 'expired'
+        ? <div className={coverStyle}>{cover}</div>
+        : <Link href={editor} tabIndex={-1} aria-hidden='true' className={coverStyle}>{cover}</Link>}
+
+      <div className='pointer-events-none relative -mt-32 flex flex-1 flex-col'>
+        <div aria-hidden='true' className='relative h-14 border-x-2 border-(--tinta)'>
+          <svg viewBox='0 0 300 56' preserveAspectRatio='none' className='absolute inset-0 h-full w-full' fill='var(--lembar)' stroke='var(--tinta)' strokeWidth='2' strokeLinejoin='round'>
+            <path stroke='none' d='M0 3 143 52q7 3 14 0L300 3v54H0Z' />
+            <path vectorEffect='non-scaling-stroke' fill='none' d='M0 3 143 52q7 3 14 0L300 3' />
+          </svg>
+          <span className='absolute left-1/2 top-full flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-pink-600 text-[#fff]'>
+            <Doodle name='hati' className='h-4 w-5' />
+          </span>
+        </div>
+        <div className='pointer-events-auto flex flex-1 flex-col rounded-b-xl border-2 border-t-0 border-(--tinta) bg-(--lembar) px-5 pb-3 pt-8 text-center'>
+          <p className='text-xs font-semibold'>
+            <span className={STATES[state].style}>{STATES[state].label}</span>
+            <span className='text-gray-300'> · {tier && state === 'active' ? PACKAGES[tier].name : CATEGORY_INFO[category].label}</span>
             {state === 'active' && tier && tier !== 'platinum' && (
               // Bidang sentuhnya 44px walau tulisannya kecil
-              <button onClick={onActivate} className='-my-3.5 -mr-2 min-h-11 flex-shrink-0 px-2 underline underline-offset-4'>Naik kelas</button>
+              <button onClick={onActivate} className='-my-3.5 min-h-11 px-2 underline underline-offset-4'>Naik kelas</button>
             )}
-          </div>
-          <h2 className='judul mt-3 line-clamp-2 break-words text-[1.75rem] leading-[1.3] sm:text-4xl sm:leading-[1.25]'>{title}</h2>
+          </p>
+          <h2 className='judul mt-2 line-clamp-2 break-words text-3xl leading-[1.3]'>{title}</h2>
           {event && (
-            <div className='mt-2 space-y-1 text-sm leading-relaxed text-gray-300 sm:text-base'>
+            <div className='mt-2 space-y-1 text-sm leading-relaxed text-gray-300'>
               <p>{formatEventDate(event.startTime)}</p>
               {event.location && <p className='truncate'>{event.location}</p>}
             </div>
           )}
-          <p className='mt-auto flex flex-wrap items-baseline gap-x-4 gap-y-1 pt-4'>
-            {event && <span className={`text-lg font-semibold ${upcoming && state !== 'expired' ? 'text-pink-400' : 'text-gray-300'}`}>{daysUntil(new Date(event.startTime))}</span>}
+          {event && <p className={`mt-3 font-semibold ${upcoming && state !== 'expired' ? 'text-pink-400' : 'text-gray-300'}`}>{daysUntil(new Date(event.startTime))}</p>}
+          <p className='mb-5 mt-1 flex flex-wrap justify-center gap-x-4'>
             <GuestSummary invitationId={invitation.invitationId} />
             {invitation.viewCount > 0 && <span className='text-sm text-gray-300'>Dibuka {invitation.viewCount.toLocaleString('id-ID')} kali</span>}
           </p>
-        </div>
-      </div>
 
-      <div className='mx-5 flex items-center gap-1 border-t border-(--tinta)/20 py-3.5 sm:mx-6 sm:gap-2'>
-        {state === 'active' ? (
-          <button onClick={copyLink} className={`coret ${mainStyle} hover:bg-white/10`}><Copy size={18} aria-hidden='true' /> Salin link</button>
-        ) : (
-          <button onClick={onActivate} disabled={activating} className={`${mainStyle} rounded-xl bg-pink-600 hover:bg-pink-500 disabled:opacity-50`}>
-            {activating ? <Loader2 size={18} className='animate-spin' /> : <Zap size={18} aria-hidden='true' />}
-            {activating ? 'Membuka…' : state === 'draft' ? 'Aktifkan' : 'Perpanjang'}
-          </button>
-        )}
-        {state !== 'expired' && <Link href={editor} className={actionStyle}><Pencil size={18} aria-hidden='true' /> Edit</Link>}
-        <Link href={`/dashboard/guests?inv=${invitation.invitationId}`} className={actionStyle}><Users size={18} aria-hidden='true' /> Tamu</Link>
-        {state === 'active' && (
-          <a href={`/${invitation.invitationUrl}`} target='_blank' rel='noopener noreferrer' className={actionStyle}>
-            <ExternalLink size={18} aria-hidden='true' /> Buka
-          </a>
-        )}
+          <div className='mt-auto'>
+            {state === 'active' ? (
+              <button onClick={copyLink} className={`coret ${mainStyle} hover:bg-white/10`}><Copy size={18} aria-hidden='true' /> Salin link</button>
+            ) : (
+              <button onClick={onActivate} disabled={activating} className={`${mainStyle} rounded-xl bg-pink-600 hover:bg-pink-500 disabled:opacity-50`}>
+                {activating ? <Loader2 size={18} className='animate-spin' /> : <Zap size={18} aria-hidden='true' />}
+                {activating ? 'Membuka…' : state === 'draft' ? 'Aktifkan' : 'Perpanjang'}
+              </button>
+            )}
+            <div className='mt-2 flex'>
+              {state !== 'expired' && <Link href={editor} className={actionStyle}><Pencil size={16} aria-hidden='true' /> Edit</Link>}
+              <Link href={`/dashboard/guests?inv=${invitation.invitationId}`} className={actionStyle}><Users size={16} aria-hidden='true' /> Tamu</Link>
+              {state === 'active' && (
+                <a href={`/${invitation.invitationUrl}`} target='_blank' rel='noopener noreferrer' className={actionStyle}>
+                  <ExternalLink size={16} aria-hidden='true' /> Buka
+                </a>
+              )}
+            </div>
+          </div>
+        </div>
       </div>
     </article>
   );
