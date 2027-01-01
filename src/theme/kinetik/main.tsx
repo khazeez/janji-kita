@@ -1,5 +1,6 @@
 'use client';
 
+import { muatPanggung } from '@/lib/khususBrowser';
 import { useCallback } from 'react';
 import { Sora, Unbounded } from 'next/font/google';
 import { useKalimat, Hias, ThemeShell, type ThemeProps } from '../kit';
@@ -24,7 +25,7 @@ const Ticker = ({ text }: { text: string }) => (
 /** Versi 3D menggantikan kubus CSS di HP yang sanggup */
 function Panggung({ letters, cincin }: { letters: string[]; cincin: boolean }) {
   const kunci = letters.join('');
-  const muat = useCallback((k: HTMLCanvasElement) => import('./panggung').then((m) => m.panggung(k, [...kunci], cincin)), [kunci, cincin]);
+  const muat = useCallback((k: HTMLCanvasElement) => muatPanggung().then((m) => m.panggung(k, [...kunci], cincin)), [kunci, cincin]);
   return <Kanvas3D className='ki-3d' tanda='h-kubus' muat={muat}><Cube polos letters={letters} /></Kanvas3D>;
 }
 

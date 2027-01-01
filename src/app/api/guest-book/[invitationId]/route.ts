@@ -25,6 +25,10 @@ export async function GET(_req: NextRequest, { params }: Context) {
   return NextResponse.json({ data: transformKeys(data.filter((row) => row.MESSAGE).reverse()) });
 }
 
+/** Cloudflare mengisi sendiri cf-connecting-ip; di hosting lain header itu bisa dipalsukan pengirim */
+const senderIp = (req: Request) =>
+  (process.env.HOSTING === 'cloudflare' ? req.headers.get('cf-connecting-ip') : req.headers.get('x-forwarded-for')?.split(',')[0].trim()) || '';
+
 export async function POST(req: NextRequest, { params }: Context) {
   const body = await req.json().catch(() => null);
   const guestName = toText(body?.guestName, 100);
@@ -35,7 +39,7 @@ export async function POST(req: NextRequest, { params }: Context) {
   const { invitationId } = await params;
   const admin = getAdminClient();
   const message = toText(body.message, 500) || null;
-  const sender = senderHash(req.headers.get('x-forwarded-for')?.split(',')[0].trim() || '', process.env.SUPABASE_SERVICE_ROLE_KEY!);
+  const sender = senderHash(senderIp(req), process.env.SUPABASE_SERVICE_ROLE_KEY!);
   const [invitation, recent] = await Promise.all([
     admin.from('INVITATION').select('INVITATION_STATUS, EXPIRED_AT, PACKAGE_TIER').eq('INVITATION_ID', invitationId).eq('IS_DELETED', false).maybeSingle(),
     admin.from('GUEST_BOOK').select(`${PUBLIC_COLUMNS}, ATTENDANCE_STATUS, SENDER_HASH`).eq('INVITATION_ID', invitationId)

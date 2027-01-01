@@ -1,5 +1,6 @@
 'use client';
 
+import { muatPembacaQr } from '@/lib/khususBrowser';
 import { useEffect, useRef, useState } from 'react';
 
 /** Kamera + jsQR, supaya jalan juga di Safari iPhone yang tidak punya BarcodeDetector. */
@@ -19,7 +20,7 @@ export default function QrScanner({ onCode }: { onCode: (code: string) => void }
 
     (async () => {
       try {
-        const { default: jsQR } = await import('jsqr');
+        const { default: jsQR } = await muatPembacaQr();
         const media = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: 'environment' },
         });

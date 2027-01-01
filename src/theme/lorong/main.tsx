@@ -1,5 +1,6 @@
 'use client';
 
+import { muatTaman } from '@/lib/khususBrowser';
 import type { CSSProperties } from 'react';
 import { Gloock, Hanken_Grotesk } from 'next/font/google';
 import { Hias, ThemeShell, type ThemeProps } from '../kit';
@@ -15,8 +16,8 @@ const hanken = Hanken_Grotesk({ subsets: ['latin'], variable: '--f-body', preloa
 const WALLS = ['#d9805f', '#b65a5e', '#83396a', '#54255e', '#2a1540'];
 const Tunnel = ({ polos }: { polos?: boolean }) => <Hias el={polos ? 'gapura_css' : 'gapura'} latar className='lr-tunnel'><div>{WALLS.map((color) => <i key={color} style={{ '--w': color } as CSSProperties} />)}</div></Hias>;
 
-const berdua = (k: HTMLCanvasElement) => import('./taman').then((m) => m.taman(k, true));
-const sendiri = (k: HTMLCanvasElement) => import('./taman').then((m) => m.taman(k, false));
+const berdua = (k: HTMLCanvasElement) => muatTaman().then((m) => m.taman(k, true));
+const sendiri = (k: HTMLCanvasElement) => muatTaman().then((m) => m.taman(k, false));
 
 /** Zoom 3D: berjalan menembus gapura bunga, lalu tiap bagian mendekat saat digulir */
 export default function Lorong(props: ThemeProps) {

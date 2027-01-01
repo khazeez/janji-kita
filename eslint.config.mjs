@@ -7,7 +7,7 @@ const warn = [
 ];
 
 const config = [
-  { ignores: ['.next*/**', 'node_modules/**', 'next-env.d.ts'] },
+  { ignores: ['.next*/**', '.open-next/**', '**/*.cjs', 'node_modules/**', 'next-env.d.ts'] },
   ...next,
   ...typescript,
   {

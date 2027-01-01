@@ -13,6 +13,7 @@ import { field, primaryButton, quietButton, rows, secondaryButton, tab, tabs } f
 import { eventName, invitationTitle } from '@/lib/invitation';
 import { activeTier, PACKAGES } from '@/lib/packages';
 import { MESSAGE_TEMPLATES, toWhatsAppNumber } from '@/lib/messageTemplates';
+import { muatExcel } from '@/lib/khususBrowser';
 import { requestJson as api, showError } from '@/lib/requestJson';
 import type { Guest, RsvpStatus } from '@/types/guest';
 
@@ -191,7 +192,7 @@ function Guests() {
   const importExcel = async (file: File) => {
     setBusy(true);
     try {
-      const XLSX = await import('xlsx');
+      const XLSX = await muatExcel();
       const book = XLSX.read(await file.arrayBuffer());
       const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(book.Sheets[book.SheetNames[0]]);
       const parsed = rows.map((row) => {
@@ -218,7 +219,7 @@ function Guests() {
   };
 
   const writeExcel = async (rows: Record<string, unknown>[], sheet: string, filename: string) => {
-    const XLSX = await import('xlsx');
+    const XLSX = await muatExcel();
     const book = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(book, XLSX.utils.json_to_sheet(rows), sheet);
     XLSX.writeFile(book, filename);

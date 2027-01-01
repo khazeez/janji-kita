@@ -38,8 +38,7 @@ export default function Home() {
   return (
     <div className={siteFont}>
       <JsonLd data={ABOUT_SITE} />
-      <Analytics />
-      <SpeedInsights />
+      {process.env.VERCEL && <><Analytics /><SpeedInsights /></>}
       <Navbar />
       <main>
         <Hero />

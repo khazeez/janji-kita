@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { bacaSusunan } from '@/lib/susunan';
-import { gayaSusun, kontras } from '@/theme/kit/gayaSusun';
+import { gayaSusun } from '@/theme/kit/gayaSusun';
+import { kontras } from '@/lib/kontras';
 
 vi.mock('@/theme/kit/hurufTempelan', () => ({ KELUARGA: new Proxy({}, { get: () => 'serif' }) }));
 
