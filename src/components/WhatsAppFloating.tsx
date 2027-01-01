@@ -1,11 +1,30 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+
+/** Di HP tombolnya menyingkir selama halaman digulir ke bawah supaya tidak menutupi tombol dan tulisan */
 export default function WhatsAppFloating() {
+  const [away, setAway] = useState(false);
+
+  useEffect(() => {
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (Math.abs(y - last) < 12) return;
+      setAway(y > last && y > 80);
+      last = y;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   return (
     <a
       href="https://wa.me/6282123436617"
       target="_blank"
       rel="noopener noreferrer"
-      className="fixed bottom-5 right-5 z-50 w-14 h-14 bg-green-500 hover:bg-green-400 rounded-full flex items-center justify-center shadow-lg hover:shadow-green-500/50 transition-all duration-300 hover:scale-110"
-      aria-label="WhatsApp"
+      className={`fixed bottom-4 right-4 z-50 flex h-12 w-12 items-center justify-center rounded-full bg-green-500 shadow-lg transition duration-300 hover:bg-green-400 focus-visible:translate-y-0 sm:bottom-5 sm:right-5 sm:h-14 sm:w-14 ${away ? 'max-sm:translate-y-20' : ''}`}
+      aria-label="Tanya lewat WhatsApp"
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"

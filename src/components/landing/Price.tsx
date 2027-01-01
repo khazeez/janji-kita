@@ -5,7 +5,7 @@ import { PACKAGE_LIST, packageFeatures, SHARED_FEATURES, themePackage } from '@/
 import { formatPrice } from '@/lib/price';
 import { getPublicProducts } from '@/lib/products';
 
-const TILT = ['lg:-rotate-1', 'lg:-translate-y-4', 'lg:rotate-1'];
+const LIFT = ['', 'lg:-translate-y-4', ''];
 
 export default async function Price() {
   const themes = (await getPublicProducts()) || [];
@@ -19,7 +19,7 @@ export default async function Price() {
 
         <ul className='mt-12 grid gap-6 lg:mt-16 lg:grid-cols-3 lg:gap-8'>
           {PACKAGE_LIST.map((p, i) => (
-            <li key={p.tier} className={`kertas-asli coret flex flex-col bg-(--lembar) p-6 text-(--tinta) sm:p-8 ${TILT[i]}`}>
+            <li key={p.tier} className={`kertas-asli coret flex flex-col bg-(--lembar) p-6 text-(--tinta) sm:p-8 ${LIFT[i]}`}>
               <h3 className='judul text-3xl leading-tight'>{p.tier === 'gold' ? <span className='stabilo'>{p.name}</span> : p.name}</h3>
               <p className='mt-1 text-(--redup)'>{p.style}</p>
               <p className='judul mt-5 text-5xl leading-none'>{formatPrice(p.price)}</p>

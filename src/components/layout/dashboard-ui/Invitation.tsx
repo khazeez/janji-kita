@@ -10,6 +10,7 @@ import CategoryPicker from '@/components/create/CategoryPicker';
 import { invitationState } from '@/lib/invitationState';
 import InvitationCard from './InvitationCard';
 import PackageDialog from './PackageDialog';
+import { rows, secondaryButton, tab as tabStyle, tabs } from './styles';
 
 type Props = {
   data: AllInvitationData[];
@@ -20,17 +21,17 @@ function SharedInvitations({ items }: { items: SharedInvitation[] }) {
   if (items.length === 0) return null;
   return (
     <section className='space-y-4'>
-      <h2 className='text-lg font-bold'>Dibagikan ke kamu</h2>
-      <div className='grid gap-5 md:grid-cols-2 xl:grid-cols-3'>
+      <h2 className='judul text-3xl leading-tight'>Dibagikan ke kamu</h2>
+      <div className={rows}>
         {items.map((item) => (
-          <article key={item.invitationId} className='flex items-center justify-between gap-4 rounded-2xl border border-gray-700 bg-gray-800/60 p-5'>
+          <article key={item.invitationId} className='flex items-center justify-between gap-4 py-3'>
             <div className='min-w-0'>
               <h3 className='break-words font-bold'>{item.title}</h3>
               <p className='text-sm text-gray-400'>Tema {item.themeName}</p>
             </div>
             <Link
               href={`/invitation/${item.invitationId}/preview`}
-              className='flex min-h-11 flex-shrink-0 items-center gap-2 rounded-xl bg-gray-700 px-4 text-sm font-semibold hover:bg-gray-600'
+              className={`${secondaryButton} flex-shrink-0`}
             >
               <Pencil size={16} aria-hidden='true' /> Edit
             </Link>
@@ -85,22 +86,20 @@ export default function InvitationComponents({ data, shared }: Props) {
         <h1 className='text-xl lg:text-2xl font-bold'>Undangan saya</h1>
         <Link
           href='/create'
-          className='flex items-center gap-2 min-h-11 px-4 rounded-xl border border-gray-600 hover:border-pink-500 text-sm font-semibold transition-colors'
+          className={secondaryButton}
         >
           <Plus size={18} aria-hidden='true' /> Buat
         </Link>
       </div>
 
       {data.length > 3 && (
-        <div className='flex gap-2 overflow-x-auto scrollbar-hide'>
+        <div role='group' aria-label='Saring undangan' className={tabs}>
           {TABS.map((t) => (
             <button
               key={t.key}
               onClick={() => setTab(t.key)}
               aria-pressed={tab === t.key}
-              className={`min-h-11 px-4 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
-                tab === t.key ? 'bg-gray-700 text-white' : 'text-gray-400 hover:text-white'
-              }`}
+              className={tabStyle(tab === t.key)}
             >
               {t.label} ({count(t.key)})
             </button>

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAdminClient } from '@/lib/supabase/admin';
-import { denyUnlessOwner, fail } from '@/lib/guests';
+import { denyUnlessOwner, fail, toEventIds, toPax, toText } from '@/lib/guests';
 
 type Context = { params: Promise<{ guestId: string }> };
 
@@ -15,13 +15,21 @@ async function authorize({ params }: Context) {
   return { guestId, denied: await denyUnlessOwner(data.INVITATION_ID) };
 }
 
-/** Menandai undangan sudah dikirim */
-export async function PATCH(_req: NextRequest, context: Context) {
+/** Dengan `guest`: mengubah data tamu. Tanpa isi: menandai undangan sudah dikirim. Kode dan QR tamu tidak berubah. */
+export async function PATCH(req: NextRequest, context: Context) {
   const { guestId, denied } = await authorize(context);
   if (denied) return denied;
+  const guest = (await req.json().catch(() => null))?.guest;
+  if (guest && !toText(guest.name, 120)) return fail('Nama tamu wajib diisi', 400);
   const { error } = await getAdminClient()
     .from('INVITATION_GUEST')
-    .update({ SENT_AT: new Date().toISOString() })
+    .update(guest ? {
+      GUEST_NAME: toText(guest.name, 120),
+      PHONE: toText(guest.phone, 30) || null,
+      GUEST_GROUP: toText(guest.group, 60) || null,
+      MAX_PAX: toPax(guest.maxPax, 50, 2),
+      EVENT_IDS: toEventIds(guest.eventIds),
+    } : { SENT_AT: new Date().toISOString() })
     .eq('GUEST_ID', guestId);
   if (error) return fail('Gagal memperbarui tamu', 500);
   return NextResponse.json({ success: true });

@@ -20,7 +20,8 @@
 }
 .situs,
 .aplikasi {
-  --coret: 255px 18px 225px 18px / 18px 225px 18px 255px;
+  /* Sisi lurus, hanya sudutnya yang tidak persis sama. Ukurannya tetap, jadi kotak besar tidak ikut miring. */
+  --coret: 14px 8px 13px 9px / 9px 13px 8px 14px;
 }
 html[data-mode='gelap'] :is(.situs, .aplikasi),
 html[data-lama] .aplikasi {

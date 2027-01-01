@@ -6,6 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
 import { ClipboardList, Copy, Loader2 } from 'lucide-react';
 import LoadError from '@/components/layout/dashboard-ui/LoadError';
+import { field } from '@/components/layout/dashboard-ui/styles';
 import PlanForm from '@/components/planner/PlanForm';
 import VendorList from '@/components/planner/VendorList';
 import WriteLine from '@/components/planner/WriteLine';
@@ -60,7 +61,7 @@ function Planner() {
     <div className='mx-auto max-w-4xl pb-8'>
       <div className='flex flex-col justify-between gap-3 sm:flex-row sm:items-center'>
         <h1 className='text-xl font-bold lg:text-2xl'>Planner</h1>
-        <select aria-label='Pilih acara' value={invitation.invitationId} onChange={(e) => setPickedId(e.target.value)} className='min-h-11 rounded-xl border border-gray-700 bg-gray-800 px-4 text-sm'>
+        <select aria-label='Pilih acara' value={invitation.invitationId} onChange={(e) => setPickedId(e.target.value)} className={`${field} font-semibold sm:max-w-72`}>
           {invitations.map((i) => <option key={i.invitationId} value={i.invitationId}>{invitationTitle(i)}</option>)}
         </select>
       </div>

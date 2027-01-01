@@ -1,11 +1,13 @@
 'use client';
 
-import { Suspense, useMemo, useRef, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
-import { CalendarCheck, Copy, Download, ExternalLink, Loader2, MessageCircle, Monitor, Plus, QrCode, RefreshCw, Search, Send, Trash2, Upload, Users, X } from 'lucide-react';
+import { CalendarCheck, Copy, Download, ExternalLink, Loader2, MessageCircle, Monitor, Pencil, Plus, QrCode, RefreshCw, Search, Send, Trash2, Upload, Users, X } from 'lucide-react';
 import { useCurrentUser, useGuests, useUserInvitations } from '@/hooks/useData';
+import GuestForm, { EventPicker, type GuestFields } from '@/components/guest/GuestForm';
+import SendQueue from '@/components/guest/SendQueue';
 import LoadError from '@/components/layout/dashboard-ui/LoadError';
 import { field, primaryButton, quietButton, rows, secondaryButton, tab, tabs } from '@/components/layout/dashboard-ui/styles';
 import { eventName, invitationTitle } from '@/lib/invitation';
@@ -13,7 +15,6 @@ import { activeTier, PACKAGES } from '@/lib/packages';
 import { MESSAGE_TEMPLATES, toWhatsAppNumber } from '@/lib/messageTemplates';
 import { requestJson as api, showError } from '@/lib/requestJson';
 import type { Guest, RsvpStatus } from '@/types/guest';
-import type { InvitationEvent } from '@/types/interface';
 
 const RSVP: Record<RsvpStatus, { label: string; style: string }> = {
   PENDING: { label: 'Belum jawab', style: 'text-gray-400' },
@@ -38,28 +39,7 @@ function matchesFilter(g: Guest, filter: Filter) {
 }
 
 const inputClass = `${field} w-full`;
-
-/** Pilihan acara: tanpa yang dicentang berarti semua */
-function EventPicker({ events, value, onChange }: { events: InvitationEvent[]; value: string[]; onChange: (ids: string[]) => void }) {
-  return (
-    <fieldset className='text-sm text-gray-300'>
-      <legend>Acara yang dilihat tamu</legend>
-      <div className='mt-1 flex flex-wrap gap-x-5'>
-        {events.map((e) => (
-          <label key={e.eventId} className='flex min-h-11 cursor-pointer items-center gap-2'>
-            <input type='checkbox' className='h-5 w-5 accent-pink-600' checked={!value.length || value.includes(e.eventId)}
-              onChange={(input) => {
-                const now = value.length ? value : events.map((x) => x.eventId);
-                const next = input.target.checked ? [...now, e.eventId] : now.filter((id) => id !== e.eventId);
-                if (next.length) onChange(next.length === events.length ? [] : next); // minimal satu acara
-              }} />
-            {eventName(e)}
-          </label>
-        ))}
-      </div>
-    </fieldset>
-  );
-}
+type Panel = 'add' | 'send' | 'checkin' | 'events';
 
 export default function GuestsPage() {
   return (
@@ -72,7 +52,8 @@ export default function GuestsPage() {
 function Guests() {
   const { data: user, isLoading: loadingUser } = useCurrentUser();
   const { data: invitations, error: invitationsError, isLoading: loadingInvitations, isValidating, mutate: reloadInvitations } = useUserInvitations(user?.id);
-  const fromUrl = useSearchParams().get('inv') || '';
+  const params = useSearchParams();
+  const fromUrl = params.get('inv') || '';
   const [pickedId, setPickedId] = useState(fromUrl);
   const list = invitations || [];
   const invitation = list.find((i) => i.invitationId === pickedId) || list[0];
@@ -80,17 +61,17 @@ function Guests() {
 
   const { data: guests = [], error, isLoading, mutate } = useGuests(invitationId, 30000);
 
-  const [form, setForm] = useState({ name: '', phone: '', group: '', maxPax: '2' });
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('ALL');
   const [templateId, setTemplateId] = useState(MESSAGE_TEMPLATES[0].id);
   const [busy, setBusy] = useState(false);
   const [checkinUrl, setCheckinUrl] = useState<{ invitationId: string; url: string; greetingUrl: string } | null>(null);
-  const [panel, setPanel] = useState<'add' | 'checkin' | 'events' | 'none' | null>(null);
+  const [panel, setPanel] = useState<Panel | 'none' | null>(params.has('kirim') ? 'send' : null);
+  const [editingId, setEditingId] = useState('');
   const [picked, setPicked] = useState<string[]>([]);
   const [group, setGroup] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
-  const nameRef = useRef<HTMLInputElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
 
   const invited = guests.filter((g) => !g.isWalkIn);
   const sumPax = (rows: Guest[], key: 'rsvpPax' | 'checkedInPax') =>
@@ -102,7 +83,15 @@ function Guests() {
 
   // Belum ada tamu: formulir langsung terbuka
   const openPanel = panel ?? (!isLoading && !error && guests.length === 0 ? 'add' : 'none');
-  const togglePanel = (name: 'add' | 'checkin' | 'events') => setPanel(openPanel === name ? 'none' : name);
+  const togglePanel = (name: Panel) => setPanel(openPanel === name ? 'none' : name);
+
+  // Di HP panelnya terbuka di bawah layar; tanpa digulirkan, tombolnya terasa tidak berfungsi
+  useEffect(() => {
+    if (!panel || panel === 'none' || !panelRef.current) return;
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    panelRef.current.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
+    panelRef.current.querySelector<HTMLInputElement>('[data-nama-tamu]')?.focus({ preventScroll: true });
+  }, [panel, invitationId]);
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -154,12 +143,29 @@ function Guests() {
   const guestLink = (g: Guest) =>
     `${window.location.origin}/${invitation.invitationUrl}?to=${encodeURIComponent(g.guestName)}&g=${g.guestCode}`;
 
+  const unsent = invited.filter((g) => !g.sentAt);
   const addGuests = async (rows: { name: string; phone?: string; group?: string; maxPax?: string | number; eventIds?: string[] }[]) => {
     setBusy(true);
     try {
       const { count } = await api<{ count: number }>('/api/guests', 'POST', { invitationId, guests: rows });
       toast.success(`${count} tamu ditambahkan`);
       await mutate();
+      return true;
+    } catch (err) {
+      showError(err);
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const saveGuest = async (g: Guest, guest: GuestFields) => {
+    setBusy(true);
+    try {
+      await api(`/api/guests/${g.guestId}`, 'PATCH', { guest });
+      await mutate();
+      setEditingId('');
+      toast.success('Perubahan disimpan');
       return true;
     } catch (err) {
       showError(err);
@@ -246,15 +252,20 @@ function Guests() {
     }
   };
 
+  const messageFor = (g: Guest) =>
+    (MESSAGE_TEMPLATES.find((t) => t.id === templateId) || MESSAGE_TEMPLATES[0]).template(g.guestName, invitationTitle(invitation), guestLink(g));
+
+  // Tanpa nomor, WhatsApp meminta pengguna memilih kontaknya sendiri
   const sendWhatsApp = async (g: Guest) => {
-    const template = MESSAGE_TEMPLATES.find((t) => t.id === templateId) || MESSAGE_TEMPLATES[0];
-    const text = template.template(g.guestName, invitationTitle(invitation), guestLink(g));
-    window.open(`https://wa.me/${toWhatsAppNumber(g.phone || '')}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+    window.open(`https://wa.me/${toWhatsAppNumber(g.phone || '')}?text=${encodeURIComponent(messageFor(g))}`, '_blank', 'noopener');
+    // Langsung ditandai supaya tamu berikutnya sudah siap saat kembali dari WhatsApp
+    mutate(guests.map((x) => (x.guestId === g.guestId ? { ...x, sentAt: new Date().toISOString() } : x)), { revalidate: false });
     try {
       await api(`/api/guests/${g.guestId}`, 'PATCH');
-      mutate();
     } catch (err) {
       showError(err);
+    } finally {
+      mutate();
     }
   };
 
@@ -262,6 +273,7 @@ function Guests() {
     if (!window.confirm(`Hapus ${g.guestName}? Link dan QR-nya tidak akan berlaku lagi.`)) return;
     try {
       await api(`/api/guests/${g.guestId}`, 'DELETE');
+      setEditingId('');
       await mutate();
     } catch (err) {
       showError(err);
@@ -288,6 +300,12 @@ function Guests() {
     { label: 'Belum jawab', value: pending.length, note: 'undangan' },
     { label: 'Sudah datang', value: sumPax(arrived, 'checkedInPax'), note: 'orang' },
   ];
+  const panelHead = (title: string) => (
+    <div className='flex items-start justify-between gap-3'>
+      <h2 className='judul text-3xl leading-tight'>{title}</h2>
+      <button onClick={() => setPanel('none')} aria-label={`Tutup ${title}`} className='-mr-2 flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg hover:bg-gray-700'><X size={20} /></button>
+    </div>
+  );
   const activeCheckin = checkinUrl?.invitationId === invitationId ? checkinUrl : null;
 
   return (
@@ -315,35 +333,45 @@ function Guests() {
 
       <dl className='grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4'>
         {stats.map((s) => (
-          <div key={s.label} className='coret flex flex-col bg-(--lembar) px-4 py-3.5 sm:px-5 sm:py-4'>
-            <dt className='mt-1.5 text-sm font-medium leading-snug'>{s.label}</dt>
-            <dd className='judul order-first text-4xl leading-none tabular-nums sm:text-5xl'>{s.value}{s.limit && <span className='text-lg text-gray-400 sm:text-2xl'>/{s.limit}</span>}</dd>
-            <dd className='text-xs text-gray-400'>{s.note}</dd>
+          <div key={s.label} className='coret flex flex-col bg-(--lembar) px-4 py-2.5 max-sm:grid max-sm:grid-cols-[auto_1fr] max-sm:items-center max-sm:gap-x-3 sm:px-5 sm:py-4'>
+            <dt className='text-sm font-medium leading-snug max-sm:self-end sm:mt-1.5'>{s.label}</dt>
+            <dd className='judul order-first text-4xl leading-none max-sm:row-span-2 tabular-nums sm:text-5xl'>{s.value}{s.limit && <span className='text-lg text-gray-400 sm:text-2xl'>/{s.limit}</span>}</dd>
+            <dd className='text-xs text-gray-400 max-sm:self-start'>{s.note}</dd>
           </div>
         ))}
       </dl>
 
       <div className='flex flex-wrap items-center gap-x-4 gap-y-2'>
-        <button onClick={() => togglePanel('add')} aria-expanded={openPanel === 'add'} className={`${primaryButton} max-sm:w-full`}>
-          {openPanel === 'add' ? <X size={16} /> : <Plus size={16} />} {openPanel === 'add' ? 'Tutup' : 'Tambah tamu'}
-        </button>
-        <div className='grid flex-1 grid-cols-2 justify-items-start sm:flex sm:gap-4'>
-          {hasEvents && invited.length > 0 && (
-            <button onClick={() => togglePanel('events')} aria-expanded={openPanel === 'events'} className={quietButton}>
-              {openPanel === 'events' ? <X size={16} /> : <CalendarCheck size={16} />} {openPanel === 'events' ? 'Tutup' : 'Acara tamu'}
+        <div className='flex gap-2 max-sm:w-full'>
+          <button onClick={() => togglePanel('add')} aria-expanded={openPanel === 'add'} className={`${published && unsent.length ? secondaryButton : primaryButton} max-sm:flex-1`}>
+            <Plus size={16} aria-hidden='true' /> Tambah tamu
+          </button>
+          {published && invited.length > 0 && (
+            <button onClick={() => togglePanel('send')} aria-expanded={openPanel === 'send'} className={`${unsent.length ? primaryButton : secondaryButton} max-sm:flex-1`}>
+              <Send size={16} aria-hidden='true' /> Kirim{unsent.length ? ` (${unsent.length})` : ''}
             </button>
           )}
-          <button onClick={() => togglePanel('checkin')} aria-expanded={openPanel === 'checkin'} className={quietButton}>
-            {openPanel === 'checkin' ? <X size={16} /> : <QrCode size={16} />} {openPanel === 'checkin' ? 'Tutup' : 'Check-in QR'}
-          </button>
+        </div>
+        <div className='grid flex-1 grid-cols-2 justify-items-start sm:flex sm:gap-4'>
+          {hasEvents && invited.length > 0 && (
+            <button onClick={() => togglePanel('events')} aria-expanded={openPanel === 'events'} className={quietButton}><CalendarCheck size={16} aria-hidden='true' /> Acara tamu</button>
+          )}
+          <button onClick={() => togglePanel('checkin')} aria-expanded={openPanel === 'checkin'} className={quietButton}><QrCode size={16} aria-hidden='true' /> Check-in QR</button>
           <Link href={`/dashboard/attendance?inv=${invitationId}`} className={quietButton}><MessageCircle size={16} aria-hidden='true' /> Ucapan</Link>
           {hasCheckin && <button onClick={exportGuests} disabled={guests.length === 0} className={quietButton}><Download size={16} aria-hidden='true' /> Rekap</button>}
         </div>
       </div>
 
+      {openPanel === 'send' && published && (
+        <section ref={panelRef} className='scroll-mt-4 space-y-4'>
+          {panelHead('Kirim undangan')}
+          <SendQueue key={invitationId} guests={invited} templateId={templateId} onTemplate={setTemplateId} message={messageFor} onSend={sendWhatsApp} />
+        </section>
+      )}
+
       {openPanel === 'checkin' && (
-        <section id='panel-checkin' className='space-y-3'>
-          <h2 className='judul text-3xl leading-tight'>Check-in hari H</h2>
+        <section ref={panelRef} className='scroll-mt-4 space-y-3'>
+          {panelHead('Check-in hari H')}
           <p className='text-sm text-gray-400'>
             Kirim link ini ke penerima tamu. Mereka bisa scan QR tanpa login. Siapa pun yang memegang link bisa melihat nama tamu.
           </p>
@@ -381,8 +409,8 @@ function Guests() {
       )}
 
       {openPanel === 'events' && hasEvents && (
-        <section className='space-y-4'>
-          <h2 className='judul text-3xl leading-tight'>Siapa diundang ke acara mana</h2>
+        <section ref={panelRef} className='scroll-mt-4 space-y-4'>
+          {panelHead('Siapa diundang ke acara mana')}
           <p className='text-sm text-gray-400'>Tamu hanya melihat acaranya sendiri saat membuka link pribadinya, dan hitung mundurnya mengikuti acara itu. Link umum tanpa nama tetap menampilkan semua acara.</p>
           <label className='block max-w-sm space-y-1.5 text-sm text-gray-300'>
             <span>Untuk siapa</span>
@@ -399,39 +427,9 @@ function Guests() {
       )}
 
       {openPanel === 'add' && (
-        <section id='panel-add' className='space-y-4'>
-          <h2 className='judul text-3xl leading-tight'>Tambah tamu</h2>
-          <form
-            onSubmit={async (e) => {
-              e.preventDefault();
-              if (await addGuests([{ ...form, eventIds: hasEvents ? picked : [] }])) {
-                setForm({ ...form, name: '', phone: '' });
-                nameRef.current?.focus();
-              }
-            }}
-            className='grid grid-cols-2 lg:grid-cols-[2fr_1.5fr_1.2fr_6rem_auto] items-end gap-3'
-          >
-            <label className='col-span-2 lg:col-span-1 space-y-1.5 text-sm text-gray-300'>
-              <span>Nama tamu</span>
-              <input ref={nameRef} required maxLength={120} placeholder='Ahmad Setiawan' value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className={inputClass} />
-            </label>
-            <label className='col-span-2 lg:col-span-1 space-y-1.5 text-sm text-gray-300'>
-              <span>Nomor WhatsApp (opsional)</span>
-              <input type='tel' placeholder='08123456789' value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className={inputClass} />
-            </label>
-            <label className='space-y-1.5 text-sm text-gray-300'>
-              <span>Grup (opsional)</span>
-              <input placeholder='Kantor' value={form.group} onChange={(e) => setForm({ ...form, group: e.target.value })} className={inputClass} />
-            </label>
-            <label className='space-y-1.5 text-sm text-gray-300'>
-              <span>Maks. orang</span>
-              <input type='number' min={1} max={50} required value={form.maxPax} onChange={(e) => setForm({ ...form, maxPax: e.target.value })} className={inputClass} />
-            </label>
-            <button disabled={busy} className={`${primaryButton} col-span-2 lg:col-span-1`}>
-              {busy ? <Loader2 size={16} className='animate-spin' /> : <Plus size={16} />} Simpan
-            </button>
-            {hasEvents && <div className='col-span-full'><EventPicker events={events} value={picked} onChange={setPicked} /></div>}
-          </form>
+        <section ref={panelRef} className='scroll-mt-4 space-y-4'>
+          {panelHead('Tambah tamu')}
+          <GuestForm key={invitationId} events={events} busy={busy} onSave={(guest) => addGuests([guest])} />
           <div className='flex flex-wrap items-center gap-2 text-sm text-gray-300'>
             <span className='w-full sm:w-auto sm:mr-1'>Tamunya banyak?</span>
             <button disabled={busy} onClick={() => fileRef.current?.click()} className={secondaryButton}><Upload size={16} /> Impor Excel</button>
@@ -445,16 +443,9 @@ function Guests() {
       <section aria-labelledby='daftar-tamu'>
         <h2 id='daftar-tamu' className='judul mb-3 text-3xl leading-tight'>Daftar tamu</h2>
         <div className='mb-1 space-y-2'>
-          <div className='flex gap-2'>
-            <div className='relative min-w-0 flex-1'>
-              <Search size={16} className='absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400' />
-              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder='Cari tamu' aria-label='Cari tamu' className={`${inputClass} pl-9! pr-1!`} />
-            </div>
-            <select aria-label='Gaya pesan WhatsApp' value={templateId} onChange={(e) => setTemplateId(e.target.value)} className={`${field} w-44 px-3! sm:w-56`}>
-              <optgroup label='Gaya pesan WhatsApp'>
-                {MESSAGE_TEMPLATES.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-              </optgroup>
-            </select>
+          <div className='relative'>
+            <Search size={16} aria-hidden='true' className='absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400' />
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder='Cari nama, grup, atau nomor' aria-label='Cari tamu' className={`${inputClass} pl-9!`} />
           </div>
           <div role='group' aria-label='Saring tamu' className={tabs}>
             {FILTERS.map((f) => (
@@ -487,17 +478,19 @@ function Guests() {
               <span className='w-24'>Jatah</span>
               <span className='w-32'>Jawaban</span>
             </div>
-            <span className='w-45 text-right'>Aksi</span>
+            <span className='w-49 text-right'>Aksi</span>
           </div>
           <ul className={rows}>
             {visible.map((g) => (
-              <li key={g.guestId} className='flex items-center gap-2 py-3 sm:gap-6'>
+              <li key={g.guestId} className='py-3'>
+                <div className='flex items-center gap-2 sm:gap-6'>
                 <div className='min-w-0 flex-1 sm:flex sm:items-center sm:gap-6'>
                   <div className='min-w-0 sm:flex-1'>
                     <p className='truncate font-semibold'>{g.guestName}</p>
-                    <p className='hidden truncate text-xs text-gray-400 sm:block'>{[hasEvents && g.guestGroup, g.phone, g.sentAt && 'WhatsApp dibuka'].filter(Boolean).join(' · ') || 'Tanpa nomor'}</p>
+                    <p className='hidden truncate text-xs text-gray-400 sm:block'>{[hasEvents && g.guestGroup, g.phone, g.sentAt && 'Sudah dikirimi'].filter(Boolean).join(' · ') || 'Tanpa nomor'}</p>
                   </div>
                   {hasEvents ? (
+                    <div className='hidden sm:block'>
                     <select
                       aria-label={`Acara untuk ${g.guestName}`} disabled={busy || g.isWalkIn} value={eventsOf(g).join()}
                       onChange={(e) => setGuestEvents([g], e.target.value ? e.target.value.split(',') : [])}
@@ -507,26 +500,35 @@ function Guests() {
                       {events.map((e) => <option key={e.eventId} value={e.eventId}>{eventName(e)}</option>)}
                       {eventsOf(g).length > 1 && <option value={eventsOf(g).join()}>{eventLabel(eventsOf(g))}</option>}
                     </select>
+                    </div>
                   ) : <p className='hidden w-32 truncate text-sm text-gray-300 lg:block'>{g.guestGroup || '–'}</p>}
                   <p className='hidden w-24 text-sm text-gray-300 sm:block'>{g.maxPax} orang</p>
                   <p className='truncate text-sm sm:w-32'>
                     <span className={`font-medium ${g.checkedInAt ? 'text-pink-400' : g.isWalkIn ? 'text-blue-400' : RSVP[g.rsvpStatus].style}`}>
                       {g.checkedInAt ? `Datang (${g.checkedInPax})` : g.isWalkIn ? 'Tamu tambahan' : `${RSVP[g.rsvpStatus].label}${g.rsvpPax ? ` (${g.rsvpPax})` : ''}`}
                     </span>
-                    <span className='text-gray-400 sm:hidden'>{g.guestGroup ? ` · ${g.guestGroup}` : ''} · maks. {g.maxPax}</span>
+                    <span className='text-gray-400 sm:hidden'>{g.guestGroup ? ` · ${g.guestGroup}` : ''} · maks. {g.maxPax}{g.sentAt ? ' · dikirimi' : ''}</span>
                   </p>
+                  {eventsOf(g).length > 0 && <p className='truncate text-xs text-gray-400 sm:hidden'>{eventLabel(eventsOf(g))}</p>}
                 </div>
-                <div className='-mr-3 flex flex-shrink-0 justify-end sm:w-48'>
+                <div className='-mr-3 flex flex-shrink-0 justify-end sm:w-52'>
                   {published && !g.isWalkIn && (
                     <>
-                      {g.phone && (
-                        <button onClick={() => sendWhatsApp(g)} aria-label={`Kirim WhatsApp ke ${g.guestName}`} title='Kirim WhatsApp' className='flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg px-2 text-sm font-medium text-green-400 hover:bg-gray-700'><Send size={16} /> <span className='hidden sm:inline'>{g.sentAt ? 'Kirim lagi' : 'Kirim'}</span></button>
-                      )}
+                        <button onClick={() => sendWhatsApp(g)} aria-label={`Kirim WhatsApp ke ${g.guestName}`} title='Kirim WhatsApp' className='flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg px-2 text-sm font-medium text-green-400 hover:bg-gray-700'><Send size={16} /> <span className='hidden whitespace-nowrap sm:inline'>{g.sentAt ? 'Kirim lagi' : 'Kirim'}</span></button>
                       <button onClick={() => copy(guestLink(g))} aria-label={`Salin link ${g.guestName}`} title='Salin link' className='flex h-11 w-11 items-center justify-center rounded-lg text-gray-300 hover:bg-gray-700'><Copy size={16} /></button>
                     </>
                   )}
-                  <button onClick={() => remove(g)} aria-label={`Hapus ${g.guestName}`} title='Hapus' className='flex h-11 w-11 items-center justify-center rounded-lg text-red-400 hover:bg-gray-700'><Trash2 size={16} /></button>
+                  <button onClick={() => setEditingId(editingId === g.guestId ? '' : g.guestId)} aria-expanded={editingId === g.guestId} aria-label={`Ubah ${g.guestName}`} title='Ubah' className='flex h-11 w-11 items-center justify-center rounded-lg text-gray-300 hover:bg-gray-700'>{editingId === g.guestId ? <X size={16} /> : <Pencil size={16} />}</button>
                 </div>
+                </div>
+                {editingId === g.guestId && (
+                  <div className='pb-3 pt-4'>
+                    <GuestForm events={g.isWalkIn ? [] : events} busy={busy} onSave={(fields) => saveGuest(g, fields)}
+                      initial={{ name: g.guestName, phone: g.phone || '', group: g.guestGroup || '', maxPax: String(g.maxPax), eventIds: eventsOf(g) }}>
+                      <button type='button' disabled={busy} onClick={() => remove(g)} className={`${quietButton} text-red-400`}><Trash2 size={16} aria-hidden='true' /> Hapus tamu</button>
+                    </GuestForm>
+                  </div>
+                )}
               </li>
             ))}
           </ul>

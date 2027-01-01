@@ -149,7 +149,7 @@ export default function DashboardLayout({
               aria-label='Menu profil'
               aria-expanded={profileDropdownOpen}
               onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
-              className='flex items-center gap-2 px-3 min-h-11 rounded-xl bg-gray-700 hover:bg-gray-600 transition-all border border-gray-600'
+              className='flex items-center gap-2 px-2 min-h-11 rounded-lg hover:bg-gray-700 transition-colors'
             >
               <div className='w-7 h-7 rounded-full bg-pink-600 flex items-center justify-center text-xs font-bold'>
                 {getFirstName()[0]}
@@ -193,7 +193,7 @@ export default function DashboardLayout({
               aria-label='Menu profil'
               aria-expanded={profileDropdownOpen}
               onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
-              className='flex items-center gap-2 px-3 min-h-11 rounded-xl bg-gray-700 hover:bg-gray-600 transition-all border border-gray-600'
+              className='flex items-center gap-2 px-2 min-h-11 rounded-lg hover:bg-gray-700 transition-colors'
             >
               <div className='w-7 h-7 rounded-full bg-pink-600 flex items-center justify-center text-xs font-bold'>
                 {getFirstName()[0]}
@@ -211,7 +211,7 @@ export default function DashboardLayout({
         {profileDropdownOpen && (
           <div
             ref={dropdownRef}
-            className='absolute right-4 lg:right-6 top-full mt-1 w-56 bg-gray-800 border border-gray-700 rounded-2xl shadow-2xl py-2 z-50'
+            className='absolute right-4 lg:right-6 top-full mt-1 w-56 coret bg-(--lembar) shadow-xl py-2 z-50'
           >
             <div className='px-4 py-3 border-b border-gray-700'>
               <p className='text-sm font-medium text-white'>{user?.user_metadata?.full_name || 'User'}</p>

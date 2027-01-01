@@ -271,14 +271,6 @@ export interface PhotoData{
   gallery: any[]
 }
 
-export interface NotificationType {
-  id: string;
-  type: 'info' | 'success' | 'warning' | 'promo';
-  title: string;
-  message: string;
-  time: string;
-  isRead: boolean;
-}
 
 
 export interface AllInvitationData extends Omit<Invitation, 'productId' | 'guestBook'> {

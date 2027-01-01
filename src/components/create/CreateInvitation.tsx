@@ -68,8 +68,8 @@ function Field({
         name={id}
         aria-invalid={!!error}
         aria-describedby={note ? `${id}-note` : undefined}
-        className={`w-full min-h-12 rounded-xl border bg-gray-800 px-4 text-base text-white [color-scheme:dark] placeholder:text-gray-500 focus:outline-none focus:border-pink-500 ${
-          error ? 'border-red-400' : 'border-gray-600'
+        className={`coret min-h-12 w-full bg-(--lembar) px-4 text-base text-white placeholder:text-gray-400 focus:outline-2 focus:outline-pink-600 ${
+          error ? 'border-red-400!' : ''
         }`}
         {...input}
       />

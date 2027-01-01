@@ -100,17 +100,19 @@ export function useCurrentUser() {
 // Favorites Hooks
 // ============================================
 
-async function fetchFavorites(userId: string): Promise<Product[]> {
-  const res = await fetch(`/api/favorites?userId=${userId}`);
+type Favorite = { FAVORITE_ID: string; PRODUCT: { PRODUCT_ID: string } | null };
+
+async function fetchFavorites(): Promise<Favorite[]> {
+  const res = await fetch('/api/favorites');
   if (!res.ok) throw new Error('Failed to fetch favorites');
   const result = await res.json();
   return result.data || [];
 }
 
 export function useFavorites(userId: string | undefined) {
-  return useSWR<Product[]>(
+  return useSWR<Favorite[]>(
     userId ? ['favorites', userId] : null,
-    () => fetchFavorites(userId!),
+    fetchFavorites,
     {
       revalidateOnFocus: false,
       dedupingInterval: 30000,
@@ -127,7 +129,7 @@ export async function toggleFavoriteProduct(userId: string, productId: string, i
 
   if (!res.ok) throw new Error('Failed to toggle favorite');
 
-  mutate(['favorites', userId]);
+  await mutate(['favorites', userId]);
   return !isFavorite;
 }
 
