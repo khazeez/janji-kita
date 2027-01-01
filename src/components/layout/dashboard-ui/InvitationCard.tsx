@@ -65,18 +65,20 @@ export default function InvitationCard({ invitation, activating, onActivate }: {
     }
   };
 
-  const cover = <ThemeCover sizes='160px' name={invitation.product?.productName || ''} src={invitation.product?.coverImage} />;
-  const coverStyle = `relative mx-auto block aspect-[7/10] w-40 overflow-hidden rounded-sm border-4 border-[#fff] bg-[#fff] shadow-md ${state === 'expired' ? 'brightness-90 grayscale' : 'transition-transform hover:-translate-y-2'}`;
+  const cover = <ThemeCover sizes='280px' name={invitation.product?.productName || ''} src={invitation.product?.coverImage} />;
+  const coverStyle = `absolute inset-x-[10%] top-0 block aspect-[7/10] overflow-hidden rounded-sm border-4 border-[#fff] bg-[#fff] shadow-md ${state === 'expired' ? 'brightness-90 grayscale' : 'transition-transform hover:-translate-y-2'}`;
 
   return (
     // Amplop terbuka: bagian dalamnya di belakang, undangannya menyembul, lalu badan amplop di depan
     <article className='relative mx-auto flex w-full max-w-88 flex-col text-white sm:mx-0'>
-      <div aria-hidden='true' className='absolute inset-x-0 top-25 h-16 rounded-t-lg border-2 border-b-0 border-(--tinta) bg-[#f7b3cb]' />
-      {state === 'expired'
-        ? <div className={coverStyle}>{cover}</div>
-        : <Link href={editor} tabIndex={-1} aria-hidden='true' className={coverStyle}>{cover}</Link>}
+      <div aria-hidden='true' className='absolute inset-x-0 top-40 h-16 rounded-t-lg border-2 border-b-0 border-(--tinta) bg-[#f7b3cb]' />
+      <div className='relative h-40'>
+        {state === 'expired'
+          ? <div className={coverStyle}>{cover}</div>
+          : <Link href={editor} tabIndex={-1} aria-hidden='true' className={coverStyle}>{cover}</Link>}
+      </div>
 
-      <div className='pointer-events-none relative -mt-32 flex flex-1 flex-col'>
+      <div className='pointer-events-none relative flex flex-1 flex-col'>
         <div aria-hidden='true' className='relative h-14 border-x-2 border-(--tinta)'>
           <svg viewBox='0 0 300 56' preserveAspectRatio='none' className='absolute inset-0 h-full w-full' fill='var(--lembar)' stroke='var(--tinta)' strokeWidth='2' strokeLinejoin='round'>
             <path stroke='none' d='M0 3 143 52q7 3 14 0L300 3v54H0Z' />
