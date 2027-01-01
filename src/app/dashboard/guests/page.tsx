@@ -4,7 +4,7 @@ import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
-import { CalendarCheck, Copy, Download, ExternalLink, Loader2, MessageCircle, Monitor, Pencil, Plus, QrCode, RefreshCw, Search, Send, Trash2, Upload, Users, X } from 'lucide-react';
+import { CalendarCheck, Copy, Download, ExternalLink, Loader2, MessageCircle, Monitor, Pencil, Plus, QrCode, RefreshCw, Search, Send, Trash2, TriangleAlert, Upload, Users, X } from 'lucide-react';
 import { useCurrentUser, useGuests, useUserInvitations } from '@/hooks/useData';
 import GuestForm, { EventPicker, type GuestFields } from '@/components/guest/GuestForm';
 import SendQueue from '@/components/guest/SendQueue';
@@ -327,9 +327,13 @@ function Guests() {
       </div>
 
       {!published && (
-        <p className='border-l-4 border-yellow-500 py-1 pl-4 text-sm text-yellow-300'>
-          Undangan belum aktif. Tamu bisa dicatat dari sekarang, tapi link baru bisa dikirim setelah aktivasi.
-        </p>
+        <div role='note' className='coret flex items-start gap-3 border-yellow-500! bg-[#ffd21f]/30 px-4 py-3.5 sm:px-5'>
+          <TriangleAlert size={22} aria-hidden='true' className='mt-0.5 flex-shrink-0 text-yellow-400' />
+          <div>
+            <p className='font-semibold text-yellow-300'>Undangan belum aktif</p>
+            <p className='mt-0.5 text-sm leading-relaxed'>Tamu bisa dicatat dari sekarang, tapi link baru bisa dikirim setelah aktivasi.</p>
+          </div>
+        </div>
       )}
 
       <dl className='grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4'>
