@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 const vercelDomain = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 
 /** Alamat resmi situs untuk canonical, sitemap, dan gambar saat link dibagikan. Ganti lewat NEXT_PUBLIC_SITE_URL. */
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || `https://${vercelDomain || 'janjikitaart.vercel.app'}`).replace(/\/$/, '');
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || `https://${vercelDomain || 'janji-kita.aziz-rani-love.workers.dev'}`).replace(/\/$/, '');
 export const SITE_NAME = 'JanjiKita';
 export const SITE_DESCRIPTION =
   'Bikin undangan digital untuk pernikahan, ulang tahun, khitanan, dan acara lain. Sebar lewat WhatsApp, pantau siapa yang datang, dan check-in tamu pakai QR. Mulai Rp79.000 sekali bayar.';
