@@ -14,7 +14,7 @@ export default async function Price() {
     <section id='harga' className='menyusul kertas-teduh scroll-mt-16 overflow-hidden px-5 py-16 sm:px-8 lg:py-24'>
       <div className='mx-auto max-w-6xl'>
         <SectionHead title={<>Budget mepet? <span className='stabilo'>Bayarnya nanti</span></>}>
-          Bikin dan ganti tema gratis. Bayar sekali saja, kalau sudah cocok dan mau disebar.
+          Tabungan sudah habis buat gedung dan katering. Untungnya bikin dan ganti tema gratis, bayarnya sekali saja kalau sudah siap disebar.
         </SectionHead>
 
         <ul className='mt-12 grid gap-6 lg:mt-16 lg:grid-cols-3 lg:gap-8'>

@@ -49,10 +49,10 @@ export default function Hero() {
             <Doodle name='sorak' className='absolute -right-4 -top-5 h-6 w-7 sm:-right-7 sm:h-8 sm:w-9 text-pink-600' />
           </h1>
           <p className='mt-6 max-w-md text-lg leading-relaxed text-(--redup)'>
-            Gedung sudah dapat, baju sudah pas. Giliran undangan, kami bingung mulai dari mana.
+            Tiap ada yang tanya “undangannya mana?”, kami cuma senyum. Padahal dalam hati panik!
           </p>
           <p className='mt-4 max-w-md text-lg font-semibold leading-relaxed'>
-            Ternyata di JanjiKita cukup mulai dari nama kami berdua.
+            Terus ketemu JanjiKita. Tulis nama berdua, undangannya langsung kelihatan. Lega!
           </p>
           <div role='group' aria-label='Nama kedua mempelai' className='mt-4 grid max-w-md grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3'>
             <NameField label='Nama mempelai pria' placeholder='Calon suami' value={names.name} onChange={change('name')} />

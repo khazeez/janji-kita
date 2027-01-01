@@ -175,7 +175,7 @@ export default function HowItWorks() {
     <section id='cara' className={`menyusul kertas-teduh scroll-mt-16 overflow-hidden px-5 py-16 sm:px-8 lg:py-24 ${paused || !seen ? 'ck-jeda' : ''}`}>
       <div className='mx-auto max-w-6xl'>
       <SectionHead title={<>Ternyata <span className='stabilo'>cuma empat langkah</span></>}>
-        Nggak perlu jago desain. Bisa dikerjakan dari HP.
+        Temanya ketemu, sisanya dikerjakan dari HP. Kami yang nggak jago desain saja bisa!
       </SectionHead>
       <div className='mt-10 grid gap-5 md:grid-cols-[1fr_19rem] md:items-center md:gap-10 lg:grid-cols-[1fr_24rem]'>
         <div ref={stage} className='bg-(--lembar) relative h-74 overflow-hidden coret md:h-96'>

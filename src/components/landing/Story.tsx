@@ -92,69 +92,78 @@ function CheckedIn() {
   );
 }
 
-const WORRIES: { ask: string; worry: string; answer: string; show: ReactNode; link?: { href: string; label: string } }[] = [
+const WORRIES: { ask: string; worry: string; relief: string; answer: string; show: ReactNode; link?: { href: string; label: string } }[] = [
   {
-    ask: 'Undangannya pilih yang mana?',
-    worry: 'Aku suka yang adat. Dia maunya yang kayak komik.',
-    answer: 'Semua tema bisa dicoba gratis, nama kami langsung tampil di contohnya. Tinggal pilih berdua.',
+    ask: 'Pertama, temanya yang mana?',
+    worry: 'Aku mau yang adat, dia mau yang kayak komik. Sudah tiga malam debat, nggak ada yang ngalah.',
+    relief: 'Yes, akhirnya sepakat!',
+    answer: 'Semua tema bisa dicoba gratis, langsung pakai nama kami. Begitu dilihat berdua, ketemu juga yang pas.',
     show: <ThemeFan />,
   },
   {
-    ask: 'Nulis 200 nama, kapan selesainya?',
-    worry: 'Baru nama ke-12, tanganku sudah pegal.',
-    answer: 'Daftarnya tinggal diunggah dari Excel. Tiap tamu langsung punya undangan atas namanya.',
+    ask: 'Tema beres. Terus, 200 nama ini?',
+    worry: 'Masa ditulis satu-satu? Baru dapat dua belas, tanganku sudah pegal. Rasanya mau nangis.',
+    relief: 'Hah, sudah jadi semua?',
+    answer: 'Daftar tamunya cukup diunggah dari Excel. Tiap tamu langsung punya undangan atas namanya.',
     show: <Envelopes />,
   },
   {
-    ask: 'Yang datang sebenarnya berapa?',
-    worry: 'Katering minta angka pasti. Tamu jawabnya “insyaallah”.',
-    answer: 'Tamu menjawab di undangannya. Jumlah porsinya terhitung sendiri.',
+    ask: 'Sudah disebar. Yang datang berapa?',
+    worry: 'Katering nagih angka, tamu jawabnya “insyaallah”. Kalau makanannya kurang, malunya seumur hidup!',
+    relief: 'Akhirnya, ada angkanya!',
+    answer: 'Tamu menjawab langsung di undangannya, porsinya terhitung sendiri. Katering bisa kami kabari.',
     show: <GuestCounter />,
   },
   {
-    ask: 'Kalau Mbah nggak bisa datang?',
-    worry: 'Rumahnya sembilan jam dari sini. Padahal aku pengin banget Mbah ikut.',
-    answer: 'Undangannya sampai lewat WhatsApp. Doanya ditulis di sana, dan bisa kami baca lagi kapan saja.',
+    ask: 'Lho, Mbah nggak bisa datang?',
+    worry: 'Di antara semua jawaban itu, ada nama Mbah. Rumahnya sembilan jam dari sini. Aku langsung mewek.',
+    relief: 'Tapi doanya sampai.',
+    answer: 'Mbah menulisnya di undangan kami. Sudah kubaca berkali-kali, tetap saja terharu.',
     show: <Reply />,
   },
   {
-    ask: 'Hari H nanti nggak ribet, kan?',
-    worry: 'Takutnya antrean panjang, buku tamu hilang, kami malah sibuk sendiri.',
-    answer: 'Pindai QR, tamu masuk. Kami tinggal salaman dan foto-foto. Tersedia mulai kelas Seru.',
+    ask: 'Besok hari H. Kalau kacau gimana?',
+    worry: 'Katering aman, doa Mbah sudah dapat. Sekarang malah takut antrean panjang dan buku tamu hilang.',
+    relief: 'Ternyata kami tinggal bahagia!',
+    answer: 'QR tamu dipindai, langsung masuk, semua tercatat. Kami salaman dan foto-foto. Tersedia mulai kelas Seru.',
     show: <CheckedIn />,
     link: { href: '/buku-tamu', label: 'Coba jadi penjaga meja tamu' },
   },
 ];
 
-/** Kebingungan calon pengantin satu per satu, masing-masing dengan jawabannya */
+/** Satu cerita berurutan: jawaban satu kebingungan membawa ke kebingungan berikutnya, diikat benang kusut yang pelan-pelan terurai */
 export default function Story() {
   return (
     // overflow-clip, bukan hidden: hidden membuat animasi guliran di dalamnya tidak jalan
     <section id='fitur' className='menyusul kertas-teduh scroll-mt-16 overflow-clip px-5 py-16 sm:px-8 lg:py-24'>
       <div className='mx-auto max-w-6xl'>
         <SectionHead title={<>Mau nikah,<br /> <span className='stabilo'>kok bingung semua ya?</span></>}>
-          Isi kepala kami tiap malam sebelum tidur. Untung ketemu JanjiKita.
+          Jam dua pagi. Bukannya tidur, kami malah kepikiran satu-satu.
         </SectionHead>
-        <ol className='mt-12 space-y-16 lg:mt-16 lg:space-y-24'>
+        <Doodle name='kusut' className='gerak -mb-1 ml-6 mt-8 h-16 w-28 -scale-x-100 text-pink-600' style={move('tulis', 10, 35)} />
+        <ol>
           {WORRIES.map((w) => (
-            <li key={w.ask} className='grid grid-cols-[minmax(0,1fr)] items-center gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,1fr)_28rem]'>
-              <div>
-                <h3 className='judul text-balance text-3xl leading-tight md:text-5xl'>{w.ask}</h3>
-                <p className='mt-3 max-w-md text-lg leading-relaxed text-(--redup)'>{w.worry}</p>
-                <p className='relative mt-5 max-w-md pl-11 text-lg font-semibold leading-relaxed'>
-                  <Doodle name='panah' className='absolute left-0 top-1 h-6 w-8 text-pink-600' />
-                  {w.answer}
-                </p>
-                {w.link && (
-                  <Link href={w.link.href} className='ml-11 mt-1 inline-flex min-h-11 items-center font-semibold text-pink-700 underline underline-offset-4 hover:text-(--tinta)'>
-                    {w.link.label}
-                  </Link>
-                )}
+            <li key={w.ask} className='group'>
+              <Doodle name='benang' className='gerak my-5 ml-2 h-24 w-10 text-pink-600 group-first:mt-0' style={move('urai', 10, 40)} />
+              <div className='grid grid-cols-[minmax(0,1fr)] items-center gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,1fr)_28rem]'>
+                <div>
+                  <h3 className='judul text-balance text-3xl leading-tight md:text-5xl'>{w.ask}</h3>
+                  <p className='mt-3 max-w-md text-lg leading-relaxed text-(--redup)'>{w.worry}</p>
+                  <p className='gerak judul mt-6 text-3xl leading-tight text-pink-700 md:text-4xl' style={move('tulis', 18, 36)}>{w.relief}</p>
+                  <p className='mt-2 max-w-md text-lg font-semibold leading-relaxed'>{w.answer}</p>
+                  {w.link && (
+                    <Link href={w.link.href} className='mt-1 inline-flex min-h-11 items-center font-semibold text-pink-700 underline underline-offset-4 hover:text-(--tinta)'>
+                      {w.link.label}
+                    </Link>
+                  )}
+                </div>
+                {w.show}
               </div>
-              {w.show}
             </li>
           ))}
         </ol>
+        <Doodle name='benang' className='gerak mt-5 ml-2 h-24 w-10 text-pink-600' style={move('urai', 10, 35)} />
+        <Doodle name='hati' className='gerak mt-2 h-12 w-14 text-pink-600' style={move('cap', 15, 30)} />
       </div>
     </section>
   );
