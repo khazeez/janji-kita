@@ -104,7 +104,7 @@ export default function InvitationDeck({ theme, onTheme, names }: {
                 <div className={`relative h-full overflow-hidden rounded-xl border-[5px] border-[#fff] bg-[#fff] shadow-[0_14px_28px_-12px_rgba(29,43,107,.55)] ${front ? 'undangan-depan' : ''}`}>
                   {(front || side || loaded) && (
                     <img
-                      src={`/images/sampul/${name.toLowerCase()}.webp`} width={540} height={1110} draggable={false}
+                      src={`/images/contoh/${name.toLowerCase()}.webp`} width={440} height={904} draggable={false}
                       alt={front ? `Contoh undangan digital tema ${name}` : ''} fetchPriority={i === 0 ? 'high' : 'low'} decoding='async'
                       className='h-full w-full rounded-lg object-cover'
                     />

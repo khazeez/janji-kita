@@ -27,7 +27,7 @@ const paper = 'kertas-asli border-2 border-(--tinta) bg-(--lembar) text-(--tinta
 
 function WriteScene() {
   const rows = [
-    { text: 'Budi & Siti', style: 'top-14 text-4xl', delay: 0.5 },
+    { text: 'Kinan & Baskara', style: 'top-16 text-[1.35rem]', delay: 0.5 },
     { text: 'Minggu, 11 Juli 2027', style: 'top-[7.25rem] text-xl', delay: 1.72 },
     { text: 'Gedung Melati', style: 'top-[9.75rem] text-xl', delay: 2.95 },
   ];
@@ -175,7 +175,7 @@ export default function HowItWorks() {
     <section id='cara' className={`menyusul kertas-teduh scroll-mt-16 overflow-hidden px-5 py-16 sm:px-8 lg:py-24 ${paused || !seen ? 'ck-jeda' : ''}`}>
       <div className='mx-auto max-w-6xl'>
       <SectionHead title={<>Ternyata <span className='stabilo'>cuma empat langkah</span></>}>
-        Temanya ketemu, sisanya dikerjakan dari HP. Kami yang nggak jago desain saja bisa!
+        Kinan yang nulis, Baskara yang pilih foto. Semuanya dari HP, sambil rebahan.
       </SectionHead>
       <div className='mt-10 grid gap-5 md:grid-cols-[1fr_19rem] md:items-center md:gap-10 lg:grid-cols-[1fr_24rem]'>
         <div ref={stage} className='bg-(--lembar) relative h-74 overflow-hidden coret md:h-96'>

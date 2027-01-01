@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowRight } from 'lucide-react';
 import Doodle from '@/components/coretan/Doodle';
 import { LOWEST_PRICE } from '@/lib/packages';
+import Say from './Say';
 import InvitationDeck, { DECK } from './InvitationDeck';
 
 function NameField({ label, placeholder, value, onChange }: { label: string; placeholder: string; value: string; onChange: (e: React.ChangeEvent<HTMLInputElement>) => void }) {
@@ -44,15 +45,20 @@ export default function Hero() {
     <section className='kertas-polos overflow-clip px-5 pb-14 pt-24 sm:px-8 lg:pb-16'>
       <div className='mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] items-center gap-x-10 gap-y-12 lg:grid-cols-[minmax(0,1fr)_540px]'>
         <form onSubmit={create} className='min-w-0 [container-type:inline-size]'>
-          <h1 className='judul relative w-fit whitespace-nowrap text-[length:min(4.25rem,11.6cqw)] leading-[1.15]'>
-            Sebentar lagi nikah, <br />undangannya <span className='stabilo'>belum!</span>
-            <Doodle name='sorak' className='absolute -right-4 -top-5 h-6 w-7 sm:-right-7 sm:h-8 sm:w-9 text-pink-600' />
-          </h1>
-          <p className='mt-6 max-w-md text-lg leading-relaxed text-(--redup)'>
-            Tiap ada yang tanya “undangannya mana?”, kami cuma senyum. Padahal dalam hati panik!
+          <h1 className='sr-only'>Undangan digital online dengan nama kalian, tinggal disebar</h1>
+          <p className='judul w-fit whitespace-nowrap text-[length:10.8cqw] leading-[1.15] sm:text-[length:min(3rem,7.9cqw)] sm:leading-tight'>
+            Kenalin, ini <br className='sm:hidden' />Baskara dan Kinan,<br />
+            dan mereka akan <br className='sm:hidden' />
+            <span className='stabilo relative'>segera menikah!<Doodle name='sorak' className='absolute -right-9 -top-3 h-7 w-8 text-pink-600 sm:-right-8 sm:-top-5' /></span>
           </p>
+          <div className='mt-9'>
+            <Say still lines={[
+              { by: 'Kinan', text: 'Bas, undangan kita sudah sampai mana?' },
+              { by: 'Baskara', text: 'Lho, bukannya kamu yang urus?', mood: 'kaget' },
+            ]} />
+          </div>
           <p className='mt-4 max-w-md text-lg font-semibold leading-relaxed'>
-            Terus ketemu JanjiKita. Tulis nama berdua, undangannya langsung kelihatan. Lega!
+            Kalian juga begini? Tulis nama berdua, undangannya langsung jadi.
           </p>
           <div role='group' aria-label='Nama kedua mempelai' className='mt-4 grid max-w-md grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3'>
             <NameField label='Nama mempelai pria' placeholder='Calon suami' value={names.name} onChange={change('name')} />

@@ -12,8 +12,8 @@ export default function Closing() {
     <section className='menyusul kertas-polos overflow-hidden px-5 py-16 sm:px-8 lg:py-24'>
       <div className='mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] items-center gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,1fr)_28rem]'>
         <div>
-          <SectionHead title={<>Malam ini kami <span className='stabilo'>bisa tidur nyenyak</span></>}>
-            Undangannya beres, tamunya tercatat. Sekarang tinggal deg-degan menunggu harinya.
+          <SectionHead title={<>Mereka sudah tidur nyenyak. <span className='stabilo'>Giliran kalian!</span></>}>
+            Undangan kalian bisa mulai dibikin malam ini juga, dari satu nama dulu.
           </SectionHead>
           <label className='mt-7 block max-w-sm'>
             <span className='font-semibold'>Mau undang siapa dulu?</span>

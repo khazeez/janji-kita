@@ -4,6 +4,7 @@ import Doodle from '@/components/coretan/Doodle';
 import { smallCover } from '@/lib/themeCover';
 import GuestCounter from './GuestCounter';
 import QrDoodle from './QrDoodle';
+import Say, { type Line } from './Say';
 import SectionHead from './SectionHead';
 
 /** Gerakan yang mengikuti guliran; keyframes-nya di situs.css. `from` dan `to` = bagian guliran tempat gerakannya berjalan. */
@@ -16,7 +17,7 @@ function ThemeFan() {
       {[['Jawa', 'left-[3%] top-6 -rotate-9', 'kipas-kiri'], ['Manga', 'right-[3%] top-6 rotate-9', 'kipas-kanan'], ['Origami', 'left-1/2 top-0 z-10 -ml-[18%]', '']].map(([name, place, motion]) => (
         <div key={name} className={`absolute w-[36%] ${place}`}>
           <img
-            src={smallCover(name)} alt='' width={360} height={514} loading='lazy' decoding='async' style={motion ? move(motion, 15, 40) : undefined}
+            src={name === 'Origami' ? '/images/contoh/origami.webp' : smallCover(name)} alt='' width={360} height={514} loading='lazy' decoding='async' style={motion ? move(motion, 15, 40) : undefined}
             className={`aspect-[7/10] w-full border-[5px] border-[#fff] object-cover shadow-[0_10px_24px_-10px_rgba(29,43,107,.5)] ${motion ? 'gerak' : ''}`}
           />
         </div>
@@ -92,78 +93,118 @@ function CheckedIn() {
   );
 }
 
-const WORRIES: { ask: string; worry: string; relief: string; answer: string; show: ReactNode; link?: { href: string; label: string } }[] = [
+type Scene = { title: string; before: Line[]; answer: string; after: Line[]; show: ReactNode; link?: { href: string; label: string } };
+
+const SCENES: Scene[] = [
   {
-    ask: 'Pertama, temanya yang mana?',
-    worry: 'Aku mau yang adat, dia mau yang kayak komik. Sudah tiga malam debat, nggak ada yang ngalah.',
-    relief: 'Yes, akhirnya sepakat!',
-    answer: 'Semua tema bisa dicoba gratis, langsung pakai nama kami. Begitu dilihat berdua, ketemu juga yang pas.',
+    title: 'Pertama, pilih tema',
+    before: [
+      { by: 'Kinan', text: 'Bas, aku maunya yang adat Jawa.' },
+      { by: 'Baskara', text: 'Yah, aku sudah naksir yang kayak komik.' },
+      { by: 'Kinan', text: 'Ini sudah malam ketiga kita debat, lho…', mood: 'bingung' },
+    ],
+    answer: 'Di JanjiKita, semua tema bisa dicoba gratis, langsung pakai nama berdua.',
+    after: [
+      { by: 'Baskara', text: 'Eh, yang burung kertas ini bagus!' },
+      { by: 'Kinan', text: 'Iya! Ini kita banget!', mood: 'senang' },
+    ],
     show: <ThemeFan />,
   },
   {
-    ask: 'Tema beres. Terus, 200 nama ini?',
-    worry: 'Masa ditulis satu-satu? Baru dapat dua belas, tanganku sudah pegal. Rasanya mau nangis.',
-    relief: 'Hah, sudah jadi semua?',
-    answer: 'Daftar tamunya cukup diunggah dari Excel. Tiap tamu langsung punya undangan atas namanya.',
+    title: 'Tema beres. Sekarang, 200 nama',
+    before: [
+      { by: 'Baskara', text: 'Sudah nulis dua belas nama. Tanganku pegal.' },
+      { by: 'Kinan', text: 'Bas… itu baru saudara dari ibuku.' },
+      { by: 'Baskara', text: 'Masih ada 188 lagi?!', mood: 'kaget' },
+    ],
+    answer: 'Unggah daftarnya dari Excel. Tiap tamu langsung punya undangan atas namanya.',
+    after: [
+      { by: 'Baskara', text: 'Hah, sudah jadi semua?', mood: 'senang' },
+      { by: 'Kinan', text: 'Yuk, langsung kita sebar!' },
+    ],
     show: <Envelopes />,
   },
   {
-    ask: 'Sudah disebar. Yang datang berapa?',
-    worry: 'Katering nagih angka, tamu jawabnya “insyaallah”. Kalau makanannya kurang, malunya seumur hidup!',
-    relief: 'Akhirnya, ada angkanya!',
-    answer: 'Tamu menjawab langsung di undangannya, porsinya terhitung sendiri. Katering bisa kami kabari.',
+    title: 'Sudah disebar. Yang datang berapa?',
+    before: [
+      { by: 'Kinan', text: 'Katering minta angka pasti. Besok!' },
+      { by: 'Baskara', text: 'Pak Hendra jawabnya “insyaallah”. Itu dihitung berapa?' },
+      { by: 'Kinan', text: 'Kalau makanannya kurang, aku nangis beneran.', mood: 'bingung' },
+    ],
+    answer: 'Tamu menjawab langsung di undangannya. Porsinya terhitung sendiri.',
+    after: [
+      { by: 'Baskara', text: 'Pak Hendra ternyata datang berempat!' },
+      { by: 'Kinan', text: 'Akhirnya ada angkanya. Lega banget!', mood: 'senang' },
+    ],
     show: <GuestCounter />,
   },
   {
-    ask: 'Lho, Mbah nggak bisa datang?',
-    worry: 'Di antara semua jawaban itu, ada nama Mbah. Rumahnya sembilan jam dari sini. Aku langsung mewek.',
-    relief: 'Tapi doanya sampai.',
-    answer: 'Mbah menulisnya di undangan kami. Sudah kubaca berkali-kali, tetap saja terharu.',
+    title: 'Di antara jawaban itu, ada Mbah',
+    before: [
+      { by: 'Kinan', text: 'Bas… Mbah Uti nggak bisa datang.' },
+      { by: 'Baskara', text: 'Rumahnya sembilan jam dari sini, Nan. Mbah pasti juga pengin banget ikut.' },
+    ],
+    answer: 'Tamu yang jauh tetap bisa menuliskan doanya di undangan.',
+    after: [
+      { by: 'Kinan', text: 'Sudah kubaca lima kali, tetap saja nangis.' },
+      { by: 'Baskara', text: 'Habis ini kita telepon Mbah, ya.', mood: 'senang' },
+    ],
     show: <Reply />,
   },
   {
-    ask: 'Besok hari H. Kalau kacau gimana?',
-    worry: 'Katering aman, doa Mbah sudah dapat. Sekarang malah takut antrean panjang dan buku tamu hilang.',
-    relief: 'Ternyata kami tinggal bahagia!',
-    answer: 'QR tamu dipindai, langsung masuk, semua tercatat. Kami salaman dan foto-foto. Tersedia mulai kelas Seru.',
+    title: 'Besok hari H',
+    before: [
+      { by: 'Kinan', text: 'Kalau antreannya panjang gimana? Kalau buku tamunya hilang?', mood: 'bingung' },
+      { by: 'Baskara', text: 'Nan, tarik napas dulu.' },
+      { by: 'Kinan', text: 'Kamu kok bisa tenang, sih?' },
+    ],
+    answer: 'QR tamu dipindai, langsung masuk, semua tercatat. Tersedia mulai kelas Seru.',
+    after: [
+      { by: 'Baskara', text: 'Soalnya semua sudah beres. Besok kita tinggal salaman.' },
+      { by: 'Kinan', text: 'Berarti besok… kita tinggal bahagia?', mood: 'senang' },
+    ],
     show: <CheckedIn />,
     link: { href: '/buku-tamu', label: 'Coba jadi penjaga meja tamu' },
   },
 ];
 
-/** Satu cerita berurutan: jawaban satu kebingungan membawa ke kebingungan berikutnya, diikat benang kusut yang pelan-pelan terurai */
+/** Cerita Kinan dan Baskara dari memilih tema sampai hari H: bingung berdua, ketemu jalannya, lalu lega berdua */
 export default function Story() {
   return (
     // overflow-clip, bukan hidden: hidden membuat animasi guliran di dalamnya tidak jalan
     <section id='fitur' className='menyusul kertas-teduh scroll-mt-16 overflow-clip px-5 py-16 sm:px-8 lg:py-24'>
       <div className='mx-auto max-w-6xl'>
         <SectionHead title={<>Mau nikah,<br /> <span className='stabilo'>kok bingung semua ya?</span></>}>
-          Jam dua pagi. Bukannya tidur, kami malah kepikiran satu-satu.
+          Jam dua pagi. Kinan belum bisa tidur, jadi Baskara ikut dibangunkan.
         </SectionHead>
         <Doodle name='kusut' className='gerak -mb-1 ml-6 mt-8 h-16 w-28 -scale-x-100 text-pink-600' style={move('tulis', 10, 35)} />
         <ol>
-          {WORRIES.map((w) => (
-            <li key={w.ask} className='group'>
+          {SCENES.map((s) => (
+            <li key={s.title} className='group'>
               <Doodle name='benang' className='gerak my-5 ml-2 h-24 w-10 text-pink-600 group-first:mt-0' style={move('urai', 10, 40)} />
-              <div className='grid grid-cols-[minmax(0,1fr)] items-center gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,1fr)_28rem]'>
-                <div>
-                  <h3 className='judul text-balance text-3xl leading-tight md:text-5xl'>{w.ask}</h3>
-                  <p className='mt-3 max-w-md text-lg leading-relaxed text-(--redup)'>{w.worry}</p>
-                  <p className='gerak judul mt-6 text-3xl leading-tight text-pink-700 md:text-4xl' style={move('tulis', 18, 36)}>{w.relief}</p>
-                  <p className='mt-2 max-w-md text-lg font-semibold leading-relaxed'>{w.answer}</p>
-                  {w.link && (
-                    <Link href={w.link.href} className='mt-1 inline-flex min-h-11 items-center font-semibold text-pink-700 underline underline-offset-4 hover:text-(--tinta)'>
-                      {w.link.label}
-                    </Link>
+              <h3 className='judul text-balance text-3xl leading-tight md:text-5xl'>{s.title}</h3>
+              <div className='mt-8 grid grid-cols-[minmax(0,1fr)] gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,28rem)_minmax(0,28rem)] lg:justify-between'>
+                <Say lines={s.before} />
+                <div className='lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center'>
+                  <p className='mx-auto mb-7 max-w-md text-balance text-center text-lg font-semibold leading-relaxed'>{s.answer}</p>
+                  {s.show}
+                  {s.link && (
+                    <p className='mt-5 text-center'>
+                      <Link href={s.link.href} className='inline-flex min-h-11 items-center font-semibold text-pink-700 underline underline-offset-4 hover:text-(--tinta)'>{s.link.label}</Link>
+                    </p>
                   )}
                 </div>
-                {w.show}
+                <Say lines={s.after} />
               </div>
             </li>
           ))}
         </ol>
-        <Doodle name='benang' className='gerak mt-5 ml-2 h-24 w-10 text-pink-600' style={move('urai', 10, 35)} />
-        <Doodle name='hati' className='gerak mt-2 h-12 w-14 text-pink-600' style={move('cap', 15, 30)} />
+        {/* Siluet CC0 dari Openclipart; asalnya di src/theme/kit/ASET.md */}
+        <div className='mt-14 flex flex-col items-center text-center'>
+          <Doodle name='hati' className='gerak h-12 w-14 text-pink-600' style={move('cap', 12, 28)} />
+          <div aria-hidden='true' className='mt-3 h-64 w-48 bg-(--tinta) [mask:url(/images/aset/sejoli-gaun.webp)_center/contain_no-repeat]' />
+          <p className='judul mt-5 text-4xl leading-tight'>Sah!</p>
+        </div>
       </div>
     </section>
   );
