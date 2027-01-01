@@ -47,7 +47,7 @@ export default function FAQ({ items = faqs }: { items?: typeof faqs }) {
         }}
       />
       <div className='mx-auto grid max-w-6xl gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-20'>
-        <SectionHead title='Pasti ada yang mau ditanyakan' />
+        <SectionHead title='Masih ada yang bikin bingung?' />
         <div className='baris coret bg-(--lembar) px-5 py-1 sm:px-8'>
           {items.map((f) => (
             <details key={f.question} className='group'>

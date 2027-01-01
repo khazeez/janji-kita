@@ -190,17 +190,10 @@ html:not([data-mode='gelap'], [data-lama]) .aplikasi :is(input, select, textarea
   contain-intrinsic-size: auto 900px;
 }
 
-/* Kertas. Kotak-kotaknya hanya dipakai di /catalogue; halaman lain polos. */
+/* Kertas */
 :is(.situs, .aplikasi).kertas-polos,
 :is(.situs, .aplikasi) .kertas-polos {
   background: var(--kertas);
-}
-:is(.situs, .aplikasi).kertas-kotak,
-:is(.situs, .aplikasi) .kertas-kotak {
-  background:
-    linear-gradient(var(--garis) 1px, transparent 1px) 0 0 / 28px 28px,
-    linear-gradient(90deg, var(--garis) 1px, transparent 1px) 0 0 / 28px 28px,
-    var(--kertas);
 }
 /* Selang-seling dengan kertas polos supaya batas tiap bagian terlihat */
 .situs .kertas-teduh {
@@ -351,10 +344,19 @@ html[data-mode='gelap'] .aplikasi :is(.buku, .pembatas) {
   0%, 40% { background-color: rgb(255 231 94 / 0.45); }
 }
 
-/* Babak cerita di beranda muncul pelan saat digulir. Browser lama langsung menampilkannya. */
+/* Peragaan di beranda bergerak mengikuti guliran, tanpa JavaScript. Browser lama langsung melihat hasil akhirnya. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .babak { animation: babak linear both; animation-timeline: view(); animation-range: entry 5% entry 60%; }
+    .gerak {
+      animation: var(--gerak) ease-out both;
+      animation-timeline: view();
+      animation-range: cover var(--dari) cover var(--sampai);
+    }
   }
 }
-@keyframes babak { from { opacity: 0; transform: translateY(28px); } }
+@keyframes kipas-kiri { from { transform: translateX(92%) rotate(9deg); } }
+@keyframes kipas-kanan { from { transform: translateX(-92%) rotate(-9deg); } }
+@keyframes jatuh { from { opacity: 0; transform: translateY(-70px) rotate(-8deg); } }
+@keyframes cap { from { opacity: 0; transform: scale(2.2); } 60% { opacity: 1; } }
+@keyframes tulis { from { clip-path: inset(-10% 100% -10% 0); } to { clip-path: inset(-10% -5% -10% 0); } }
+@keyframes pindai { from { opacity: 1; transform: translateY(-100%); } 90% { opacity: 1; } to { opacity: 0; transform: none; } }

@@ -56,17 +56,17 @@ export default function Hero() {
         <form onSubmit={create} className='min-w-0'>
           <h1 className='sr-only'>Undangan digital online dengan nama kalian, tinggal disebar</h1>
           <div className='[container-type:inline-size]'>
-            <p aria-hidden='true' className='judul relative w-fit whitespace-nowrap text-[min(4.5rem,12cqw)] leading-none'>Suatu hari nanti,<Doodle name='sorak' className='absolute -right-9 -top-5 h-8 w-9 text-pink-600' /></p>
+            <p aria-hidden='true' className='judul relative w-fit whitespace-nowrap text-5xl leading-none sm:text-7xl'>Halo, kami<Doodle name='sorak' className='absolute -right-9 -top-5 h-8 w-9 text-pink-600' /></p>
             <div role='group' aria-label='Nama kedua mempelai' style={{ fontSize: `min(7.5rem, ${96 / nameWidth}cqw)` }} className='flex items-baseline gap-[.14em] whitespace-nowrap font-madelyn leading-[1.4]'>
               <NameField label='Nama mempelai pria' placeholder='Budi' value={names.name} onChange={change('name')} />
               <span aria-hidden='true'>&amp;</span>
               <NameField label='Nama mempelai wanita' placeholder='Siti' value={names.partnerName} onChange={change('partnerName')} />
             </div>
-            <p aria-hidden='true' className='judul whitespace-nowrap text-[min(4.5rem,12cqw)] leading-[1.05]'>ingin kamu datang.</p>
+            <p aria-hidden='true' className='judul whitespace-nowrap text-5xl leading-[1.05] sm:text-7xl'>mau nikah!</p>
           </div>
 
           <p className='mt-6 max-w-md text-lg leading-relaxed text-(--redup)'>
-            Di balik tiap undangan, ada dua orang yang deg-degan menunggu jawaban. Ketuk namanya, ganti dengan nama kalian, dan lihat undangannya jadi.
+            Gedung sudah dapat, baju sudah pas. Undangannya? Belum sama sekali. Kalau kalian juga begitu, ketuk namanya dan ganti pakai nama kalian.
           </p>
           <button type='submit' className='mt-7 inline-flex min-h-14 max-w-full items-center gap-3 tombol bg-pink-600 px-6 py-2 text-left font-semibold sm:px-7 sm:text-lg text-white hover:bg-pink-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-600'>
             {names.name.trim() && names.partnerName.trim() ? `Bikin undangan ${names.name.trim()} & ${names.partnerName.trim()}` : 'Bikin undangan kami'}

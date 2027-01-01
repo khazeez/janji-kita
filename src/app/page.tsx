@@ -43,7 +43,7 @@ export default function Home() {
       <Navbar />
       <main>
         <Hero />
-        {/* Ceritanya dulu, baru giliran pengunjung: pilih tema, bikin, tanya, bayar, lalu penutup cerita */}
+        {/* Kebingungan calon pengantin dulu, lalu jalan keluarnya: pilih tema, bikin, tanya, bayar, mulai */}
         <Story />
         <ThemeWall />
         <HowItWorks />

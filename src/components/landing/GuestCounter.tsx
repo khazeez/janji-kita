@@ -5,7 +5,7 @@ import Doodle from '@/components/coretan/Doodle';
 import { Minus, Plus } from 'lucide-react';
 
 const START = [
-  { name: 'Mbah Uti', pax: 2 },
+  { name: 'Pak Hendra', pax: 4 },
   { name: 'Pak Ahmad', pax: 3 },
   { name: 'Tante Rina', pax: 2 },
   { name: 'Bagas', pax: 0 },

@@ -11,8 +11,8 @@ export default function ThemeWall() {
   return (
     <section className='menyusul kertas-polos overflow-hidden py-16 lg:py-24'>
       <div className='mx-auto max-w-6xl px-5 sm:px-8 xl:px-0'>
-        <SectionHead title={<>Ceritanya beda, <span className='stabilo'>undangannya juga dong</span></>}>
-          Ada yang jadian di pentas wayang, ada yang gara-gara pinjam komik. Pilih yang begitu dilihat langsung terasa, “ini kita banget.”
+        <SectionHead title={<>Cari yang <span className='stabilo'>“ini kita banget”</span></>}>
+          Dari adat Jawa sampai komik hitam putih. Buka contohnya, pilih berdua.
         </SectionHead>
       </div>
       <nav aria-label='Gaya tema' className='scrollbar-hide mx-auto mt-6 flex max-w-6xl gap-2 overflow-x-auto px-5 py-1 sm:px-8 xl:px-0'>
