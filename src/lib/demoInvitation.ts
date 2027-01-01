@@ -40,7 +40,7 @@ const story = (year: number) => [
 ];
 
 /** Isi contoh untuk memperlihatkan tema di katalog */
-export function demoInvitation(product: Product, category: EventCategory): AllInvitationData {
+export function demoInvitation(product: Product, category: EventCategory, now = new Date()): AllInvitationData {
   const isWedding = category === 'wedding';
   const { titleFor } = CATEGORY_INFO[category];
   const name = product.productName || '';
@@ -50,7 +50,6 @@ export function demoInvitation(product: Product, category: EventCategory): AllIn
   // Foto pertama berbeda-beda supaya katalog tidak seragam
   const start = [...name].reduce((sum, c) => sum + c.charCodeAt(0), 0) % 5;
   const nick = (name: string) => name.split(' ')[0];
-  const now = new Date();
   const day = toWibInput(new Date(now.getTime() + 60 * 86400000).toISOString()).slice(0, 10);
   const base = { invitationId: DEMO_ID, createdAt: now.toISOString(), updatedAt: now.toISOString() };
   const event = (id: string, type: 'AKAD' | 'RESEPSI' | 'OTHER', from: string, to: string, location: string, eventName?: string, locationDetail = 'Jl. Merdeka No. 123, Jakarta Pusat') => ({

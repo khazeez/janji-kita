@@ -162,7 +162,7 @@ await db.exec(`
   ALTER TABLE "INVITATION" ADD UNIQUE ("INVITATION_URL");
   ${invitations.map((i) => `INSERT INTO "INVITATION" VALUES ('${i.INVITATION_ID}', '${USER_ID}', '${i.INVITATION_URL}');`).join('\n')}
   CREATE TABLE "GUEST_BOOK" ("GUEST_ID" uuid DEFAULT gen_random_uuid(), "INVITATION_ID" uuid, "GUEST_NAME" text,
-    "ATTENDANCE_STATUS" text, "GUEST_COUNT" int, "MESSAGE" text, "IP_ADDRESS" text, "CREATED_AT" timestamptz DEFAULT now());
+    "ATTENDANCE_STATUS" text, "GUEST_COUNT" int, "MESSAGE" text, "IP_ADDRESS" text, "SENDER_HASH" text, "CREATED_AT" timestamptz DEFAULT now());
 `);
 for (const file of ['00003_create_guest_management.sql', '00004_add_event_category.sql', '00005_create_invitation_collaborator.sql', '00007_create_invitation_plan.sql']) {
   await db.exec(readFileSync(new URL(`../supabase/migrations/${file}`, import.meta.url), 'utf8'));
@@ -202,6 +202,7 @@ async function queryTable(req, table, params, body) {
   const where = () => {
     const parts = [...params].filter(([k]) => !NOT_FILTERS.includes(k)).map(([k, v]) => {
       if (v.startsWith('eq.')) return `${q(k)} = ${bind(v.slice(3))}`;
+      if (v.startsWith('gte.')) return `${q(k)} >= ${bind(v.slice(4))}`;
       if (v.startsWith('neq.')) return `${q(k)} <> ${bind(v.slice(4))}`;
       if (v.startsWith('in.')) return `${q(k)}::text = ANY(${bind(v.slice(4, -1).split(','))})`;
       if (v === 'is.null') return `${q(k)} IS NULL`;
@@ -391,6 +392,11 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname.startsWith('/auth/')) return send(200, {});
     if (!url.pathname.startsWith('/rest/v1/')) return send(404, { message: 'Tidak ada di mode uji' });
 
+    if (url.pathname === '/rest/v1/rpc/count_invitation_view') {
+      const target = invitations.find((i) => i.INVITATION_ID === JSON.parse(text).p_id);
+      if (target) target.VIEW_COUNT = (target.VIEW_COUNT || 0) + 1;
+      return send(200, null);
+    }
     const rows = await getRows(req, url.pathname.slice('/rest/v1/'.length), url.searchParams, text ? JSON.parse(text) : null);
     if (!(req.headers.accept || '').includes('pgrst.object')) return send(200, rows);
     if (rows.length === 1) return send(200, rows[0]);

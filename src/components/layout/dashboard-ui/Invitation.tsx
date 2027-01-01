@@ -4,9 +4,11 @@ import Link from 'next/link';
 import { usePayment } from '@/hooks/usePayment';
 import { AllInvitationData } from '@/types/interface';
 import { Pencil, Plus } from 'lucide-react';
+import { activeTier } from '@/lib/packages';
 import type { SharedInvitation } from '@/hooks/useData';
 import CategoryPicker from '@/components/create/CategoryPicker';
-import InvitationCard, { getState } from './InvitationCard';
+import { invitationState } from '@/lib/invitationState';
+import InvitationCard from './InvitationCard';
 import PackageDialog from './PackageDialog';
 
 type Props = {
@@ -59,13 +61,14 @@ const TABS = [
 
 export default function InvitationComponents({ data, shared }: Props) {
   const { payingId, pay } = usePayment();
-  const [choosingId, setChoosingId] = useState<string | null>(null);
-  const choosing = data.find((inv) => inv.invitationId === choosingId);
+  // Dibuka langsung dari tombol di halaman undangan yang belum aktif. Komponen ini baru dipasang setelah datanya dimuat di browser.
+  const [choosingId, setChoosingId] = useState(() => new URLSearchParams(window.location.search).get('aktifkan'));
+  const choosing = data.find((inv) => inv.invitationId === choosingId && activeTier(inv) !== 'platinum');
   const [tab, setTab] = useState<(typeof TABS)[number]['key']>('all');
 
   const count = (key: (typeof TABS)[number]['key']) =>
-    key === 'all' ? data.length : data.filter((inv) => getState(inv) === key).length;
-  const visible = tab === 'all' ? data : data.filter((inv) => getState(inv) === tab);
+    key === 'all' ? data.length : data.filter((inv) => invitationState(inv) === key).length;
+  const visible = tab === 'all' ? data : data.filter((inv) => invitationState(inv) === tab);
 
   if (data.length === 0) {
     return (

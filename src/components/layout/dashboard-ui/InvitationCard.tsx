@@ -9,25 +9,9 @@ import { useGuests } from '@/hooks/useData';
 import { CATEGORY_INFO, toCategory } from '@/lib/eventCategory';
 import { formatEventDate, formatEventTime } from '@/lib/eventTime';
 import { invitationTitle } from '@/lib/invitation';
+import { invitationState } from '@/lib/invitationState';
 import { activeTier, PACKAGES } from '@/lib/packages';
 import type { AllInvitationData } from '@/types/interface';
-
-export type InvitationState = 'active' | 'draft' | 'expired';
-
-/** Masa aktif: EXPIRED_AT; null = selamanya. Undangan lama tanpa tanggal: 6 bulan sejak terbit atau dibuat. */
-export function getExpiry(invitation: AllInvitationData) {
-  if (invitation.expiredAt) return new Date(invitation.expiredAt);
-  if (invitation.packageTier === 'platinum') return null;
-  const date = new Date(invitation.publishedAt || invitation.createdAt);
-  date.setMonth(date.getMonth() + 6);
-  return date;
-}
-
-export function getState(invitation: AllInvitationData): InvitationState {
-  const expiry = getExpiry(invitation);
-  if (invitation.invitationStatus === 'expired' || (expiry && new Date() > expiry)) return 'expired';
-  return invitation.invitationStatus === 'published' ? 'active' : 'draft';
-}
 
 const STATES = {
   active: { label: 'Aktif', style: 'text-green-400' },
@@ -85,7 +69,7 @@ export default function InvitationCard({ invitation, activating, onActivate }: {
   activating: boolean;
   onActivate: () => void;
 }) {
-  const state = getState(invitation);
+  const state = invitationState(invitation);
   const tier = activeTier(invitation);
   const title = invitationTitle(invitation);
   const editor = `/invitation/${invitation.invitationId}/preview`;
@@ -156,16 +140,17 @@ export default function InvitationCard({ invitation, activating, onActivate }: {
               ? <EventCountdown target={new Date(upcoming.startTime)} />
               : event && <p className='text-lg font-semibold'>{daysUntil(new Date(event.startTime))}</p>}
             <GuestSummary invitationId={invitation.invitationId} />
+            {invitation.viewCount > 0 && <p className='text-sm text-gray-300'>Dibuka {invitation.viewCount.toLocaleString('id-ID')} kali</p>}
           </div>
 
-          {state === 'draft' && (
+          {state !== 'active' && (
             <button
               onClick={onActivate}
               disabled={activating}
               className='mx-4 mb-3 flex min-h-12 items-center justify-center gap-2 rounded-xl bg-pink-600 text-sm font-semibold transition-colors hover:bg-pink-500 disabled:opacity-50'
             >
               {activating ? <Loader2 size={18} className='animate-spin' /> : <Zap size={18} aria-hidden='true' />}
-              {activating ? 'Membuka…' : 'Aktifkan'}
+              {activating ? 'Membuka…' : state === 'draft' ? 'Aktifkan' : 'Perpanjang'}
             </button>
           )}
 

@@ -29,7 +29,7 @@ export default async function DemoPage({ params, searchParams }: Props) {
   const category = toCategory(acara);
   return (
     <ThemeDemo
-      name={name} category={category}
+      name={name} category={category} now={new Date().toISOString()}
       backTo={`${dari === 'dashboard' ? '/dashboard' : ''}/catalogue/${encodeURIComponent(name)}?acara=${category}`}
     />
   );
