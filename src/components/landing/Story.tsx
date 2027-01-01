@@ -96,13 +96,13 @@ const WORRIES: { ask: string; worry: string; answer: string; show: ReactNode; li
   {
     ask: 'Undangannya pilih yang mana?',
     worry: 'Aku suka yang adat. Dia maunya yang kayak komik.',
-    answer: 'Coba semua temanya dulu, gratis. Nama kalian langsung tampil di contohnya.',
+    answer: 'Semua tema bisa dicoba gratis, nama kami langsung tampil di contohnya. Tinggal pilih berdua.',
     show: <ThemeFan />,
   },
   {
     ask: 'Nulis 200 nama, kapan selesainya?',
     worry: 'Baru nama ke-12, tanganku sudah pegal.',
-    answer: 'Unggah daftarnya dari Excel. Tiap tamu langsung punya undangan atas namanya.',
+    answer: 'Daftarnya tinggal diunggah dari Excel. Tiap tamu langsung punya undangan atas namanya.',
     show: <Envelopes />,
   },
   {
@@ -114,13 +114,13 @@ const WORRIES: { ask: string; worry: string; answer: string; show: ReactNode; li
   {
     ask: 'Kalau Mbah nggak bisa datang?',
     worry: 'Rumahnya sembilan jam dari sini. Padahal aku pengin banget Mbah ikut.',
-    answer: 'Undangannya sampai lewat WhatsApp. Doanya ditulis di sana, dan bisa kalian baca lagi.',
+    answer: 'Undangannya sampai lewat WhatsApp. Doanya ditulis di sana, dan bisa kami baca lagi kapan saja.',
     show: <Reply />,
   },
   {
     ask: 'Hari H nanti nggak ribet, kan?',
     worry: 'Takutnya antrean panjang, buku tamu hilang, kami malah sibuk sendiri.',
-    answer: 'Pindai QR, tamu masuk. Kalian tinggal salaman dan foto-foto. Tersedia mulai kelas Seru.',
+    answer: 'Pindai QR, tamu masuk. Kami tinggal salaman dan foto-foto. Tersedia mulai kelas Seru.',
     show: <CheckedIn />,
     link: { href: '/buku-tamu', label: 'Coba jadi penjaga meja tamu' },
   },
@@ -133,7 +133,7 @@ export default function Story() {
     <section id='fitur' className='menyusul kertas-teduh scroll-mt-16 overflow-clip px-5 py-16 sm:px-8 lg:py-24'>
       <div className='mx-auto max-w-6xl'>
         <SectionHead title={<>Mau nikah,<br /> <span className='stabilo'>kok bingung semua ya?</span></>}>
-          Ini isi kepala kami tiap malam sebelum tidur. Mungkin kalian juga.
+          Isi kepala kami tiap malam sebelum tidur. Untung ketemu JanjiKita.
         </SectionHead>
         <ol className='mt-12 space-y-16 lg:mt-16 lg:space-y-24'>
           {WORRIES.map((w) => (

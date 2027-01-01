@@ -7,19 +7,12 @@ import Doodle from '@/components/coretan/Doodle';
 import { LOWEST_PRICE } from '@/lib/packages';
 import InvitationDeck, { DECK } from './InvitationDeck';
 
-/** Nama yang ditulis langsung di dalam judul. Lebarnya mengikuti tulisan lewat salinan tak terlihat di belakangnya. */
 function NameField({ label, placeholder, value, onChange }: { label: string; placeholder: string; value: string; onChange: (e: React.ChangeEvent<HTMLInputElement>) => void }) {
   return (
-    <span className='relative inline-grid'>
-      <span aria-hidden='true' className='invisible col-start-1 row-start-1 whitespace-pre px-[.12em]'>{value || placeholder}</span>
-      <input
-        aria-label={label} placeholder={placeholder} value={value} onChange={onChange} size={1} maxLength={12} autoComplete='off' spellCheck={false}
-        className='peer col-start-1 row-start-1 w-full min-w-0 bg-transparent px-[.12em] text-[length:inherit]! leading-[inherit] text-pink-700 caret-pink-700 placeholder:text-pink-700/65 focus:outline-none'
-      />
-      <svg aria-hidden='true' viewBox='0 0 200 12' preserveAspectRatio='none' className='pointer-events-none absolute inset-x-0 bottom-[.3em] h-[.1em] w-full text-pink-700/40 peer-hover:text-pink-700 peer-focus:text-pink-700'>
-        <path d='M2 8C40 2 70 3 104 6s62 4 94-2' fill='none' stroke='currentColor' strokeWidth='3' strokeLinecap='round' vectorEffect='non-scaling-stroke' />
-      </svg>
-    </span>
+    <input
+      aria-label={label} placeholder={placeholder} value={value} onChange={onChange} maxLength={12} autoComplete='off' spellCheck={false}
+      className='block min-h-12 w-full min-w-0 coret bg-(--lembar) px-4 text-lg placeholder:text-(--redup) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-600'
+    />
   );
 }
 
@@ -32,9 +25,6 @@ export default function Hero() {
   const change = (key: keyof typeof names) => (e: React.ChangeEvent<HTMLInputElement>) => {
     setNames({ ...names, [key]: e.target.value });
   };
-
-  // Perkiraan lebar kedua nama (dalam satuan ukuran huruf) supaya selalu muat satu baris
-  const nameWidth = ((names.name || 'Budi').length + (names.partnerName || 'Siti').length) * 0.37 + 1.4;
 
   const typed = names.name.trim() || names.partnerName.trim();
 
@@ -53,33 +43,34 @@ export default function Hero() {
   return (
     <section className='kertas-polos overflow-clip px-5 pb-14 pt-24 sm:px-8 lg:pb-16'>
       <div className='mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] items-center gap-x-10 gap-y-12 lg:grid-cols-[minmax(0,1fr)_540px]'>
-        <form onSubmit={create} className='min-w-0'>
-          <h1 className='sr-only'>Undangan digital online dengan nama kalian, tinggal disebar</h1>
-          <div className='[container-type:inline-size]'>
-            <p aria-hidden='true' className='judul relative w-fit whitespace-nowrap text-5xl leading-none sm:text-7xl'>Halo, kami<Doodle name='sorak' className='absolute -right-9 -top-5 h-8 w-9 text-pink-600' /></p>
-            <div role='group' aria-label='Nama kedua mempelai' style={{ fontSize: `min(7.5rem, ${96 / nameWidth}cqw)` }} className='flex items-baseline gap-[.14em] whitespace-nowrap font-madelyn leading-[1.4]'>
-              <NameField label='Nama mempelai pria' placeholder='Budi' value={names.name} onChange={change('name')} />
-              <span aria-hidden='true'>&amp;</span>
-              <NameField label='Nama mempelai wanita' placeholder='Siti' value={names.partnerName} onChange={change('partnerName')} />
-            </div>
-            <p aria-hidden='true' className='judul whitespace-nowrap text-5xl leading-[1.05] sm:text-7xl'>mau nikah!</p>
-          </div>
-
+        <form onSubmit={create} className='min-w-0 [container-type:inline-size]'>
+          <h1 className='judul relative w-fit whitespace-nowrap text-[length:min(4.25rem,11.6cqw)] leading-[1.15]'>
+            Sebentar lagi nikah, <br />undangannya <span className='stabilo'>belum!</span>
+            <Doodle name='sorak' className='absolute -right-4 -top-5 h-6 w-7 sm:-right-7 sm:h-8 sm:w-9 text-pink-600' />
+          </h1>
           <p className='mt-6 max-w-md text-lg leading-relaxed text-(--redup)'>
-            Gedung sudah dapat, baju sudah pas. Undangannya? Belum sama sekali. Kalau kalian juga begitu, ketuk namanya dan ganti pakai nama kalian.
+            Gedung sudah dapat, baju sudah pas. Giliran undangan, kami bingung mulai dari mana.
           </p>
-          <button type='submit' className='mt-7 inline-flex min-h-14 max-w-full items-center gap-3 tombol bg-pink-600 px-6 py-2 text-left font-semibold sm:px-7 sm:text-lg text-white hover:bg-pink-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-600'>
+          <p className='mt-4 max-w-md text-lg font-semibold leading-relaxed'>
+            Ternyata di JanjiKita cukup mulai dari nama kami berdua.
+          </p>
+          <div role='group' aria-label='Nama kedua mempelai' className='mt-4 grid max-w-md grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3'>
+            <NameField label='Nama mempelai pria' placeholder='Calon suami' value={names.name} onChange={change('name')} />
+            <span aria-hidden='true' className='judul text-2xl'>&amp;</span>
+            <NameField label='Nama mempelai wanita' placeholder='Calon istri' value={names.partnerName} onChange={change('partnerName')} />
+          </div>
+          <button type='submit' className='mt-6 inline-flex min-h-14 max-w-full items-center gap-3 tombol bg-pink-600 px-6 py-2 text-left font-semibold sm:px-7 sm:text-lg text-white hover:bg-pink-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-600'>
             {names.name.trim() && names.partnerName.trim() ? `Bikin undangan ${names.name.trim()} & ${names.partnerName.trim()}` : 'Bikin undangan kami'}
             <ArrowRight size={20} className='flex-shrink-0' aria-hidden='true' />
           </button>
           <p className='mt-4 max-w-md pr-16 text-(--redup) sm:pr-0'>
-            Bikinnya gratis. <strong className='stabilo font-semibold text-(--tinta)'>Mulai {LOWEST_PRICE} sekali bayar</strong>, nanti kalau sudah mau disebar.
+            Bikinnya gratis. <strong className='stabilo font-semibold text-(--tinta)'>Mulai {LOWEST_PRICE} sekali bayar</strong>, nanti kalau sudah siap disebar.
           </p>
         </form>
 
         <InvitationDeck
           theme={theme} onTheme={setTheme}
-          names={typed ? [names.name.trim() || 'Budi', names.partnerName.trim() || 'Siti'] : null}
+          names={typed ? [names.name.trim() || '…', names.partnerName.trim() || '…'] : null}
         />
       </div>
     </section>

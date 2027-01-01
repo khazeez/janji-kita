@@ -13,9 +13,9 @@ import './HowItWorks.css';
 
 const STEPS = [
   { title: 'Tulis acaranya', text: 'Nama, tanggal, dan tempat. Itu saja dulu, fotonya bisa menyusul.' },
-  { title: 'Pilih temanya', text: 'Namamu langsung tampil di contohnya. Berubah pikiran? Tinggal ganti.' },
+  { title: 'Pilih temanya', text: 'Nama berdua langsung tampil di contohnya. Berubah pikiran? Tinggal ganti.' },
   { title: 'Bayar kalau sudah cocok', text: `Mulai ${LOWEST_PRICE} lewat QRIS, undangannya langsung aktif.` },
-  { title: 'Sebar, tunggu kabarnya', text: 'Kirim lewat WhatsApp. Siapa yang datang, kami yang hitung.' },
+  { title: 'Sebar, tunggu kabarnya', text: 'Kirim lewat WhatsApp. Siapa yang datang, terhitung sendiri.' },
 ];
 
 /** Animasi masuk satu elemen: nama keyframe, jeda, dan lamanya (detik) */
