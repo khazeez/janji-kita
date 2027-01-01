@@ -3,7 +3,7 @@ import { createHmac } from 'node:crypto';
 const MINUTE = 60000;
 export const LIMIT_WINDOW = 10 * MINUTE;
 /** Longgar, karena satu Wi-Fi bisa dipakai banyak tamu sekaligus */
-const PER_SENDER = 15;
+const PER_SENDER = 60;
 const PER_INVITATION = 150;
 
 /** Pengenal pengirim yang berganti tiap hari dan tidak bisa dibalik menjadi alamat IP */

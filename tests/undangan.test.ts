@@ -30,7 +30,8 @@ describe('masa aktif', () => {
 describe('batas kirim ucapan', () => {
   const entries = (n: number, sender: string) => Array.from({ length: n }, () => ({ SENDER_HASH: sender }));
   it('menahan satu pengirim tanpa menahan tamu lain', () => {
-    const recent = entries(15, 'a');
+    expect(isTooMany(entries(59, 'a'), 'a')).toBe(false);
+    const recent = entries(60, 'a');
     expect(isTooMany(recent, 'a')).toBe(true);
     expect(isTooMany(recent, 'b')).toBe(false);
   });
