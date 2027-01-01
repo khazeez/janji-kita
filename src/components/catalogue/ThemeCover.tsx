@@ -1,10 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { themeCover } from '@/lib/themeCover';
+import { smallCover, themeCover } from '@/lib/themeCover';
 
 /** Gambar sampul tema; kalau rusak, coba sampul lokal, lalu nama temanya */
-export default function ThemeCover({ src, name, className = '' }: { src?: string; name: string; className?: string }) {
+export default function ThemeCover({ src, name, className = '', sizes = '(min-width: 640px) 260px, 45vw' }: { src?: string; name: string; className?: string; sizes?: string }) {
   const local = themeCover(name);
   // Yang dicatat alamatnya, bukan urutannya: daftar tema bisa diperbarui setelah sampul lama gagal
   const [failed, setFailed] = useState<string[]>([]);
@@ -21,6 +21,8 @@ export default function ThemeCover({ src, name, className = '' }: { src?: string
       key={source}
       // Gambar dari HTML server bisa gagal sebelum onError terpasang
       ref={(img) => { if (img?.complete && img.currentSrc && !img.naturalWidth) setFailed([...failed, source]); }}
+      srcSet={source === local ? `${smallCover(name)} 360w, ${local} 600w` : undefined}
+      sizes={sizes}
       src={source}
       alt={name}
       loading='lazy'

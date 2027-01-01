@@ -6,6 +6,11 @@ const nextConfig: NextConfig = {
   // Dipakai scripts/dev-test.mjs; build biasa tetap di .next
   distDir: process.env.NEXT_DIST_DIR || '.next',
   ...(process.env.NEXT_DIST_DIR ? { agentRules: false } : {}),
+  // Di Cloudflare berkas ini tidak lewat Next; aturannya ada di public/_headers
+  headers: async () => [
+    { source: '/fonts/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000' }] },
+    { source: '/images/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }] },
+  ],
   images: {
     remotePatterns: [
       {

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Pause, Play } from 'lucide-react';
-import { themeCover } from '@/lib/themeCover';
+import { smallCover } from '@/lib/themeCover';
 
 /** Deretan tema yang berjalan ke kiri tanpa putus. Isinya dua salinan: saat salinan pertama habis, posisinya kembali ke awal. */
 export default function ThemeMarquee({ themes }: { themes: string[] }) {
@@ -64,7 +64,7 @@ export default function ThemeMarquee({ themes }: { themes: string[] }) {
                 <li key={name} className='group mr-6 w-[44vw] max-w-[212px] flex-shrink-0 sm:mr-9 sm:w-[212px]'>
                   <Link href={`/catalogue/${encodeURIComponent(name)}`} tabIndex={copy ? -1 : undefined} draggable={false} className='foto relative block transition-transform duration-300 group-odd:-rotate-2 group-even:translate-y-3 group-even:rotate-2 group-hover:-translate-y-1 group-hover:rotate-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-pink-600'>
                     <img
-                      src={themeCover(name)} alt='' width={600} height={857} loading='lazy' fetchPriority='low' decoding='async' draggable={false}
+                      src={smallCover(name)} alt='' width={360} height={514} loading='lazy' fetchPriority='low' decoding='async' draggable={false}
                       className='aspect-[7/10] w-full object-cover'
                     />
                     <span className='judul block pb-1 pt-3 text-center text-2xl'>{name}</span>

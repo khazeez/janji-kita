@@ -133,6 +133,8 @@ export default function Navbar() {
           >
             <img
               src='/janjiKitaPutih.webp'
+              width={440}
+              height={202}
               className='w-auto h-10 logo'
               alt='JanjiKita Logo'
             />

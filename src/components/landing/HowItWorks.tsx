@@ -49,8 +49,8 @@ function WriteScene() {
 
 function ThemeScene() {
   const others = [
-    { name: 'Jawa', src: '/images/tema/jawa.webp', move: 'translate(-86px, 12px) rotate(-10deg)', peek: true },
-    { name: 'Aurora', src: '/images/tema/aurora.webp', move: 'translate(86px, 12px) rotate(10deg)', peek: false },
+    { name: 'Jawa', src: '/images/tema-kecil/jawa.webp', move: 'translate(-86px, 12px) rotate(-10deg)', peek: true },
+    { name: 'Aurora', src: '/images/tema-kecil/aurora.webp', move: 'translate(86px, 12px) rotate(10deg)', peek: false },
   ];
   const card = 'h-42 w-28 overflow-hidden border-4 border-[#fff] bg-[#fff] shadow-md';
   return (
@@ -63,7 +63,7 @@ function ThemeScene() {
         </div>
       ))}
       <div className='absolute left-21 top-15' style={{ transform: 'translateY(-6px) scale(1.12)', ...play('terpilih', 3.2) }}>
-        <div className={card}><ThemeCover name='Beludru' src='/images/tema/beludru.webp' /></div>
+        <div className={card}><ThemeCover name='Beludru' src='/images/tema-kecil/beludru.webp' /></div>
         <svg viewBox='0 0 140 196' className='absolute -inset-3.5 h-49 w-35' fill='none' stroke='#e60076' strokeWidth='4'>
           <path className='ck-a' pathLength={1} strokeDasharray={1} style={play('lingkar', 3.5, 0.8)} d='M22 14C62 2 108 4 128 16c9 40 8 120 0 164-34 12-84 11-116 2C2 132 3 58 14 10' />
         </svg>
@@ -79,7 +79,7 @@ function PayScene() {
       <div className='absolute left-3 top-11' style={play('geser-kiri', 0.1)}>
         <div className='ck-a' style={play('goyang', 3.1, 0.35)}>
           <div className='h-48 w-32 -rotate-3 overflow-hidden border-4 border-[#fff] bg-[#fff] shadow-md'>
-            <ThemeCover name='Beludru' src='/images/tema/beludru.webp' />
+            <ThemeCover name='Beludru' src='/images/tema-kecil/beludru.webp' />
           </div>
         </div>
         <p
@@ -110,7 +110,7 @@ function SendScene() {
   return (
     <>
       <div className='absolute left-19 top-37 h-28 w-32 overflow-hidden border-2 border-(--tinta) bg-[#fff]' style={play('masuk-amplop', 0, 1)}>
-        <ThemeCover name='Beludru' src='/images/tema/beludru.webp' />
+        <ThemeCover name='Beludru' src='/images/tema-kecil/beludru.webp' />
       </div>
       <svg viewBox='0 0 176 104' className='absolute left-13 top-43 h-26 w-44' fill='#ffdce7' stroke='#1d2b6b' strokeWidth='2.5' strokeLinejoin='round' strokeLinecap='round'>
         <path d='M2 2 85 46q3 2 6 0L174 2l-1 99q-85 2-170 0Z' /><path d='M4 100 60 34M172 100 116 34' fill='none' />
@@ -155,7 +155,7 @@ export default function HowItWorks() {
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
       observer.disconnect();
-      for (const name of ['beludru', 'jawa', 'aurora']) preload(`/images/tema/${name}.webp`, { as: 'image' });
+      for (const name of ['beludru', 'jawa', 'aurora']) preload(`/images/tema-kecil/${name}.webp`, { as: 'image' });
       setSeen(true);
     }, { threshold: 0.4 });
     observer.observe(stage.current!);

@@ -147,7 +147,7 @@ export default function ThemeDetail({ productName, backTo, light = false, initia
             <div inert className='h-full'>
               {inBrowser
                 ? <ThemePreview key={shown} data={demo} startOpen={false} />
-                : <div className='mx-auto aspect-[366/746] h-[calc(100%-24px)] overflow-hidden rounded-[36px]'><ThemeCover src={theme.coverImage} name={theme.productName} /></div>}
+                : <div className='mx-auto aspect-[366/746] h-[calc(100%-24px)] overflow-hidden rounded-[36px]'><ThemeCover sizes='600px' src={theme.coverImage} name={theme.productName} /></div>}
             </div>
             <Link href={fullUrl} tabIndex={-1} aria-hidden='true' className='absolute inset-0' />
           </div>

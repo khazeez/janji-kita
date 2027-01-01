@@ -11,7 +11,7 @@ import { EVENT_PAGES } from '@/lib/eventPages';
 import { breadcrumbs, pageMetadata } from '@/lib/site';
 import { LOWEST_PRICE } from '@/lib/packages';
 import { siteFont } from '@/lib/siteFont';
-import { themeCover } from '@/lib/themeCover';
+import { smallCover } from '@/lib/themeCover';
 
 type Props = { params: Promise<{ jenis: string }> };
 
@@ -51,7 +51,7 @@ export default async function EventPage({ params }: Props) {
             <div aria-hidden='true' className='relative mx-auto h-[380px] w-[300px] sm:h-[460px] sm:w-[400px]'>
               {page.themes.slice(0, 3).map((name, i) => (
                 <img
-                  key={name} src={themeCover(name)} alt='' width={600} height={857}
+                  key={name} src={smallCover(name)} alt='' width={360} height={514}
                   className={`absolute aspect-[7/10] w-[62%] border-[6px] border-[#fff] object-cover shadow-[0_10px_24px_-10px_rgba(29,43,107,.5)] ${
                     ['left-[19%] top-[8%] z-10', 'left-0 top-[2%] -rotate-9', 'right-0 top-[12%] rotate-9'][i]
                   }`}
@@ -82,7 +82,7 @@ export default async function EventPage({ params }: Props) {
               {page.themes.map((name) => (
                 <li key={name} className='odd:-rotate-1 even:rotate-1'>
                   <Link href={`/catalogue/${encodeURIComponent(name)}`} className='foto relative block transition-transform hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-pink-600'>
-                    <img src={themeCover(name)} alt={`${page.label} digital tema ${name}`} width={600} height={857} loading='lazy' decoding='async' className='aspect-[7/10] w-full object-cover' />
+                    <img src={smallCover(name)} alt={`${page.label} digital tema ${name}`} width={360} height={514} loading='lazy' decoding='async' className='aspect-[7/10] w-full object-cover' />
                     <span className='judul block pb-1 pt-3 text-center text-2xl'>{name}</span>
                   </Link>
                 </li>
