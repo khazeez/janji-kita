@@ -1,6 +1,6 @@
 import type { EventCategory } from './eventCategory';
 
-interface EventPage {
+export interface EventPage {
   slug: string;
   category: EventCategory;
   /** Teks link di footer */
@@ -13,6 +13,12 @@ interface EventPage {
   /** Tema yang cocok, sesuai nama di katalog */
   themes: string[];
   questions: { question: string; answer: string }[];
+  /** Harga tema di halaman ini; kosong = harga terendah */
+  price?: string;
+  /** Tema untuk tombol contoh */
+  example?: string;
+  /** Contoh kalimat undangan yang bisa disalin */
+  words?: { title: string; text: string }[];
 }
 
 /** Halaman per jenis acara di /undangan/<slug> */
