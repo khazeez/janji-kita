@@ -3,7 +3,7 @@ import { createClient } from '@/lib/supabase/server';
 import { getAdminClient } from '@/lib/supabase/admin';
 import { fail, verifiedEmail } from '@/lib/guests';
 import { invitationTitle } from '@/lib/invitation';
-import { getDataInvitationUserById } from '@/models/invitations';
+import { getDataInvitationUserById } from '@/models/invitationDetail';
 import type { AllInvitationData } from '@/types/interface';
 
 /** Undangan milik orang lain yang boleh diedit akun ini */

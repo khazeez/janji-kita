@@ -6,7 +6,7 @@ import { activeTier, isTier, PACKAGES, themePackage, tierRank } from '@/lib/pack
 import { formatPrice } from '@/lib/price';
 import { SITE_URL } from '@/lib/site';
 import { createPayment, PaymentError } from '@/lib/sumopod';
-import { getDataInvitationUserById } from '@/models/invitations';
+import { getDataInvitationUserById } from '@/models/invitationDetail';
 import { createTransaction } from '@/models/transactions';
 
 /** Membuat halaman bayar Sumopod untuk satu kelas, atau membuka lagi yang masih berlaku. Undangan aktif cukup membayar selisihnya. */

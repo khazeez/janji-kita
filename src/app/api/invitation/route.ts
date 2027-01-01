@@ -5,9 +5,22 @@ import { CATEGORY_INFO, EVENT_CATEGORIES, type EventCategory } from '@/lib/event
 import { fromWibInput } from '@/lib/eventTime';
 import { fail, toText } from '@/lib/guests';
 import { slugify, slugProblem } from '@/lib/slug';
+import { getDataInvitationUserByUserId } from '@/models/invitationDetail';
 import { createProfile, getProfileByUserId } from '@/models/profiles';
 
 const MAX_DRAFTS = 3;
+
+/** Semua undangan milik akun yang sedang login */
+export async function GET() {
+  const { data: { user } } = await (await createClient()).auth.getUser();
+  if (!user) return fail('Sesi login habis. Silakan login ulang.', 401);
+  try {
+    return NextResponse.json({ data: await getDataInvitationUserByUserId(user.id) });
+  } catch (error) {
+    console.error('Error loading invitations:', error);
+    return fail('Undangan gagal dimuat.', 500);
+  }
+}
 
 /** Membuat draft undangan dari isian minimal. Sisanya dilengkapi lewat editor. */
 export async function POST(req: NextRequest) {

@@ -1,10 +1,8 @@
 import useSWR, { mutate } from 'swr';
 import {
   getProductInvitation,
-  getDataInvitationUserByUserId,
   getGuestBook,
   getProductByName,
-  getInvitation,
 } from '@/models/invitations';
 import supabase from '@/lib/supabase/client';
 import { AllInvitationData, Product, GuestBook } from '@/types/interface';
@@ -22,7 +20,7 @@ export function useProducts() {
 export function useUserInvitations(userId: string | undefined) {
   return useSWR<AllInvitationData[]>(
     userId ? ['user-invitations', userId] : null,
-    () => getDataInvitationUserByUserId(userId!) as unknown as Promise<AllInvitationData[]>,
+    async () => (await requestJson<{ data: AllInvitationData[] }>('/api/invitation')).data,
     {
       revalidateOnFocus: false,
       dedupingInterval: 30000,
@@ -97,17 +95,6 @@ export function useCurrentUser() {
     revalidateOnFocus: false,
     dedupingInterval: 300000,
   });
-}
-
-export function useInvitations(userId: string | undefined) {
-  return useSWR(
-    userId ? ['invitations', userId] : null,
-    () => getInvitation(userId!),
-    {
-      revalidateOnFocus: false,
-      dedupingInterval: 30000,
-    }
-  );
 }
 
 // ============================================

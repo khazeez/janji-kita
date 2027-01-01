@@ -3,7 +3,7 @@ import { appFont } from '@/lib/siteFont';
 import { notFound, redirect } from 'next/navigation';
 import InvitationCustomer from '@/components/layout/dashboard-ui/InvitationCustomer';
 import { getInvitationRole } from '@/lib/guests';
-import { getDataInvitationUserById } from '@/models';
+import { getDataInvitationUserById } from '@/models/invitationDetail';
 
 interface PageProps {
   params: Promise<{ invitationId: string }>;

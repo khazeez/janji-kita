@@ -24,7 +24,8 @@ export async function POST(req: Request) {
     }
 
     // Verify ownership
-    const { data: inv, error: invError } = await supabase
+    const admin = getAdminClient();
+    const { data: inv, error: invError } = await admin
       .from('INVITATION')
       .select('USER_ID')
       .eq('INVITATION_ID', invitationId)
@@ -39,7 +40,6 @@ export async function POST(req: Request) {
     }
 
     // Check uniqueness
-    const admin = getAdminClient();
     const { data: existing } = await admin
       .from('INVITATION')
       .select('INVITATION_ID')

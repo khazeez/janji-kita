@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { getDataInvitationUser } from '@/models';
+import { getDataInvitationUser } from '@/models/invitationDetail';
 import InvitationPublic from '@/components/layout/dashboard-ui/InvitationPublic';
 import type { Metadata } from 'next';
 import { getInvitationView, invitationTitle } from '@/lib/invitation';
