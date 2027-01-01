@@ -1,7 +1,7 @@
 'use client';
 
 // Bagian yang sama di semua tema baru. Tampilannya diatur CSS masing-masing tema lewat kelas `k-…`.
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Check, Copy, MapPin } from 'lucide-react';
 import type { AllInvitationData, InvitationEvent, InvitationGift } from '@/types/interface';
 import { getInvitationView, type InvitationView } from '@/lib/invitation';
@@ -9,6 +9,7 @@ import { bacaSusunan, dilepas, type Susunan } from '@/lib/susunan';
 import { useCountdown } from '@/hooks/useCountdown';
 import GuestChat from './GuestChat';
 import Navigasi from './Navigasi';
+import { VARIAN } from '../varian';
 import { Di, El, KalimatProvider, TautanTema, Tulis, useEl } from './Elemen';
 import Tempelan, { GayaSusun } from './Tempelan';
 import './kit.css';
@@ -84,7 +85,7 @@ export function ThemeShell({ data, isEditorMode = false, startOpen = false, name
 
   return (
     <KalimatProvider value={susunan.tulisan}>
-    <div className={`tema tema-${name} ${fonts} ${isEditorMode ? 'tema-frame' : ''}`} data-phase={phase}>
+    <div className={`tema tema-${name} ${fonts} ${isEditorMode ? 'tema-frame' : ''}`} data-phase={phase} data-varian={VARIAN[data.product?.productName || '']?.kode} style={{ '--buka': startOpen ? '0s' : `${openMs * .55}ms` } as CSSProperties}>
       <GayaSusun susunan={susunan} tema={data.product?.productName || ''} />
       <div className='tema-page'>
         {phase !== 'open' && <div className='tema-cover' data-susun='cover' inert={phase === 'opening'}><Di id='cover'>{cover(ctx)}</Di><Tempelan susunan={susunan} bagian='cover' /></div>}
@@ -171,14 +172,17 @@ export function dateParts(iso?: string) {
   };
 }
 
+/** Penuhnya cincin hitung mundur per satuan */
+const PENUH = [90, 24, 60, 60];
+
 export function Countdown({ target }: { target?: string }) {
   const left = useCountdown(target);
   const tanda = useEl('hitung');
   return (
     <dl className='k-count' {...tanda}>
       {Object.entries(left).map(([label, value], i) => (
-        <El as='div' el={`hitung${i}`} key={label}>
-          <dd>{String(value).padStart(2, '0')}</dd>
+        <El as='div' el={`hitung${i}`} key={label} style={{ '--p': Math.min(100, Math.round(value / PENUH[i] * 100)) } as CSSProperties}>
+          <dd><span key={value} className='k-tik'>{String(value).padStart(2, '0')}</span></dd>
           <dt>{label}</dt>
         </El>
       ))}

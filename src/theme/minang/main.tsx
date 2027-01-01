@@ -5,6 +5,7 @@ import { Hias, ThemeShell, type ThemeProps } from '../kit';
 import Isi, { CoverText, Taburan } from '../kit/Isi';
 import Adegan, { Aset, Pasang, Semat, Sudut, Tengah } from '../kit/Adegan';
 import './minang.css';
+import './varian.css';
 
 // Bergaya khat, seperti tulisan Arab Melayu di surau dan rumah gadang
 const rakkas = Rakkas({ weight: '400', subsets: ['latin'], variable: '--f-display', preload: false });
@@ -24,7 +25,7 @@ export default function Minang(props: ThemeProps) {
         <><Taburan gaya='lintas'><Aset n='kupu-emas' /></Taburan>
         <Isi
           ctx={ctx} order={['open', 'people', 'photo', 'story', 'events', 'calendar', 'count', 'gallery', 'gift', 'rsvp', 'closing']}
-          masuk='samping' gaya={{ people: 'silang', story: 'nomor', gallery: 'rapat' }} semat={<Semat n='semat-minang' />}
+          masuk='samping' judul='naik' gaya={{ people: 'silang', story: 'nomor', gallery: 'rapat', events: 'angka', calendar: 'pekan', count: 'besar' }} semat={<Semat n='semat-minang' />}
           before={{
             open: <Songket />, people: <Sudut n='sisi-minang' w={24} />, story: <Sudut n='sisi-minang-2' w={24} sisi='kiri' />, events: <Ukiran />,
             calendar: <Sudut n='sisi-minang' w={24} />, gallery: <Sudut n='sisi-minang-2' w={24} sisi='kiri' />, rsvp: <Sudut n='sisi-minang' w={24} />, closing: <Songket />,

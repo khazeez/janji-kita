@@ -1,0 +1,24 @@
+/* Dibuat scripts/varian.mjs, jangan diubah di sini */
+.tema-beludru[data-varian='zamrud'] { --ink: #e6f4ef; --paper: #0a1e17; --accent: #e6f4ef; --on-accent: #113529; --tekstur: url(/images/aset/tekstur-beludru-terang.webp); }
+.tema-beludru[data-varian='zamrud'] .tema-page { background: radial-gradient(120% 420px at 50% 0, #21614b, transparent), #0a1e17; }
+.tema-beludru[data-varian='zamrud'] h1 em { color: #e3bf72; }
+.tema-beludru[data-varian='zamrud'] .bl-valance { background: radial-gradient(circle at 50% -6px, #2d8064 0 46px, #154435 60px, transparent 62px) 0 0 / 86px 62px repeat-x; }
+.tema-beludru[data-varian='zamrud'] .k-count { border-block: 1px solid var(--line); }
+.tema-beludru[data-varian='zamrud'] .bl-curtain { box-shadow: 0 0 40px rgb(0 0 0 / .6); background: linear-gradient(rgb(0 0 0 / .05), rgb(0 0 0 / .45)), repeating-linear-gradient(90deg, #144233 0, #2d8064 14px, #21614b 24px, #0f3428 38px); }
+.tema-beludru[data-varian='zamrud'] .s-cover { text-shadow: 0 2px 18px rgb(0 0 0 / .7); }
+.tema-beludru[data-varian='zamrud'] .s-cover .k-button { text-shadow: none; }
+.tema-beludru[data-varian='zamrud'] .s-inisial { background: linear-gradient(#2d8064, #154435); color: var(--ink); }
+.tema-beludru[data-varian='zamrud'] .s-dan { color: #e3bf72; }
+.tema-beludru[data-varian='zamrud'] .s-story ol { --accent: #e3bf72; }
+.tema-beludru[data-varian='zamrud'] .s-kapan { color: #e3bf72; }
+.tema-beludru[data-varian='zamrud'] .s-kalender { --accent: #1f7a55; }
+.tema-beludru[data-varian='zamrud'] .s-count { background: #113429; }
+.tema-beludru[data-varian='zamrud'] .s-closing { background: linear-gradient(#0a1e17, #1b5340); }
+.tema-beludru[data-varian='zamrud'] .bl-sorot::before { background: linear-gradient(rgb(255 224 190 / .15), #f3c9a6); }
+.tema-beludru[data-varian='zamrud'] :where(section) { background: #0d261e; }
+.tema-beludru[data-varian='zamrud'] .s-hero { background: radial-gradient(120% 420px at 50% 0, #21614b, transparent), #0a1e17; }
+.tema-beludru[data-varian='zamrud'] .s-events { background: #154435; }
+.tema-beludru[data-varian='zamrud'] .s-event + .s-event { border-top: 1px solid var(--line); }
+.tema-beludru[data-varian='zamrud'] .bl-lampu::after { background: radial-gradient(rgb(255 210 140 / .3), transparent 65%); }
+.tema-beludru[data-varian='zamrud'] { --angka: #e3bf72; }
+.tema-beludru[data-varian='zamrud'] [data-geser*='sejoli'] .a-siluet { background: #04140f !important; }

@@ -39,7 +39,7 @@ export default function Kinetik(props: ThemeProps) {
       {(ctx) => (
         <Isi
           ctx={ctx} order={['open', 'photo', 'people', 'story', 'events', 'calendar', 'count', 'gallery', 'gift', 'rsvp', 'closing']}
-          gaya={{ story: 'kartu', gallery: 'rapat' }}
+          judul='naik' gaya={{ story: 'tumpuk', gallery: 'film', events: 'tumpuk', calendar: 'pekan', count: 'besar' }}
           hero={<><Hias el='floor' className='ki-floor' />{props.isEditorMode ? <Cube letters={ctx.view.initials} /> : <Panggung letters={ctx.view.initials} cincin={ctx.view.isWedding} />}</>}
           before={{ open: <Ticker text={ctx.view.title} />, events: <Ticker text='Simpan tanggalnya' />, closing: <Ticker text={ctx.view.title} /> }}
           bawah={{ closing: <Hias el='akhir' className='ki-akhir'><div className='ki-floor' /><Cube letters={ctx.view.initials} /></Hias> }}

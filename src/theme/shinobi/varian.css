@@ -1,0 +1,29 @@
+/* Dibuat scripts/varian.mjs, jangan diubah di sini */
+.tema-shinobi[data-varian='fajar'] { --ink: #3d1428; --paper: #ffe8d3; --line: #c98a78; --tekstur: url(/images/aset/tekstur-goni-terang.webp); }
+.tema-shinobi[data-varian='fajar'] .tema-cover .sh-slash { background: #fff; }
+.tema-shinobi[data-varian='fajar'] .s-cover { color: #ffe8d3; }
+.tema-shinobi[data-varian='fajar'] .s-cover .k-guest { color: #3d1428; }
+.tema-shinobi[data-varian='fajar'] .s-hero { color: #ffe8d3; }
+.tema-shinobi[data-varian='fajar'] .s-open { background: #d62c33; color: #fff; }
+.tema-shinobi[data-varian='fajar'] .tema-main .sh-slash { background: #d62c33; }
+.tema-shinobi[data-varian='fajar'] .s-person { border-left: 6px solid #d62c33; }
+.tema-shinobi[data-varian='fajar'] .s-person:nth-of-type(even) { border-left: 0; border-right: 6px solid #d62c33; }
+.tema-shinobi[data-varian='fajar'] .s-count { background: #3d1428; color: #ffe8d3; }
+.tema-shinobi[data-varian='fajar'] .s-people { background: linear-gradient(#ffe8d3, #ffd0ae); }
+.tema-shinobi[data-varian='fajar'] .s-people[data-gaya='silang'] .s-person { border: 0; }
+.tema-shinobi[data-varian='fajar'] .s-role, .tema-shinobi[data-varian='fajar'] .s-kapan { color: #b3291f; }
+.tema-shinobi[data-varian='fajar'] .s-story { background: #3d1428; color: #ffe8d3; }
+.tema-shinobi[data-varian='fajar'] .s-story .s-kapan { color: #ffb23e; }
+.tema-shinobi[data-varian='fajar'] .s-calendar { background: #ffdcc2; }
+.tema-shinobi[data-varian='fajar'] .sh-malam { background: linear-gradient(#ffe8d3, #ff9f7d); }
+.tema-shinobi[data-varian='fajar'] .sh-malam > i { background: radial-gradient(#ec4a34, #c62a2c); }
+.tema-shinobi[data-varian='fajar'] :is(.s-story, .s-count) { --tekstur: url(/images/aset/tekstur-goni.webp); }
+.tema-shinobi[data-varian='fajar'] .s-closing { background: linear-gradient(#ffdcc2, #ff9f7d); }
+.tema-shinobi[data-varian='fajar'] .sh-purnama::before { background: radial-gradient(#ec4a34, #c62a2c); }
+.tema-shinobi[data-varian='fajar'] .s-event { background: none; border-left: 4px solid #d62c33; }
+.tema-shinobi[data-varian='fajar'] { --kotak: #ffe8d3; --kotak-tulisan: #3d1428; }
+.tema-shinobi[data-varian='fajar'] .s-people[data-gaya='hadap'] .s-person { border: 0; }
+.tema-shinobi[data-varian='fajar'] { --tekstur: url(/images/aset/tekstur-goni.webp); --angka: #c62a2c; --kotak: #ffe8d3; --kotak-tulisan: #3d1428; }
+.tema-shinobi[data-varian='fajar'] :is(.s-story, .s-count) { --tekstur: url(/images/aset/tekstur-goni-terang.webp); }
+.tema-shinobi[data-varian='fajar'] .s-open { color: #fff; }
+.tema-shinobi[data-varian='fajar'] .s-cover .k-guest { color: #3d1428; }

@@ -1,0 +1,89 @@
+/* Gerak isi undangan: hanya transform, opacity, dan clip-path, supaya HP lama tetap lancar.
+   `data-masuk` dan `data-judul` dipilih tema; CSS tema sendiri selalu menang. */
+@layer components {
+/* Isi bagian dan butir-butirnya muncul satu per satu saat terlihat */
+.s-gerak[data-masuk] section:not(.s-hero) > :not(.s-hias, .a-adegan, .a-pojok), .s-gerak[data-masuk] :is(.s-story li, .k-photos li, .k-gift, .k-count > *) {
+  transition: opacity .7s, transform .9s var(--lenting, cubic-bezier(.16, .8, .24, 1)), clip-path .9s cubic-bezier(.6, 0, .2, 1);
+}
+.s-gerak[data-masuk] section > :nth-child(n + 3):not([data-muncul]) { transition-delay: .14s; }
+.s-gerak[data-masuk] :is(.k-photos li, .s-person):nth-of-type(even) { transition-delay: .13s; }
+.s-gerak[data-masuk] .k-photos li:nth-child(3n) { transition-delay: .22s; }
+.k-count > :nth-child(2) { transition-delay: .1s; } .k-count > :nth-child(3) { transition-delay: .2s; } .k-count > :nth-child(4) { transition-delay: .3s; }
+.s-gerak[data-masuk] section[data-muncul='belum']:not(.s-hero) > :not(.s-hias, .a-adegan, .a-pojok, ol, ul, dl, [data-muncul]),
+.s-gerak[data-masuk] section[data-muncul='belum'] .k-count > *,
+.s-gerak[data-masuk] [data-muncul='belum']:is(.s-event, .s-person, .s-story li, .k-photos li, .k-gift) { opacity: 0; transform: var(--dari, none); clip-path: var(--potong, none); }
+.s-gerak[data-masuk='naik'] { --dari: translateY(48px); }
+.s-gerak[data-masuk='zoom'] { --dari: scale(.72); --lenting: cubic-bezier(.3, 1.5, .5, 1); }
+.s-gerak[data-masuk='lipat'] { --dari: perspective(700px) rotateX(-75deg); }
+.s-gerak[data-masuk='lipat'] :is(section > *, li) { transform-origin: 50% 0; }
+.s-gerak[data-masuk='balik'] { --dari: perspective(800px) rotateY(70deg); }
+.s-gerak[data-masuk='jatuh'] { --dari: translateY(-70px); --lenting: cubic-bezier(.3, 1.9, .5, 1); }
+.s-gerak[data-masuk='putar'] { --dari: translateY(46px) rotate(7deg); --lenting: cubic-bezier(.3, 1.5, .5, 1); }
+.s-gerak[data-masuk='putar'] :is(section > *, li):nth-child(even) { --dari: translateY(46px) rotate(-7deg); }
+.s-gerak[data-masuk='buka'] { --potong: inset(-10% 48%); --dari: scale(1.04); }
+.s-gerak[data-masuk='buka'] :is(.s-event, .s-person, .s-story li, .k-photos li)[data-muncul='sudah'] { clip-path: inset(-10% -12%); }
+.s-gerak[data-masuk='samping'] :is(section > *, li):nth-child(odd) { --dari: translateX(-72px); }
+.s-gerak[data-masuk='samping'] :is(section > *, li):nth-child(even) { --dari: translateX(72px); }
+.s-gerak [data-muncul]:not([data-main]) * { animation-play-state: paused; }
+
+/* Foto tersingkap dari atas, lalu mengecil pelan ke ukurannya */
+.s-gerak .s-foto > img { transition: clip-path 1.1s .1s cubic-bezier(.65, 0, .2, 1), transform 1.5s .1s cubic-bezier(.2, .7, .2, 1); clip-path: inset(0); }
+.s-gerak section[data-muncul='belum']:not(.s-hero, .s-people) .s-foto > img, .s-gerak .s-person[data-muncul='belum'] .s-foto > img { clip-path: inset(0 0 100%); transform: scale(1.14); }
+
+/* Judul bagian */
+.s-gerak[data-judul] section > h2 { transition: clip-path .95s .08s cubic-bezier(.65, 0, .2, 1), transform .95s .08s cubic-bezier(.16, .8, .24, 1), letter-spacing 1.1s .08s cubic-bezier(.16, .8, .24, 1), opacity .7s .08s; }
+.s-gerak[data-judul='sapu'] h2 { clip-path: inset(-.3em -.6em); }
+.s-gerak[data-judul='sapu'] section[data-muncul='belum'] > h2 { opacity: 1; transform: none; clip-path: inset(-.3em 100% -.3em -.6em); }
+.s-gerak[data-judul='naik'] h2 { clip-path: inset(-.3em -.6em); }
+.s-gerak[data-judul='naik'] section[data-muncul='belum'] > h2 { opacity: 1; transform: translateY(90%); clip-path: inset(-.3em -.6em 100%); }
+.s-gerak[data-judul='rapat'] section[data-muncul='belum'] > h2 { opacity: 0; transform: none; letter-spacing: .32em; }
+.s-gerak[data-judul='ketik'] section > h2 { clip-path: inset(-.3em -.6em); transition: clip-path .9s .1s steps(13); }
+.s-gerak[data-judul='ketik'] section[data-muncul='belum'] > h2 { opacity: 1; transform: none; clip-path: inset(-.3em 106% -.3em -.6em); }
+.s-gerak[data-judul='cap'] section > h2 { transition: transform .5s .1s cubic-bezier(.3, 1.8, .5, 1), opacity .15s .1s; }
+.s-gerak[data-judul='cap'] section[data-muncul='belum'] > h2 { opacity: 0; transform: scale(2.1) rotate(-9deg); }
+
+/* Layar pertama dirangkai setelah pembukanya terbuka; `--buka` diisi ThemeShell */
+.s-hero-text > * { animation: s-terbit 1s cubic-bezier(.16, .8, .24, 1) calc(var(--buka, 0s) + var(--ke, 0) * .16s) both; }
+.s-hero-text > :nth-child(2) { --ke: 2; } .s-hero-text > :nth-child(3) { --ke: 3; }
+.s-gerak[data-judul='sapu'] .s-hero-text > h1 { animation-name: s-sapu; animation-duration: 1.2s; }
+.s-gerak[data-judul='rapat'] .s-hero-text > h1 { animation-name: s-rapat; animation-duration: 1.5s; }
+.s-gerak[data-judul='ketik'] .s-hero-text > h1 { animation: s-sapu 1s steps(12) var(--buka, 0s) both; }
+.s-gerak[data-judul='cap'] .s-hero-text > h1 { animation: s-cap .6s cubic-bezier(.3, 1.7, .5, 1) var(--buka, 0s) both; }
+.s-hero > .a-adegan .a-letak > span > * { animation: s-pasang 1.3s cubic-bezier(.16, .8, .24, 1) calc(var(--buka, 0s) + .15s) both; }
+.s-hero > .a-adegan .a-letak:nth-child(2) > span > * { animation-delay: calc(var(--buka, 0s) + .32s); }
+.s-hero > .a-adegan .a-letak:nth-child(n + 3) > span > * { animation-delay: calc(var(--buka, 0s) + .48s); }
+.s-hero > .a-pojok > * { animation: s-mekar 1.5s cubic-bezier(.16, .8, .24, 1) var(--buka, 0s) both; transform-origin: 100% 0; }
+@keyframes s-terbit { from { opacity: 0; transform: translateY(34px); } }
+@keyframes s-sapu { from { clip-path: inset(-.3em 100% -.3em -.6em); } to { clip-path: inset(-.3em -.6em); } }
+@keyframes s-rapat { from { opacity: 0; letter-spacing: .3em; } }
+@keyframes s-cap { from { opacity: 0; transform: scale(2.2) rotate(-10deg); } }
+@keyframes s-pasang { from { opacity: 0; transform: translateY(calc(var(--arah, 1) * 46%)); } }
+@keyframes s-mekar { from { opacity: 0; transform: scale(.55) rotate(14deg); } }
+
+/* Hiasan tepi masuk dari luar layar */
+.a-sudut > * { transition: translate 1.2s cubic-bezier(.16, .8, .24, 1), opacity .6s; }
+.a-sudut[data-muncul='belum'] > * { translate: 75% 0; opacity: 0; }
+.a-sudut[data-sisi='kiri'][data-muncul='belum'] > * { translate: -75% 0; }
+
+/* Titik, nomor, tanda tanggal, dan angka yang berdetak */
+.s-story li::before { transition: transform .6s .25s cubic-bezier(.3, 1.9, .5, 1); }
+.s-gerak .s-story li[data-muncul='belum']::before { transform: scale(0); }
+.s-kalender [data-acara]::before { transition: transform .7s .8s cubic-bezier(.3, 2, .5, 1); }
+.s-calendar[data-muncul='belum'] [data-acara]::before { transform: scale(0) rotate(-90deg); }
+.k-tik { display: inline-block; animation: k-tik .45s cubic-bezier(.16, .8, .24, 1); }
+@keyframes k-tik { from { opacity: .15; transform: translateY(-45%); } }
+
+/* Gerak yang mengikuti jari saat menggulir. Browser lama cukup memakai yang di atas. */
+@supports (animation-timeline: view()) {
+  .tema-main section:not(.s-hero) > .a-adegan .a-letak > span > * { animation: s-pasang linear both; animation-timeline: view(); animation-range: entry 0% entry 85%; }
+  .tema-main section:not(.s-hero) > .a-adegan .a-letak:nth-child(even) > span > * { animation-range: entry 15% entry 105%; }
+  .tema-main .a-sudut { animation: s-hanyut linear both; animation-timeline: view(); }
+  .s-photo .s-foto { animation: s-dekat linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; }
+  .s-story[data-gaya='garis'] ol::after { content: var(--isi-garis, ''); position: absolute; left: -2px; top: 0; bottom: 0; width: 2px; background: var(--accent); transform-origin: 50% 0; animation: s-panjang linear both; animation-timeline: view(); animation-range: cover 18% cover 72%; }
+  .s-story[data-gaya='garis'] ol { position: relative; }
+}
+@keyframes s-hanyut { from { transform: translateY(26px); } to { transform: translateY(-22px); } }
+@keyframes s-dekat { from { transform: scale(.86); } }
+@keyframes s-panjang { from { transform: scaleY(0); } }
+@keyframes s-geser-foto { from { transform: translateY(-5%) scale(1.14); } to { transform: translateY(5%) scale(1.14); } }
+}

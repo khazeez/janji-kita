@@ -7,15 +7,18 @@ import { eventName } from '@/lib/invitation';
 import { formatEventDate, formatEventTime, hasEndTime, toWibInput } from '@/lib/eventTime';
 import { acaraDi, urutkan, type Bagian, type Part } from '@/lib/susunan';
 import type { InvitationEvent, LoveMoment } from '@/types/interface';
+import { VARIAN } from '../varian';
 import Gerak from './Gerak';
 import {
-  Countdown, getPeople, Gifts, GuestGreeting, hasGifts, Instagram, MadeBy, openingText, OpenRsvpButton, Photos, Place,
+  Countdown, dateParts, getPeople, Gifts, GuestGreeting, hasGifts, Instagram, MadeBy, openingText, OpenRsvpButton, Photos, Place,
   type ThemeContext,
 } from './index';
 import { Di, El, Hias, TautanTema, TombolTema, Tulis, useEl, NomorProvider } from './Elemen';
 import { useSusun } from './susun';
 import Tempelan from './Tempelan';
 import './isi.css';
+import './tata.css';
+import './gerak.css';
 
 export type { Part };
 
@@ -51,7 +54,7 @@ export function CoverText({ ctx, button = 'Buka undangan', children }: { ctx: Th
 const DAYS = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
 const compact = (iso: string) => new Date(iso).toISOString().replace(/[-:]|\.\d{3}/g, '');
 
-/** Kalender sebulan dengan hari acara ditandai, dan tombol untuk menyimpannya */
+/** Kalender sebulan dengan hari acara ditandai, dan tombol untuk menyimpannya. `data-jauh`: bukan di minggu acaranya. */
 function Calendar({ events, title }: { events: InvitationEvent[]; title: string }) {
   const first = events[0];
   const wib = toWibInput(first.startTime);
@@ -60,6 +63,8 @@ function Calendar({ events, title }: { events: InvitationEvent[]; title: string 
   const marked = new Set(events.map((e) => toWibInput(e.startTime)).filter((d) => d.startsWith(wib.slice(0, 7))).map((d) => Number(d.slice(8, 10))));
   const offset = (new Date(Date.UTC(year, month - 1, 1)).getUTCDay() + 6) % 7;
   const length = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  const hari = Number(wib.slice(8, 10));
+  const minggu = (d: number) => Math.floor((d + offset - 1) / 7);
   const end = hasEndTime(first.startTime, first.endTime) ? first.endTime : new Date(new Date(first.startTime).getTime() + 7200000).toISOString();
   const link = `https://calendar.google.com/calendar/render?${new URLSearchParams({
     action: 'TEMPLATE', text: title, dates: `${compact(first.startTime)}/${compact(end)}`, location: [first.location, first.locationDetail].filter(Boolean).join(', '),
@@ -69,15 +74,27 @@ function Calendar({ events, title }: { events: InvitationEvent[]; title: string 
       <El as='div' el='kalender' className='s-kalender'>
         <p>{new Date(Date.UTC(year, month - 1, 1)).toLocaleDateString('id-ID', { month: 'long', year: 'numeric', timeZone: 'UTC' })}</p>
         <p className='sr-only'>Tanggal acara: {formatEventDate(first.startTime)}</p>
+        <p className='s-besar' aria-hidden='true'><b>{hari}</b><i>{dateParts(first.startTime)?.weekday}</i></p>
         <div aria-hidden='true'>
           {DAYS.map((d) => <b key={d}>{d}</b>)}
           {Array.from({ length }, (_, i) => (
-            <span key={i} style={i === 0 ? { gridColumnStart: offset + 1 } : undefined} data-acara={marked.has(i + 1) || undefined}>{i + 1}</span>
+            <span key={i} style={i === 0 ? { gridColumnStart: offset + 1 } : undefined} data-acara={marked.has(i + 1) || undefined} data-jauh={minggu(i + 1) !== minggu(hari) || undefined}>{i + 1}</span>
           ))}
         </div>
       </El>
       <TautanTema href={link} ikon={<CalendarPlus size={16} aria-hidden='true' />}>Simpan ke kalender</TautanTema>
     </>
+  );
+}
+
+/** Tanggal atau jam berukuran besar di samping acaranya */
+function Angka({ iso, gaya, el }: { iso: string; gaya?: string; el: string }) {
+  const t = dateParts(iso);
+  if (!t || (gaya !== 'angka' && gaya !== 'jam')) return null;
+  return (
+    <El el={el} className='s-tgl' aria-hidden='true'>
+      {gaya === 'angka' ? <><i>{t.weekday}</i><b>{t.dayPadded}</b><i>{t.month}</i></> : <><b>{formatEventTime(iso, '').match(/[\d.:]+/)?.[0]}</b><i>WIB</i></>}
+    </El>
   );
 }
 
@@ -101,9 +118,27 @@ export function Taburan({ gaya = 'jatuh', children }: { gaya?: 'jatuh' | 'naik' 
   );
 }
 
-interface Props {
-  ctx: ThemeContext;
+/** Yang boleh berbeda antara sebuah tema dan variannya */
+export interface AturanIsi {
   order?: Part[];
+  /** Tata letak bagian; pilihannya ada di isi.css dan tata.css */
+  gaya?: {
+    photo?: 'penuh';
+    people?: 'hadap' | 'silang' | 'kartu' | 'seling' | 'penuh';
+    gallery?: 'rol' | 'kipas' | 'tangga' | 'rapat' | 'sampul' | 'film' | 'tumpuk';
+    story?: 'garis' | 'kartu' | 'nomor' | 'kelok' | 'tumpuk';
+    events?: 'tiket' | 'berdampingan' | 'angka' | 'jam' | 'tumpuk';
+    calendar?: 'pekan' | 'sobek';
+    count?: 'besar' | 'kotak' | 'lingkar';
+  };
+  /** Cara isi bagian muncul saat digulir; kosong kalau tema mengaturnya sendiri */
+  masuk?: 'naik' | 'samping' | 'zoom' | 'lipat' | 'pudar' | 'jatuh' | 'putar' | 'buka' | 'balik';
+  /** Cara nama dan judul bagian muncul */
+  judul?: 'sapu' | 'naik' | 'rapat' | 'ketik' | 'cap';
+}
+
+interface Props extends AturanIsi {
+  ctx: ThemeContext;
   titles?: Partial<Record<Part, string>>;
   /** Pengganti "Assalamu’alaikum" untuk acara yang memakai salam pembuka */
   salam?: string;
@@ -118,22 +153,16 @@ interface Props {
   /** Panggung hiasan (`Adegan`) di atas judul dan di bawah isi sebuah bagian; menempel ke tepi bagian */
   atas?: Partial<Record<Part | 'hero', ReactNode>>;
   bawah?: Partial<Record<Part | 'hero', ReactNode>>;
-  /** Tata letak bagian; pilihannya ada di isi.css */
-  gaya?: {
-    people?: 'hadap' | 'silang' | 'kartu' | 'seling';
-    gallery?: 'rol' | 'kipas' | 'tangga' | 'rapat';
-    story?: 'garis' | 'kartu' | 'nomor' | 'kelok';
-    events?: 'tiket' | 'berdampingan';
-  };
   /** Bunga atau hiasan (`Semat`) yang tersemat di bingkai foto */
   semat?: ReactNode;
   /** Foto utama ikut di bagian paling atas, jadi tidak perlu bagian foto sendiri */
   fotoAtas?: boolean;
-  /** Cara tiap bagian muncul saat digulir; kosong kalau tema mengaturnya sendiri */
-  masuk?: 'naik' | 'samping' | 'zoom' | 'lipat' | 'pudar';
 }
 
-export default function Isi({ ctx, order = ORDER, titles, salam, quote, hero, before, hias, atas, bawah, gaya = {}, semat, fotoAtas, masuk }: Props) {
+export default function Isi({ ctx, titles, salam, quote, hero, before, hias, atas, bawah, semat, fotoAtas, ...bawaan }: Props) {
+  const varian = VARIAN[ctx.data.product?.productName || ''];
+  const { order = ORDER, masuk, judul: caraJudul } = { ...bawaan, ...varian };
+  const gaya: NonNullable<AturanIsi['gaya']> = { ...bawaan.gaya, ...varian?.gaya };
   const { data, view } = ctx;
   const tepi = (part: Part | 'hero') => `s-${part}${atas?.[part] ? ' s-atap' : ''}${bawah?.[part] ? ' s-alas' : ''}`;
   const { susunan } = ctx;
@@ -210,9 +239,10 @@ export default function Isi({ ctx, order = ORDER, titles, salam, quote, hero, be
           judul: sendiri ? eventName(acara[0]) : heading.events,
           isi: acara.map((e) => (
             <div key={e.eventId} className='s-event' data-geser={`acara-${e.eventId}`}>
+              <Angka iso={e.startTime} gaya={gaya.events} el={`acara-${e.eventId}-angka`} />
               {!sendiri && <El as='h3' el={`acara-${e.eventId}-nama`}>{eventName(e)}</El>}
               <El el={`acara-${e.eventId}-tanggal`} className='s-date'>{formatEventDate(e.startTime)}</El>
-              <El el={`acara-${e.eventId}-jam`}>{formatEventTime(e.startTime, e.endTime)}</El>
+              <El el={`acara-${e.eventId}-jam`} className='s-jam'>{formatEventTime(e.startTime, e.endTime)}</El>
               <Place event={e} />
             </div>
           )),
@@ -230,7 +260,7 @@ export default function Isi({ ctx, order = ORDER, titles, salam, quote, hero, be
   };
 
   return (
-    <Gerak masuk={masuk}>
+    <Gerak masuk={masuk} judul={caraJudul}>
       <section className={`${tepi('hero')}${berhias('hero')}`} data-susun='hero'>
         <Tempelan susunan={susunan} bagian='hero' />
         <Di id='hero'>

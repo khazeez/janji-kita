@@ -1,0 +1,20 @@
+/* Dibuat scripts/varian.mjs, jangan diubah di sini */
+.tema-gulungan[data-varian='indigo'] { --ink: #18223f; --paper: #f4f2ea; --accent: #2b4a94; --on-accent: #fff; --line: #18223f55; --tekstur: url(/images/aset/tekstur-goni.webp); }
+.tema-gulungan[data-varian='indigo'] .tema-page { background: linear-gradient(90deg, #2b3f6b 0 10px, #c9a75a 10px 13px, transparent 13px calc(100% - 13px), #c9a75a calc(100% - 13px) calc(100% - 10px), #2b3f6b calc(100% - 10px)), repeating-linear-gradient(93deg, #f4f2ea 0 7px, #eceadf 8px 9px); }
+.tema-gulungan[data-varian='indigo'] .gu-table { background: repeating-linear-gradient(0deg, #26375e 0 5px, #33497a 6px 11px); }
+.tema-gulungan[data-varian='indigo'] .gu-sheet { background: #f4f2ea; border-inline: 10px solid #1f356b; box-shadow: 0 10px 30px rgb(0 0 0 / .4); }
+.tema-gulungan[data-varian='indigo'] .gu-rod { background: linear-gradient(#3a1d10, #a8653a 35%, #6d3a1d 60%, #2a130a); box-shadow: 0 8px 14px rgb(0 0 0 / .45); }
+.tema-gulungan[data-varian='indigo'] .gu-rod::before, .tema-gulungan[data-varian='indigo'] .gu-rod::after { background: #c9a75a; }
+.tema-gulungan[data-varian='indigo'] .s-person + .s-person { border-top: 1px solid var(--line); }
+.tema-gulungan[data-varian='indigo'] .s-events { background: #18223f; color: #f4f2ea; }
+.tema-gulungan[data-varian='indigo'] .s-event h3::before { background: #2b4a94; }
+.tema-gulungan[data-varian='indigo'] .s-people[data-gaya='silang'] .s-person + .s-person { border: 0; }
+.tema-gulungan[data-varian='indigo'] .s-inisial { background: #18223f; color: #f4f2ea; }
+.tema-gulungan[data-varian='indigo'] .s-kapan { color: #2b4a94; }
+.tema-gulungan[data-varian='indigo'] .k-photos li { border: 6px solid #fffaf0; box-shadow: 0 5px 12px rgb(29 26 22 / .25); }
+.tema-gulungan[data-varian='indigo'] .s-events { --tekstur: url(/images/aset/tekstur-goni-terang.webp); }
+.tema-gulungan[data-varian='indigo'] .s-closing { background: linear-gradient(transparent, #c9d5ea 60%); }
+.tema-gulungan[data-varian='indigo'] .gu-danau::before { background: #f0b9c0; }
+.tema-gulungan[data-varian='indigo'] .s-story { background: #dfe4ee; }
+.tema-gulungan[data-varian='indigo'] .s-people[data-gaya='seling'] .s-person + .s-person { border: 0; }
+.tema-gulungan[data-varian='indigo'] [data-gaya] .s-event { --angka: #a9bdf0; }

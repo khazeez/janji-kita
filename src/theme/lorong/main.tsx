@@ -29,7 +29,7 @@ export default function Lorong(props: ThemeProps) {
       {(ctx) => (
         <Isi
           ctx={ctx} order={['open', 'people', 'photo', 'story', 'events', 'calendar', 'count', 'gallery', 'gift', 'rsvp', 'closing']}
-          gaya={{ people: 'hadap', story: 'kelok', gallery: 'rol' }} semat={<Semat n='semat-lorong' />}
+          judul='rapat' gaya={{ people: 'hadap', story: 'kelok', gallery: 'sampul', events: 'angka', calendar: 'pekan', count: 'besar' }} semat={<Semat n='semat-lorong' />}
           before={{
             people: <Sudut n='sisi-lorong' w={24} />, story: <Sudut n='sisi-lorong-2' w={24} sisi='kiri' />, calendar: <Sudut n='sisi-lorong' w={24} y={74} />,
             gallery: <Sudut n='sisi-lorong-2' w={20} y={50} sisi='kiri' />, rsvp: <Sudut n='sisi-lorong' w={24} />,

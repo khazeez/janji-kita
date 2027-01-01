@@ -1,0 +1,33 @@
+/* Dibuat scripts/varian.mjs, jangan diubah di sini */
+.tema-islami[data-varian='zamrud'] { --ink: #17392e; --paper: #f3f5e9; --accent: #0f5b45; --line: #0f5b4540; --tekstur: url(/images/aset/tekstur-linen.webp); }
+.tema-islami[data-varian='zamrud'] :is(h1, h2, h3) { color: #0f5b45; }
+.tema-islami[data-varian='zamrud'] h1 em { color: #a06d1c; }
+.tema-islami[data-varian='zamrud'] .is-bismillah { color: #0f5b45; }
+.tema-islami[data-varian='zamrud'] .is-gate { background: var(--paper); }
+.tema-islami[data-varian='zamrud'] .is-jendela { border: 1px solid var(--emas); }
+.tema-islami[data-varian='zamrud'] .is-jendela i { background: url(/images/aset/tekstur-taj-pagi.webp) 12% 0 / auto 112%; }
+.tema-islami[data-varian='zamrud'][data-phase='opening'] .is-gate { background: #f3f5e900; }
+.tema-islami[data-varian='zamrud'] :where(section) { background: var(--paper); }
+.tema-islami[data-varian='zamrud'] .s-salam { color: #0f5b45; }
+.tema-islami[data-varian='zamrud'] .is-sulur { background: url(/images/aset/sulur-mughal.webp) 50% 50% / 100% auto, var(--paper); border-block: 1px solid #b98a3a66; }
+.tema-islami[data-varian='zamrud'] .s-people[data-gaya='hadap'] :is(.s-person img, .s-inisial) { outline: 1px solid var(--emas); }
+.tema-islami[data-varian='zamrud'] .s-inisial { background: url(/images/aset/tekstur-taj-pagi.webp) 20% 0 / 200%; color: #fff; text-shadow: 0 1px 12px #143247; }
+.tema-islami[data-varian='zamrud'] .s-dan { color: #a06d1c; }
+.tema-islami[data-varian='zamrud'] .s-photo .s-foto { border: 1px solid var(--emas); }
+.tema-islami[data-varian='zamrud'] .s-quote { color: #fff; background: #444d72; --tekstur: none; }
+.tema-islami[data-varian='zamrud'] .s-quote figcaption { color: #ffe2a6; }
+.tema-islami[data-varian='zamrud'] .is-bulan { background: linear-gradient(#444d72, #444d7200 32%), url(/images/aset/tekstur-taj-bulan.webp) 50% 100% / cover; }
+.tema-islami[data-varian='zamrud'] .s-story { background: linear-gradient(#f3f5e9, #e2eddb); }
+.tema-islami[data-varian='zamrud'] .s-kapan { color: #8a5c12; }
+.tema-islami[data-varian='zamrud'] .s-event + .s-event { border-top: 1px solid var(--line); }
+.tema-islami[data-varian='zamrud'] .s-kalender { --accent: #a06d1c; }
+.tema-islami[data-varian='zamrud'] .s-count { background: linear-gradient(#0f5b45, #1f8364); color: #fff; --tekstur: url(/images/aset/tekstur-linen-terang.webp); }
+.tema-islami[data-varian='zamrud'] .s-count h2 { color: #fff; }
+.tema-islami[data-varian='zamrud'] .k-count dd { color: #ffe2a6; }
+.tema-islami[data-varian='zamrud'] .s-closing { color: #fff; background: #23509a; --tekstur: none; }
+.tema-islami[data-varian='zamrud'] .s-closing h2 { color: #fff; }
+.tema-islami[data-varian='zamrud'] .s-nama { color: #ffe2a6; }
+.tema-islami[data-varian='zamrud'] .is-senja { background: linear-gradient(#23509a, #23509a00 20%), url(/images/aset/tekstur-taj-senja.webp) 0 100% / cover; }
+.tema-islami[data-varian='zamrud'] .s-events { background: #0f5b45; color: #f3f5e9; --accent: #f0cf83; --on-accent: #0f4535; --line: #f0cf8366; --tekstur: url(/images/aset/tekstur-linen-terang.webp); }
+.tema-islami[data-varian='zamrud'] .s-events :is(h2, h3) { color: #f0cf83; }
+.tema-islami[data-varian='zamrud'] .s-open { background: #e2eddb; }

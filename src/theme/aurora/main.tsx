@@ -6,6 +6,7 @@ import { Tulis, TombolTema, Hias, GuestGreeting, ThemeShell, type ThemeProps } f
 import Adegan, { Tengah } from '../kit/Adegan';
 import Isi, { Title } from '../kit/Isi';
 import './aurora.css';
+import './varian.css';
 
 const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--f-body', preload: false });
 
@@ -45,12 +46,12 @@ export default function Aurora(props: ThemeProps) {
         <><Sky />
         <Isi
           ctx={ctx} order={['open', 'people', 'count', 'story', 'events', 'calendar', 'gallery', 'gift', 'rsvp', 'closing']}
-          masuk='naik' fotoAtas
+          masuk='naik' judul='naik' fotoAtas
           before={{
             people: <Bola w={26} x={9} c='#ff7a59' />, story: <Bola w={17} x={-4} y={40} c='#ffc93d' kiri />, events: <Bola w={30} x={13} c='#2fa3b4' kiri />,
             calendar: <Bola w={18} x={-3} y={70} c='#ff7a59' />, gallery: <Bola w={26} x={10} c='#ffc93d' kiri />, rsvp: <Bola w={30} x={12} c='#2fa3b4' />,
           }}
-          gaya={{ people: 'hadap', story: 'kelok', gallery: 'rapat', events: 'berdampingan' }}
+          gaya={{ people: 'hadap', story: 'tumpuk', gallery: 'sampul', events: 'angka', calendar: 'pekan', count: 'lingkar' }}
           bawah={{ closing: <Adegan t={78} className='au-akhir'><Hias as='i' el='bola' className='au-bola' />{ctx.view.isWedding && <Tengah n='sejoli-jalan' w={36} y={0} warna='#0f2f38' />}</Adegan> }}
           titles={{ story: 'Cerita kami', events: 'Acara', count: 'Menuju acara', gift: 'Kirim hadiah', rsvp: 'Bisa hadir?' }}
         /></>

@@ -1,0 +1,31 @@
+/* Dibuat scripts/varian.mjs, jangan diubah di sini */
+.tema-coretan[data-varian='kapur'] { --ink: #f5f2e6; --paper: #24362f; --accent: #f5f2e6; --line: #f5f2e6; --tekstur: url(/images/aset/tekstur-buku.webp); }
+.tema-coretan[data-varian='kapur'] .tema-page, .tema-coretan[data-varian='kapur'] .co-cover { background: linear-gradient(90deg, transparent 38px, #f5f2e640 38px 40px, transparent 40px),
+    repeating-linear-gradient(transparent 0 30px, #f5f2e612 30px 31px) 0 12px,
+    #24362f; }
+.tema-coretan[data-varian='kapur'] mark { background: linear-gradient(100deg, transparent 1%, #c9962e99 3% 97%, transparent 99%); color: inherit; }
+.tema-coretan[data-varian='kapur'] .k-photos li { background: #fff; box-shadow: 0 4px 12px rgb(34 64 143 / .22); }
+.tema-coretan[data-varian='kapur'] .s-hero-text p { background: linear-gradient(100deg, transparent 1%, #c9962e99 3% 97%, transparent 99%); }
+.tema-coretan[data-varian='kapur'] :is(.s-person img, .s-photo img) { background: #fff; box-shadow: 0 5px 14px rgb(34 64 143 / .25); }
+.tema-coretan[data-varian='kapur'] .s-inisial { background: #c9962e99; color: #f5f2e6; }
+.tema-coretan[data-varian='kapur'] .s-story li::before { background: #ff9d8c; }
+.tema-coretan[data-varian='kapur'] .s-kapan { color: #ffb7a6; }
+.tema-coretan[data-varian='kapur'] .s-kalender { --accent: #ff9d8c; }
+.tema-coretan[data-varian='kapur'] .s-foto > img { background: #fff; }
+.tema-coretan[data-varian='kapur'] .s-event h3 { background: linear-gradient(transparent 55%, #c9962e99 55% 92%, transparent 92%); }
+.tema-coretan[data-varian='kapur'] .co-cover h1, .tema-coretan[data-varian='kapur'] .s-hero h1 { background: linear-gradient(90deg, #f5f2e6 50%, #f5f2e600 54%) 0 0 / 210% 100% no-repeat; -webkit-background-clip: text; background-clip: text; }
+.tema-coretan[data-varian='kapur'] h1::after { background: url(/images/aset/pena.webp) 0 0 / 100% 100%; }
+.tema-coretan[data-varian='kapur'] section h2 { background: linear-gradient(90deg, #f5f2e6 50%, #f5f2e600 54%) 0 0 / 210% 100% no-repeat; -webkit-background-clip: text; background-clip: text; }
+.tema-coretan[data-varian='kapur'] section[data-muncul='belum'] h2 { color: #f5f2e600; background-position: 100% 0; }
+.tema-coretan[data-varian='kapur'] h2::after { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 9' fill='none' stroke='%23ff9d8c' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M2 5Q30 1 60 4T146 3M20 8Q70 5 120 7'/%3E%3C/svg%3E") no-repeat; }
+.tema-coretan[data-varian='kapur'] .s-kalender [data-acara] { color: #ffb7a6; }
+.tema-coretan[data-varian='kapur'] .s-kalender [data-acara]::before { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 46' preserveAspectRatio='none' fill='none' stroke='%23ff9d8c' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M34 5C18 0 4 9 4 24 5 38 18 43 29 41 43 39 48 27 45 17 41 7 28 3 15 8'/%3E%3C/svg%3E") 0 0 / 100% 100%; }
+.tema-coretan[data-varian='kapur'] .s-event h3 { background: linear-gradient(transparent 55%, #c9962e99 55% 92%, transparent 92%) 0 0 / 100% 100% no-repeat; }
+.tema-coretan[data-varian='kapur'] section[data-muncul='belum'] .s-event h3 { background-size: 0 100%; }
+.tema-coretan[data-varian='kapur'] { --on-accent: #24362f; --tekstur: url(/images/aset/tekstur-goni-terang.webp); --tekstur-kuat: .55; }
+.tema-coretan[data-varian='kapur'] h1::after { background-image: none; }
+.tema-coretan[data-varian='kapur'] :is(.s-person img, .s-photo img, .k-photos li) { box-shadow: 0 5px 14px #0008; }
+.tema-coretan[data-varian='kapur'] .k-photos li, .tema-coretan[data-varian='kapur'] .s-foto > img { background: #f5f2e6; }
+.tema-coretan[data-varian='kapur'] .s-inisial { background: #f2cf63; color: #24362f; }
+.tema-coretan[data-varian='kapur'] .s-hero-text p { background: none; padding-left: 0; color: #f2cf63; }
+.tema-coretan[data-varian='kapur'] :is(h1, .s-nama) { text-shadow: 0 0 1px #f5f2e680; }

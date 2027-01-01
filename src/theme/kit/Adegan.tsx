@@ -42,12 +42,14 @@ export function Aset({ n, warna, className }: { n: NamaAset; warna?: string; cla
 function Letak({ sisi, x = 0, y = 0, w, atas, balik, jungkir, putar = 0, gerak, d = 0, n, warna, polos }: Gambar & { sisi: 'kiri' | 'kanan' | 'tengah'; x?: number }) {
   const tanda = useEl(kunci(n, sisi, w, x));
   const kanan = sisi === 'kanan';
-  const style: CSSProperties = {
+  const style: CSSProperties & { '--arah': number } = {
     width: `${w}%`,
     ...(sisi === 'tengah' ? { left: `${50 - w / 2 + x}%` } : { [kanan ? 'right' : 'left']: `${x}%` }),
     // Persen pada margin dihitung dari lebar panggung, tidak seperti top dan bottom
     ...(atas ? { top: 0, marginTop: `${y}%` } : { bottom: 0, marginBottom: `${y}%` }),
     transform: `scale(${!!balik !== kanan ? -1 : 1}, ${jungkir ? -1 : 1}) rotate(${putar}deg)`,
+    // Dari arah mana gambarnya masuk, dilihat dari dalam gambar yang mungkin terbalik
+    '--arah': !!atas === !!jungkir ? 1 : -1,
   };
   return (
     <span className='a-letak' {...(!polos && tanda)} style={style}>
@@ -70,7 +72,7 @@ export function Sudut({ n, w = 22, sisi = 'kanan', x = 3, y = 65, balik, putar =
   const tanda = useEl(kunci(n, sisi, w));
   const cermin = (sisi === 'kiri') !== !!balik;
   return (
-    <div className='a-sudut' aria-hidden='true'>
+    <div className='a-sudut' data-sisi={sisi} aria-hidden='true'>
       <span className='a-letak' {...tanda} style={{ width: `${w}%`, [sisi === 'kiri' ? 'left' : 'right']: `${-x}%`, transform: `translateY(-${y}%) scaleX(${cermin ? -1 : 1}) rotate(${putar}deg)` }}>
         <span className={gerak ? `g-${gerak}` : undefined} style={gerak ? { '--d': `${d}s` } as CSSProperties : undefined}><Aset n={n} warna={warna} /></span>
       </span>

@@ -1,0 +1,26 @@
+/* Dibuat scripts/varian.mjs, jangan diubah di sini */
+.tema-glasses[data-varian='putih'] { --ink: #22313a; --paper: #fff; --accent: #22313a; --on-accent: #fff; }
+.tema-glasses[data-varian='putih'] h2::before { background: linear-gradient(transparent, #22313a); }
+.tema-glasses[data-varian='putih'] .gl-latar { background: linear-gradient(160deg, #e9eef0, #fff 55%, #efe6e0); }
+.tema-glasses[data-varian='putih'] .gl-latar::after { background: linear-gradient(rgb(18 26 32 / .3), rgb(18 26 32 / .62)); }
+.tema-glasses[data-varian='putih'] .gl-kaca, .tema-glasses[data-varian='putih'] section:not(.s-hero, .s-quote, .s-count) { border: 1px solid transparent; background: linear-gradient(115deg, rgb(255 255 255 / .13) 0 22%, transparent 22.3% 30%, rgb(255 255 255 / .06) 30.3% 36%, transparent 36.3%) padding-box,
+    linear-gradient(rgb(20 29 35 / .7), rgb(20 29 35 / .7)) padding-box,
+    linear-gradient(150deg, rgb(255 255 255 / .85), rgb(255 255 255 / .12) 28% 72%, rgb(255 255 255 / .6)) border-box; }
+.tema-glasses[data-varian='putih'] section:not(.s-hero, .s-quote, .s-count)::after { background: linear-gradient(100deg, transparent, rgb(255 255 255 / .16), transparent); }
+.tema-glasses[data-varian='putih'] section.s-hero { text-shadow: 0 2px 20px rgb(0 0 0 / .55); }
+.tema-glasses[data-varian='putih'] .s-hero-text > p { border-top: 1px solid var(--line); }
+.tema-glasses[data-varian='putih'] :is(.s-quote, .s-count) { text-shadow: 0 1px 14px rgb(0 0 0 / .7); }
+.tema-glasses[data-varian='putih'] .s-inisial { background: linear-gradient(140deg, rgb(255 255 255 / .28), rgb(255 255 255 / .06)); color: #22313a; }
+.tema-glasses[data-varian='putih'] .s-event + .s-event { border-top: 1px solid var(--line); }
+.tema-glasses[data-varian='putih'] .k-count div + div { border-left: 1px solid var(--line); }
+.tema-glasses[data-varian='putih'] section .k-button { background: rgb(255 255 255 / .1); color: #22313a; border: 1px solid rgb(255 255 255 / .55); }
+.tema-glasses[data-varian='putih'] .gl-segel { border: 1px solid rgb(255 255 255 / .55); outline: 1px solid rgb(255 255 255 / .2); background: linear-gradient(125deg, rgb(255 255 255 / .34) 0 30%, rgb(255 255 255 / .06) 30.5% 58%, rgb(255 255 255 / .16) 58.5%); }
+.tema-glasses[data-varian='putih'] [data-gaya='lingkar'] .k-count div + div { border: 0; }
+.tema-glasses[data-varian='putih'] { --line: #22313a38; }
+.tema-glasses[data-varian='putih'] .gl-latar::after { background: linear-gradient(#ffffff40, #ffffffd9); }
+.tema-glasses[data-varian='putih'] :is(.gl-kaca, section:not(.s-hero, .s-quote, .s-count)) { background: linear-gradient(115deg, #fff6 0 22%, transparent 22.3% 30%, #fff4 30.3% 36%, transparent 36.3%) padding-box, linear-gradient(#ffffffc9, #ffffffc9) padding-box, linear-gradient(150deg, #fff, #ffffff66 28% 72%, #fff) border-box; box-shadow: 0 12px 34px #22313a24; }
+.tema-glasses[data-varian='putih'] section .k-button { background: #22313a; color: #fff; }
+.tema-glasses[data-varian='putih'] section.s-hero, .tema-glasses[data-varian='putih'] :is(.s-quote, .s-count) { text-shadow: 0 0 16px #fff, 0 0 4px #ffffffb0; }
+.tema-glasses[data-varian='putih'] .gl-segel { border-color: #22313a66; outline-color: #22313a2e; background: linear-gradient(125deg, #fff 0 30%, #ffffff80 30.5% 58%, #ffffffd0 58.5%); }
+.tema-glasses[data-varian='putih'] .s-inisial { background: linear-gradient(140deg, #fff, #d9e2e6); }
+.tema-glasses[data-varian='putih'] section:not(.s-hero, .s-quote, .s-count)::after { background: linear-gradient(100deg, transparent, #fff, transparent); }

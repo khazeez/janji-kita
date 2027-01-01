@@ -43,3 +43,7 @@
 .or-fold { height: 56px; background: linear-gradient(to bottom right, #ecdcc6 49.8%, transparent 50.2%), linear-gradient(to bottom left, #f2bd5b 49.8%, transparent 50.2%); }
 .tema-origami .s-event + .s-event { padding-top: 1.5rem; border-top: 1px dashed var(--accent); }
 .tema-origami .s-story li { background: linear-gradient(225deg, transparent 20px, #fff 20.5px); border: 0; border-radius: 0; text-align: left; }
+
+.tema-origami .s-events { --kartu: linear-gradient(225deg, #f2bd5b 0 26px, #fff 26.5px); }
+.tema-origami .s-count { --kotak: #f4eee3; --kotak-tulisan: #23605e; }
+.tema-origami .s-story { --kartu: linear-gradient(225deg, transparent 20px, #fff 20.5px); }

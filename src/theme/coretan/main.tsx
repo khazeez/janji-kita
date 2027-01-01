@@ -5,6 +5,7 @@ import { toCategory, type EventCategory } from '@/lib/eventCategory';
 import { TombolTema, useEl, Hias, GuestGreeting, ThemeShell, type ThemeProps } from '../kit';
 import Isi, { Title } from '../kit/Isi';
 import './coretan.css';
+import './varian.css';
 
 const gochi = Gochi_Hand({ weight: '400', subsets: ['latin'], variable: '--f-display', preload: false });
 const patrick = Patrick_Hand({ weight: '400', subsets: ['latin'], variable: '--f-body', preload: false });
@@ -105,7 +106,7 @@ export default function Coretan(props: ThemeProps) {
       {(ctx) => (
         <Isi
           ctx={ctx} order={['open', 'people', 'photo', 'story', 'events', 'calendar', 'count', 'gallery', 'gift', 'rsvp', 'closing']}
-          masuk='naik' gaya={{ people: 'silang', story: 'garis', gallery: 'kipas' }}
+          masuk='putar' judul='sapu' gaya={{ people: 'silang', story: 'kelok', gallery: 'kipas', events: 'angka', count: 'besar' }}
           hero={<Doodle category={toCategory(ctx.data.eventCategory)} />}
           fotoAtas
           before={{

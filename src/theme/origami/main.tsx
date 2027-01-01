@@ -5,6 +5,7 @@ import { Hias, ThemeShell, type ThemeProps } from '../kit';
 import Isi, { CoverText, Taburan } from '../kit/Isi';
 import Adegan, { Aset, Sudut, Tengah } from '../kit/Adegan';
 import './origami.css';
+import './varian.css';
 
 const jost = Jost({ subsets: ['latin'], variable: '--f-body', preload: false });
 
@@ -29,7 +30,7 @@ export default function Origami(props: ThemeProps) {
       {(ctx) => (
         <><Taburan gaya='lintas'><Aset n='burung-kertas' /><Aset n='burung-kertas-merah' /></Taburan>
         <Isi
-          ctx={ctx} masuk='lipat' gaya={{ people: 'hadap', story: 'kartu', gallery: 'tangga' }}
+          ctx={ctx} masuk='lipat' judul='sapu' gaya={{ people: 'hadap', story: 'kartu', gallery: 'tangga', events: 'tumpuk', calendar: 'sobek', count: 'kotak' }}
           before={{
             people: <Fold />, story: <Sudut n='pesawat' w={26} x={-3} y={82} gerak='apung' />, events: <Fold />,
             count: <Sudut n='burung-lipat' w={24} x={2} y={66} sisi='kiri' gerak='apung' />, gallery: <Sudut n='kupu-kertas' w={27} x={2} y={84} putar={-14} gerak='apung' />, gift: <Fold />,

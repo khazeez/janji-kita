@@ -1,0 +1,22 @@
+/* Dibuat scripts/varian.mjs, jangan diubah di sini */
+.tema-bali[data-varian='senja'] { --paper: #fdf0ea; --accent: #87305c; --line: #b0527c; --tekstur: url(/images/aset/tekstur-linen.webp); }
+.tema-bali[data-varian='senja'] .ba-sky { background: linear-gradient(#ffd0b5, #ee7f93 70%, #8a4a8f); }
+.tema-bali[data-varian='senja'] .s-hero { background: linear-gradient(#c4506f, #4b2350); color: #fffaf0; }
+.tema-bali[data-varian='senja'] .s-salam { color: #87305c; }
+.tema-bali[data-varian='senja'] .s-person img { border: 6px solid #fff; outline: 3px solid #e9b44c; }
+.tema-bali[data-varian='senja'] .s-events { background: #87305c; color: #fff3dc; }
+.tema-bali[data-varian='senja'] :is(.s-inisial, .s-person img) { border: 5px solid #fff; outline: 3px solid #e9b44c; }
+.tema-bali[data-varian='senja'] .s-inisial { background: radial-gradient(circle at 50% 50%, #b0527c 0 38%, transparent 38.500%), repeating-conic-gradient(#e9b44c 0 15deg, #87305c 15deg 30deg); }
+.tema-bali[data-varian='senja'] .s-quote figcaption { color: #f1cf6a; }
+.tema-bali[data-varian='senja'] .s-kapan { color: #87305c; }
+.tema-bali[data-varian='senja'] .ba-endek { border-block: 3px solid #e9b44c; background: conic-gradient(from 135deg at 50% 30%, #e9b44c 90deg, transparent 0) 0 0 / 24px 30px, conic-gradient(from 135deg at 50% 60%, #c4506f 90deg, #4b2350 0) 12px 0 / 24px 30px; }
+.tema-bali[data-varian='senja'] :is(.s-hero, .s-quote, .s-events, .s-rsvp) { --tekstur: url(/images/aset/tekstur-linen-terang.webp); }
+.tema-bali[data-varian='senja'] .ba-sky .k-button { background: #2f2a25; }
+.tema-bali[data-varian='senja'] .ba-aksara { color: #f1cf6a; }
+.tema-bali[data-varian='senja'] .s-quote { background: #4b2350; color: #fffaf0; }
+.tema-bali[data-varian='senja'] .s-closing { background: linear-gradient(#8a4a8f, #f28a8c 60%, #ffc7a0); }
+.tema-bali[data-varian='senja'] .ba-senja { background: linear-gradient(transparent 78%, #5b4a8c 78%, #3a2a66); }
+.tema-bali[data-varian='senja'] .ba-senja::before { background: #fff0c0; }
+.tema-bali[data-varian='senja'] :where(section) { background: #fdf0ea; }
+.tema-bali[data-varian='senja'] .s-event + .s-event { border-top: 1px solid #f6c23c66; }
+.tema-bali[data-varian='senja'] .s-closing { color: #fff; }

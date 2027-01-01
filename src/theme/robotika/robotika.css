@@ -26,7 +26,7 @@
 .tema-robotika .s-person { position: relative; }
 .tema-robotika .s-person img { background: #7fd1b4; }
 .tema-robotika .s-role { font-family: var(--f-mono), monospace; background: #1e2a4a; color: #9ff7d6; width: fit-content; margin: -2.200rem auto .600rem; position: relative; padding: .200rem .900rem; border-radius: 8px; }
-.tema-robotika .s-story { background: #f7a392; overflow: hidden; }
+.tema-robotika .s-story { background: #f7a392; overflow: clip; }
 .tema-robotika .s-story ol { gap: 1rem; } .tema-robotika .s-kapan { font-family: var(--f-mono), monospace; }
 .tema-robotika .s-events .s-event { mask: none; }
 .tema-robotika .s-calendar { background: #ffd45c; }
@@ -51,3 +51,6 @@
 .tema-robotika .s-story { background: #f7a392; }
 .tema-robotika .s-story li::before { content: 'v' counter(bab); font: 800 1.5rem/1 var(--f-body), sans-serif; color: #8f2310; }
 .tema-robotika .s-closing { background: #7fd1b4; }
+
+.tema-robotika .s-count { --angka: #7fd1b4; }
+.tema-robotika .s-events { --kartu: #fff6de; --kartu-garis: 3px solid #1b2547; }

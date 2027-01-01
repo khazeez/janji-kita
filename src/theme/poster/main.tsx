@@ -5,6 +5,7 @@ import { El, TombolTema, dateParts, GuestGreeting, ThemeShell, type ThemeProps }
 import Adegan, { Sudut, Tengah } from '../kit/Adegan';
 import Isi, { Title } from '../kit/Isi';
 import './poster.css';
+import './varian.css';
 
 const anton = Anton({ weight: '400', subsets: ['latin'], variable: '--f-display', preload: false });
 const archivo = Archivo({ subsets: ['latin'], variable: '--f-body', preload: false });
@@ -41,7 +42,7 @@ export default function Poster(props: ThemeProps) {
       {(ctx) => (
         <Isi
           ctx={ctx} order={['photo', 'open', 'people', 'story', 'events', 'calendar', 'count', 'gallery', 'gift', 'rsvp', 'closing']}
-          masuk='samping' gaya={{ people: 'kartu', story: 'nomor', gallery: 'rapat' }}
+          masuk='samping' judul='sapu' gaya={{ photo: 'penuh', people: 'penuh', story: 'nomor', gallery: 'tumpuk', events: 'angka', calendar: 'pekan', count: 'besar' }}
           hero={<BigDate iso={ctx.view.events[0]?.startTime} />}
           before={{
             people: <Sudut n='piringan' w={44} x={18} y={46} gerak='putar' />, events: <Sudut n='mikrofon' w={25} x={2} y={70} putar={12} />,

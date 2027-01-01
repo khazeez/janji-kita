@@ -7,6 +7,7 @@ import Adegan, { Aset, Pasang, Sudut, Tengah } from '../kit/Adegan';
 import Isi, { Taburan } from '../kit/Isi';
 import MiniGame from './MiniGame';
 import './petualangan.css';
+import './varian.css';
 
 const pixel = Pixelify_Sans({ subsets: ['latin'], variable: '--f-display', preload: false });
 const mono = Space_Mono({ weight: ['400', '700'], subsets: ['latin'], variable: '--f-body', preload: false });
@@ -39,7 +40,7 @@ export default function Petualangan(props: ThemeProps) {
         <><Taburan gaya='lintas'><Aset n='px-merpati' /></Taburan>
         <Isi
           ctx={ctx} order={['open', 'people', 'photo', 'story', 'events', 'calendar', 'count', 'gallery', 'gift', 'rsvp', 'closing']}
-          masuk='zoom' gaya={{ people: 'silang', story: 'kartu', gallery: 'rapat' }}
+          masuk='jatuh' judul='ketik' gaya={{ people: 'silang', story: 'kartu', gallery: 'film', events: 'jam', calendar: 'sobek', count: 'kotak' }}
           before={{ photo: <Sudut n='px-balon' w={20} x={-4} y={78} gerak='apung' />, count: <Sudut n='px-ufo' w={24} x={-3} y={110} sisi='kiri' gerak='apung' />, rsvp: <Sudut n='px-balon' w={18} x={-5} y={84} sisi='kiri' gerak='apung' />, gift: <Hias el='bata' className='pe-bata' /> }}
           atas={{ gift: <Adegan t={30}><Tengah n='px-peti' w={26} y={3} gerak='apung' /></Adegan> }}
           bawah={{

@@ -47,4 +47,6 @@
 .tema-petualangan .s-event + .s-event { padding-top: 1.25rem; border-top: 3px dashed #83a0dc; }
 .tema-petualangan .s-calendar.s-alas { padding-bottom: 0; }
 
-
+.tema-petualangan { --lembar-angka: #b5361f; --kotak: #ffec27; --kotak-tulisan: #14203f; }
+.tema-petualangan .k-count div { background: none; }
+.tema-petualangan { --kartu: #14203f; --kartu-garis: 3px solid var(--line); }

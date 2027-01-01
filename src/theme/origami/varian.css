@@ -1,0 +1,25 @@
+/* Dibuat scripts/varian.mjs, jangan diubah di sini */
+.tema-origami[data-varian='malam'] { --ink: #f6ecd8; --paper: #16213f; --accent: #f4c361; --on-accent: #24345f; --line: #f4c36155; --tekstur: url(/images/aset/tekstur-linen.webp); }
+.tema-origami[data-varian='malam'] h1 em { color: #f4c361; }
+.tema-origami[data-varian='malam'] .or-pack > i:nth-child(1) { background: linear-gradient(#ef8a63, #e2603f); }
+.tema-origami[data-varian='malam'] .or-pack > i:nth-child(2) { background: linear-gradient(270deg, #1f2e58, #293c72); }
+.tema-origami[data-varian='malam'] .or-pack > i:nth-child(3) { background: linear-gradient(0deg, #4a63ad, #33498a); }
+.tema-origami[data-varian='malam'] .or-pack > i:nth-child(4) { background: linear-gradient(90deg, #1b2950, #16213f); }
+.tema-origami[data-varian='malam'] .s-hero { background: linear-gradient(155deg, #33498a 38%, transparent 38.2%), linear-gradient(25deg, #e2603f 24%, transparent 24.2%), #1f2e58; }
+.tema-origami[data-varian='malam'] .s-count { background: linear-gradient(115deg, #f4c361 55%, #0f1730 55.2%); color: #24345f; }
+.tema-origami[data-varian='malam'] .s-people { background: #1b2950; }
+.tema-origami[data-varian='malam'] .s-story { background: #1b2950; }
+.tema-origami[data-varian='malam'] .s-kapan { color: #f4c361; }
+.tema-origami[data-varian='malam'] .s-count { --tekstur: url(/images/aset/tekstur-linen-terang.webp); }
+.tema-origami[data-varian='malam'] .s-gallery { background: #1f2e58; }
+.tema-origami[data-varian='malam'] .s-closing { background: linear-gradient(#1f2e58, #3a4f92); }
+.tema-origami[data-varian='malam'] .or-air { background: linear-gradient(8deg, #4a63ad 0 14%, transparent 14.2%), linear-gradient(-7deg, #33498a 0 24%, transparent 24.2%); }
+.tema-origami[data-varian='malam'] .or-fold { background: linear-gradient(to bottom right, #1b2950 49.8%, transparent 50.2%), linear-gradient(to bottom left, #e2603f 49.8%, transparent 50.2%); }
+.tema-origami[data-varian='malam'] .s-event + .s-event { border-top: 1px dashed var(--accent); }
+.tema-origami[data-varian='malam'] .s-story li { background: linear-gradient(225deg, transparent 20px, #24345f 20.5px); border: 0; }
+.tema-origami[data-varian='malam'] .s-events { --kartu: linear-gradient(225deg, #e2603f 0 26px, #24345f 26.5px); }
+.tema-origami[data-varian='malam'] .s-count { --kotak: #16213f; --kotak-tulisan: #f4c361; }
+.tema-origami[data-varian='malam'] .s-story { --kartu: linear-gradient(225deg, transparent 20px, #24345f 20.5px); }
+.tema-origami[data-varian='malam'] { --on-accent: #16213f; --line: #f4c36166; --tekstur: url(/images/aset/tekstur-linen-terang.webp); --lembar: #f6ecd8; --lembar-angka: #e2603f; }
+.tema-origami[data-varian='malam'] .s-count { background: linear-gradient(115deg, #e2603f 55%, #c94d30 55.2%); color: #fff; --kotak: #16213f; --kotak-tulisan: #f6ecd8; }
+.tema-origami[data-varian='malam'] .s-events { --kartu: linear-gradient(225deg, #e2603f 0 26px, #24345f 26.5px); }

@@ -4,9 +4,9 @@ import { useEffect, useRef, type ReactNode } from 'react';
 
 /**
  * Memunculkan bagian saat digulir, dan menghentikan gerak yang sedang tidak terlihat.
- * Bagian dan elemen `data-hiasan` mendapat `data-muncul` ("belum" lalu "sudah") dan `data-main` selama terlihat; geraknya diatur CSS tema.
+ * Bagian, butir di dalamnya, dan elemen `data-hiasan` mendapat `data-muncul` ("belum" lalu "sudah") dan `data-main` selama terlihat; geraknya diatur CSS tema.
  */
-export default function Gerak({ children, masuk }: { children: ReactNode; masuk?: string }) {
+export default function Gerak({ children, masuk, judul }: { children: ReactNode; masuk?: string; judul?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const watch = useRef<{ observer: IntersectionObserver; seen: WeakSet<Element> } | null>(null);
 
@@ -23,7 +23,7 @@ export default function Gerak({ children, masuk }: { children: ReactNode; masuk?
       }, { rootMargin: '0px 0px -8% 0px' }),
     };
     const { observer, seen } = watch.current;
-    ref.current?.querySelectorAll('section, [data-hiasan]').forEach((el) => {
+    ref.current?.querySelectorAll('section, [data-hiasan], .a-sudut, .s-event, .s-person, .s-story li, .k-photos li, .k-gift').forEach((el) => {
       if (seen.has(el)) return;
       seen.add(el);
       el.setAttribute('data-muncul', 'belum');
@@ -35,5 +35,5 @@ export default function Gerak({ children, masuk }: { children: ReactNode; masuk?
     watch.current = null;
   }, []);
 
-  return <div ref={ref} className='s-gerak' data-masuk={masuk}>{children}</div>;
+  return <div ref={ref} className='s-gerak' data-masuk={masuk} data-judul={judul}>{children}</div>;
 }

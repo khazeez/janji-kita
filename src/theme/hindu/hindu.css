@@ -40,3 +40,6 @@
 .tema-hindu .s-event + .s-event { padding-top: 1.5rem; border-top: 1px solid #f48a1f; }
 
 .tema-hindu .s-count { margin-top: 0; border-radius: 0; }
+
+.tema-hindu .s-count { --angka: #ffd571; }
+.tema-hindu { --lega: 7rem; }

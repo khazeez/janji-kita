@@ -6,6 +6,7 @@ import { Tulis, useEl, Hias, ThemeShell, type ThemeProps } from '../kit';
 import Adegan, { Pasang } from '../kit/Adegan';
 import Isi, { CoverText } from '../kit/Isi';
 import './jawa.css';
+import './varian.css';
 
 // Huruf Latin berekor yang paling dekat dengan lekuk aksara Jawa
 const macondo = Macondo_Swash_Caps({ weight: '400', subsets: ['latin'], variable: '--f-display', preload: false });
@@ -119,7 +120,7 @@ export default function Jawa(props: ThemeProps) {
               </Hiasan>
             ),
           }}
-          gaya={{ story: 'garis', gallery: 'rapat' }}
+          judul='sapu' gaya={{ story: 'garis', gallery: 'sampul', events: 'tumpuk', calendar: 'sobek' }}
           bawah={{ closing: <Adegan t={46}><Pasang n='buket-jawa' w={46} jungkir balik /></Adegan> }}
           titles={{ story: 'Lakon kami berdua', closing: 'Matur nuwun', count: 'Menuju hari bahagia', gallery: 'Potret kami', rsvp: 'Mohon kabar kehadiran' }}
         />

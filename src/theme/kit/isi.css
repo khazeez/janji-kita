@@ -3,7 +3,7 @@
 .tema section.s-atap { padding-top: 0; }
 .tema section.s-alas { padding-bottom: 0; }
 /* Ruang napas di sambungan yang berhias, supaya gambarnya tidak menyentuh tulisan */
-.tema section:not(.s-alas):has(+ .a-sudut) { padding-bottom: calc(var(--lega, 6.75rem) + var(--lekuk, 0px)); }
+.tema section:not(.s-alas):has(+ .a-sudut) { padding-bottom: calc(var(--lega, 6rem) + var(--lekuk, 0px)); }
 .tema .a-sudut + section:not(.s-atap) { padding-top: calc(3.5rem + var(--lekuk, 0px) * .5); }
 /* Tata letak dasar untuk kelas `s-…`; tema menimpanya sesuai gayanya */
 @layer components {
@@ -15,9 +15,9 @@
 }
 .s-cover .k-button { min-height: 48px; padding-inline: 1.6rem; }
 [data-phase='opening'] .s-cover { opacity: 0; }
-.s-hero { min-height: calc(var(--screen) * .82); display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
+.s-hero { min-height: calc(var(--screen) * .82); display: flex; flex-direction: column; justify-content: center; overflow: hidden; overflow: clip; }
 .s-hero-text { position: relative; z-index: 2; display: grid; gap: .75rem; }
-.s-hero-text .s-foto { width: 62%; margin: 1.25rem auto 0; }
+.s-hero-text .s-foto { width: 78%; margin: 1.25rem auto 0; }
 .s-hero-text .s-foto img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
 .tema h1 { font-size: 2.3rem; line-height: 1.1; }
 .tema h1 em { font-style: inherit; display: block; font-size: .7em; }
@@ -56,7 +56,7 @@
 .tema-cover::after { z-index: 5; }
 
 /* Panggung hiasan: lihat Adegan.tsx */
-.a-adegan { position: relative; flex-shrink: 0; grid-column: 1 / -1; align-self: stretch; justify-self: stretch; margin-inline: calc(var(--tepi, 1.5rem) * -1); overflow: hidden; pointer-events: none; }
+.a-adegan { position: relative; flex-shrink: 0; grid-column: 1 / -1; align-self: stretch; justify-self: stretch; margin-inline: calc(var(--tepi, 1.5rem) * -1); overflow: hidden; overflow: clip; pointer-events: none; }
 .s-atap > .a-adegan:first-of-type { margin-bottom: 1.25rem; }
 .s-alas > .a-adegan:last-child { margin-top: 2rem; }
 .a-letak, .a-letak > span, .a-siluet, .a-letak img { display: block; }
@@ -148,7 +148,7 @@
 .s-events[data-gaya='berdampingan'] :is(h2, .s-event:last-child:nth-of-type(odd)) { grid-column: 1 / -1; margin-bottom: 0; }
 .s-events[data-gaya='berdampingan'] .s-event { margin: 0; align-content: start; font-size: .92rem; }
 
-.s-closing { min-height: calc(var(--screen) * .6); display: flex; flex-direction: column; justify-content: center; text-align: center; overflow: hidden; }
+.s-closing { min-height: calc(var(--screen) * .6); display: flex; flex-direction: column; justify-content: center; text-align: center; overflow: hidden; overflow: clip; }
 .s-nama { font: 400 1.8rem/1.15 var(--f-display, var(--f-body)), serif; margin-top: 1rem; text-wrap: balance; }
 
 /* Pemandangan penutup selalu di bawah tulisannya, sepanjang apa pun namanya */
@@ -180,17 +180,6 @@
 @keyframes g-kedip { from { transform: scale(.92, .82) rotate(-3deg); } to { transform: scale(1.04, 1.12) rotate(3deg); } }
 @keyframes g-putar { to { transform: rotate(360deg); } }
 
-/* Bagian muncul saat digulir */
-.s-gerak[data-masuk] section:not(.s-hero) > :not(.s-hias) { transition: opacity .7s, transform .8s cubic-bezier(.2, .7, .2, 1); }
-.s-gerak[data-masuk] section:not(.s-hero) > :nth-child(2) { transition-delay: .1s; }
-.s-gerak[data-masuk] section:not(.s-hero) > :nth-child(n + 3) { transition-delay: .2s; }
-.s-gerak[data-masuk] section[data-muncul='belum']:not(.s-hero) > :not(.s-hias) { opacity: 0; transform: var(--dari, none); }
-.s-gerak[data-masuk='naik'] { --dari: translateY(38px); }
-.s-gerak[data-masuk='zoom'] { --dari: scale(.82); }
-.s-gerak[data-masuk='lipat'] { --dari: perspective(700px) rotateX(-55deg); }
-.s-gerak[data-masuk='lipat'] section > * { transform-origin: 50% 0; }
-.s-gerak[data-masuk='samping'] section > :nth-child(odd) { --dari: translateX(-60px); }
-.s-gerak[data-masuk='samping'] section > :nth-child(even) { --dari: translateX(60px); }
 .s-gerak [data-muncul]:not([data-main]) * { animation-play-state: paused; }
 
 @keyframes s-jatuh { from { transform: translateY(-8%); } to { transform: translateY(104%); } }

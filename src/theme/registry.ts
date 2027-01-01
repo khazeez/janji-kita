@@ -1,6 +1,7 @@
 import dynamic from 'next/dynamic';
 import type { ComponentType } from 'react';
 import type { ThemeProps } from './kit';
+import { VARIAN } from './varian';
 
 /** Nama produk di database → kode temanya. Tiap tema diunduh hanya kalau dipakai. */
 const THEMES: Record<string, ComponentType<ThemeProps>> = {
@@ -30,5 +31,6 @@ const THEMES: Record<string, ComponentType<ThemeProps>> = {
   Kinetik: dynamic(() => import('./kinetik/main')),
 };
 THEMES.Adat = THEMES.Traditional;
+for (const [nama, { dasar }] of Object.entries(VARIAN)) THEMES[nama] = THEMES[dasar];
 
 export const getTheme = (productName?: string) => THEMES[productName || ''] as ComponentType<ThemeProps> | undefined;

@@ -30,7 +30,7 @@
 .gl-kaca .s-cover { height: auto; padding: 2.5rem 1.25rem 2.25rem; gap: 1.1rem; }
 .tema-glasses .s-label { font-size: .85rem; }
 
-.tema-glasses section { --tepi: 1.25rem; margin: 0 1.25rem 1.25rem; padding: 2.75rem 1.25rem; overflow: hidden; }
+.tema-glasses section { --tepi: 1.25rem; margin: 0 1.25rem 1.25rem; padding: 2.75rem 1.25rem; overflow: clip; }
 .tema-glasses section::before { display: none; }
 /* Kilau yang lewat sekali saat kacanya muncul */
 .tema-glasses section:not(.s-hero, .s-quote, .s-count)::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 45%; pointer-events: none; background: linear-gradient(100deg, transparent, rgb(255 255 255 / .16), transparent); transform: translateX(-110%); }
@@ -66,3 +66,5 @@
 .gl-segel span { font: 300 2.9rem/1 var(--f-display), serif; letter-spacing: -.02em; }
 .gl-segel i { font-size: .5em; margin: 0 .12em; }
 .tema-glasses .k-made { position: relative; }
+.tema-glasses [data-gaya='lingkar'] .k-count { gap: .5rem; }
+.tema-glasses [data-gaya='lingkar'] .k-count div + div { border: 0; }

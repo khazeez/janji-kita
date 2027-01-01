@@ -1,3 +1,4 @@
+import { temaDasar } from '@/theme/varian';
 import type { NamaAset } from './susunan';
 
 /** Hiasan yang bisa ditempel pengguna. Asal dan lisensinya di src/theme/kit/ASET.md */
@@ -68,7 +69,7 @@ const COCOK: Record<string, NamaAset[]> = {
 
 const NAMA = new Map(KELOMPOK_ASET.flatMap((k) => k.isi));
 export const namaAset = (n: string) => NAMA.get(n as NamaAset) || 'Hiasan';
-export const cocokTema = (tema?: string) => (COCOK[tema || ''] || ['cincin', 'sejoli-gandeng', 'kupu-biru', 'merpati']).map((n): [NamaAset, string] => [n, namaAset(n)]);
+export const cocokTema = (tema?: string) => (COCOK[temaDasar(tema)] || ['cincin', 'sejoli-gandeng', 'kupu-biru', 'merpati']).map((n): [NamaAset, string] => [n, namaAset(n)]);
 const HIASAN: [RegExp, string][] = [
   [/^semat/, 'Hiasan di foto'], [/^sisi-/, 'Bunga di tepi'], [/^panggung/, 'Satu rangkaian hiasan'], [/^px-/, 'Hiasan piksel'], [/^gambar/, 'Gambar'], [/^bola/, 'Bola warna'], [/^foto-latar/, 'Foto latar'],
 ];

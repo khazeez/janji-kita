@@ -5,6 +5,7 @@ import { Hias, ThemeShell, type ThemeProps } from '../kit';
 import Isi, { CoverText, Taburan } from '../kit/Isi';
 import Adegan, { Aset, Pasang, Semat, Sudut, Tengah, Untaian } from '../kit/Adegan';
 import './hindu.css';
+import './varian.css';
 
 const yatra = Yatra_One({ weight: '400', subsets: ['latin'], variable: '--f-display', preload: false });
 const mukta = Mukta({ weight: ['400', '600'], subsets: ['latin'], variable: '--f-body', preload: false });
@@ -23,7 +24,7 @@ export default function Hindu(props: ThemeProps) {
         <><Taburan><Aset n='marigold' /><Aset n='marigold-jingga' /></Taburan>
         <Isi
           ctx={ctx} salam='Om Swastiastu,' order={['open', 'people', 'photo', 'quote', 'story', 'events', 'calendar', 'count', 'gallery', 'gift', 'rsvp', 'closing']}
-          masuk='zoom' gaya={{ people: 'hadap', story: 'kelok', gallery: 'rapat' }} semat={<Semat n='semat-hindu' />}
+          masuk='zoom' judul='naik' gaya={{ people: 'hadap', story: 'kelok', gallery: 'film', events: 'jam', calendar: 'pekan', count: 'lingkar' }} semat={<Semat n='semat-hindu' />}
           before={{
             people: <Sudut n='sisi-hindu' w={24} />, quote: <Sudut n='sisi-hindu-2' w={24} sisi='kiri' />, events: <Sudut n='sisi-hindu' w={24} />,
             calendar: <Sudut n='sisi-hindu-2' w={24} sisi='kiri' />, gift: <Sudut n='sisi-hindu' w={24} />,

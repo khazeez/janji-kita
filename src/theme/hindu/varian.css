@@ -1,0 +1,25 @@
+/* Dibuat scripts/varian.mjs, jangan diubah di sini */
+.tema-hindu[data-varian='merak'] { --ink: #06343a; --paper: #f6f6e4; --accent: #1d888c; --on-accent: #f6f6e4; --line: #d9992b; --tekstur: url(/images/aset/tekstur-jacquard.webp); }
+.tema-hindu[data-varian='merak'] :is(h2, h3) { color: #1d888c; }
+.tema-hindu[data-varian='merak'] :is(.s-hero, .s-quote, .s-count, .s-closing), .tema-hindu[data-varian='merak'] .tema-cover { --tekstur: url(/images/aset/tekstur-jacquard-terang.webp); }
+.tema-hindu[data-varian='merak'] .hi-room { background: radial-gradient(circle at 50% 34%, #2b979b, #135b5e 60%); color: #fff0c9; }
+.tema-hindu[data-varian='merak'] .hi-room .k-button { background: #f7a928; color: #06343a; }
+.tema-hindu[data-varian='merak'] .s-hero { background: radial-gradient(circle at 50% 78%, #3fa6a9, #135b5e 62%); color: #fff0c9; }
+.tema-hindu[data-varian='merak'] .s-salam { color: #1d888c; }
+.tema-hindu[data-varian='merak'] :is(.s-inisial, .s-person img) { border: 6px dotted #d9992b; background-clip: content-box; }
+.tema-hindu[data-varian='merak'] .s-people .s-dan { color: #1d888c; }
+.tema-hindu[data-varian='merak'] .s-quote { background: #135b5e; color: #fff0c9; }
+.tema-hindu[data-varian='merak'] .s-quote figcaption { color: #ffd571; }
+.tema-hindu[data-varian='merak'] .s-kapan { color: #1d888c; }
+.tema-hindu[data-varian='merak'] .s-kalender { --garis: #d9992b; }
+.tema-hindu[data-varian='merak'] .s-count { background: #1d888c; color: #f6f6e4; }
+.tema-hindu[data-varian='merak'] .s-count h2 { color: inherit; }
+.tema-hindu[data-varian='merak'] .k-count dd { color: #ffd571; }
+.tema-hindu[data-varian='merak'] .s-closing { background: linear-gradient(#135b5e, #1d888c); color: #fff0c9; }
+.tema-hindu[data-varian='merak'] .s-closing h2 { color: #ffd571; }
+.tema-hindu[data-varian='merak'] .hi-surya::before { background: radial-gradient(#ffe39a, #f7a928); }
+.tema-hindu[data-varian='merak'] :where(section) { background: #f6f6e4; }
+.tema-hindu[data-varian='merak'] .s-story ol { --garis: #d9992b; }
+.tema-hindu[data-varian='merak'] .s-events { background: #cfeade; }
+.tema-hindu[data-varian='merak'] .s-event + .s-event { border-top: 1px solid #d9992b; }
+.tema-hindu[data-varian='merak'] [data-geser*='sejoli'] .a-siluet { background: #05282d !important; }

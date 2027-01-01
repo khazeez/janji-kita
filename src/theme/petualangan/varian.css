@@ -1,0 +1,27 @@
+/* Dibuat scripts/varian.mjs, jangan diubah di sini */
+.tema-petualangan[data-varian='senja'] { --paper: #3f1b42; --on-accent: #552658; --line: #d9aadf; --tekstur: url(/images/aset/tekstur-kanvas-terang.webp); }
+.tema-petualangan[data-varian='senja'] .tema-page { background: radial-gradient(#83769c 1px, transparent 1.5px) 0 0 / 47px 61px, radial-gradient(#fff1e8 1px, transparent 1.5px) 20px 33px / 89px 97px, #552658; }
+.tema-petualangan[data-varian='senja'] h1 { color: #ffec27; text-shadow: 4px 4px 0 #ff004d; }
+.tema-petualangan[data-varian='senja'] h2 { color: #ffec27; }
+.tema-petualangan[data-varian='senja'] .k-button { box-shadow: 0 5px 0 #ab7a00; }
+.tema-petualangan[data-varian='senja'] .k-button:active { box-shadow: 0 1px 0 #ab7a00; }
+.tema-petualangan[data-varian='senja'] .pe-ground { background: linear-gradient(#00c238 0 8px, #008751 8px 14px, transparent 14px), repeating-linear-gradient(90deg, #ab5236 0 22px, #8a3f29 22px 26px); }
+.tema-petualangan[data-varian='senja'] .k-count div { background: #3f1b42; }
+.tema-petualangan[data-varian='senja'] .k-count dd { color: #ffec27; }
+.tema-petualangan[data-varian='senja'] .pe-cover { background: radial-gradient(#83769c 1px, transparent 1.5px) 0 0 / 47px 61px, #552658; }
+.tema-petualangan[data-varian='senja'] .pe-game canvas { border: 4px solid #d9aadf; }
+.tema-petualangan[data-varian='senja'] :is(.s-hero, .s-closing) { background: linear-gradient(#552658 40%, #7c3683); }
+.tema-petualangan[data-varian='senja'] .pe-bata { background: repeating-linear-gradient(90deg, #ab5236 0 22px, #8a3f29 22px 26px); border-block: 4px solid #5f2a1c; }
+.tema-petualangan[data-varian='senja'] :is(.s-open, .s-story li) { background: #3f1b42; }
+.tema-petualangan[data-varian='senja'] .s-open { box-shadow: inset 0 4px #d9aadf, inset 0 -4px #d9aadf; }
+.tema-petualangan[data-varian='senja'] .s-kapan { color: #ffb27a; }
+.tema-petualangan[data-varian='senja'] .s-person :is(img, .s-inisial) { border: 4px solid #d9aadf; }
+.tema-petualangan[data-varian='senja'] .s-inisial { background: #ff004d; color: #fff; }
+.tema-petualangan[data-varian='senja'] .s-role { color: #ffec27; }
+.tema-petualangan[data-varian='senja'] .s-nama { color: #ffec27; }
+.tema-petualangan[data-varian='senja'] .s-story[data-gaya] li { border: 3px solid #d9aadf; }
+.tema-petualangan[data-varian='senja'] .s-event { background: none; }
+.tema-petualangan[data-varian='senja'] .s-event + .s-event { border-top: 3px dashed #d9aadf; }
+.tema-petualangan[data-varian='senja'] { --kotak-tulisan: #3f1b42; }
+.tema-petualangan[data-varian='senja'] .k-count div { background: none; }
+.tema-petualangan[data-varian='senja'] { --kartu: #3f1b42; }

@@ -124,3 +124,6 @@
 .tema-pecel-lele .s-kapan { color: #b3141c; }
 .tema-pecel-lele section.s-closing { min-height: 0; }
 .tema-pecel-lele .s-nama { color: #b3141c; font-size: 1.6rem; }
+
+.tema-pecel-lele { --kartu: #fff; --kartu-garis: 4px solid #1a1f4a; }
+.tema-pecel-lele .s-event:nth-of-type(even) { --kartu: #ffe27a; }

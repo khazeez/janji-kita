@@ -5,6 +5,7 @@ import { Hias, ThemeShell, type ThemeProps } from '../kit';
 import Adegan, { Aset, Pasang, Tengah } from '../kit/Adegan';
 import Isi, { CoverText } from '../kit/Isi';
 import './beludru.css';
+import './varian.css';
 
 const bodoni = Bodoni_Moda({ subsets: ['latin'], style: ['normal', 'italic'], variable: '--f-display', preload: false });
 const figtree = Figtree({ subsets: ['latin'], variable: '--f-body', preload: false });
@@ -30,7 +31,7 @@ export default function Beludru(props: ThemeProps) {
       {(ctx) => (
         <Isi
           ctx={ctx} order={['open', 'people', 'photo', 'story', 'events', 'calendar', 'count', 'gallery', 'gift', 'rsvp', 'closing']}
-          masuk='pudar' gaya={{ people: 'hadap', story: 'garis', gallery: 'rapat' }}
+          masuk='buka' judul='rapat' gaya={{ people: 'penuh', story: 'garis', gallery: 'sampul', events: 'jam', calendar: 'sobek', count: 'besar' }}
           fotoAtas
           hero={<><Hias el='valance' className='bl-valance' /><Lampu /></>}
           before={{ events: <Tirai />, closing: <Tirai /> }}

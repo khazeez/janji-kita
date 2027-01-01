@@ -5,6 +5,7 @@ import { Cormorant, Jost } from 'next/font/google';
 import { Hias, ThemeShell, type ThemeContext, type ThemeProps } from '@/theme/kit';
 import Isi, { CoverText } from '@/theme/kit/Isi';
 import './glasses.css';
+import './varian.css';
 
 const cormorant = Cormorant({ subsets: ['latin'], style: ['normal', 'italic'], variable: '--f-display', preload: false });
 const jost = Jost({ subsets: ['latin'], variable: '--f-body', preload: false });
@@ -42,7 +43,7 @@ export default function Glasses(props: ThemeProps) {
         <><Latar ctx={ctx} />
         <Isi
           ctx={ctx} order={['open', 'people', 'quote', 'story', 'events', 'calendar', 'count', 'gallery', 'gift', 'rsvp', 'closing']}
-          masuk='naik' gaya={{ people: 'hadap', story: 'garis', gallery: 'rol' }}
+          masuk='zoom' judul='rapat' gaya={{ people: 'hadap', story: 'garis', gallery: 'sampul', events: 'jam', calendar: 'pekan', count: 'besar' }}
           bawah={{ closing: <Segel huruf={[...ctx.view.initials]} /> }}
           titles={{ story: 'Perjalanan kami', events: 'Hari bahagia', closing: 'Sampai bertemu' }}
         /></>

@@ -45,3 +45,7 @@
 
 .tema-gulungan .s-story { background: #efe2c6; }
 .tema-gulungan :is(.s-story, .s-events) { --lekuk: 26px; --busur: 50% 50% 0 0 / 26px 26px 0 0; }
+
+.tema-gulungan [data-gaya] .s-event h3::before { display: none; }
+.tema-gulungan .s-people[data-gaya='seling'] .s-person + .s-person { border: 0; padding: 0; }
+.tema-gulungan .s-gift { --lega: 9.5rem; }

@@ -26,7 +26,7 @@ export default function Samudra(props: ThemeProps) {
         <><Taburan gaya='lintas'><Aset n='merpati' /></Taburan>
         <Isi
           ctx={ctx} order={['open', 'people', 'photo', 'story', 'count', 'events', 'calendar', 'gallery', 'gift', 'rsvp', 'closing']}
-          masuk='naik' gaya={{ people: 'hadap', story: 'garis', gallery: 'kipas' }}
+          masuk='putar' judul='sapu' gaya={{ people: 'hadap', story: 'garis', gallery: 'kipas', calendar: 'sobek', count: 'lingkar' }}
           before={{
             open: <Waves />, people: <Sudut n='penyu' w={32} x={6} y={64} gerak='apung' />,
             story: <Sudut n='kompas' w={46} x={19} y={34} warna={TINTA} />, events: <Sudut n='gurita' w={34} x={9} y={56} gerak='apung' />,

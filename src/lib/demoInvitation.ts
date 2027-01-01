@@ -2,6 +2,7 @@ import type { AllInvitationData, Product } from '@/types/interface';
 import { CATEGORY_INFO, type EventCategory } from '@/lib/eventCategory';
 import { fromWibInput, toWibInput } from '@/lib/eventTime';
 import { DEMO_ID } from '@/lib/invitation';
+import { temaDasar } from '@/theme/varian';
 
 const TITLES: Partial<Record<EventCategory, string>> = {
   gathering: 'Syukuran Rumah Baru', corporate: 'Gathering Akhir Tahun', other: 'Reuni Angkatan 2010',
@@ -44,9 +45,10 @@ export function demoInvitation(product: Product, category: EventCategory, now = 
   const isWedding = category === 'wedding';
   const { titleFor } = CATEGORY_INFO[category];
   const name = product.productName || '';
-  const custom = isWedding ? WEDDINGS[name] || DEFAULT_WEDDING : undefined;
-  const full = isWedding ? PLACES[name] || DEFAULT_PLACE : undefined;
-  const hasPhotos = isWedding && !WITHOUT_PHOTOS.includes(name);
+  const dasar = temaDasar(name);
+  const custom = isWedding ? WEDDINGS[dasar] || DEFAULT_WEDDING : undefined;
+  const full = isWedding ? PLACES[dasar] || DEFAULT_PLACE : undefined;
+  const hasPhotos = isWedding && !WITHOUT_PHOTOS.includes(dasar);
   // Foto pertama berbeda-beda supaya katalog tidak seragam
   const start = [...name].reduce((sum, c) => sum + c.charCodeAt(0), 0) % 5;
   const nick = (name: string) => name.split(' ')[0];

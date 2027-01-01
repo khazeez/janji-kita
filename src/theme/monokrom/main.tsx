@@ -22,7 +22,7 @@ export default function Monokrom(props: ThemeProps) {
         return (
           <Isi
             ctx={ctx} order={['photo', 'open', 'people', 'story', 'events', 'calendar', 'gallery', 'count', 'gift', 'rsvp', 'closing']}
-            masuk='samping' gaya={{ story: 'nomor', gallery: 'rapat' }}
+            masuk='samping' judul='naik' gaya={{ photo: 'penuh', people: 'penuh', story: 'nomor', gallery: 'film', events: 'jam', calendar: 'pekan', count: 'besar' }}
             before={{ open: <Raksasa>{ctx.view.isWedding ? '&' : '!'}</Raksasa>, ...(date && { events: <Raksasa>{date.dayPadded}</Raksasa>, gallery: <Raksasa>{date.monthNumber}</Raksasa>, count: <Raksasa>{date.year.slice(2)}</Raksasa> }) }}
             bawah={{ closing: <Hias el='akhir' as='b' className='mo-akhir'>{ctx.view.isWedding ? '&' : '!'}</Hias> }}
             hero={date && <Hias el='day' as='p' className='mo-day'>{date.dayPadded}</Hias>}

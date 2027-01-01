@@ -5,6 +5,7 @@ import { Hias, ThemeShell, type ThemeProps } from '../kit';
 import Isi, { CoverText, Taburan } from '../kit/Isi';
 import Adegan, { Aset, Pasang, Sudut, Tengah } from '../kit/Adegan';
 import './gulungan.css';
+import './varian.css';
 
 const kaushan = Kaushan_Script({ weight: '400', subsets: ['latin'], variable: '--f-display', preload: false });
 const caslon = Libre_Caslon_Text({ weight: ['400', '700'], subsets: ['latin'], variable: '--f-body', preload: false });
@@ -30,7 +31,7 @@ export default function Gulungan(props: ThemeProps) {
         <><Taburan><Aset n='sakura-kuntum' /></Taburan>
         <Isi
           ctx={ctx} order={['open', 'people', 'photo', 'story', 'events', 'calendar', 'count', 'gallery', 'gift', 'rsvp', 'closing']}
-          masuk='lipat' gaya={{ people: 'silang', story: 'nomor', gallery: 'tangga' }}
+          masuk='lipat' judul='naik' gaya={{ people: 'silang', story: 'nomor', gallery: 'tangga', events: 'jam', calendar: 'sobek', count: 'besar' }}
           before={{
             people: <Sudut n='kipas' w={34} x={8} y={66} putar={-18} />, story: <Sudut n='koi' w={24} x={2} y={74} sisi='kiri' gerak='apung' />,
             count: <Sudut n='bangau' w={34} x={3} y={62} gerak='apung' />, gift: <Sudut n='kipas' w={32} x={8} y={66} putar={-18} sisi='kiri' />, rsvp: <Sudut n='kimono' w={21} x={-3} y={82} />,

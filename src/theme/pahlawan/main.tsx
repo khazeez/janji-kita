@@ -25,7 +25,7 @@ export default function Pahlawan(props: ThemeProps) {
       {(ctx) => (
         <Isi
           ctx={ctx} order={['open', 'people', 'photo', 'story', 'count', 'events', 'calendar', 'gallery', 'gift', 'rsvp', 'closing']}
-          masuk='zoom' gaya={{ people: 'kartu', story: 'kartu', gallery: 'kipas' }}
+          masuk='zoom' judul='cap' gaya={{ people: 'kartu', story: 'kartu', gallery: 'kipas', events: 'jam', calendar: 'sobek', count: 'kotak' }}
           hias={{ people: <Hias el='sinar' latar className='pa-rays' />, story: <Hias el='sinar' latar className='pa-rays' /> }}
           hero={<Hias el='sinar' latar className='pa-rays' />}
           before={{ people: <Boom>Kenalan!</Boom>, story: <Boom>Awalnya...</Boom>, events: <Boom>Catat!</Boom>, gallery: <Boom>Jepret!</Boom>, rsvp: <Boom>Ayo!</Boom> }}

@@ -44,4 +44,5 @@
 .tema-poster .s-nama { text-transform: uppercase; font-size: 2.1rem; line-height: 1; }
 .tema-poster .a-adegan img { filter: grayscale(1) brightness(1.7) contrast(1.25); }
 
-
+.tema-poster { --lega: 8rem; }
+.tema-poster .s-event > .s-tgl b { font-weight: 400; }

@@ -156,4 +156,5 @@
 .tema-jawa .s-kalender { padding: 1.25rem 1rem; border: 2px solid #b98a45; background: #fffaf0; }
 .tema-jawa .s-closing h2, .tema-jawa .s-nama { color: var(--accent); }
 
-
+.tema-jawa .s-events { --kartu-garis: 2px solid var(--accent); }
+.tema-jawa .s-people[data-gaya='hadap'] { gap: .6rem; }

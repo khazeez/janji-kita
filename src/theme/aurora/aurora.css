@@ -44,3 +44,7 @@
 .au-bola { position: absolute; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 32% 26%, #fff 0 4%, #ffffffb0 9%, transparent 34%), radial-gradient(circle at 68% 82%, #ffffff90, transparent 40%), radial-gradient(circle at 40% 35%, color-mix(in srgb, var(--c) 45%, #fff), var(--c) 75%); box-shadow: 0 14px 30px rgb(15 47 56 / .2), inset 0 0 0 1px #ffffff80; }
 .au-akhir .au-bola { --c: #ffb45c; left: 20%; bottom: 6%; width: 60%; }
 .tema-aurora .s-hero { padding-top: 5.5rem; }
+
+.tema-aurora .s-count { --angka: #ffc93d; }
+.tema-aurora .s-tgl b, .tema-aurora .s-besar b { font-weight: 800; letter-spacing: -.05em; }
+.tema-aurora { --kartu: linear-gradient(150deg, #fff, #ffffffc4); }

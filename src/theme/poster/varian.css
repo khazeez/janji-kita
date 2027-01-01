@@ -1,0 +1,14 @@
+/* Dibuat scripts/varian.mjs, jangan diubah di sini */
+.tema-poster[data-varian='merah'] { --nav: #17154f; --nav-ink: #fff1dc; --ink: #17154f; --paper: #ff5a3d; --accent: #17154f; --on-accent: #ff5a3d; --line: #17154f; --tekstur: url(/images/aset/tekstur-beludru.webp); }
+.tema-poster[data-varian='merah'] .tema-page { background: #ff5a3d; }
+.tema-poster[data-varian='merah'] .po-date span:last-child { color: transparent; -webkit-text-stroke: 3px #17154f; }
+.tema-poster[data-varian='merah'] .po-cover { background: #ff5a3d; }
+.tema-poster[data-varian='merah'] :is(.s-open, .s-count, .s-story) { background: #17154f; color: #ff5a3d; --line: #ff5a3d; --accent: #ff5a3d; --on-accent: #17154f; --tekstur: url(/images/aset/tekstur-beludru-terang.webp); }
+.tema-poster[data-varian='merah'] .s-inisial { background: radial-gradient(#ff5a3d 30%, transparent 32%) 0 0 / 12px 12px, #17154f; color: #fff1dc; }
+.tema-poster[data-varian='merah'] .s-story li { color: #fff1dc; }
+.tema-poster[data-varian='merah'] .s-story :is(h3, .s-kapan) { color: #ff5a3d; }
+.tema-poster[data-varian='merah'] :is(.s-events, .s-rsvp) { background: #fff1dc; }
+.tema-poster[data-varian='merah'] .s-event + .s-event { border-top: 6px solid; }
+.tema-poster[data-varian='merah'] .s-story li { color: #fff1dc; } .s-story li { color: #fff1dc; }
+.tema-poster[data-varian='merah'] [data-gaya='jam'] .s-event + .s-event { border-top: 0; }
+.tema-poster[data-varian='merah'] :is(.s-person, .s-photo, .k-photos) img { filter: grayscale(1) contrast(1.1) sepia(.35) hue-rotate(190deg) saturate(1.5); }

@@ -100,7 +100,7 @@ export default function Manga(props: ThemeProps) {
               </Hiasan>
             ),
           }}
-          gaya={{ story: 'kartu', gallery: 'rapat' }}
+          judul='cap' gaya={{ story: 'kartu', gallery: 'film', events: 'tumpuk', calendar: 'sobek' }}
           bawah={{ closing: <Adegan t={110}><Tengah n='mawar-merah' w={84} x={16} y={-14} putar={-10} /></Adegan> }}
           titles={{ story: 'Kilas balik', closing: 'Bersambung...', people: ctx.view.isWedding ? 'Tokoh utama' : undefined, events: 'Jadwal acara', count: 'Bab puncak dimulai dalam', gallery: 'Potongan cerita', rsvp: 'Kamu ikut di bab ini?' }}
         />

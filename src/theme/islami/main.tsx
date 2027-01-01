@@ -5,6 +5,7 @@ import { Tulis, Hias, ThemeShell, type ThemeProps } from '../kit';
 import Isi, { CoverText } from '../kit/Isi';
 import Adegan, { Pojok, Semat, Sudut, Tengah } from '../kit/Adegan';
 import './islami.css';
+import './varian.css';
 
 // Huruf Latin bergaya khat untuk nama dan judul; Amiri untuk tulisan Arabnya
 const aladin = Aladin({ weight: '400', subsets: ['latin'], variable: '--f-display', preload: false });
@@ -31,7 +32,7 @@ export default function Islami(props: ThemeProps) {
       {(ctx) => (
         <Isi
           ctx={ctx} salam='Assalamu’alaikum Wr. Wb.' order={['open', 'people', 'photo', 'quote', 'story', 'events', 'calendar', 'count', 'gallery', 'gift', 'rsvp', 'closing']}
-          masuk='naik' gaya={{ people: 'hadap', story: 'kelok', gallery: 'rol' }} semat={<Semat n='semat-islami' />}
+          masuk='naik' judul='rapat' gaya={{ people: 'hadap', story: 'kelok', gallery: 'sampul', events: 'angka', calendar: 'pekan', count: 'lingkar' }} semat={<Semat n='semat-islami' />}
           hero={<><Pojok n='dahan-persik' w={56} di='kanan-atas' /><Pojok n='dahan-persik' w={42} di='kiri-atas' /><Bismillah /></>}
           before={{ photo: <Sudut n='sisi-islami' w={27} />, events: <Sulur />, count: <Sudut n='sisi-islami-2' w={25} sisi='kiri' />, gift: <Sudut n='sisi-islami' w={26} />, rsvp: <Sulur /> }}
           atas={{ story: <Adegan t={71} className='is-dahan'><Tengah n='layang-layang' w={100} /></Adegan> }}

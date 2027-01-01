@@ -5,6 +5,7 @@ import { Hias, ThemeShell, type ThemeProps } from '../kit';
 import Isi, { CoverText, Taburan } from '../kit/Isi';
 import Adegan, { Aset, Pasang, Sudut, Tengah } from '../kit/Adegan';
 import './shinobi.css';
+import './varian.css';
 
 const bowlby = Bowlby_One({ weight: '400', subsets: ['latin'], variable: '--f-display', preload: false });
 const kumbh = Kumbh_Sans({ subsets: ['latin'], variable: '--f-body', preload: false });
@@ -34,7 +35,7 @@ export default function Shinobi(props: ThemeProps) {
         <><Taburan gaya='kelip'><Aset n='shuriken' /></Taburan>
         <Isi
           ctx={ctx} order={['open', 'people', 'photo', 'story', 'events', 'calendar', 'count', 'gallery', 'gift', 'rsvp', 'closing']}
-          masuk='samping' gaya={{ people: 'silang', story: 'garis', gallery: 'tangga', events: 'tiket' }}
+          masuk='samping' judul='sapu' gaya={{ people: 'silang', story: 'garis', gallery: 'film', events: 'angka', calendar: 'pekan', count: 'kotak' }}
           hero={<Night />} before={{ story: <Slash />, events: <Slash />,
             photo: <Sudut n='katana' w={36} x={5} y={70} />, calendar: <Sudut n='shuriken' warna='#d62c33' w={30} x={12} y={64} gerak='putar' />, count: <Sudut n='maple' w={22} x={4} y={70} putar={-20} />, gallery: <Sudut n='shuriken' w={28} x={11} y={64} sisi='kiri' gerak='putar' />, gift: <Slash />,
           }}

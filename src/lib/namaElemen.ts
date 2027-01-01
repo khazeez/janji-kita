@@ -4,7 +4,7 @@ import { namaBagian, type Bagian, type Susunan } from './susunan';
 import type { InvitationEvent } from '@/types/interface';
 
 const NAMA: [RegExp, string][] = [
-  [/^tombol-lewati/, 'Tombol lewati'], [/tombol$/, 'Tombol'], [/^acara-.{36}-nama$/, 'Nama acara'], [/^acara-.{36}-tanggal$/, 'Tanggal acara'], [/^acara-.{36}-jam$/, 'Jam acara'], [/^acara-.{36}-lokasi$/, 'Lokasi'], [/^acara-.{36}-alamat$/, 'Alamat'],
+  [/^tombol-lewati/, 'Tombol lewati'], [/tombol$/, 'Tombol'], [/^acara-.{36}-nama$/, 'Nama acara'], [/^acara-.{36}-tanggal$/, 'Tanggal acara'], [/^acara-.{36}-jam$/, 'Jam acara'], [/^acara-.{36}-angka$/, 'Angka besar'], [/^acara-.{36}-lokasi$/, 'Lokasi'], [/^acara-.{36}-alamat$/, 'Alamat'],
   [/^acara/, 'Satu acara'], [/^momen\d+-kapan/, 'Waktu cerita'], [/^momen\d+-judul/, 'Judul cerita'], [/^momen\d+-isi/, 'Isi cerita'], [/^momen/, 'Satu cerita'], [/^cerita/, 'Semua cerita'],
   [/^hadiah\d+-judul/, 'Nama bank'], [/^hadiah\d+-nomor/, 'Nomor'], [/^hadiah\d+-pemilik/, 'Atas nama'], [/^hadiah\d+/, 'Satu hadiah'], [/^hadiah/, 'Semua hadiah'],
   [/^hitung\d/, 'Angka hitung mundur'], [/^hitung/, 'Hitung mundur'], [/^nama/, 'Nama'], [/^judul/, 'Judul'], [/^tanggal/, 'Tanggal'], [/^galeri/, 'Semua foto'], [/^foto/, 'Foto'], [/^orang/, 'Satu profil'], [/^peran/, 'Sebutan'],

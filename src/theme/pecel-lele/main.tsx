@@ -79,7 +79,7 @@ export default function PecelLele(props: ThemeProps) {
         return (
           <Isi
             ctx={ctx} order={['open', 'photo', 'people', 'story', 'events', 'calendar', 'count', 'gallery', 'gift', 'rsvp', 'closing']}
-            gaya={{ story: 'nomor', gallery: 'rapat' }}
+            judul='cap' gaya={{ story: 'nomor', gallery: 'rapat', events: 'tumpuk', calendar: 'sobek' }}
             hero={<><Atap /><Lampu /><Spanduk ctx={ctx} /></>}
             before={{
               people: ctx.view.isWedding ? <Pita>Menu utama</Pita> : undefined,

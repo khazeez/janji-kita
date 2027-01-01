@@ -21,7 +21,7 @@ export default function Robotika(props: ThemeProps) {
         <><Taburan gaya='naik'><Aset n='gerigi' /></Taburan>
         <Isi
           ctx={ctx} order={['open', 'count', 'people', 'photo', 'story', 'events', 'calendar', 'gallery', 'gift', 'rsvp', 'closing']}
-          masuk='zoom' gaya={{ people: 'kartu', story: 'nomor', gallery: 'rapat' }}
+          masuk='zoom' judul='ketik' gaya={{ people: 'hadap', story: 'nomor', gallery: 'rapat', events: 'tumpuk', calendar: 'sobek', count: 'lingkar' }}
           before={{
             count: <Sudut n='gerigi' w={34} x={15} y={62} gerak='putar' />, people: <Sudut n='saturnus' w={34} x={8} y={74} sisi='kiri' gerak='apung' />,
             events: <Sudut n='gerigi' w={36} x={17} y={62} gerak='putar' />, calendar: <Sudut n='roket' w={21} x={-4} y={76} gerak='apung' />,

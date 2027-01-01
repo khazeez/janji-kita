@@ -65,3 +65,5 @@
 .tema-islami .is-senja { margin-top: .5rem; background: linear-gradient(#23509a, #23509a00 20%), url(/images/aset/tekstur-taj-senja.webp) 0 100% / cover; }
 /* Lukisannya habis di tepi bawah, jadi dilunturkan ke kertas */
 .is-dahan { -webkit-mask: linear-gradient(#000 74%, #0000 98%); mask: linear-gradient(#000 74%, #0000 98%); }
+
+.tema-islami .s-count { --angka: #ffe2a6; }

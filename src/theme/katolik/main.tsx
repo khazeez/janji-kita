@@ -5,6 +5,7 @@ import { ThemeShell, type ThemeProps } from '../kit';
 import Isi, { CoverText, Taburan } from '../kit/Isi';
 import Adegan, { Aset, Pasang, Pojok, Semat, Sudut, Tengah } from '../kit/Adegan';
 import './katolik.css';
+import './varian.css';
 
 const grenze = Grenze_Gotisch({ subsets: ['latin'], variable: '--f-display', preload: false });
 const spectral = Spectral({ weight: ['400', '600'], subsets: ['latin'], variable: '--f-body', preload: false });
@@ -20,7 +21,7 @@ export default function Katolik(props: ThemeProps) {
         <><Taburan gaya='lintas'><Aset n='merpati' /></Taburan>
         <Isi
           ctx={ctx} salam='Salam damai sejahtera,' order={['open', 'people', 'photo', 'quote', 'story', 'events', 'calendar', 'count', 'gallery', 'gift', 'rsvp', 'closing']}
-          masuk='pudar' gaya={{ people: 'silang', story: 'nomor', gallery: 'rapat' }}
+          masuk='buka' judul='rapat' gaya={{ people: 'silang', story: 'nomor', gallery: 'sampul', events: 'angka', count: 'besar' }}
           semat={<Semat n='semat-katolik' />}
           hero={<><Pojok n='buket-katolik' w={72} di='kanan-atas' /><Pojok n='buket-katolik' w={52} di='kiri-bawah' /></>}
           before={{

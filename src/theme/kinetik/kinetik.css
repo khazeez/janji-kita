@@ -62,4 +62,6 @@
 .tema-kinetik .s-nama { font-weight: 700; font-size: 1.5rem; letter-spacing: -.04em; }
 .ki-akhir { position: relative; height: 330px; margin: 1.5rem -1.5rem 0; overflow: hidden; display: grid; place-items: center; }
 
-
+.tema-kinetik .s-events { --kartu: #ffd23c; }
+.tema-kinetik .s-event:nth-of-type(odd) { --kartu: #ff7a45; }
+.tema-kinetik .s-story { --kartu: #fff; }

@@ -5,6 +5,7 @@ import { Tulis, Hias, ThemeShell, type ThemeProps } from '../kit';
 import Isi, { CoverText, Taburan } from '../kit/Isi';
 import Adegan, { Aset, Pasang, Pojok, Semat, Sudut, Tengah } from '../kit/Adegan';
 import './bali.css';
+import './varian.css';
 
 // Huruf Latin yang lekuknya sebundar aksara Bali
 const akaya = Akaya_Kanadaka({ weight: '400', subsets: ['latin'], variable: '--f-display', preload: false });
@@ -29,7 +30,7 @@ export default function Bali(props: ThemeProps) {
         <><Taburan><Aset n='kamboja' /></Taburan>
         <Isi
           ctx={ctx} salam='Om Swastiastu,' order={['open', 'people', 'photo', 'quote', 'story', 'events', 'calendar', 'count', 'gallery', 'gift', 'rsvp', 'closing']}
-          masuk='naik' gaya={{ people: 'seling', story: 'garis', gallery: 'tangga' }} semat={<Semat n='semat-bali' />}
+          masuk='naik' judul='rapat' gaya={{ people: 'seling', story: 'garis', gallery: 'tangga', events: 'jam', calendar: 'sobek', count: 'lingkar' }} semat={<Semat n='semat-bali' />}
           hero={<><Pojok n='buket-bali' w={78} di='kanan-atas' /><Pojok n='buket-bali' w={46} di='kiri-bawah' /></>}
           before={{
             open: <Sudut n='sisi-bali' w={24} />, quote: <Sudut n='sisi-bali-2' w={24} sisi='kiri' />, story: <Sudut n='sisi-bali' w={24} />,
