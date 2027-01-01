@@ -68,7 +68,7 @@ function Greetings() {
   }
 
   // Yang terbaru di atas
-  const entries = ([...(book?.data || [])] as GuestBook[]).sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  const entries = [...(book || [])].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   // Satu tamu bisa menulis beberapa kali. Yang dihitung jawaban terakhirnya.
   const answers = [...new Map([...entries].reverse().map((g) => [g.guestName.trim().toLowerCase(), g])).values()];
   const answered = (status: string) => answers.filter((g) => g.attendanceStatus === status);

@@ -1,7 +1,6 @@
 import useSWR, { mutate } from 'swr';
 import {
   getProductInvitation,
-  getGuestBook,
   getProductByName,
 } from '@/models/invitations';
 import supabase from '@/lib/supabase/client';
@@ -65,9 +64,9 @@ export function usePlan(invitationId: string | undefined) {
 }
 
 export function useGuestBook(invitationId: string | undefined) {
-  return useSWR(
+  return useSWR<GuestBook[], Error>(
     invitationId ? ['guest-book', invitationId] : null,
-    () => getGuestBook(invitationId!),
+    async () => (await requestJson<{ data: GuestBook[] }>(`/api/guest-book?invitationId=${invitationId}`)).data,
     {
       revalidateOnFocus: false,
       dedupingInterval: 30000,
