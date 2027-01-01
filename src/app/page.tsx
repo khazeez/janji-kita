@@ -6,7 +6,7 @@ import { pageMetadata, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site'
 import { siteFont } from '@/lib/siteFont';
 import Navbar from '@/components/layout/navbar';
 import Hero from '@/components/landing/Hero';
-import Story from '@/components/landing/Story';
+import Features from '@/components/landing/Features';
 import HowItWorks from '@/components/landing/HowItWorks';
 import Closing from '@/components/landing/Closing';
 import ThemeWall from '@/components/landing/ThemeWall';
@@ -43,8 +43,7 @@ export default function Home() {
       <Navbar />
       <main>
         <Hero />
-        {/* Kebingungan calon pengantin dulu, lalu jalan keluarnya: pilih tema, bikin, tanya, bayar, mulai */}
-        <Story />
+        <Features />
         <ThemeWall />
         <HowItWorks />
         <FAQ />

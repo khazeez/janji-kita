@@ -1,12 +1,9 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import dynamic from 'next/dynamic';
-import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 
 export const DECK = ['Origami', 'Beludru', 'Bali', 'Gulungan', 'Minang', 'Shinobi'];
-
-const LivePreview = dynamic(() => import('./LivePreview'), { ssr: false });
 
 /** Tempat tiap undangan dihitung dari yang di depan: 0 depan, ±1 di samping, sisanya di dalam amplop */
 const PLACES: Record<string, string> = {
@@ -18,22 +15,20 @@ const PLACES: Record<string, string> = {
 
 const arrow =
   'flex h-12 w-12 items-center justify-center coret bg-(--lembar) transition-transform hover:-rotate-6 focus-visible:outline-2 focus-visible:outline-pink-600';
-const note = 'pointer-events-none absolute z-40 coret bg-(--lembar) px-4 py-3 text-left text-[15px] leading-snug';
 
-/** Undangan yang keluar dari amplop. `names` diisi setelah pengunjung mengetik; sebelum itu cukup gambar. */
-export default function InvitationDeck({ theme, onTheme, names }: {
+/** Undangan yang keluar dari amplop */
+export default function InvitationDeck({ theme, onTheme }: {
   theme: string;
   onTheme: (theme: string) => void;
-  names: [string, string] | null;
 }) {
   const [touched, setTouched] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; y: number; moved: boolean } | null>(null);
   const index = DECK.indexOf(theme);
-  const auto = !touched && !names;
+  const auto = !touched;
 
-  // Berganti sendiri sampai pengunjung ikut memilih atau mengetik nama
+  // Berganti sendiri sampai pengunjung ikut memilih
   useEffect(() => {
     if (!auto || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const timer = setInterval(() => {
@@ -109,11 +104,6 @@ export default function InvitationDeck({ theme, onTheme, names }: {
                       className='h-full w-full rounded-lg object-cover'
                     />
                   )}
-                  {front && names && (
-                    <div className='undangan-hidup absolute left-1/2 top-1/2 h-[calc(103%+24px)] w-[calc(104%+24px)] -translate-x-1/2 -translate-y-1/2 [&_[data-frame]]:border-transparent! [&_[data-frame]]:shadow-none [&_[data-frame]>div]:rounded-none!'>
-                      <LivePreview theme={name} names={names} />
-                    </div>
-                  )}
                 </div>
               </div>
             </div>
@@ -126,14 +116,6 @@ export default function InvitationDeck({ theme, onTheme, names }: {
           <path vectorEffect='non-scaling-stroke' fill='none' d='M8 165 168 74M452 165 292 74' />
         </svg>
 
-        <p aria-hidden='true' className={`${note} melayang -left-2 bottom-10 -rotate-3 sm:left-0`}>
-          <strong className='block font-semibold text-pink-700'>Bu Rina</strong>
-          Kami datang berdua ya!
-        </p>
-        <p aria-hidden='true' className={`${note} melayang -right-1 top-3 sm:top-14 flex rotate-3 items-center gap-2 font-semibold [animation-delay:-3s] sm:right-2`}>
-          <span className='flex h-6 w-6 items-center justify-center rounded-full bg-green-700 text-white'><Check size={15} strokeWidth={3} /></span>
-          9 orang hadir
-        </p>
       </div>
 
       <div className='mt-4 flex items-center justify-center gap-3'>

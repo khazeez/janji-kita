@@ -344,22 +344,3 @@ html[data-mode='gelap'] .aplikasi :is(.buku, .pembatas) {
   0%, 40% { background-color: rgb(255 231 94 / 0.45); }
 }
 
-/* Peragaan di beranda bergerak mengikuti guliran, tanpa JavaScript. Browser lama langsung melihat hasil akhirnya. */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .gerak {
-      animation: var(--gerak) ease-out both;
-      animation-timeline: view();
-      animation-range: cover var(--dari) cover var(--sampai);
-    }
-  }
-}
-@keyframes kipas-kiri { from { transform: translateX(92%) rotate(9deg); } }
-@keyframes kipas-kanan { from { transform: translateX(-92%) rotate(-9deg); } }
-@keyframes jatuh { from { opacity: 0; transform: translateY(-70px) rotate(-8deg); } }
-@keyframes cap { from { opacity: 0; transform: scale(2.2); } 60% { opacity: 1; } }
-@keyframes tulis { from { clip-path: inset(-10% 100% -10% 0); } to { clip-path: inset(-10% -5% -10% 0); } }
-@keyframes dari-kiri { from { opacity: 0; transform: translateX(-32px) rotate(-3deg); } }
-@keyframes dari-kanan { from { opacity: 0; transform: translateX(32px) rotate(3deg); } }
-@keyframes urai { from { clip-path: inset(-5% -20% 105% -20%); } to { clip-path: inset(-5% -20%); } }
-@keyframes pindai { from { opacity: 1; transform: translateY(-100%); } 90% { opacity: 1; } to { opacity: 0; transform: none; } }

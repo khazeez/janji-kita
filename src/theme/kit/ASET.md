@@ -129,5 +129,3 @@ Tema Islami dirangkai dari lukisan lama:
 | `taman-taj, sisi-islami, semat-islami` | [Cabbage Rose (Rosa Centifolia Simplex)](https://clevelandart.org/art/1959.14), Cleveland Museum of Art | CC0 |
 | `taman-taj, sisi-islami-2` | [Star-glory Morning-glory](https://clevelandart.org/art/1939.292), Cleveland Museum of Art | CC0 |
 | `sulur-mughal` | [Scrolling Floral Vines (verso)](https://clevelandart.org/art/2013.343.b), Cleveland Museum of Art | CC0 |
-
-`public/images/tokoh/` (Kinan dan Baskara di beranda) dipotong dari `teman-wanita` dan `pria` milik tema Manga; asalnya di `src/theme/manga/ASET.md`.
