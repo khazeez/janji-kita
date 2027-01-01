@@ -8,6 +8,7 @@ import Navbar from '@/components/layout/navbar';
 import Hero from '@/components/landing/Hero';
 import Story from '@/components/landing/Story';
 import HowItWorks from '@/components/landing/HowItWorks';
+import Closing from '@/components/landing/Closing';
 import ThemeWall from '@/components/landing/ThemeWall';
 import Price from '@/components/landing/Price';
 import FAQ from '@/components/layout/faq';
@@ -42,12 +43,13 @@ export default function Home() {
       <Navbar />
       <main>
         <Hero />
-        {/* Urut seperti pengalaman penggunanya: contoh, pilih tema, bikin, urus tamu, tanya, bayar */}
+        {/* Ceritanya dulu, baru giliran pengunjung: pilih tema, bikin, tanya, bayar, lalu penutup cerita */}
+        <Story />
         <ThemeWall />
         <HowItWorks />
-        <Story />
         <FAQ />
         <Price />
+        <Closing />
       </main>
       <Footer />
       <WhatsAppFloating />

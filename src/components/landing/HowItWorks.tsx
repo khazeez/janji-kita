@@ -172,10 +172,10 @@ export default function HowItWorks() {
   const [ControlIcon, control] = done ? [RotateCcw, 'Putar lagi'] : paused ? [Play, 'Lanjutkan'] : [Pause, 'Jeda'];
 
   return (
-    <section id='cara' className={`menyusul scroll-mt-16 overflow-hidden px-5 py-16 sm:px-8 lg:py-24 ${paused || !seen ? 'ck-jeda' : ''}`}>
+    <section id='cara' className={`menyusul kertas-teduh scroll-mt-16 overflow-hidden px-5 py-16 sm:px-8 lg:py-24 ${paused || !seen ? 'ck-jeda' : ''}`}>
       <div className='mx-auto max-w-6xl'>
-      <SectionHead title={<>Dari kertas kosong sampai <span className='stabilo'>tamunya bilang datang</span></>}>
-        Temanya sudah ada yang ditaksir? Sisanya cuma empat langkah.
+      <SectionHead title={<>Sekarang giliran <span className='stabilo'>cerita kalian</span></>}>
+        Nggak perlu jago desain. Cukup empat langkah, bisa sambil rebahan malam ini.
       </SectionHead>
       <div className='mt-10 grid gap-5 md:grid-cols-[1fr_19rem] md:items-center md:gap-10 lg:grid-cols-[1fr_24rem]'>
         <div ref={stage} className='bg-(--lembar) relative h-74 overflow-hidden coret md:h-96'>

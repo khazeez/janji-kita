@@ -9,10 +9,10 @@ const STYLES = [['adat', 'Adat'], ['elegant', 'Elegan'], ['minimalis', 'Minimali
 
 export default function ThemeWall() {
   return (
-    <section className='menyusul kertas-teduh overflow-hidden py-16 lg:py-24'>
+    <section className='menyusul kertas-polos overflow-hidden py-16 lg:py-24'>
       <div className='mx-auto max-w-6xl px-5 sm:px-8 xl:px-0'>
-        <SectionHead title={<>Undangan kalian <span className='stabilo'>jangan yang itu-itu lagi</span></>}>
-          Yang satu mau adat Jawa, yang satu lagi maunya komik pahlawan? Buka dulu dua-duanya, debatnya belakangan.
+        <SectionHead title={<>Ceritanya beda, <span className='stabilo'>undangannya juga dong</span></>}>
+          Ada yang jadian di pentas wayang, ada yang gara-gara pinjam komik. Pilih yang begitu dilihat langsung terasa, “ini kita banget.”
         </SectionHead>
       </div>
       <nav aria-label='Gaya tema' className='scrollbar-hide mx-auto mt-6 flex max-w-6xl gap-2 overflow-x-auto px-5 py-1 sm:px-8 xl:px-0'>

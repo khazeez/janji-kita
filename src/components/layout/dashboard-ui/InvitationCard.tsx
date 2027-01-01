@@ -27,8 +27,8 @@ function daysUntil(date: Date) {
 }
 
 const actionStyle =
-  'flex min-h-12 w-14 flex-col items-center justify-center gap-0.5 rounded-lg text-xs font-medium text-gray-300 transition-colors hover:bg-white/10 hover:text-white';
-const mainStyle = 'flex min-h-11 flex-1 items-center justify-center gap-2 whitespace-nowrap px-3 text-sm font-semibold transition-colors';
+  'flex min-h-12 w-12 flex-shrink-0 flex-col items-center justify-center gap-0.5 rounded-lg text-xs font-medium sm:w-14 text-gray-300 transition-colors hover:bg-white/10 hover:text-white';
+const mainStyle = 'flex min-h-11 flex-1 items-center justify-center gap-2 whitespace-nowrap px-2 text-sm font-semibold transition-colors';
 
 function GuestSummary({ invitationId }: { invitationId: string }) {
   const { data: guests } = useGuests(invitationId);
@@ -64,12 +64,12 @@ export default function InvitationCard({ invitation, activating, onActivate }: {
     }
   };
 
-  const cover = <ThemeCover sizes='100px' name={invitation.product?.productName || ''} src={invitation.product?.coverImage} />;
-  const coverStyle = `block aspect-[7/10] w-22 flex-shrink-0 self-start overflow-hidden rounded-md ${state === 'expired' ? 'opacity-60 grayscale' : ''}`;
+  const cover = <ThemeCover sizes='128px' name={invitation.product?.productName || ''} src={invitation.product?.coverImage} />;
+  const coverStyle = `block aspect-[7/10] w-24 flex-shrink-0 sm:w-32 self-start overflow-hidden rounded-md ${state === 'expired' ? 'opacity-60 grayscale' : ''}`;
 
   return (
     <article className='coret flex flex-col bg-(--lembar) text-white'>
-      <div className='flex flex-1 gap-4 p-4'>
+      <div className='flex flex-1 gap-4 p-5 sm:gap-6 sm:p-6'>
         {state === 'expired'
           ? <div className={coverStyle}>{cover}</div>
           : <Link href={editor} tabIndex={-1} aria-hidden='true' className={coverStyle}>{cover}</Link>}
@@ -84,22 +84,22 @@ export default function InvitationCard({ invitation, activating, onActivate }: {
               <button onClick={onActivate} className='-my-3.5 -mr-2 min-h-11 flex-shrink-0 px-2 underline underline-offset-4'>Naik kelas</button>
             )}
           </div>
-          <h2 className='judul mt-1 line-clamp-2 break-words text-2xl leading-tight'>{title}</h2>
+          <h2 className='judul mt-3 line-clamp-2 break-words text-[1.75rem] leading-[1.3] sm:text-4xl sm:leading-[1.25]'>{title}</h2>
           {event && (
-            <div className='mt-1 text-sm text-gray-300'>
+            <div className='mt-2 space-y-1 text-sm leading-relaxed text-gray-300 sm:text-base'>
               <p>{formatEventDate(event.startTime)}</p>
               {event.location && <p className='truncate'>{event.location}</p>}
             </div>
           )}
-          <p className='mt-auto flex flex-wrap items-baseline gap-x-3 pt-2'>
-            {event && <span className={`font-semibold ${upcoming && state !== 'expired' ? 'text-pink-400' : 'text-gray-300'}`}>{daysUntil(new Date(event.startTime))}</span>}
+          <p className='mt-auto flex flex-wrap items-baseline gap-x-4 gap-y-1 pt-4'>
+            {event && <span className={`text-lg font-semibold ${upcoming && state !== 'expired' ? 'text-pink-400' : 'text-gray-300'}`}>{daysUntil(new Date(event.startTime))}</span>}
             <GuestSummary invitationId={invitation.invitationId} />
             {invitation.viewCount > 0 && <span className='text-sm text-gray-300'>Dibuka {invitation.viewCount.toLocaleString('id-ID')} kali</span>}
           </p>
         </div>
       </div>
 
-      <div className='mx-4 flex items-center gap-1 border-t border-(--tinta)/20 py-2.5'>
+      <div className='mx-5 flex items-center gap-1 border-t border-(--tinta)/20 py-3.5 sm:mx-6 sm:gap-2'>
         {state === 'active' ? (
           <button onClick={copyLink} className={`coret ${mainStyle} hover:bg-white/10`}><Copy size={18} aria-hidden='true' /> Salin link</button>
         ) : (
