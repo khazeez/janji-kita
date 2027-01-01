@@ -42,4 +42,5 @@
 .tema-jawa[data-varian='gadung'] .s-kapan { color: #1f5c3a; }
 .tema-jawa[data-varian='gadung'] .s-kalender { border: 2px solid #b98a45; background: #fbfdf2; }
 .tema-jawa[data-varian='gadung'] .s-closing h2, .tema-jawa[data-varian='gadung'] .s-nama { color: var(--accent); }
+.tema-jawa[data-varian='gadung'] .s-events[data-gaya='jam'] .s-event + .s-event { border-top: 2px solid var(--accent); }
 .tema-jawa[data-varian='gadung'] .s-events { background: linear-gradient(#1f5c3acc, #1f5c3acc), url('/images/jawa/batik-kawung.webp') 50% 0 / 120px; }

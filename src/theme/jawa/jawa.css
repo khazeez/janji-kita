@@ -158,3 +158,5 @@
 
 .tema-jawa .s-events { --kartu-garis: 2px solid var(--accent); }
 .tema-jawa .s-people[data-gaya='hadap'] { gap: .6rem; }
+/* Kartu acara berbingkai: jarak atasnya tetap penuh walau memakai susunan jam */
+.tema-jawa .s-events[data-gaya='jam'] .s-event + .s-event { padding-top: 2rem; border-top: 2px solid var(--accent); }
