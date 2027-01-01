@@ -47,3 +47,6 @@ next-env.d.ts
 .open-next/
 .wrangler/
 .dev.vars*
+
+# Gambar mentah dari Gemini, belum diolah
+aset-mentah/

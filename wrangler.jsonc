@@ -4,6 +4,12 @@
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // workers_dev tetap menyala supaya undangan yang sudah disebar dengan alamat lama tidak mati
+  "workers_dev": true,
+  "routes": [
+    { "pattern": "ourpromise.id", "custom_domain": true },
+    { "pattern": "www.ourpromise.id", "custom_domain": true }
+  ],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "janji-kita" }],
   "vars": { "HOSTING": "cloudflare" },

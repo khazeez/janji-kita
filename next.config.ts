@@ -6,6 +6,9 @@ const nextConfig: NextConfig = {
   // Dipakai scripts/dev-test.mjs; build biasa tetap di .next
   distDir: process.env.NEXT_DIST_DIR || '.next',
   ...(process.env.NEXT_DIST_DIR ? { agentRules: false } : {}),
+  redirects: async () => [
+    { source: '/:path*', has: [{ type: 'host', value: 'www.ourpromise.id' }], destination: 'https://ourpromise.id/:path*', permanent: true },
+  ],
   // Di Cloudflare berkas ini tidak lewat Next; aturannya ada di public/_headers
   headers: async () => [
     { source: '/fonts/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000' }] },
