@@ -2,9 +2,8 @@
 
 import { useId, useState, type ReactNode } from 'react';
 import { Check, type LucideIcon } from 'lucide-react';
-import { layarKanvas } from '@/lib/kanvasSusun';
 import { HURUF, type Huruf } from '@/lib/susunan';
-import { NAMA_HURUF } from '@/theme/kit/hurufTempelan';
+import { KELUARGA, NAMA_HURUF } from '@/theme/kit/hurufTempelan';
 import { inputClass } from './fields';
 
 /** Label di kiri, pengaturnya di kanan */
@@ -36,55 +35,53 @@ export const IkonTombol = ({ ikon: Ikon, label, onClick, aktif, merah, mati }: {
   ><Ikon size={19} aria-hidden='true' /></button>
 );
 
-const WARNA: [string, string][] = [
+export const WARNA: [string, string][] = [
   ['#ffffff', 'Putih'], ['#f6efe2', 'Krem'], ['#f3c9cf', 'Merah muda'], ['#dfe8dc', 'Hijau muda'], ['#d9e4ef', 'Biru muda'], ['#e4b24a', 'Emas'], ['#c2543d', 'Bata'],
   ['#9b1c31', 'Merah tua'], ['#5b2a4a', 'Ungu tua'], ['#23566f', 'Biru laut'], ['#1f2d50', 'Biru tua'], ['#2f5d50', 'Hijau tua'], ['#5a3a22', 'Cokelat'], ['#1a1a1a', 'Hitam'],
 ];
-const TEMA: [string, string][] = [['ink', 'Warna tulisan tema'], ['accent', 'Warna aksen tema']];
-
-function warnaTema(nama: string) {
-  const tema = layarKanvas()?.querySelector('.tema');
-  return tema ? getComputedStyle(tema).getPropertyValue(`--${nama}`) : undefined;
-}
 
 /** Satu baris; pilihannya terbuka di bawahnya */
-export function PilihWarna({ label, nilai, onUbah, tema = true, kosong = 'Asli' }: { label: string; nilai?: string; onUbah: (w?: string) => void; tema?: boolean; kosong?: string }) {
+export function PilihWarna({ label, nilai, onUbah, kosong = 'Tanpa', dipakai = [], wajib }: {
+  label: string; nilai?: string; onUbah: (w?: string) => void; kosong?: string;
+  /** Warna yang sudah ada di desain, supaya mudah dipakai lagi */
+  dipakai?: string[];
+  /** Tidak bisa dikosongkan */
+  wajib?: boolean;
+}) {
   const [buka, setBuka] = useState(false);
-  const pilihan = tema ? [...TEMA, ...WARNA] : WARNA;
-  const isi = nilai && (nilai.startsWith('#') ? nilai : warnaTema(nilai));
+  const pilihan: [string, string][] = [...dipakai.filter((w) => !WARNA.some(([x]) => x === w)).map((w): [string, string] => [w, `Warna desain ${w}`]), ...WARNA];
   return (
     <div>
       <button type='button' onClick={() => setBuka(!buka)} aria-expanded={buka} className='flex min-h-11 w-full items-center gap-3 text-left'>
         <span className='flex-1 text-sm text-gray-300'>{label}</span>
         <span className='text-sm text-gray-400'>{nilai ? '' : kosong}</span>
-        <span className={`h-7 w-7 rounded-full border ${nilai ? 'border-white/40' : 'border-dashed border-white/40'}`} style={{ background: isi }} />
+        <span className={`h-7 w-7 rounded-full border ${nilai ? 'border-white/40' : 'border-dashed border-white/40'}`} style={{ background: nilai }} />
       </button>
       {buka && (
         <div role='group' aria-label={label} className='-ml-1.5 mb-2 flex flex-wrap'>
           {pilihan.map(([w, nama]) => (
             <button key={w} type='button' onClick={() => onUbah(w)} aria-label={nama} title={nama} aria-pressed={nilai === w} className='flex h-11 w-10 items-center justify-center'>
-              <span className={`h-7 w-7 rounded-full border border-white/30 ${nilai === w ? 'outline-2 outline-offset-2 outline-pink-500' : ''}`} style={{ background: w.startsWith('#') ? w : warnaTema(w) }} />
+              <span className={`h-7 w-7 rounded-full border border-white/30 ${nilai === w ? 'outline-2 outline-offset-2 outline-pink-500' : ''}`} style={{ background: w }} />
             </button>
           ))}
           <label className='flex h-11 w-10 cursor-pointer items-center justify-center' title='Warna lain'>
             <span className='relative h-7 w-7 overflow-hidden rounded-full border border-white/30 bg-[conic-gradient(red,yellow,lime,aqua,blue,magenta,red)] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-pink-500'>
-              <input type='color' aria-label={`${label}: warna lain`} value={nilai?.startsWith('#') ? nilai : '#e0166f'} onChange={(e) => onUbah(e.target.value)} className='absolute inset-0 h-full w-full cursor-pointer opacity-0' />
+              <input type='color' aria-label={`${label}: warna lain`} value={nilai || '#5f6f52'} onChange={(e) => onUbah(e.target.value)} className='absolute inset-0 h-full w-full cursor-pointer opacity-0' />
             </span>
           </label>
-          {nilai && <button type='button' onClick={() => onUbah(undefined)} className='min-h-11 px-2 text-sm font-semibold text-gray-300 hover:text-white'>Kembalikan</button>}
+          {nilai && !wajib && <button type='button' onClick={() => onUbah(undefined)} className='min-h-11 px-2 text-sm font-semibold text-gray-300 hover:text-white'>Tanpa warna</button>}
         </div>
       )}
     </div>
   );
 }
 
-export function PilihHuruf({ label, nilai, onUbah, asli = true }: { label: string; nilai?: Huruf; onUbah: (h?: Huruf) => void; asli?: boolean }) {
+export function PilihHuruf({ label, nilai, onUbah, tema }: { label: string; nilai: Huruf; onUbah: (h: Huruf) => void; /** Huruf bawaan template tersedia */ tema?: boolean }) {
   const id = useId();
   return (
     <Baris label={label} id={id}>
-      <select id={id} value={nilai || ''} onChange={(e) => onUbah((e.target.value || undefined) as Huruf | undefined)} className={`${inputClass} min-h-11! py-2! [&>option]:bg-gray-900`}>
-        {asli && <option value=''>Asli</option>}
-        {HURUF.map((h) => <option key={h} value={h}>{NAMA_HURUF[h]}</option>)}
+      <select id={id} value={nilai} onChange={(e) => onUbah(e.target.value as Huruf)} className={`${inputClass} min-h-11! py-2! [&>option]:bg-gray-900`}>
+        {HURUF.filter((h) => tema || (h !== 'tema' && h !== 'isi')).map((h) => <option key={h} value={h} style={{ fontFamily: KELUARGA[h] }}>{NAMA_HURUF[h]}</option>)}
       </select>
     </Baris>
   );

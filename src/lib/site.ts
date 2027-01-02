@@ -6,10 +6,11 @@ const vercelDomain = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 /** Alamat resmi situs untuk canonical, sitemap, dan gambar saat link dibagikan. Ganti lewat NEXT_PUBLIC_SITE_URL. */
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || `https://${vercelDomain || 'ourpromise.id'}`).replace(/\/$/, '');
 export const SITE_NAME = 'JanjiKita';
+export const SITE_TAGLINE = ['Create.', 'Customize.', 'Celebrate.'];
 export const SITE_DESCRIPTION =
-  'Bikin undangan digital untuk pernikahan, ulang tahun, khitanan, dan acara lain. Sebar lewat WhatsApp, pantau siapa yang datang, dan check-in tamu pakai QR. Mulai Rp79.000 sekali bayar.';
+  'Buat undangan digital sendiri dari halaman kosong atau template. Susun teks, foto, dan hiasannya dengan bebas, lalu aktifkan dan bagikan lewat WhatsApp.';
 
-const IMAGE = { url: '/og.jpg', width: 1200, height: 630, alt: 'Undangan digital JanjiKita dengan berbagai tema' };
+const IMAGE = { url: '/og.jpg', width: 1200, height: 630, alt: 'Undangan digital JanjiKita dengan berbagai gaya' };
 
 /** Metadata satu halaman publik: judul, canonical, dan kartu saat link-nya dibagikan */
 export function pageMetadata({ title, description, path }: { title: string; description: string; path: string }): Metadata {

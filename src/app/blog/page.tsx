@@ -8,7 +8,7 @@ import { siteFont } from '@/lib/siteFont';
 
 export const metadata = pageMetadata({
   title: 'Artikel Pernikahan dan Hubungan | JanjiKita',
-  description: 'Bacaan ringan soal pernikahan dan hubungan dari sisi psikologi, biologi, dan filsafat. Semua ditulis dari riset, lengkap dengan sumber yang bisa kamu cek.',
+  description: 'Bacaan santai soal hubungan dan pernikahan: kenapa suka ribut, kenapa bosan, wajar nggak ragu sebelum nikah. Gampang dibaca, tetap pakai hasil penelitian.',
   path: '/blog',
 });
 
@@ -22,7 +22,7 @@ export default function BlogPage() {
           <h1 className='judul max-w-3xl text-balance text-4xl leading-[1.1] sm:text-5xl'>
             Bacaan buat yang mau <span className='stabilo'>hidup berdua</span>
           </h1>
-          <p className='mt-5 max-w-xl text-lg leading-relaxed text-(--redup)'>Soal cinta, ragu, bertengkar, dan janji. Ditulis dari penelitian dan buku, sumbernya ada di bawah tiap artikel.</p>
+          <p className='mt-5 max-w-xl text-lg leading-relaxed text-(--redup)'>Soal jatuh cinta, ragu, ribut kecil, sampai janji nikah. Santai bacanya, tapi bukan asal ngomong.</p>
 
           {TOPICS.map((topic) => (
             <section key={topic.name} aria-labelledby={`topik-${topic.name}`} className='mt-14 grid gap-x-10 gap-y-3 lg:grid-cols-[260px_minmax(0,1fr)]'>

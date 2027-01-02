@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import type { Susunan, Tempelan as Item } from '@/lib/susunan';
+import Hidup from '@/kanvas/Hidup';
 import { UKURAN } from './ukuran';
 import { KELUARGA } from './hurufTempelan';
 import { gayaSusun, warnaCss } from './gayaSusun';
@@ -16,7 +17,7 @@ function Satu({ item: t }: { item: Item }) {
   if (t.jenis === 'teks') {
     return (
       <span className='u-titik' style={titik}>
-        <span className='u-isi u-teks' data-tempel={t.id} style={{ ...isi, transform: 'translate(-50%, -50%)', color: warna, fontFamily: KELUARGA[t.huruf || 'tema'], fontSize: lb(t.ukuran || 6) }}>{t.isi}</span>
+        <span className='u-isi u-teks' data-tempel={t.id} style={{ ...isi, transform: 'translate(-50%, -50%)', color: warna, fontFamily: KELUARGA[t.huruf || 'tema'], fontSize: lb(t.ukuran || 6) }}><Hidup a={t}>{t.isi}</Hidup></span>
       </span>
     );
   }
@@ -26,9 +27,9 @@ function Satu({ item: t }: { item: Item }) {
   return (
     <span className='u-titik' style={titik}>
       <span className='u-isi' data-tempel={t.id} style={{ ...isi, aspectRatio: `${w} / ${h}` }}>
-        {warna
+        <Hidup a={t}>{warna
           ? <i style={{ background: warna, mask, WebkitMask: mask }} />
-          : <img src={src} width={w} height={h} alt='' loading='lazy' decoding='async' draggable={false} />}
+          : <img src={src} width={w} height={h} alt='' loading='lazy' decoding='async' draggable={false} />}</Hidup>
       </span>
     </span>
   );

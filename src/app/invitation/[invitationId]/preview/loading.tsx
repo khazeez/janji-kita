@@ -1,4 +1,4 @@
-import { appFont } from '@/lib/siteFont';
+import { appFont } from '@/lib/appFont';
 
 export default function Loading() {
   return (

@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!theme) return { title: 'Tema undangan digital' };
   return pageMetadata({
     title: `Undangan Digital Tema ${theme.productName} | JanjiKita`,
-    description: `${theme.description ? `${theme.description.replace(/\.?\s*$/, '')}. ` : ''}Coba undangan digital tema ${theme.productName} dengan nama acaramu. Bikinnya gratis, bayar saat mau disebar.`,
+    description: `${theme.description ? `${theme.description.replace(/\.?\s*$/, '')}. ` : ''}Coba undangan digital tema ${theme.productName} dengan nama acaramu. Susun sendiri, lalu aktifkan kalau sudah siap.`,
     path: `/catalogue/${encodeURIComponent(theme.productName)}`,
   });
 }
@@ -35,7 +35,7 @@ export default async function ThemePage({ params, searchParams }: Props) {
   return (
     <>
       {theme && <JsonLd data={breadcrumbs([['Beranda', '/'], ['Tema undangan', '/catalogue'], [theme.productName, `/catalogue/${encodeURIComponent(theme.productName)}`]])} />}
-      <ThemeDetail light productName={(await params).productName} backTo='/catalogue' initialCategory={acara ? toCategory(acara) : null} />
+      <ThemeDetail publik productName={(await params).productName} backTo='/catalogue' initialCategory={acara ? toCategory(acara) : null} />
     </>
   );
 }

@@ -6,7 +6,7 @@ import { getPublicProducts } from '@/lib/products';
 
 type Props = {
   params: Promise<{ tema: string }>;
-  searchParams: Promise<{ acara?: string | string[]; dari?: string | string[] }>;
+  searchParams: Promise<{ acara?: string | string[]; dari?: string | string[]; asli?: string }>;
 };
 
 const themeName = async (params: Props['params']) => {
@@ -24,12 +24,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function DemoPage({ params, searchParams }: Props) {
-  const [name, { acara, dari }, products] = await Promise.all([themeName(params), searchParams, getPublicProducts()]);
+  const [name, { acara, dari, asli }, products] = await Promise.all([themeName(params), searchParams, getPublicProducts()]);
   if (products && !products.some((p) => p.productName === name)) notFound();
   const category = toCategory(acara);
   return (
     <ThemeDemo
-      name={name} category={category} now={new Date().toISOString()}
+      name={name} category={category} now={new Date().toISOString()} asli={asli === '1' && process.env.NODE_ENV !== 'production'}
       backTo={`${dari === 'dashboard' ? '/dashboard' : ''}/catalogue/${encodeURIComponent(name)}?acara=${category}`}
     />
   );

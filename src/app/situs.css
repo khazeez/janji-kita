@@ -1,72 +1,90 @@
-/* Coretan pulpen di buku tulis, dalam mode terang (kertas) dan gelap (kertas malam).
-   .situs    = halaman publik, semuanya tulisan tangan
-   .aplikasi = dashboard, buat undangan, dan editor: judulnya tulisan tangan, isinya huruf biasa
-   Sengaja di luar @layer supaya mengalahkan kelas Tailwind. Tanpa filter dan gambar besar, jadi ringan di HP lama. */
+/* Identitas JanjiKita: gading hangat, hijau sage, dan emas secukupnya.
+   .situs    = halaman publik, tulisan tangan dengan garis pulpen
+   .aplikasi = dashboard, buat undangan, dan editor: judul serif, isinya sans
+   Sengaja di luar @layer supaya mengalahkan kelas Tailwind. Tanpa filter dan gambar besar, jadi ringan di HP lama.
+   Nama kelas lama (coret, kertas-…) dipertahankan. */
 
-/* Kertas yang tetap terang di kedua mode: catatan kuning, foto, amplop, layar contoh */
+/* Kertas yang tetap terang di kedua mode: foto, kartu contoh, layar contoh */
 .situs,
 .aplikasi,
 .kertas-asli,
 .kertas-kuning,
 .foto {
-  --tinta: #1d2b6b;
-  --redup: #47517f;
-  --garis: #d9e2f1;
-  --kertas: #fffdf6;
-  --lembar: #fffefa;
-  --amplop: #ffdce7;
-  --teduh: #fbf3e4;
-  --gelombang: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 6' fill='none' stroke='%231d2b6b' stroke-opacity='.45' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M0 3C50 1 90 5 150 3s90-2 140 0 70 2 110 0'/%3E%3C/svg%3E");
-}
-.situs,
-.aplikasi {
-  /* Sisi lurus, hanya sudutnya yang tidak persis sama. Ukurannya tetap, jadi kotak besar tidak ikut miring. */
-  --coret: 14px 8px 13px 9px / 9px 13px 8px 14px;
+  --tinta: #2f332b;
+  --redup: #64675a;
+  --garis: #e2dac8;
+  --kertas: #faf6ec;
+  --lembar: #fffdf8;
+  --amplop: #e9dfc8;
+  --teduh: #f2ecdd;
+  --emas: #8a6a2f;
+  --sage: #5f6f52;
+  --sage-muda: #e4e9dc;
 }
 html[data-mode='gelap'] :is(.situs, .aplikasi),
 html[data-lama] .aplikasi {
-  --tinta: #eef0ff;
-  --redup: #b9c0e6;
-  --garis: #222a50;
-  --kertas: #12172f;
-  --lembar: #1b2245;
-  --amplop: #3a2048;
-  --teduh: #181f3d;
-  --gelombang: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 6' fill='none' stroke='%23eef0ff' stroke-opacity='.45' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M0 3C50 1 90 5 150 3s90-2 140 0 70 2 110 0'/%3E%3C/svg%3E");
+  --tinta: #f1ede2;
+  --redup: #bab7a8;
+  --garis: #3b3f35;
+  --kertas: #1c1f19;
+  --lembar: #262a22;
+  --amplop: #3a3a2c;
+  --teduh: #21251d;
+  --emas: #d6b878;
+  --sage: #5f6f52;
+  --sage-muda: #343b2d;
 }
-/* Pink dan hijau tua tidak terbaca di atas kertas malam */
+/* Aksen lama (pink) di semua halaman menjadi sage */
+:is(.situs, .aplikasi) {
+  --color-pink-50: #f3f5ef;
+  --color-pink-100: #e4e9dc;
+  --color-pink-200: #cfd8c4;
+  --color-pink-500: #6b7c5d;
+  --color-pink-600: #5f6f52;
+  --color-pink-700: #4c5a41;
+  --color-green-800: #40603a;
+}
 html[data-mode='gelap'] .situs {
-  --color-pink-700: #ff8dba;
-  --color-green-800: #7fe0a0;
-  --color-red-600: #ff8a8a;
+  --color-pink-700: #b4c4a3;
+  --color-green-800: #a5cf9b;
+  --color-red-600: #ff9a90;
 }
 html[data-mode='gelap'] .situs :is(.kertas-asli, .kertas-kuning, .foto) {
-  --color-pink-700: #a3004c;
-  --color-green-800: #166534;
-  --color-red-600: #dc2626;
+  --color-pink-700: #4c5a41;
+  --color-green-800: #40603a;
+  --color-red-600: #c0362c;
 }
 html[data-mode='gelap'] .situs .text-pink-600:not(:is(.kertas-asli, .kertas-kuning, .foto) *) {
-  color: #ff6fa8;
+  color: #b4c4a3;
 }
 html[data-mode='gelap'] :is(.kertas-asli, .kertas-kuning, .foto):not(.text-white, [class*='text-[#']) {
   color: var(--tinta);
 }
 
+.aplikasi {
+  font-family: var(--font-isi), system-ui, sans-serif;
+}
 .situs {
+  /* Sisi lurus, hanya sudutnya yang tidak persis sama */
+  --coret: 14px 8px 13px 9px / 9px 13px 8px 14px;
   font-family: var(--font-isi), 'Comic Sans MS', cursive;
   background-color: var(--kertas);
   color: var(--tinta);
 }
-.situs .judul,
-.aplikasi .judul,
-.aplikasi h1:not([data-frame] *) {
+.situs .judul {
   font-family: var(--font-judul), var(--font-isi), cursive;
   font-weight: 400;
   letter-spacing: -0.02em;
 }
+.aplikasi .judul,
+.aplikasi h1:not([data-frame] *) {
+  font-family: var(--font-judul), Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+}
 .aplikasi h1:not([data-frame] *, .judul, header *) {
-  font-size: clamp(2.25rem, 1.8rem + 1.8vw, 3rem);
-  line-height: 1.1;
+  font-size: clamp(1.9rem, 1.6rem + 1.2vw, 2.5rem);
+  line-height: 1.15;
 }
 .logo {
   filter: brightness(0);
@@ -78,64 +96,64 @@ html[data-lama] .aplikasi .logo {
 
 /* ---------- Aplikasi: palet abu-abu Tailwind diganti warna kertas dan tinta ---------- */
 .aplikasi {
-  --color-white: #f6f4ea;
-  --color-gray-200: #dfe2f4;
-  --color-gray-300: #c4cae8;
-  --color-gray-400: #a6aed6;
-  --color-gray-500: #858eba;
-  --color-gray-600: #46507f;
-  --color-gray-700: #2c3560;
-  --color-gray-800: #1b2245;
-  --color-gray-900: #12172f;
-  --color-gray-950: #0c1024;
+  --color-white: #f1ede2;
+  --color-gray-200: #e3dfd2;
+  --color-gray-300: #cdc9ba;
+  --color-gray-400: #b3b0a0;
+  --color-gray-500: #96947f;
+  --color-gray-600: #54584a;
+  --color-gray-700: #3b3f35;
+  --color-gray-800: #262a22;
+  --color-gray-900: #1c1f19;
+  --color-gray-950: #141611;
+  --color-pink-300: #cbd8bd;
+  --color-pink-400: #b4c4a3;
+  --color-pink-950: #343b2d;
 }
 html:not([data-mode='gelap'], [data-lama]) .aplikasi {
-  --color-white: #1d2b6b;
-  --color-gray-200: #2b3872;
-  --color-gray-300: #3d4877;
-  --color-gray-400: #535d87;
-  --color-gray-500: #626b92;
-  --color-gray-600: #a9b1cf;
-  --color-gray-700: #dcdfec;
-  --color-gray-800: #f6f2e3;
-  --color-gray-900: #fffdf6;
-  --color-gray-950: #efeadb;
-  --color-pink-300: #a3004c;
-  --color-pink-400: #c1005b;
-  --color-pink-500: #d6086b;
-  --color-pink-950: #ffc9dc;
-  --color-red-300: #b91c1c;
-  --color-red-400: #c41c1c;
-  --color-red-500: #dc2626;
-  --color-green-300: #166534;
-  --color-green-400: #15703a;
-  --color-green-500: #178a43;
-  --color-yellow-300: #7d5200;
-  --color-yellow-400: #7d5200;
-  --color-yellow-500: #946200;
-  --color-amber-200: #7d4a00;
-  --color-amber-300: #7d4a00;
-  --color-blue-200: #1d4ed8;
-  --color-blue-300: #1d4ed8;
-  --color-blue-400: #1d4ed8;
-  --color-blue-500: #2563eb;
-  --color-orange-400: #b83a0a;
-  --color-orange-500: #c2410c;
-  --color-purple-400: #7e22ce;
-  --color-purple-500: #7e22ce;
+  --color-white: #2f332b;
+  --color-gray-200: #3b3f36;
+  --color-gray-300: #4c5046;
+  --color-gray-400: #64675a;
+  --color-gray-500: #75786a;
+  --color-gray-600: #b9b4a2;
+  --color-gray-700: #e2dac8;
+  --color-gray-800: #f2ecdd;
+  --color-gray-900: #faf6ec;
+  --color-gray-950: #ece5d4;
+  --color-pink-300: #4c5a41;
+  --color-pink-400: #55654a;
+  --color-pink-950: #e4e9dc;
+  --color-red-300: #a92f26;
+  --color-red-400: #b4352b;
+  --color-red-500: #c0362c;
+  --color-green-300: #3c6334;
+  --color-green-400: #3f6a37;
+  --color-green-500: #477a3e;
+  --color-yellow-300: #7a5a17;
+  --color-yellow-400: #7a5a17;
+  --color-yellow-500: #8a681f;
+  --color-amber-200: #7a5413;
+  --color-amber-300: #7a5413;
+  --color-blue-200: #2c5878;
+  --color-blue-300: #2c5878;
+  --color-blue-400: #2c5878;
+  --color-blue-500: #376c92;
+  --color-orange-400: #9c4a1e;
+  --color-orange-500: #a8511f;
+  --color-purple-400: #6b4a80;
+  --color-purple-500: #6b4a80;
 }
 html:not([data-mode='gelap'], [data-lama]) .aplikasi :is(input, select, textarea) {
   color-scheme: light;
+}
+html[data-mode='gelap'] .aplikasi :is(input, select, textarea) {
+  color-scheme: dark;
 }
 /* Tulisan di atas warna pekat tetap putih */
 .aplikasi :is(.bg-pink-600, .bg-pink-500, .bg-black\/70, .from-green-600, .hover\:bg-pink-600:hover, .hover\:bg-red-600:hover):not([data-frame] *) {
   --color-white: #fff;
   color: #fff;
-}
-/* Tombol utama digambar dengan pulpen, sama seperti di halaman depan */
-.aplikasi :is(a, button).bg-pink-600:not(.rounded-full, [data-frame] *) {
-  border: 2px solid var(--tinta);
-  border-radius: var(--coret);
 }
 /* Undangan di pratinjau memakai warna asli Tailwind, tidak ikut mode halaman */
 .aplikasi [data-frame] {
@@ -196,78 +214,60 @@ html:not([data-mode='gelap'], [data-lama]) .aplikasi :is(input, select, textarea
   background: var(--kertas);
 }
 /* Selang-seling dengan kertas polos supaya batas tiap bagian terlihat */
-.situs .kertas-teduh {
-  background: var(--gelombang) 0 0 / 400px 6px repeat-x, var(--teduh);
-}
-.situs .kertas-teduh:not(:last-child) {
-  background: var(--gelombang) 0 0 / 400px 6px repeat-x, var(--gelombang) 0 100% / 400px 6px repeat-x, var(--teduh);
-}
-:is(.situs, .aplikasi) .kertas-garis {
-  background:
-    repeating-linear-gradient(transparent 0 31px, var(--garis) 31px 32px),
-    var(--kertas);
-}
-:is(.situs, .aplikasi) .kertas-kuning {
-  background:
-    repeating-linear-gradient(transparent 0 31px, #ecdc8c 31px 32px),
-    #fff5b8;
+.situs .kertas-teduh,
+:is(.situs, .aplikasi) :is(.kertas-garis, .kertas-kuning) {
+  background: var(--teduh);
 }
 
-/* Kotak, tombol, dan pilihan yang digambar tangan */
 :is(.situs, .aplikasi) .coret {
-  border: 2px solid var(--tinta);
-  border-radius: var(--coret);
+  border: 1px solid var(--garis);
+  border-radius: 14px;
 }
 :is(.situs, .aplikasi) .tombol {
-  border: 2px solid var(--tinta);
-  border-radius: var(--coret);
-  --color-pink-700: #a3004c;
+  border: 1px solid var(--tinta);
+  border-radius: 10px;
   box-shadow: none;
-  transition: transform 0.2s, background-color 0.2s;
+  transition: background-color 0.2s, border-color 0.2s;
 }
-:is(.situs, .aplikasi) .tombol:hover {
-  transform: rotate(-1.5deg) scale(1.02);
+:is(.situs, .aplikasi) .tombol:is(.bg-pink-600, .bg-pink-700) {
+  border-color: transparent;
 }
 :is(.situs, .aplikasi) .stabilo {
-  background: linear-gradient(100deg, transparent 1%, #ffe75e 3% 97%, transparent 99%) 0 85% / 100% 55% no-repeat;
-  color: #1d2b6b;
+  color: var(--emas);
+}
+/* Halaman publik: garis pulpen dan stabilo */
+.situs :is(.coret, .tombol) {
+  border: 2px solid var(--tinta);
+  border-radius: var(--coret);
+}
+.situs .tombol:is(.bg-pink-600, .bg-pink-700) {
+  border-color: var(--tinta);
+}
+.situs .stabilo {
+  background: linear-gradient(100deg, transparent 1%, #f3d98b 3% 97%, transparent 99%) 0 85% / 100% 50% no-repeat;
+  color: inherit;
   padding: 0 0.2em;
   margin: 0 -0.2em;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
 /* Di kertas malam stabilo jadi garis bawah, supaya tulisannya tetap terang */
-html[data-mode='gelap'] :is(.situs, .aplikasi) .stabilo:not(:is(.kertas-asli, .kertas-kuning) *) {
-  background-size: 100% 12%;
+html[data-mode='gelap'] .situs .stabilo:not(:is(.kertas-asli, .kertas-kuning) *) {
+  background-size: 100% 10%;
   background-position: 0 96%;
-  color: inherit;
 }
 
-/* Garis pemisah yang tidak lurus sempurna */
+/* Garis pemisah */
 :is(.situs, .aplikasi) .baris > * + *,
 :is(.situs, .aplikasi) .garis-atas {
-  border-top: 0;
-  background: var(--gelombang) 0 0 / 400px 6px repeat-x;
+  border-top: 1px solid var(--garis);
 }
 
-/* Foto yang ditempel selotip */
+/* Foto bertepi putih */
 :is(.situs, .aplikasi) .foto {
   background: #fff;
   padding: 8px;
-  box-shadow: 0 6px 16px -6px rgb(29 43 107 / 0.4);
-}
-:is(.situs, .aplikasi) .foto::before {
-  content: '';
-  position: absolute;
-  z-index: 1;
-  top: -11px;
-  left: 50%;
-  width: 78px;
-  height: 24px;
-  margin-left: -39px;
-  background: rgb(255 226 110 / 0.8);
-  transform: rotate(-4deg);
-  pointer-events: none;
+  box-shadow: 0 8px 20px -10px rgb(47 51 43 / 0.45);
 }
 :is(.situs, .aplikasi) .foto img {
   border-radius: 2px;
@@ -275,21 +275,19 @@ html[data-mode='gelap'] :is(.situs, .aplikasi) .stabilo:not(:is(.kertas-asli, .k
 
 /* ---------- Planner: lembar buku tulis dengan garis tepi dan pembatas di atasnya ---------- */
 .aplikasi :is(.buku, .pembatas) {
-  --garis-buku: #c9d5ea;
-  --garis-tepi: #f0a3bd;
+  --garis-buku: #e2dac8;
+  --garis-tepi: transparent;
   --tepi: 3.5rem;
-  font-family: var(--font-isi), 'Comic Sans MS', cursive;
 }
 html[data-mode='gelap'] .aplikasi :is(.buku, .pembatas) {
-  --garis-buku: #37427a;
-  --garis-tepi: #8a4468;
+  --garis-buku: #3b3f35;
 }
 .aplikasi :is(.buku, .buku .tempel) {
   background: linear-gradient(var(--garis-tepi), var(--garis-tepi)) var(--tepi) 0 / 2px 100% no-repeat, var(--lembar);
 }
 .aplikasi .buku {
-  border: 2px solid var(--tinta);
-  border-radius: 6px 10px 14px 6px;
+  border: 1px solid var(--garis);
+  border-radius: 14px;
 }
 .aplikasi .buku .tempel {
   position: sticky;
@@ -298,15 +296,14 @@ html[data-mode='gelap'] .aplikasi :is(.buku, .pembatas) {
   border-top: 1px solid var(--garis-buku);
 }
 .aplikasi .pembatas {
-  border: 2px solid var(--garis-buku);
+  border: 1px solid var(--garis-buku);
   border-bottom: 0;
   border-radius: 14px 10px 0 0;
 }
 .aplikasi .pembatas[aria-pressed='true'] {
   position: relative;
   z-index: 11;
-  margin-bottom: -2px;
-  border-color: var(--tinta);
+  margin-bottom: -1px;
   background: var(--lembar);
 }
 .aplikasi .buku .baris-tulis {
@@ -341,6 +338,6 @@ html[data-mode='gelap'] .aplikasi :is(.buku, .pembatas) {
   animation: stabilo-pudar 2.4s ease-out;
 }
 @keyframes stabilo-pudar {
-  0%, 40% { background-color: rgb(255 231 94 / 0.45); }
+  0%, 40% { background-color: rgb(207 216 196 / 0.8); }
 }
 

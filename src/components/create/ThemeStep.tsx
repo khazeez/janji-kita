@@ -1,12 +1,12 @@
 'use client';
 
 import { Suspense, useDeferredValue, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { Check, Loader2 } from 'lucide-react';
+import Link from 'next/link';
+import { Check, Loader2, Plus } from 'lucide-react';
 import ThemeCover from '@/components/catalogue/ThemeCover';
-import { segmentLabel } from '@/components/catalogue/ThemeBrowser';
+import { segmentLabel } from '@/components/catalogue/gaya';
 import ThemePreview from '@/components/invitation/ThemePreview';
-import { byTier, themePackage } from '@/lib/packages';
-import { formatPrice } from '@/lib/price';
+import { keTingkat, NAMA_TINGKAT } from '@/lib/tingkat';
 import type { AllInvitationData, Product } from '@/types/interface';
 
 const DESKTOP = '(min-width: 768px)';
@@ -62,16 +62,14 @@ export default function ThemeStep({ themes, theme, choosing, onChoosing, onChoos
 
   return (
     <div className='flex min-h-0 flex-1 flex-col-reverse md:flex-row md:gap-8 md:pb-4'>
-      <section aria-label='Tema' className='flex min-w-0 flex-shrink-0 flex-col border-t border-gray-700 md:min-h-0 md:flex-1 md:border-0'>
+      <section aria-label='Template' className='flex min-w-0 flex-shrink-0 flex-col border-t border-gray-700 md:min-h-0 md:flex-1 md:border-0'>
         {choosing && (
           <>
-            <div role='group' aria-label='Kategori tema' className='scrollbar-hide flex flex-shrink-0 gap-2 overflow-x-auto px-4 pb-1 pt-3 md:px-1 md:pb-3 md:pt-1'>
+            <div role='group' aria-label='Gaya' className='scrollbar-hide flex flex-shrink-0 gap-2 overflow-x-auto px-4 pb-1 pt-3 md:px-1 md:pb-3 md:pt-1'>
               {segments.map((s) => (
                 <button
                   key={s} onClick={() => setSegment(s)} aria-pressed={segment === s}
-                  className={`min-h-11 flex-shrink-0 rounded-full border px-4 text-sm font-medium capitalize ${
-                    segment === s ? 'border-pink-600 bg-pink-600 text-white' : 'border-gray-600 text-gray-300 hover:border-gray-500'
-                  }`}
+                  className={`min-h-11 flex-shrink-0 border-b-2 px-2 text-sm font-medium capitalize ${segment === s ? 'border-pink-600' : 'border-transparent text-gray-300 hover:text-white'}`}
                 >
                   {s ? segmentLabel(s) : 'Semua'}
                 </button>
@@ -81,13 +79,13 @@ export default function ThemeStep({ themes, theme, choosing, onChoosing, onChoos
               ref={list}
               className='scrollbar-hide relative flex gap-3 overflow-x-auto overscroll-contain px-4 pt-2 md:grid md:min-h-0 md:flex-1 md:auto-rows-max md:grid-cols-3 md:gap-4 md:overflow-y-auto md:px-1 md:pb-4 lg:grid-cols-4'
             >
-              {themes.filter((t) => !segment || t.segmentation === segment).sort(byTier).map((item) => {
+              {themes.filter((t) => !segment || t.segmentation === segment).map((item) => {
                 const selected = item.productId === theme.productId;
                 return (
                   <li key={item.productId} className='w-[72px] flex-shrink-0 md:w-auto'>
                     <button onClick={() => onChoose(item.productId)} aria-pressed={selected} className='group w-full text-left'>
                       <span className={`relative block aspect-[4/5] overflow-hidden rounded-xl border-[3px] md:aspect-[7/10] ${selected ? 'border-pink-500' : 'border-transparent group-hover:border-gray-500'}`}>
-                        <ThemeCover src={item.coverImage} name={item.productName} className='object-top' />
+                        {item.productId === 'kosong' ? <span className='flex h-full items-center justify-center bg-(--lembar) text-pink-400'><Plus size={28} aria-hidden='true' /></span> : <ThemeCover src={item.coverImage} name={item.productName} className='object-top' />}
                         {selected && (
                           <span className='absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-pink-600 text-white'>
                             <Check size={16} aria-hidden='true' />
@@ -95,7 +93,7 @@ export default function ThemeStep({ themes, theme, choosing, onChoosing, onChoos
                         )}
                       </span>
                       <span className={`mt-1 block truncate text-xs md:text-sm ${selected ? 'font-semibold' : 'text-gray-300'}`}>{item.productName}</span>
-                      <span className='block truncate text-xs text-gray-400'>{themePackage(item.tier).name}</span>
+                      <span className='block truncate text-xs text-gray-400'>{NAMA_TINGKAT[keTingkat(item.tier)]}</span>
                     </button>
                   </li>
                 );
@@ -109,12 +107,12 @@ export default function ThemeStep({ themes, theme, choosing, onChoosing, onChoos
           <div className={`flex justify-between gap-3 md:flex-row md:items-center ${choosing ? 'items-center' : 'flex-col'}`}>
             <div className='min-w-0'>
               <p className='truncate font-semibold'>{theme.productName}</p>
-              <p className='text-sm text-gray-400'>Kelas {themePackage(theme.tier).name} · {formatPrice(themePackage(theme.tier).price)}</p>
+              <p className='text-sm text-gray-400'>{theme.productId === 'kosong' ? 'Semua elemen dari kamu' : NAMA_TINGKAT[keTingkat(theme.tier)]}</p>
             </div>
             <div className='flex flex-shrink-0 gap-2'>
               {!choosing && (
                 <button onClick={onChoosing} className='min-h-12 flex-1 rounded-xl border border-gray-600 px-4 text-sm md:flex-none font-semibold hover:border-pink-500'>
-                  Ganti tema
+                  Ganti template
                 </button>
               )}
               <button
@@ -122,11 +120,11 @@ export default function ThemeStep({ themes, theme, choosing, onChoosing, onChoos
                 className='flex min-h-12 flex-1 items-center justify-center whitespace-nowrap gap-2 rounded-xl bg-pink-600 px-5 font-semibold text-white transition-colors hover:bg-pink-500 disabled:opacity-60 md:px-8'
               >
                 {submitting && <Loader2 size={18} className='animate-spin' />}
-                {submitting ? 'Membuat…' : 'Buat undangan'}
+                {submitting ? 'Membuat…' : 'Mulai menyusun'}
               </button>
             </div>
           </div>
-          <p className='mt-2 text-xs text-gray-400 md:text-sm'>Bayarnya nanti, kalau sudah mau disebar.</p>
+          <p className='mt-2 text-xs text-gray-400 md:text-sm'>Menyusun desain tidak memakai kredit. Template lain ada di <Link href='/dashboard/catalogue' className='font-semibold underline underline-offset-2'>halaman Template</Link>.</p>
         </div>
       </section>
 

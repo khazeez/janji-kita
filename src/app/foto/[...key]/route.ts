@@ -1,10 +1,10 @@
-import { pemilikBerkas } from '@/lib/foto';
+import { berkasDikenal } from '@/lib/foto';
 import { IMAGE_TYPES, readFile } from '@/lib/r2';
 
 /** Foto undangan dari penyimpanan. Nama berkasnya selalu baru, jadi boleh lama di cache. */
 export async function GET(_req: Request, { params }: { params: Promise<{ key: string[] }> }) {
   const key = (await params).key.join('/');
-  if (!pemilikBerkas(key)) return new Response('Foto tidak ditemukan', { status: 404 });
+  if (!berkasDikenal(key)) return new Response('Foto tidak ditemukan', { status: 404 });
   try {
     const file = await readFile(key);
     const type = file.headers.get('content-type') || '';

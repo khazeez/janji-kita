@@ -54,7 +54,7 @@ export default function CheckinDemo({ guests }: { guests: DemoGuest[] }) {
   return (
     <div className='relative mx-auto w-full max-w-[540px] lg:h-[640px]'>
       {/* Kartu QR tamu berikutnya */}
-      <div className='relative z-10 mx-auto -mb-6 w-60 foto -rotate-3 px-4! pb-4! pt-6! text-center text-(--tinta) lg:absolute lg:-left-2 lg:top-24 lg:mb-0 lg:w-52 lg:-rotate-6'>
+      <div className='relative z-10 mx-auto -mb-6 w-60 foto px-4! pb-4! pt-6! text-center text-(--tinta) lg:absolute lg:-left-2 lg:top-24 lg:mb-0 lg:w-52 lg:-rotate-6'>
         {next ? (
           <>
             <p className='text-sm text-(--redup)'>Di depan meja sekarang</p>
@@ -84,7 +84,7 @@ export default function CheckinDemo({ guests }: { guests: DemoGuest[] }) {
               <br />{arrived.length} dari {rows.length} undangan
             </p>
           </div>
-          <p role='status' className={notice ? 'coret bg-[#cdebc9] p-3 text-sm font-semibold' : 'sr-only'}>{notice}</p>
+          <p role='status' className={notice ? 'coret bg-(--sage-muda) p-3 text-sm font-semibold' : 'sr-only'}>{notice}</p>
           <div className='relative'>
             <Search size={16} aria-hidden='true' className='absolute left-3.5 top-1/2 -translate-y-1/2 text-(--redup)' />
             <input

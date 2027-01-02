@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
   ...(process.env.UNTUK_CLOUDFLARE || process.env.WORKERS_CI ? { turbopack: { resolveAlias: { sharp: './src/lib/tanpaSharp.ts' } } } : {}),
   // Dipakai scripts/dev-test.mjs; build biasa tetap di .next
   distDir: process.env.NEXT_DIST_DIR || '.next',
-  ...(process.env.NEXT_DIST_DIR ? { agentRules: false } : {}),
+  ...(process.env.NEXT_DIST_DIR ? { agentRules: false, experimental: { agentUpgrade: false } } : {}),
   redirects: async () => [
     { source: '/:path*', has: [{ type: 'host', value: 'www.ourpromise.id' }], destination: 'https://ourpromise.id/:path*', permanent: true },
   ],

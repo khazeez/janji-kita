@@ -1,4 +1,4 @@
-import type { AllInvitationData, InvitationEvent } from '@/types/interface';
+import type { AllInvitationData, InvitationEvent, InvitationGift } from '@/types/interface';
 import { CATEGORY_INFO, toCategory } from '@/lib/eventCategory';
 
 type Titled = Pick<AllInvitationData, 'invitationDataUser' | 'invitationUrl' | 'eventCategory' | 'eventTitle'>;
@@ -48,3 +48,7 @@ export function getInvitationView(data: AllInvitationData) {
   };
 }
 export type InvitationView = ReturnType<typeof getInvitationView>;
+
+export function hasGifts(gift?: InvitationGift) {
+  return !!(gift?.address || gift?.invitationGiftBank?.length || gift?.invitationGiftWallet?.length);
+}

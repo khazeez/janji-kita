@@ -20,11 +20,11 @@ export default function CategoryPicker({ theme }: { theme?: string }) {
           <Link
             key={category}
             href={`/create?${query}`}
-            className='flex flex-col gap-3 coret bg-(--lembar) p-4 text-left transition-transform hover:-rotate-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-500 sm:p-5'
+            className='flex flex-col gap-3 coret bg-(--lembar) p-4 text-left transition-colors hover:border-(--tinta) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-500 sm:p-5'
           >
             <Icon size={26} className='text-pink-400' aria-hidden='true' />
             <span>
-              <span className='judul block text-2xl leading-none text-white'>{label}</span>
+              <span className='judul block text-2xl leading-tight'>{label}</span>
               <span className='mt-2 block text-sm text-gray-400'>{hint}</span>
             </span>
           </Link>

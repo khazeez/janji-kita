@@ -1,5 +1,8 @@
 import { temaDasar } from '@/theme/varian';
+import { dariKunciAnimasi } from './animasi';
+import { LATAR } from './latar';
 import type { NamaAset } from './susunan';
+import type { Tingkat } from './tingkat';
 
 /** Hiasan yang bisa ditempel pengguna. Asal dan lisensinya di src/theme/kit/ASET.md */
 export const KELOMPOK_ASET: { nama: string; isi: [NamaAset, string][] }[] = [
@@ -41,6 +44,25 @@ export const KELOMPOK_ASET: { nama: string; isi: [NamaAset, string][] }[] = [
   ] },
 ];
 
+/** Tingkat yang membuka sebuah aset. Yang tidak disebut di sini gratis, begitu juga semua bingkai, bentuk, dan huruf. */
+const DI_TINGKAT: Partial<Record<Tingkat, string[]>> = {
+  silver: [
+    'mawar-merah', 'magnolia', 'kamboja', 'marigold', 'marigold-jingga', 'kupu-emas', 'layang-layang', 'beo', 'koi', 'penyu', 'gurita', 'lampion', 'lampu-gantung', 'kandelabra', 'kipas', 'peti', 'gerigi',
+    'kapal', 'perahu-hijau', 'kompas', 'kemudi', 'koral-merah', 'koral-biru', 'latar:kayu', 'latar:batu', 'latar:tanah', 'latar:jacquard', 'latar:beludru',
+  ],
+  gold: [
+    'buket-jawa', 'buket-bali', 'buket-hindu', 'buket-minang', 'buket-lorong', 'bangau', 'merak', 'merak-kipas', 'roket', 'saturnus', 'ufo', 'robot', 'robot-kotak', 'robot-kuning', 'pahlawan', 'pahlawan-merah',
+    'katana', 'shuriken', 'kimono', 'badut', 'latar:danau', 'latar:lembah', 'latar:taj-pagi', 'latar:taj-senja', 'latar:taj-bulan',
+  ],
+  platinum: [
+    'dahan-persik', 'sulur-mughal', 'taman-taj', 'gapura', 'rumah-gonjong', 'rumah-gonjong-2', 'torii', 'pagoda', 'kota',
+    'px-kamelia', 'px-kelapa', 'px-merpati', 'px-balon', 'px-peti', 'px-sejoli-gandeng', 'px-ufo', 'latar:semen', 'latar:kawung', 'latar:sogan',
+  ],
+};
+const TINGKAT_ASET = new Map(Object.entries(DI_TINGKAT).flatMap(([t, isi]) => isi.map((n) => [n, t as Tingkat] as const)));
+/** Latar ditulis `latar:nama`, animasi `animasi:masuk-naik` */
+export const tingkatAset = (n: string): Tingkat => dariKunciAnimasi(n)?.tingkat || TINGKAT_ASET.get(n) || 'bronze';
+
 const COCOK: Record<string, NamaAset[]> = {
   Islami: ['taman-taj', 'dahan-persik', 'sulur-mughal', 'layang-layang', 'kupu-biru', 'sejoli-gaun'],
   Jawa: ['buket-jawa', 'merak', 'kupu-emas', 'sejoli-gandeng', 'cincin'],
@@ -68,7 +90,7 @@ const COCOK: Record<string, NamaAset[]> = {
 };
 
 const NAMA = new Map(KELOMPOK_ASET.flatMap((k) => k.isi));
-export const namaAset = (n: string) => NAMA.get(n as NamaAset) || 'Hiasan';
+export const namaAset = (n: string) => (n.startsWith('animasi:') ? `Animasi ${dariKunciAnimasi(n)?.nama}` : n.startsWith('latar:') ? `Latar ${LATAR[n.slice(6)]?.nama}` : NAMA.get(n as NamaAset) || 'Hiasan');
 export const cocokTema = (tema?: string) => (COCOK[temaDasar(tema)] || ['cincin', 'sejoli-gandeng', 'kupu-biru', 'merpati']).map((n): [NamaAset, string] => [n, namaAset(n)]);
 const HIASAN: [RegExp, string][] = [
   [/^semat/, 'Hiasan di foto'], [/^sisi-/, 'Bunga di tepi'], [/^panggung/, 'Satu rangkaian hiasan'], [/^px-/, 'Hiasan piksel'], [/^gambar/, 'Gambar'], [/^bola/, 'Bola warna'], [/^foto-latar/, 'Foto latar'],

@@ -11,7 +11,7 @@ import EditorSlug from './EditorSlug';
 const button = 'flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-white/20 px-4 text-sm font-semibold hover:border-white/50';
 
 /** Khusus pemilik: link, tamu, dan siapa yang boleh ikut mengedit */
-export default function EditorShare({ data, onSlugSaved }: { data: AllInvitationData; onSlugSaved: (slug: string) => void }) {
+export default function EditorShare({ data, onSlugSaved, onTerbit }: { data: AllInvitationData; onSlugSaved: (slug: string) => void; onTerbit: () => void }) {
   const { data: guests } = useGuests(data.invitationId);
   const isActive = data.invitationStatus === 'published';
 
@@ -35,7 +35,7 @@ export default function EditorShare({ data, onSlugSaved }: { data: AllInvitation
         ) : data.invitationStatus === 'draft' && (
           <div className='space-y-3 rounded-2xl border border-white/15 p-4'>
             <p className='text-sm text-gray-300'>Undangan ini masih draf, jadi belum bisa dibuka tamu. Aktifkan kalau sudah siap dibagikan.</p>
-            <Link href='/dashboard' className='flex min-h-12 items-center justify-center rounded-xl bg-pink-600 px-4 font-semibold text-white hover:bg-pink-500'>Aktifkan dari dashboard</Link>
+            <button onClick={onTerbit} className='flex min-h-12 w-full items-center justify-center rounded-xl bg-pink-600 px-4 font-semibold text-white hover:bg-pink-500'>Aktifkan</button>
           </div>
         )}
         <EditorSlug invitationId={data.invitationId} slug={data.invitationUrl} isActive={isActive} onSaved={onSlugSaved} />

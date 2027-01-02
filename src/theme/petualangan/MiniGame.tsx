@@ -65,7 +65,8 @@ export default function MiniGame({ onWin }: { onWin: () => void }) {
     const sky = Array.from({ length: 22 }, (_, i) => ({ x: (i * 53) % W, y: (i * 29) % 78 }));
 
     const tick = (now: number) => {
-      const dt = Math.min((now - last) / 1000, 0.05);
+      // Waktu frame pertama bisa sedikit lebih awal dari saat permainan dipasang
+      const dt = Math.min(Math.max(now - last, 0) / 1000, 0.05);
       last = now;
       stumble = Math.max(0, stumble - dt);
       const speed = (count >= GOAL ? 0 : 74) * (stumble ? 0.45 : 1);

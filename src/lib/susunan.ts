@@ -2,6 +2,7 @@
 // Semua jarak dan ukuran dalam persen lebar halaman, jadi hasilnya sama di semua HP.
 // Kunci JSON harus huruf kecil semua: `transformKeys` mengubah kunci lain saat dibaca dari database.
 import { UKURAN } from '@/theme/kit/ukuran';
+import { animasiDipakai, bacaAnimasi, type Animasi } from './animasi';
 import { fotoSendiri, kunciFoto } from './foto';
 import { LATAR } from './latar';
 import { eventName } from '@/lib/invitation';
@@ -30,7 +31,7 @@ export const HURUF = ['tema', 'isi', 'sambung', 'tangan', 'klasik', 'anggun', 't
 export type Huruf = (typeof HURUF)[number];
 export const RATA = ['kiri', 'tengah', 'kanan'] as const;
 export type Rata = (typeof RATA)[number];
-export interface Tempelan {
+export interface Tempelan extends Animasi {
   id: string;
   /** `cover`, `hero`, atau id bagian */
   bagian: string;
@@ -164,7 +165,7 @@ export function bacaSusunan(raw: unknown): Susunan {
         lebar: angka(t.lebar, 4, 150, 30), rasio: jenis === 'foto' ? angka(t.rasio, 0.1, 10, 1) : undefined,
         putar: angka(t.putar, -180, 180, 0) || undefined, balik: t.balik === true, belakang: t.belakang === true,
         ...(jenis === 'teks' && { huruf: satu(t.huruf, HURUF) || 'tema', ukuran: angka(t.ukuran, 2.5, 30, 6) }),
-        warna: warna(t.warna),
+        warna: warna(t.warna), ...bacaAnimasi(t, false),
       })];
     }),
     geseran: daftar(geseran).slice(0, 400).flatMap((g): Geseran[] => {
@@ -237,3 +238,8 @@ export function namaBagian(b: Bagian, events: InvitationEvent[]) {
 
 /** Foto di dalam susunan, supaya tidak ikut terhapus dari penyimpanan */
 export const fotoSusunan = (s: Susunan) => [...s.latar.map((l) => l.gambar).filter(fotoSendiri), ...s.bagian.flatMap((b) => b.foto || []), ...s.tempelan.filter((t) => t.jenis === 'foto').map((t) => t.isi)];
+
+/** Aset, latar bawaan, dan animasi yang dipakai, untuk memeriksa tingkatnya */
+export const asetSusunan = (s: Susunan): string[] => [
+  ...s.tempelan.flatMap((t) => [...(t.jenis === 'aset' ? [t.isi] : []), ...animasiDipakai(t)]), ...s.latar.flatMap((l) => (l.gambar && Object.hasOwn(LATAR, l.gambar) ? [`latar:${l.gambar}`] : [])),
+];

@@ -58,7 +58,7 @@ function Planner() {
   }
 
   return (
-    <div className='mx-auto max-w-4xl pb-8'>
+    <div className='pb-8'>
       <div className='flex flex-col justify-between gap-3 sm:flex-row sm:items-center'>
         <h1 className='text-xl font-bold lg:text-2xl'>Planner</h1>
         <select aria-label='Pilih acara' value={invitation.invitationId} onChange={(e) => setPickedId(e.target.value)} className={`${field} font-semibold sm:max-w-72`}>

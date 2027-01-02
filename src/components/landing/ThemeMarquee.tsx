@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { Pause, Play } from 'lucide-react';
 import { smallCover } from '@/lib/themeCover';
 
-/** Deretan tema yang berjalan ke kiri tanpa putus. Isinya dua salinan: saat salinan pertama habis, posisinya kembali ke awal. */
+/** Deretan template yang berjalan ke kiri tanpa putus. Isinya dua salinan: saat salinan pertama habis, posisinya kembali ke awal. */
 export default function ThemeMarquee({ themes }: { themes: string[] }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef(0);
@@ -59,7 +59,7 @@ export default function ThemeMarquee({ themes }: { themes: string[] }) {
       >
         <div ref={trackRef} className='tema-jalur flex w-max'>
           {[false, true].map((copy) => (
-            <ul key={String(copy)} aria-label={copy ? undefined : 'Contoh tema'} aria-hidden={copy} className={`flex flex-shrink-0 ${copy ? 'tema-salinan' : ''}`}>
+            <ul key={String(copy)} aria-label={copy ? undefined : 'Contoh template'} aria-hidden={copy} className={`flex flex-shrink-0 ${copy ? 'tema-salinan' : ''}`}>
               {themes.map((name) => (
                 <li key={name} className='group mr-6 w-[44vw] max-w-[212px] flex-shrink-0 sm:mr-9 sm:w-[212px]'>
                   <Link href={`/catalogue/${encodeURIComponent(name)}`} tabIndex={copy ? -1 : undefined} draggable={false} className='foto relative block transition-transform duration-300 group-odd:-rotate-2 group-even:translate-y-3 group-even:rotate-2 group-hover:-translate-y-1 group-hover:rotate-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-pink-600'>
@@ -76,7 +76,7 @@ export default function ThemeMarquee({ themes }: { themes: string[] }) {
         </div>
       </div>
       <div className='mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 sm:px-8 xl:px-0'>
-        <Link href='/catalogue' className='tombol inline-flex min-h-12 items-center bg-(--lembar) px-6 font-semibold'>Lihat semua tema</Link>
+        <Link href='/catalogue' className='tombol inline-flex min-h-12 items-center bg-(--lembar) px-6 font-semibold'>Lihat semua template</Link>
         <button
           type='button' onClick={() => setPaused(!paused)}
           className='tema-jeda inline-flex min-h-11 items-center gap-2 rounded-full text-sm font-medium text-(--redup) hover:text-(--tinta) focus-visible:outline-2 focus-visible:outline-pink-600'

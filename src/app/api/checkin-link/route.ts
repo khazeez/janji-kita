@@ -9,7 +9,7 @@ export async function POST(req: NextRequest) {
   const denied = await denyUnlessOwner(body?.invitationId);
   if (denied) return denied;
   const paid = await getPaidPackage(body.invitationId);
-  if (paid && !paid.hasCheckin) return fail('Check-in QR ada di kelas Seru dan Spesial. Naik kelas dulu, cukup bayar selisihnya.', 403);
+  if (paid && !paid.hasCheckin) return fail('Check-in QR hanya untuk undangan yang memakai kredit berbayar.', 403);
 
   const admin = getAdminClient();
   const { error: writeError } = await admin.from('INVITATION_CHECKIN_LINK').upsert(

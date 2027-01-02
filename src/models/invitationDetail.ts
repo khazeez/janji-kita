@@ -9,6 +9,7 @@ const INVITATION_DETAIL_SELECT = `
   USER_ID,
   PRODUCT_ID,
   INVITATION_URL,
+  PROJECT_NAME,
   EVENT_CATEGORY,
   EVENT_TITLE,
   INVITATION_STATUS,
@@ -52,6 +53,7 @@ const INVITATION_DETAIL_SELECT = `
     LOVE_STORY,
     LAYOUT
   ),
+  INVITATION_DOCUMENT!INVITATION_DOCUMENT_INVITATION_ID_fkey(DRAFT, REVISION, UPDATED_AT),
   INVITATION_EVENT!INVITATION_EVENT_INVITATION_ID_fkey(
     EVENT_ID,
     INVITATION_ID,
@@ -82,18 +84,45 @@ const INVITATION_DETAIL_SELECT = `
   )
 `;
 
+const DENGAN_TERBITAN = INVITATION_DETAIL_SELECT.replace('REVISION, UPDATED_AT)', 'REVISION, UPDATED_AT, PUBLISHED)');
+type Baris = Record<string, unknown>;
+const ISI = ['EVENT_CATEGORY', 'EVENT_TITLE', 'PRODUCT_ID', 'PRODUCT', 'INVITATION_DATA_USER', 'INVITATION_EVENT', 'INVITATION_GIFT'];
+const dokumenDari = (row: Baris) => row.INVITATION_DOCUMENT as { DRAFT: unknown; PUBLISHED?: Baris | null } | null;
+
+/** Salinan isi yang dibekukan saat undangan diterbitkan atau diperbarui */
+const potret = (row: Baris) => ({ ...Object.fromEntries(ISI.map((k) => [k, row[k] ?? null])), DRAFT: dokumenDari(row)?.DRAFT ?? null });
+/** Urutan kunci dari database tidak tetap */
+const urut = (v: unknown): unknown => (Array.isArray(v) ? v.map(urut) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => a.localeCompare(b)).map(([k, x]) => [k, urut(x)])) : v);
+
+/** Undangan untuk pemiliknya, beserta salinan isinya saat ini. `berubah`: tamu masih melihat versi sebelumnya. */
+export async function getUntukTerbit(id: string) {
+  const { data, error } = await getAdminClient().from('INVITATION').select(DENGAN_TERBITAN).eq('INVITATION_ID', id).eq('IS_DELETED', false).maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!data) return null;
+  const row = data as unknown as Baris;
+  const isi = potret(row);
+  const terbit = dokumenDari(row)?.PUBLISHED;
+  delete (row.INVITATION_DOCUMENT as Baris | null)?.PUBLISHED;
+  return { data: transformDataInvitationResponse(row), isi, punyaSalinan: !!terbit, berubah: !!terbit && JSON.stringify(urut(terbit)) !== JSON.stringify(urut(isi)) };
+}
+
+/** Untuk tamu: yang tampil adalah salinan terbitnya. Undangan lama yang belum punya salinan memakai isi terkini. */
 export async function getDataInvitationUser(slug: string) {
-  const { data, error } = await getAdminClient()
+  const { data: mentah, error } = await getAdminClient()
     .from('INVITATION')
-    .select(INVITATION_DETAIL_SELECT)
+    .select(DENGAN_TERBITAN)
     .eq('INVITATION_URL', slug)
     .eq('IS_DELETED', false)
     .single();
 
   if (error) {
-    console.error('Error fetching invitation:', error);
+    if (error.code !== 'PGRST116') console.error('Error fetching invitation:', error);
     return null;
   }
+  const row = mentah as unknown as Baris;
+  const terbit = dokumenDari(row)?.PUBLISHED;
+  const { DRAFT, ...isi } = terbit || { DRAFT: dokumenDari(row)?.DRAFT };
+  const data = { ...row, ...isi, PROJECT_NAME: null, INVITATION_DOCUMENT: { DRAFT } };
 
   const dataCamelCase = transformDataInvitationResponse(data);
 

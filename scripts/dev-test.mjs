@@ -1,11 +1,11 @@
 // Mode uji: `npm run dev:test`
-// Menjalankan aplikasi dengan Supabase tiruan (Postgres di memori) dan akun uji.
-// Tidak menyentuh database, pembayaran, atau penyimpanan asli. Data hilang saat dihentikan.
+// Menjalankan aplikasi dengan Supabase, penyimpanan foto, dan pembayaran tiruan. Databasenya dibangun di memori dari semua migrasi.
+// Tidak menyentuh layanan asli. Data hilang saat dihentikan. `-- --baru` = akun yang belum punya undangan.
 import { spawn } from 'node:child_process';
-import { readFileSync } from 'node:fs';
 import http from 'node:http';
 import { createHmac, randomUUID } from 'node:crypto';
-import { PGlite } from '@electric-sql/pglite';
+import { buatBasisData } from './basis-data.mjs';
+import { buatPostgrest } from './postgrest-uji.mjs';
 
 const APP_PORT = 3100;
 const DB_PORT = 54399;
@@ -13,7 +13,6 @@ const APP_URL = `http://localhost:${APP_PORT}`;
 const DB_URL = `http://localhost:${DB_PORT}`;
 const USER_ID = '11111111-1111-4111-8111-111111111111';
 const INVITATION_ID = '22222222-2222-4222-8222-222222222222';
-const PRODUCT_ID = '55555555-5555-4555-8555-555555555555';
 
 const user = {
   id: USER_ID,
@@ -25,176 +24,56 @@ const user = {
 };
 // Akun kedua untuk mencoba edit bersama: buka /login?akun=teman
 const friend = { ...user, id: '88888888-8888-4888-8888-888888888888', email: 'teman@example.com', user_metadata: { full_name: 'Teman Uji' } };
-// Pembagian kelas sama seperti di database asli (migrasi 00011)
-const SILVER = ['Coretan', 'Origami', 'Monokrom', 'Poster', 'Glasses', 'Aurora'];
-const PLATINUM = ['Jawa', 'Manga', 'Petualangan', 'Kinetik', 'Lorong'];
-const products = [
-  ['Glasses', 'modern', '/images/tema/glasses.webp'],
-  ['Traditional', 'adat', '/tidak-ada.webp'],
-  ['Aurora', 'modern', '/images/tema/aurora.webp'],
-  ['Beludru', 'elegant', '/images/tema/beludru.webp'],
-  ['Coretan', 'rustic', '/images/tema/coretan.webp'],
-  ['Petualangan', 'modern', '/images/tema/petualangan.webp'],
-  ['Poster', 'minimalis', '/images/tema/poster.webp'],
-  ['Samudra', 'modern', '/images/tema/samudra.webp'],
-  ['Monokrom', 'minimalis', '/images/tema/monokrom.webp'],
-  ['Shinobi', 'modern', '/images/tema/shinobi.webp'],
-  ['Gulungan', 'rustic', '/images/tema/gulungan.webp'],
-  ['Robotika', 'modern', '/images/tema/robotika.webp'],
-  ['Origami', 'minimalis', '/images/tema/origami.webp'],
-  ['Lorong', 'modern', '/images/tema/lorong.webp'],
-  ['Jawa', 'adat', '/images/tema/jawa.webp'],
-  ['Minang', 'adat', '/images/tema/minang.webp'],
-  ['Bali', 'adat', '/images/tema/bali.webp'],
-  ['Islami', 'elegant', '/images/tema/islami.webp'],
-  ['Hindu', 'elegant', '/images/tema/hindu.webp'],
-  ['Katolik', 'elegant', '/images/tema/katolik.webp'],
-  ['Pahlawan', 'modern', '/images/tema/pahlawan.webp'],
-  ['Kinetik', 'modern', '/images/tema/kinetik.webp'],
-  ['Manga', 'modern', '/images/tema/manga.webp'],
-  ['Pecel Lele', 'rustic', '/images/tema/pecel-lele.webp'],
-  ['Coretan Kapur', 'rustic', '/images/tema/coretan-kapur.webp'],
-  ['Beludru Zamrud', 'elegant', '/images/tema/beludru-zamrud.webp'],
-  ['Aurora Malam', 'modern', '/images/tema/aurora-malam.webp'],
-  ['Poster Merah', 'minimalis', '/images/tema/poster-merah.webp'],
-  ['Origami Malam', 'minimalis', '/images/tema/origami-malam.webp'],
-  ['Islami Zamrud', 'elegant', '/images/tema/islami-zamrud.webp'],
-  ['Katolik Putih', 'elegant', '/images/tema/katolik-putih.webp'],
-  ['Bali Senja', 'adat', '/images/tema/bali-senja.webp'],
-  ['Jawa Gadung', 'adat', '/images/tema/jawa-gadung.webp'],
-  ['Gulungan Indigo', 'rustic', '/images/tema/gulungan-indigo.webp'],
-  ['Shinobi Fajar', 'modern', '/images/tema/shinobi-fajar.webp'],
-  ['Glasses Putih', 'modern', '/images/tema/glasses-putih.webp'],
-  ['Minang Hitam', 'adat', '/images/tema/minang-hitam.webp'],
-  ['Hindu Merak', 'elegant', '/images/tema/hindu-merak.webp'],
-  ['Petualangan Senja', 'modern', '/images/tema/petualangan-senja.webp'],
-].map(([name, segmentation, cover], i) => ({
-  PRODUCT_ID: PRODUCT_ID.slice(0, -2) + (55 + i),
-  PRODUCT_NAME: name,
-  COVER_IMAGE: cover,
-  SEGMENTATION: segmentation,
-  PRODUCT_TYPE: 'web',
-  TIER: SILVER.includes(name.split(' ')[0]) ? 'silver' : PLATINUM.includes(name.split(' ')[0]) ? 'platinum' : 'gold',
-  BASE_PRICE_NO_PHOTO: 50000,
-  BASE_PRICE_WITH_PHOTO: 75000,
-  PROMO_PRICE_NO_PHOTO: 50000,
-  PROMO_PRICE_WITH_PHOTO: 75000,
-  FEATURES: [],
-  IS_PROMO: false,
-  IS_NEW: true,
-  IS_ACTIVE: true,
-  IS_DELETED: false,
-  DESCRIPTION: 'Tema contoh untuk mode uji',
-}));
-const now = new Date();
-const inDays = (days) => new Date(now.getTime() + days * 86400000).toISOString();
-const event = (id, type, location) => ({
-  EVENT_ID: id,
-  INVITATION_ID,
-  EVENT_TYPE: type,
-  LOCATION: location,
-  LOCATION_DETAIL: 'Jl. Contoh No. 1',
-  MAPS_URL: '',
-  START_TIME: inDays(30),
-  END_TIME: inDays(30.2),
-});
-const invitation = {
-  INVITATION_ID,
-  USER_ID,
-  PRODUCT_ID: products[0].PRODUCT_ID,
-  INVITATION_URL: 'budi-siti',
-  EVENT_CATEGORY: 'wedding',
-  EVENT_TITLE: null,
-  INVITATION_STATUS: 'published',
-  PACKAGE_TIER: 'gold',
-  PUBLISHED_AT: now.toISOString(),
-  EXPIRED_AT: inDays(180),
-  VIEW_COUNT: 0,
-  IS_DELETED: false,
-  CREATED_AT: now.toISOString(),
-  UPDATED_AT: now.toISOString(),
-  PRODUCT: products[0],
-  INVITATION_DATA_USER: {
-    DATA_ID: INVITATION_ID,
-    INVITATION_ID,
-    GROOM_FULL_NAME: 'Budi Contoh',
-    GROOM_NICK_NAME: 'Budi',
-    GROOM_PARENT_NAME: 'Bapak & Ibu Contoh',
-    BRIDE_FULL_NAME: 'Siti Contoh',
-    BRIDE_NICK_NAME: 'Siti',
-    BRIDE_PARENT_NAME: 'Bapak & Ibu Contoh',
-    GALLERY_PHOTOS: [],
-    LOVE_STORY: [],
-  },
-  INVITATION_EVENT: [event('1', 'AKAD', 'Masjid Contoh'), event('2', 'RESEPSI', 'Gedung Contoh')],
-  INVITATION_GIFT: { GIFT_ID: '1', INVITATION_ID, ADDRESS: '', INVITATION_GIFT_BANK: [], INVITATION_GIFT_WALLET: [] },
-};
 
-// Undangan lain supaya semua status di dashboard terlihat
-const variant = (id, slug, category, title, status, createdDays, eventDays) => ({
-  ...structuredClone(invitation),
-  INVITATION_ID: id,
-  INVITATION_URL: slug,
-  EVENT_CATEGORY: category,
-  EVENT_TITLE: title,
-  INVITATION_STATUS: status,
-  PACKAGE_TIER: status === 'draft' ? null : 'silver',
-  PUBLISHED_AT: status === 'draft' ? null : inDays(createdDays),
-  EXPIRED_AT: status === 'draft' ? null : inDays(createdDays + 180),
-  CREATED_AT: inDays(createdDays),
-  INVITATION_DATA_USER: {
-    ...structuredClone(invitation.INVITATION_DATA_USER), DATA_ID: id, INVITATION_ID: id,
-    GROOM_NICK_NAME: '', GROOM_FULL_NAME: '', GROOM_PARENT_NAME: '', BRIDE_NICK_NAME: '', BRIDE_FULL_NAME: '', BRIDE_PARENT_NAME: '',
-  },
-  INVITATION_EVENT: [{ ...event(id, 'OTHER', 'Gedung Contoh'), INVITATION_ID: id, START_TIME: inDays(eventDays), END_TIME: inDays(eventDays) }],
-});
-// `npm run dev:test -- --baru` = akun yang belum punya undangan
-const invitations = process.argv.includes('--baru') ? [] : [
-  invitation,
-  variant('33333333-3333-4333-8333-333333333333', 'ulang-tahun-raka', 'birthday', 'Ulang Tahun Raka', 'draft', -1, 60),
-  variant('44444444-4444-4444-8444-444444444444', 'reuni-angkatan', 'other', 'Reuni Angkatan 2010', 'expired', -200, -150),
-  variant('77777777-7777-4777-8777-777777777777', 'syukuran-rumah', 'other', 'Syukuran Rumah Baru', 'published', -5, 20),
-];
-const transaction = (n, inv, status, days) => ({
-  TRANSACTION_ID: `66666666-6666-4666-8666-66666666666${n}`, USER_ID, INVITATION_ID: inv.INVITATION_ID,
-  PRODUCT_ID: products[0].PRODUCT_ID, PROMO_ID: null, ORIGINAL_AMOUNT: 75000, DISCOUNT_AMOUNT: 0, FINAL_AMOUNT: 75000,
-  PAYMENT_STATUS: status, PAYMENT_METHOD: status === 'PAID' ? 'QRIS' : null, GATEWAY_ORDER_ID: `UJI-ORDER-000${n}`,
-  CREATED_AT: inDays(days), UPDATED_AT: inDays(days),
-});
-const transactions = invitations.length === 0 ? [] : [
-  transaction(1, invitations[1], 'INITIATED', -1),
-  transaction(2, invitations[0], 'PAID', -3),
-  transaction(3, invitations[2], 'EXPIRED', -200),
-  { ...transaction(4, invitations[3], 'PENDING', 0), PACKAGE_TIER: 'gold', ORIGINAL_AMOUNT: 70000, FINAL_AMOUNT: 70000 },
-];
-let favorites = [];
+const inDays = (days) => new Date(Date.now() + days * 86400000).toISOString();
 
-const db = new PGlite({ parsers: { 1082: (value) => value } }); // tanggal tetap teks, sama seperti Supabase
-await db.exec(`
-  CREATE TABLE "INVITATION" ("INVITATION_ID" uuid PRIMARY KEY, "USER_ID" uuid, "INVITATION_URL" text,
-    "IS_DELETED" boolean DEFAULT false, "UPDATED_AT" timestamptz, "PRODUCT_ID" uuid,
-    "INVITATION_STATUS" text, "PUBLISHED_AT" timestamptz, "EXPIRED_AT" timestamptz, "PACKAGE_TIER" text);
-  ALTER TABLE "INVITATION" ADD UNIQUE ("INVITATION_URL");
-  ${invitations.map((i) => `INSERT INTO "INVITATION" VALUES ('${i.INVITATION_ID}', '${USER_ID}', '${i.INVITATION_URL}');`).join('\n')}
-  CREATE TABLE "GUEST_BOOK" ("GUEST_ID" uuid DEFAULT gen_random_uuid(), "INVITATION_ID" uuid, "GUEST_NAME" text,
-    "ATTENDANCE_STATUS" text, "GUEST_COUNT" int, "MESSAGE" text, "IP_ADDRESS" text, "SENDER_HASH" text, "CREATED_AT" timestamptz DEFAULT now());
-`);
-for (const file of ['00003_create_guest_management.sql', '00004_add_event_category.sql', '00005_create_invitation_collaborator.sql', '00007_create_invitation_plan.sql']) {
-  await db.exec(readFileSync(new URL(`../supabase/migrations/${file}`, import.meta.url), 'utf8'));
+// Data contoh dimasukkan sebelum migrasi studio, supaya perpindahan hak akun lama ikut teruji
+const { db, lanjut } = await buatBasisData({ sampai: '00022' });
+await db.exec("SET TIME ZONE 'UTC'");
+const isi = (tabel, baris) => db.query(
+  `INSERT INTO "${tabel}" (${Object.keys(baris).map((k) => `"${k}"`).join(', ')}) VALUES (${Object.keys(baris).map((_, i) => `$${i + 1}`).join(', ')})`, Object.values(baris));
+for (const u of [user, friend]) await isi('PROFILE', { USER_ID: u.id, EMAIL: u.email, FULL_NAME: u.user_metadata.full_name, LOGIN_METHOD: 'google' });
+
+if (!process.argv.includes('--baru')) {
+  const glasses = (await db.query(`SELECT "PRODUCT_ID" FROM "PRODUCT" WHERE "PRODUCT_NAME" = 'Glasses'`)).rows[0].PRODUCT_ID;
+  const undangan = async (id, slug, kategori, judul, status, dibuat, acara) => {
+    const draf = status === 'draft', nikah = kategori === 'wedding';
+    await isi('INVITATION', {
+      INVITATION_ID: id, USER_ID, PRODUCT_ID: glasses, INVITATION_URL: slug, EVENT_CATEGORY: kategori, EVENT_TITLE: judul, INVITATION_STATUS: status,
+      PACKAGE_TIER: draf ? null : nikah ? 'gold' : 'silver', PUBLISHED_AT: draf ? null : inDays(dibuat), EXPIRED_AT: draf ? null : inDays(dibuat + 180), CREATED_AT: inDays(dibuat),
+    });
+    const orang = (n, lengkap) => (nikah ? { [`${n}_FULL_NAME`]: `${lengkap} Contoh`, [`${n}_NICK_NAME`]: lengkap, [`${n}_PARENT_NAME`]: 'Bapak & Ibu Contoh' } : { [`${n}_FULL_NAME`]: '', [`${n}_NICK_NAME`]: '', [`${n}_PARENT_NAME`]: '' });
+    await isi('INVITATION_DATA_USER', { INVITATION_ID: id, ...orang('GROOM', 'Budi'), ...orang('BRIDE', 'Siti'), GALLERY_PHOTOS: '[]', LOVE_STORY: '[]' });
+    for (const [jenis, tempat] of nikah ? [['AKAD', 'Masjid Contoh'], ['RESEPSI', 'Gedung Contoh']] : [['OTHER', 'Gedung Contoh']]) {
+      await isi('INVITATION_EVENT', { INVITATION_ID: id, EVENT_TYPE: jenis, LOCATION: tempat, LOCATION_DETAIL: 'Jl. Contoh No. 1', MAPS_URL: '', START_TIME: inDays(acara), END_TIME: inDays(acara + 0.2) });
+    }
+    await isi('INVITATION_GIFT', { INVITATION_ID: id, ADDRESS: '' });
+  };
+  const ULTAH = '33333333-3333-4333-8333-333333333333', REUNI = '44444444-4444-4444-8444-444444444444', RUMAH = '77777777-7777-4777-8777-777777777777';
+  await undangan(INVITATION_ID, 'budi-siti', 'wedding', null, 'published', 0, 30);
+  await undangan(ULTAH, 'ulang-tahun-raka', 'birthday', 'Ulang Tahun Raka', 'draft', -1, 60);
+  await undangan(REUNI, 'reuni-angkatan', 'other', 'Reuni Angkatan 2010', 'expired', -200, -150);
+  await undangan(RUMAH, 'syukuran-rumah', 'other', 'Syukuran Rumah Baru', 'published', -5, 20);
+
+  for (const [n, id, status, hari, kelas, harga] of [
+    [1, ULTAH, 'INITIATED', -1, null, 75000], [2, INVITATION_ID, 'PAID', -3, 'gold', 75000], [3, REUNI, 'EXPIRED', -200, 'silver', 75000], [4, RUMAH, 'PENDING', 0, 'gold', 70000],
+  ]) await isi('TRANSACTIONS', {
+    USER_ID, INVITATION_ID: id, PRODUCT_ID: glasses, ORIGINAL_AMOUNT: harga, FINAL_AMOUNT: harga, PAYMENT_STATUS: status, PACKAGE_TIER: kelas,
+    PAYMENT_METHOD: status === 'PAID' ? 'QRIS' : null, GATEWAY_ORDER_ID: `UJI-ORDER-000${n}`, CREATED_AT: inDays(hari), UPDATED_AT: inDays(hari),
+  });
+  for (const [kode, nama, kelompok, maks, jawaban, hadir] of [
+    ['UJTAMU2222', 'Ahmad Setiawan', 'Keluarga', 4, 'ATTENDING', 3], ['UJTAMU3333', 'Rina Wijaya', 'Kantor', 2, 'PENDING', null],
+    ['UJTAMU4444', 'Dewi Lestari', 'Teman kuliah', 2, 'MAYBE', 1], ['UJTAMU5555', 'Joko Susilo', 'Tetangga', 2, 'NOT_ATTENDING', 0],
+  ]) await isi('INVITATION_GUEST', { INVITATION_ID, GUEST_CODE: kode, GUEST_NAME: nama, GUEST_GROUP: kelompok, MAX_PAX: maks, RSVP_STATUS: jawaban, RSVP_PAX: hadir });
+  for (const [nama, hadir, jumlah, pesan, hari] of [
+    ['Tante Rini', 'ATTENDING', 3, 'Selamat ya Budi dan Siti! Semoga jadi keluarga yang sakinah, mawaddah, warahmah. Tante, Om, dan adik-adik pasti datang, sudah tidak sabar ketemu semuanya di gedung nanti.', -2],
+    ['Dimas', 'MAYBE', 1, 'Diusahakan ya bro, lagi nunggu jadwal kantor.', -0.2], ['Muhammad Fathurrahman Al-Farisi', 'NOT_ATTENDING', 0, '', -0.04],
+  ]) await isi('GUEST_BOOK', { INVITATION_ID, GUEST_NAME: nama, ATTENDANCE_STATUS: hadir, GUEST_COUNT: jumlah, MESSAGE: pesan, CREATED_AT: inDays(hari) });
 }
-await db.exec('ALTER TABLE "INVITATION_GUEST" ADD COLUMN "EVENT_IDS" jsonb'); // migrasi 00014
-if (invitations.length) await db.exec(`
-  INSERT INTO "INVITATION_GUEST"
-    ("INVITATION_ID", "GUEST_CODE", "GUEST_NAME", "PHONE", "GUEST_GROUP", "MAX_PAX", "RSVP_STATUS", "RSVP_PAX") VALUES
-    ('${INVITATION_ID}', 'UJTAMU2222', 'Ahmad Setiawan', NULL, 'Keluarga', 4, 'ATTENDING', 3),
-    ('${INVITATION_ID}', 'UJTAMU3333', 'Rina Wijaya', NULL, 'Kantor', 2, 'PENDING', NULL),
-    ('${INVITATION_ID}', 'UJTAMU4444', 'Dewi Lestari', NULL, 'Teman kuliah', 2, 'MAYBE', 1),
-    ('${INVITATION_ID}', 'UJTAMU5555', 'Joko Susilo', NULL, 'Tetangga', 2, 'NOT_ATTENDING', 0);
-  INSERT INTO "GUEST_BOOK" ("INVITATION_ID", "GUEST_NAME", "ATTENDANCE_STATUS", "GUEST_COUNT", "MESSAGE", "CREATED_AT") VALUES
-    ('${INVITATION_ID}', 'Tante Rini', 'ATTENDING', 3, 'Selamat ya Budi dan Siti! Semoga jadi keluarga yang sakinah, mawaddah, warahmah. Tante, Om, dan adik-adik pasti datang, sudah tidak sabar ketemu semuanya di gedung nanti.', now() - interval '2 days'),
-    ('${INVITATION_ID}', 'Dimas', 'MAYBE', 1, 'Diusahakan ya bro, lagi nunggu jadwal kantor.', now() - interval '5 hours'),
-    ('${INVITATION_ID}', 'Muhammad Fathurrahman Al-Farisi', 'NOT_ATTENDING', 0, '', now() - interval '1 hour');
-`);
+await lanjut();
+// Harga contoh supaya alur beli bisa dicoba; harga asli diisi pemilik situs
+await db.exec(`UPDATE "SHOP_ITEM" SET "PRICE" = "QUANTITY" * 10000`);
+const postgrest = await buatPostgrest(db);
 
 const b64 = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
 function sessionCookie(user) {
@@ -204,140 +83,6 @@ function sessionCookie(user) {
   return `sb-localhost-auth-token=base64-${b64(session)}; Path=/; SameSite=Lax`;
 }
 
-const SQL_TABLES = ['INVITATION', 'INVITATION_GUEST', 'INVITATION_CHECKIN_LINK', 'GUEST_BOOK', 'INVITATION_COLLABORATOR', 'INVITATION_PLAN'];
-const NOT_FILTERS = ['select', 'order', 'offset', 'limit', 'on_conflict', 'columns'];
-const q = (name) => `"${name.trim().replace(/"/g, '')}"`;
-
-/** Sebagian kecil PostgREST: hanya operasi yang dipakai fitur tamu */
-async function queryTable(req, table, params, body) {
-  const values = [];
-  const bind = (v) => `$${values.push(v)}`;
-  const select = params.get('select') || '*';
-  const columns = select === '*' ? '*' : select.split(',').map(q).join(', ');
-  const where = () => {
-    const parts = [...params].filter(([k]) => !NOT_FILTERS.includes(k)).map(([k, v]) => {
-      if (v.startsWith('eq.')) return `${q(k)} = ${bind(v.slice(3))}`;
-      if (v.startsWith('gte.')) return `${q(k)} >= ${bind(v.slice(4))}`;
-      if (v.startsWith('neq.')) return `${q(k)} <> ${bind(v.slice(4))}`;
-      if (v.startsWith('in.')) return `${q(k)}::text = ANY(${bind(v.slice(4, -1).split(','))})`;
-      if (v === 'is.null') return `${q(k)} IS NULL`;
-      if (v === 'not.is.null') return `${q(k)} IS NOT NULL`;
-      throw new Error(`Filter belum didukung di mode uji: ${k}=${v}`);
-    });
-    return parts.length ? ` WHERE ${parts.join(' AND ')}` : '';
-  };
-  let sql;
-  if (req.method === 'POST') {
-    const rows = [body].flat();
-    const keys = Object.keys(rows[0]);
-    const tuples = rows.map((r) => `(${keys.map((k) => bind(r[k])).join(', ')})`).join(', ');
-    const conflict = params.get('on_conflict');
-    const action = (req.headers.prefer || '').includes('ignore-duplicates')
-      ? 'NOTHING' : `UPDATE SET ${keys.map((k) => `${q(k)} = excluded.${q(k)}`).join(', ')}`;
-    sql = `INSERT INTO ${q(table)} (${keys.map(q).join(', ')}) VALUES ${tuples}${conflict ? ` ON CONFLICT (${q(conflict)}) DO ${action}` : ''} RETURNING ${columns}`;
-  } else if (req.method === 'PATCH') {
-    const set = Object.entries(body).map(([k, v]) => `${q(k)} = ${bind(v)}`).join(', ');
-    sql = `UPDATE ${q(table)} SET ${set}${where()} RETURNING ${columns}`;
-  } else if (req.method === 'DELETE') {
-    sql = `DELETE FROM ${q(table)}${where()} RETURNING ${columns}`;
-  } else {
-    const order = params.get('order');
-    const orderBy = order
-      ? ` ORDER BY ${order.split(',').map((o) => `${q(o.split('.')[0])}${o.includes('.desc') ? ' DESC' : ''}`).join(', ')}` : '';
-    sql = `SELECT ${columns} FROM ${q(table)}${where()}${orderBy} LIMIT ${Number(params.get('limit') || 1000)} OFFSET ${Number(params.get('offset') || 0)}`;
-  }
-  return (await db.query(sql, values)).rows;
-}
-
-/** Tabel isi undangan disimpan sebagai objek bersarang, sama seperti bentuk hasil query aslinya */
-function nestedTable(req, table, params, body) {
-  const invitationOf = (id) => invitations.find((i) => i.INVITATION_ID === id);
-  const giftOf = (id) => invitations.map((i) => i.INVITATION_GIFT).find((g) => g?.GIFT_ID === id);
-  const lists = {
-    INVITATION_EVENT: { id: 'EVENT_ID', parent: 'INVITATION_ID', list: (v) => invitationOf(v)?.INVITATION_EVENT },
-    INVITATION_GIFT_BANK: { id: 'GIFT_BANK_ID', parent: 'GIFT_ID', list: (v) => giftOf(v)?.INVITATION_GIFT_BANK },
-    INVITATION_GIFT_WALLET: { id: 'GIFT_WALLET_ID', parent: 'GIFT_ID', list: (v) => giftOf(v)?.INVITATION_GIFT_WALLET },
-  };
-  const eq = (key) => params.get(key)?.replace(/^eq\./, '');
-  if (lists[table]) {
-    const { id, parent, list } = lists[table];
-    if (req.method === 'POST') {
-      return [body].flat().map((row) => {
-        const saved = { [id]: crypto.randomUUID(), ...row };
-        list(row[parent]).push(saved);
-        return saved;
-      });
-    }
-    const all = table === 'INVITATION_EVENT'
-      ? invitations.map((i) => i.INVITATION_EVENT) : invitations.map((i) => i.INVITATION_GIFT?.[table] || []);
-    return all.flatMap((rows) => {
-      const found = rows.filter((r) => [id, parent].every((k) => !eq(k) || r[k] === eq(k)));
-      if (req.method === 'PATCH') found.forEach((r) => Object.assign(r, body));
-      if (req.method === 'DELETE') found.forEach((r) => rows.splice(rows.indexOf(r), 1));
-      return found;
-    });
-  }
-  // INVITATION_DATA_USER dan INVITATION_GIFT: satu baris per undangan
-  if (req.method === 'POST') {
-    const empty = table === 'INVITATION_GIFT' ? { GIFT_ID: crypto.randomUUID(), INVITATION_GIFT_BANK: [], INVITATION_GIFT_WALLET: [] } : {};
-    return [(invitationOf(body.INVITATION_ID)[table] = { ...empty, ...body })];
-  }
-  const row = eq('GIFT_ID') ? giftOf(eq('GIFT_ID')) : invitationOf(eq('INVITATION_ID'))?.[table];
-  if (row && req.method === 'PATCH') Object.assign(row, body);
-  return row ? [row] : [];
-}
-const NESTED = ['INVITATION_DATA_USER', 'INVITATION_EVENT', 'INVITATION_GIFT', 'INVITATION_GIFT_BANK', 'INVITATION_GIFT_WALLET'];
-
-async function getRows(req, table, params, body) {
-  if (table === 'PROFILE') return [{ USER_ID, EMAIL: user.email }];
-  if (table === 'PRODUCT') {
-    const matches = (key, column) => !params.get(key)?.startsWith('eq.') || column === params.get(key).slice(3);
-    const search = params.get('or')?.match(/PRODUCT_NAME\.ilike\.%(.*?)%/)?.[1].toLowerCase() || '';
-    return products.filter((p) =>
-      matches('PRODUCT_NAME', p.PRODUCT_NAME) && matches('PRODUCT_ID', p.PRODUCT_ID) && matches('SEGMENTATION', p.SEGMENTATION) &&
-      p.PRODUCT_NAME.toLowerCase().includes(search));
-  }
-  if (table === 'TRANSACTIONS') {
-    if (req.method === 'POST') {
-      const at = new Date().toISOString();
-      transactions.unshift({ TRANSACTION_ID: randomUUID(), CREATED_AT: at, UPDATED_AT: at, ...body });
-      return [transactions[0]];
-    }
-    const found = transactions.filter((t) => [...params].every(([k, v]) =>
-      NOT_FILTERS.includes(k) || (v.startsWith('in.') ? v.slice(4, -1).split(',').includes(t[k]) : v === `eq.${t[k]}`)));
-    if (req.method === 'PATCH') found.forEach((t) => Object.assign(t, body));
-    return found;
-  }
-  if (table === 'USER_FAVORITES') {
-    const id = body?.PRODUCT_ID || params.get('PRODUCT_ID')?.slice(3);
-    if (req.method !== 'GET') favorites = favorites.filter((f) => f.PRODUCT.PRODUCT_ID !== id);
-    if (req.method !== 'POST') return favorites;
-    favorites.push({ FAVORITE_ID: id, CREATED_AT: new Date().toISOString(), PRODUCT: products.find((p) => p.PRODUCT_ID === id) });
-    return favorites.slice(-1);
-  }
-  if (table === 'INVITATION' && req.method === 'GET' && (params.get('select') || '*') !== 'USER_ID' &&
-      !/^INVITATION_ID$/.test(params.get('select') || '')) {
-    return invitations.filter((inv) => ['INVITATION_URL', 'INVITATION_ID', 'USER_ID', 'INVITATION_STATUS'].every((k) => {
-      const v = params.get(k);
-      return !v?.startsWith('eq.') || v.slice(3) === inv[k];
-    }));
-  }
-  if (NESTED.includes(table)) return nestedTable(req, table, params, body);
-  if (table === 'INVITATION' && req.method === 'POST') {
-    const row = { INVITATION_ID: crypto.randomUUID(), IS_DELETED: false, CREATED_AT: new Date().toISOString(), UPDATED_AT: new Date().toISOString(), VIEW_COUNT: 0, ...body };
-    await db.query('INSERT INTO "INVITATION" ("INVITATION_ID", "USER_ID", "INVITATION_URL", "EVENT_CATEGORY", "EVENT_TITLE") VALUES ($1, $2, $3, $4, $5)',
-      [row.INVITATION_ID, row.USER_ID, row.INVITATION_URL, row.EVENT_CATEGORY, row.EVENT_TITLE]);
-    invitations.push({ ...row, PRODUCT: products.find((p) => p.PRODUCT_ID === row.PRODUCT_ID), INVITATION_EVENT: [], INVITATION_GIFT: null, INVITATION_DATA_USER: null });
-    return [row];
-  }
-  if (!SQL_TABLES.includes(table)) return [];
-  const rows = await queryTable(req, table, params, body);
-  if (table === 'INVITATION' && req.method === 'PATCH') {
-    const target = invitations.find((i) => `eq.${i.INVITATION_ID}` === params.get('INVITATION_ID'));
-    if (target) Object.assign(target, body, body.PRODUCT_ID && { PRODUCT: products.find((p) => p.PRODUCT_ID === body.PRODUCT_ID) });
-  }
-  return rows;
-}
 
 // Sumopod tiruan: halaman bayar dengan tombol, lalu webhook bertanda tangan seperti aslinya
 const WEBHOOK_SECRET = `whsec_${Buffer.from('rahasia-mode-uji').toString('base64')}`;
@@ -378,25 +123,40 @@ async function sumopod(req, res, path, text) {
     <p><a href="${order.cancel_return_url}">Batal</a></p>`);
 }
 
+// Penyimpanan foto tiruan, di memori
+const berkas = new Map();
+function simpanan(req, res, kunci, isiBerkas) {
+  const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, PUT, DELETE', 'Access-Control-Allow-Headers': '*' };
+  if (req.method === 'PUT') berkas.set(kunci, { isi: isiBerkas, jenis: req.headers['content-type'] });
+  if (req.method === 'DELETE') berkas.delete(kunci);
+  if (req.method !== 'GET') return res.writeHead(200, cors).end();
+  const ada = berkas.get(kunci);
+  return ada ? res.writeHead(200, { ...cors, 'Content-Type': ada.jenis }).end(ada.isi) : res.writeHead(404, cors).end();
+}
+
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, DB_URL);
   if (url.pathname === '/login') {
-    res.writeHead(302, { 'Set-Cookie': sessionCookie(url.searchParams.get('akun') === 'teman' ? friend : user), Location: `${APP_URL}/dashboard` });
+    res.writeHead(302, { 'Set-Cookie': sessionCookie(url.searchParams.get('akun') === 'teman' ? friend : user), Location: `${APP_URL}${url.searchParams.get('ke') || '/dashboard'}` });
     return res.end();
   }
-  const send = (status, data) => {
+  const send = (status, data, lain) => {
     res.writeHead(status, {
       'Content-Type': 'application/json',
       'Access-Control-Allow-Origin': APP_URL,
       'Access-Control-Allow-Headers': req.headers['access-control-request-headers'] || '*',
       'Access-Control-Allow-Methods': 'GET, POST, PATCH, DELETE, OPTIONS',
+      ...lain,
     });
-    res.end(JSON.stringify(data));
+    res.end(req.method === 'HEAD' ? undefined : JSON.stringify(data));
   };
   try {
+    const potongan = [];
+    for await (const chunk of req) potongan.push(chunk);
+    const mentah = Buffer.concat(potongan);
+    if (url.pathname.startsWith('/simpan/')) return simpanan(req, res, decodeURIComponent(url.pathname), mentah);
     if (req.method === 'OPTIONS') return send(200, {});
-    let text = '';
-    for await (const chunk of req) text += chunk;
+    const text = mentah.toString();
     if (url.pathname.startsWith('/sumopod/')) return await sumopod(req, res, url.pathname.slice('/sumopod'.length), text);
     if (url.pathname === '/auth/v1/user') {
       const token = (req.headers.authorization || '').replace('Bearer ', '');
@@ -406,16 +166,8 @@ const server = http.createServer(async (req, res) => {
     }
     if (url.pathname.startsWith('/auth/')) return send(200, {});
     if (!url.pathname.startsWith('/rest/v1/')) return send(404, { message: 'Tidak ada di mode uji' });
-
-    if (url.pathname === '/rest/v1/rpc/count_invitation_view') {
-      const target = invitations.find((i) => i.INVITATION_ID === JSON.parse(text).p_id);
-      if (target) target.VIEW_COUNT = (target.VIEW_COUNT || 0) + 1;
-      return send(200, null);
-    }
-    const rows = await getRows(req, url.pathname.slice('/rest/v1/'.length), url.searchParams, text ? JSON.parse(text) : null);
-    if (!(req.headers.accept || '').includes('pgrst.object')) return send(200, rows);
-    if (rows.length === 1) return send(200, rows[0]);
-    return send(406, { code: 'PGRST116', details: `The result contains ${rows.length} rows`, message: 'Bukan satu baris' });
+    const { status, data, jumlah } = await postgrest(req, url.pathname.slice('/rest/v1/'.length), url.searchParams, text, req.headers.apikey !== 'uji-server');
+    return send(status, data, jumlah === undefined ? {} : { 'Content-Range': `*/${jumlah}`, 'Access-Control-Expose-Headers': 'Content-Range' });
   } catch (error) {
     console.error('[mode uji]', req.method, url.pathname, error.message);
     send(400, { message: error.message, code: error.code });
@@ -435,7 +187,7 @@ server.listen(DB_PORT, 'localhost', () => {
       NEXT_PUBLIC_SUPABASE_URL: DB_URL,
       NEXT_PUBLIC_SUPABASE_ANON_KEY: 'uji',
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY: 'uji',
-      SUPABASE_SERVICE_ROLE_KEY: 'uji',
+      SUPABASE_SERVICE_ROLE_KEY: 'uji-server',
       // Kosongkan layanan asli supaya mode uji tidak bisa menagih atau mengunggah
       NEXT_PUBLIC_IS_PRODUCTION: 'false',
       SUMOPOD_API_URL: `${DB_URL}/sumopod`,
@@ -445,7 +197,7 @@ server.listen(DB_PORT, 'localhost', () => {
       R2_ACCESS_KEY_ID: 'uji',
       R2_SECRET_ACCESS_KEY: 'uji',
       R2_BUCKET: 'uji',
-      S3_API: 'http://localhost:9',
+      R2_ENDPOINT: `${DB_URL}/simpan`,
       PASSWORD_DB_SUPABASE: 'uji',
     },
   });

@@ -1,24 +1,19 @@
 import { useState } from 'react';
-import { toast } from 'sonner';
-import type { Tier } from '@/lib/packages';
+import { requestJson, showError } from '@/lib/requestJson';
 
-/** Membuka halaman bayar untuk satu undangan. `amount` = harga yang dilihat pengguna, dicek lagi di server. */
+export type JenisBeli = 'template' | 'kredit' | 'perpanjang';
+
+/** Membuka halaman bayar QRIS. `amount` = harga yang dilihat pengguna, dicek lagi di server. */
 export function usePayment() {
   const [payingId, setPayingId] = useState<string | null>(null);
-  const pay = async (invitationId: string, tier?: Tier, amount?: number) => {
-    setPayingId(invitationId);
+  const pay = async (jenis: JenisBeli, id: string, amount: number) => {
+    setPayingId(id);
     try {
-      const res = await fetch('/api/payment', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ invitationId, tier, amount }),
-      });
-      const result = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(result.error || 'Halaman pembayaran belum bisa dibuka. Silakan coba lagi.');
-      window.location.assign(result.url);
+      const { url } = await requestJson<{ url: string }>('/api/payment', 'POST', { jenis, id, amount });
+      window.location.assign(url);
     } catch (error) {
       setPayingId(null);
-      toast.error(error instanceof TypeError ? 'Koneksi terputus. Silakan coba lagi.' : (error as Error).message);
+      showError(error instanceof TypeError ? new Error('Koneksi terputus. Silakan coba lagi.') : error);
     }
   };
   return { payingId, pay };

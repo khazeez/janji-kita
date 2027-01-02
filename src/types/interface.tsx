@@ -1,3 +1,4 @@
+import type { Dokumen } from '@/lib/dokumen';
 import type { Susunan } from '@/lib/susunan';
 
 export interface Profile {
@@ -86,6 +87,10 @@ export interface Invitation {
   userId: string;
   productId: string;
   invitationUrl: string;
+  /** Nama di daftar desain; kosong = memakai judul acaranya */
+  projectName?: string | null;
+  /** Hanya untuk desain kanvas. Mentah dari database, baca lewat `bacaDokumen` di lib/dokumen */
+  invitationDocument?: { draft?: Dokumen | null; revision?: number; updatedAt?: string } | null;
   /** Lihat lib/eventCategory */
   eventCategory?: string;
   eventTitle?: string | null;

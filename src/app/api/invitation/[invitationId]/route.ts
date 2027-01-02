@@ -1,11 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAdminClient } from '@/lib/supabase/admin';
-import { denyUnlessEditor, fail, toText } from '@/lib/guests';
-import { bacaSusunan } from '@/lib/susunan';
+import { denyUnlessEditor, denyUnlessOwner, fail, toText } from '@/lib/guests';
+import { namaAset, tingkatAset } from '@/lib/asetHiasan';
+import { asetDokumen, bacaDokumen } from '@/lib/dokumen';
+import { hakDesain } from '@/lib/hak';
+import { invitationState } from '@/lib/invitationState';
+import { NAMA_TINGKAT, terbuka } from '@/lib/tingkat';
 import { convertKeysToSnakeCase } from '@/lib/toSnackCase';
+import { getUntukTerbit } from '@/models/invitationDetail';
 
 /** Error yang pesannya boleh dibaca pengguna */
 class InputError extends Error {}
+/** Desainnya sudah berubah sejak dibuka di tab ini */
+class ConflictError extends Error {}
 
 const TEXT_COLUMNS = {
   groomFullName: 'GROOM_FULL_NAME', groomNickName: 'GROOM_NICK_NAME', groomParentName: 'GROOM_PARENT_NAME',
@@ -36,6 +43,59 @@ function check(result: { error: unknown }) {
 
 type Json = Record<string, unknown>;
 
+/** Aset di atas tingkat pemiliknya ditolak, kecuali yang sudah ada di desain itu sebelumnya */
+async function periksaAset(invitationId: string, dipakai: Set<string>) {
+  const berbayar = [...dipakai].filter((a) => tingkatAset(a) !== 'bronze');
+  if (!berbayar.length) return;
+  const { tingkat, bawaan } = await hakDesain(invitationId);
+  const terkunci = berbayar.filter((a) => !terbuka(tingkatAset(a), tingkat) && !bawaan.includes(a));
+  if (!terkunci.length) return;
+  const lama = await getAdminClient().from('INVITATION_DOCUMENT').select('DRAFT').eq('INVITATION_ID', invitationId).maybeSingle();
+  const sudah = asetDokumen(bacaDokumen(lama.data?.DRAFT));
+  const baru = terkunci.find((a) => !sudah.has(a));
+  if (baru) throw new InputError(`${namaAset(baru)} terbuka kalau kamu punya satu template ${NAMA_TINGKAT[tingkatAset(baru)]}. Hapus dulu supaya desainnya bisa disimpan.`);
+}
+
+/** Undangan aktif yang tamunya masih melihat isi terkini: tampilannya dibekukan dulu, jadi perubahan di kanvas baru tampil setelah Perbarui */
+async function bekukan(invitationId: string) {
+  const undangan = await getUntukTerbit(invitationId);
+  if (!undangan || undangan.punyaSalinan || invitationState(undangan.data) === 'draft') return;
+  const table = () => getAdminClient().from('INVITATION_DOCUMENT');
+  // Hanya mengisi yang kosong; tab lain bisa saja lebih dulu
+  const ada = await table().update({ PUBLISHED: undangan.isi }).eq('INVITATION_ID', invitationId).is('PUBLISHED', null).select('INVITATION_ID');
+  check(ada);
+  if (ada.data?.length) return;
+  const baru = await table().insert({ INVITATION_ID: invitationId, DRAFT: null, PUBLISHED: undangan.isi });
+  if (baru.error && baru.error.code !== '23505') throw baru.error;
+}
+
+/** Desain kanvas. Ditolak kalau sudah disimpan dari tempat lain sejak `revisi`. */
+async function saveDokumen(invitationId: string, input: unknown, revisi: unknown) {
+  const dokumen = bacaDokumen(input);
+  await periksaAset(invitationId, asetDokumen(dokumen));
+  const table = () => getAdminClient().from('INVITATION_DOCUMENT');
+  const now = await table().select('REVISION, DRAFT').eq('INVITATION_ID', invitationId).maybeSingle();
+  check(now);
+  if (!now.data) {
+    const baru = await table().insert({ INVITATION_ID: invitationId, DRAFT: dokumen }).select('REVISION').single();
+    if (baru.error?.code === '23505') throw new ConflictError();
+    check(baru);
+    return baru.data!.REVISION as number;
+  }
+  // Belum ada desain kanvasnya sama sekali, jadi tidak ada yang tertimpa
+  const pertama = revisi === null && !now.data.DRAFT;
+  if (revisi !== undefined && !pertama && revisi !== now.data.REVISION) {
+    // Simpanan sebelumnya sampai, tapi balasannya hilang di jalan
+    if (JSON.stringify(bacaDokumen(now.data.DRAFT)) === JSON.stringify(dokumen)) return now.data.REVISION as number;
+    throw new ConflictError();
+  }
+  const saved = await table().update({ DRAFT: dokumen, REVISION: now.data.REVISION + 1, UPDATED_AT: new Date().toISOString() })
+    .eq('INVITATION_ID', invitationId).eq('REVISION', now.data.REVISION).select('REVISION');
+  check(saved);
+  if (!saved.data?.length) throw new ConflictError();
+  return saved.data[0].REVISION as number;
+}
+
 async function saveDataUser(invitationId: string, isWedding: boolean, input: Json) {
   // Yang dikirim hanya kolom yang berubah
   if (isWedding && [input.groomNickName, input.brideNickName].some((name) => name !== undefined && !toText(name, 100))) {
@@ -52,10 +112,6 @@ async function saveDataUser(invitationId: string, isWedding: boolean, input: Jso
     row.LOVE_STORY = (input.loveStory as Json[]).slice(0, 8).map((m) => ({
       id: toText(m?.id, 60), title: toText(m?.title, 60), date: toText(m?.date, 40), description: toText(m?.description, 300),
     }));
-  }
-  if (input.layout !== undefined) {
-    const susunan = bacaSusunan(input.layout);
-    row.LAYOUT = Object.values(susunan).some((list) => list.length) ? susunan : null;
   }
   check(await getAdminClient().from('INVITATION_DATA_USER').update(row).eq('INVITATION_ID', invitationId));
 }
@@ -141,19 +197,49 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ in
     const invitation = await admin.from('INVITATION').select('EVENT_CATEGORY').eq('INVITATION_ID', invitationId).single();
     check(invitation);
     const isWedding = invitation.data!.EVENT_CATEGORY === 'wedding';
+    // Paling awal, sebelum data apa pun berubah
+    if (body.dokumen !== undefined) await bekukan(invitationId);
 
     if (body.eventTitle !== undefined && !isWedding) {
       const title = toText(body.eventTitle, 100);
       if (!title) throw new InputError('Nama acara wajib diisi.');
       check(await admin.from('INVITATION').update({ EVENT_TITLE: title }).eq('INVITATION_ID', invitationId));
     }
-    if (body.dataUser) await saveDataUser(invitationId, isWedding, body.dataUser);
+    if (body.projectName !== undefined) check(await admin.from('INVITATION').update({ PROJECT_NAME: toText(body.projectName, 80) || null }).eq('INVITATION_ID', invitationId));
     if (Array.isArray(body.events)) await saveEvents(invitationId, body.events);
     if (body.gift) await saveGift(invitationId, body.gift);
-    return NextResponse.json({ success: true });
+    if (body.dataUser) await saveDataUser(invitationId, isWedding, body.dataUser);
+    // Terakhir: nomor revisinya hanya boleh naik kalau yang lain sudah tersimpan
+    const revisi = body.dokumen === undefined ? undefined : await saveDokumen(invitationId, body.dokumen, body.revisi);
+    return NextResponse.json({ success: true, revisi });
   } catch (error) {
     if (error instanceof InputError) return fail(error.message, 400);
+    if (error instanceof ConflictError) return fail('Undangan ini baru diubah di tab atau HP lain.', 409);
     console.error('Error saving invitation:', error);
     return fail('Perubahan gagal disimpan.', 500);
   }
+}
+
+/** Menghapus desain. Yang masih aktif hanya dihapus kalau pemiliknya sudah tahu link-nya ikut mati. */
+export async function DELETE(req: NextRequest, { params }: { params: Promise<{ invitationId: string }> }) {
+  const { invitationId } = await params;
+  const denied = await denyUnlessOwner(invitationId);
+  if (denied) return denied;
+  const { matikanLink } = await req.json().catch(() => ({}));
+  const admin = getAdminClient();
+  const now = await admin.from('INVITATION').select('INVITATION_STATUS, EXPIRED_AT, PACKAGE_TIER').eq('INVITATION_ID', invitationId).single();
+  if (now.error) {
+    console.error('Error loading design to delete:', now.error);
+    return fail('Desain gagal dihapus. Coba lagi.', 500);
+  }
+  const aktif = invitationState({ invitationStatus: now.data.INVITATION_STATUS, expiredAt: now.data.EXPIRED_AT, packageTier: now.data.PACKAGE_TIER }) === 'active';
+  if (aktif && matikanLink !== true) return fail('Undangan ini masih aktif. Kalau dihapus, tamu tidak bisa membukanya lagi.', 409);
+  // Datanya tetap ada kalau pemiliknya berubah pikiran; link-nya dilepas supaya bisa dipakai lagi
+  const { error } = await admin.from('INVITATION')
+    .update({ IS_DELETED: true, DELETED_AT: new Date().toISOString(), INVITATION_URL: `hapus-${invitationId}` }).eq('INVITATION_ID', invitationId);
+  if (error) {
+    console.error('Error deleting design:', error);
+    return fail('Desain gagal dihapus. Coba lagi.', 500);
+  }
+  return NextResponse.json({ success: true });
 }

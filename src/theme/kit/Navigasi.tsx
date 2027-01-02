@@ -10,13 +10,14 @@ const RUMPUN: Record<string, string> = { people: 'people', events: 'events', cal
 
 interface Props {
   ctx: ThemeContext;
+  hanya?: string[];
   belumDibaca: number;
   musik: boolean;
   gantiMusik: () => void;
 }
 
 /** Baris tombol di bawah layar: langsung ke mempelai, acara, galeri, hadiah, dan RSVP */
-export default function Navigasi({ ctx, belumDibaca, musik, gantiMusik }: Props) {
+export default function Navigasi({ ctx, hanya, belumDibaca, musik, gantiMusik }: Props) {
   const { data, view } = ctx;
   const ref = useRef<HTMLElement>(null);
   const [aktif, setAktif] = useState('');
@@ -27,7 +28,7 @@ export default function Navigasi({ ctx, belumDibaca, musik, gantiMusik }: Props)
     ['gallery', 'Galeri', Images, view.photos.length > 1],
     ['gift', 'Hadiah', Gift, hasGifts(data.invitationGift)],
     ['rsvp', 'RSVP', MailCheck, true],
-  ] as [string, string, LucideIcon, boolean][]).filter(([bagian, , , ada]) => ada && !dilepas(data, bagian as Part));
+  ] as [string, string, LucideIcon, boolean][]).filter(([bagian, , , ada]) => (hanya ? hanya.includes(bagian) : ada && !dilepas(data, bagian as Part)));
 
   useEffect(() => {
     const tema = ref.current?.closest('.tema');
@@ -35,7 +36,7 @@ export default function Navigasi({ ctx, belumDibaca, musik, gantiMusik }: Props)
     // Yang ditandai adalah bagian yang sedang dibaca, sedikit di bawah tepi atas layar
     const lihat = new IntersectionObserver((entries) => {
       for (const { target, isIntersecting } of entries) {
-        if (isIntersecting) setAktif(RUMPUN[target.className.match(/s-(\w+)/)?.[1] || ''] || '');
+        if (isIntersecting) setAktif(RUMPUN[(target as HTMLElement).dataset.tujuan?.split(' ')[0] || target.className.match(/s-(\w+)/)?.[1] || ''] || '');
       }
     }, { rootMargin: '-15% 0px -84% 0px' });
     tema.querySelectorAll('.tema-main section').forEach((s) => lihat.observe(s));
@@ -44,7 +45,7 @@ export default function Navigasi({ ctx, belumDibaca, musik, gantiMusik }: Props)
 
   const pergi = (bagian: string) => {
     const tema = ref.current?.closest<HTMLElement>('.tema');
-    const el = tema?.querySelector<HTMLElement>(`section.s-${bagian}`);
+    const el = tema?.querySelector<HTMLElement>(`section.s-${bagian}, section[data-tujuan~='${bagian}']`);
     if (!tema || !el) return;
     // Di dalam bingkai HP yang bergulir temanya sendiri, dan bingkainya bisa diperkecil
     const wadah = tema.classList.contains('tema-frame') ? tema : document.scrollingElement!;

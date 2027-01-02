@@ -13,9 +13,9 @@ export interface Article {
 }
 
 export const TOPICS: { name: Topic; text: string }[] = [
-  { name: 'Psikologi', text: 'Soal bertengkar, bosan, ragu, dan hal kecil yang bikin betah.' },
-  { name: 'Biologi', text: 'Yang terjadi di badan waktu kamu jatuh cinta dan hidup berdua.' },
-  { name: 'Filsafat', text: 'Pertanyaan lama yang masih kepikiran menjelang akad atau pemberkatan.' },
+  { name: 'Psikologi', text: 'Soal ribut, bosan, ragu, dan hal kecil yang bikin betah.' },
+  { name: 'Biologi', text: 'Apa sih yang terjadi di badan pas kamu jatuh cinta?' },
+  { name: 'Filsafat', text: 'Pertanyaan yang suka kepikiran malam-malam menjelang hari H.' },
 ];
 
 export const ARTICLE_DATE = '2027-01-01';
@@ -24,45 +24,45 @@ export const ARTICLES: Article[] = [
   {
     slug: 'kenapa-pasangan-bertengkar-soal-yang-sama',
     topic: 'Psikologi',
-    title: 'Kenapa Bertengkarnya Soal Itu-Itu Terus?',
-    description: 'Handuk basah, telat balas chat, urusan mertua. Kenapa pasangan sering bertengkar soal yang sama, dan apa kata riset tentang cara menghadapinya.',
-    short: 'Banyak pertengkaran berulang karena akarnya beda sifat dan kebiasaan, bukan masalah yang bisa dibereskan sekali duduk. Yang lebih penting adalah cara kalian bertengkar.',
+    title: 'Kenapa Ributnya Soal Itu-Itu Lagi?',
+    description: 'Handuk basah, telat balas chat, urusan mertua. Kenapa pasangan sering ribut soal yang sama, dan gimana caranya biar nggak capek sendiri.',
+    short: 'Soalnya banyak ribut yang berulang itu akarnya beda sifat dan kebiasaan, jadi memang nggak bisa beres sekali ngobrol. Yang lebih ngaruh justru cara kalian ribut.',
     sections: [
       {
-        title: 'Ada masalah yang memang tidak selesai',
+        title: 'Ada masalah yang memang nggak bakal kelar',
         text: [
-          'Yang satu suka rumah rapi, yang satu santai. Yang satu mau berangkat dua jam lebih awal, yang satu baru mandi. Topiknya ganti-ganti, tapi rasanya seperti menonton episode yang sama.',
-          'Julie dan John Gottman, pasangan psikolog yang puluhan tahun meneliti rumah tangga, menyebut sekitar 69% masalah pasangan sifatnya menetap. Sumbernya beda kepribadian atau beda gaya hidup [1]. Angka ini datang dari mereka sendiri, jadi anggap sebagai gambaran, bukan hukum pasti.',
-          'Kabar baiknya, ini berarti masalah yang muncul lagi belum tentu tanda kalian salah pilih orang. Siapa pun pasangannya, pasti ada bedanya.',
+          'Yang satu suka rumah rapi, yang satu santai. Yang satu mau berangkat dua jam lebih awal, yang satu baru mandi. Topiknya ganti-ganti, tapi rasanya kayak nonton episode yang sama.',
+          'Julie dan John Gottman, suami istri yang sama-sama psikolog, sudah puluhan tahun meneliti rumah tangga. Kata mereka, sekitar 69% masalah pasangan itu awet, soalnya datang dari beda sifat atau beda gaya hidup [1]. Ini hitungan mereka sendiri ya, jadi anggap gambaran kasar aja.',
+          'Kabar baiknya, masalah yang nongol lagi belum tentu tanda kamu salah pilih orang. Sama siapa pun, pasti ada bedanya.',
         ],
       },
       {
-        title: 'Yang perlu diwaspadai itu caranya',
+        title: 'Yang bikin bahaya itu caranya',
         text: [
-          'Pada 1980-an, Gottman dan Robert Levenson mengamati cara 73 pasangan mengobrol, lalu melihat kabar mereka empat tahun kemudian. Pasangan yang obrolannya lebih banyak diisi hal negatif, sikap membela diri, keras kepala, dan menarik diri ternyata lebih berisiko berpisah [2].',
-          'Jadi bertengkar soal piring kotor itu biasa. Yang bikin lelah adalah kalau obrolan soal piring berubah jadi “kamu memang dari dulu begitu”.',
+          'Tahun 1980-an, Gottman dan Robert Levenson mengamati cara ngobrol 73 pasangan, terus dicek lagi kabarnya empat tahun kemudian. Pasangan yang obrolannya lebih banyak negatif, suka membela diri, keras kepala, dan menarik diri ternyata lebih berisiko pisah [2].',
+          'Jadi ribut soal piring kotor itu biasa. Yang bikin capek kalau obrolan soal piring berubah jadi “kamu memang dari dulu begitu”.',
         ],
       },
       {
         title: 'Coba lihat dari kursi penonton',
         text: [
-          'Ada satu cara yang murah dan pernah diuji. Dalam penelitian terhadap 120 pasangan selama dua tahun, sebagian diminta menuliskan pertengkaran mereka dari sudut pandang orang ketiga yang netral dan ingin yang terbaik untuk keduanya. Total waktunya cuma 21 menit dalam setahun. Di kelompok ini, penurunan kualitas hubungan berhenti, sedangkan di kelompok lain terus turun [3].',
-          'Kalau mau mencoba, tunggu sampai kepala dingin. Lalu tanya ke diri sendiri: kalau ada teman yang sayang sama kami berdua, dia akan melihat kejadian tadi seperti apa?',
+          'Ada satu cara yang gratis dan pernah diuji. Dalam penelitian ke 120 pasangan selama dua tahun, sebagian diminta menulis soal ribut mereka dari kacamata orang ketiga yang netral dan sayang sama dua-duanya. Total waktunya cuma 21 menit dalam setahun. Hasilnya, kualitas hubungan di kelompok ini berhenti turun, sementara yang lain turun terus [3].',
+          'Kalau mau coba, tunggu kepala dingin dulu. Terus tanya ke diri sendiri: kalau ada teman yang sayang sama kami berdua, dia bakal lihat kejadian tadi kayak gimana, ya?',
         ],
       },
       {
-        title: 'Kalimat yang bisa dipakai saat mulai panas',
+        title: 'Kalimat buat dipakai pas mulai panas',
         text: [
-          'Waktu emosi naik, susah memikirkan kata yang baik. Jadi siapkan dari sekarang. Kalau kamu mulai membela diri: “Oke, bagian itu memang salahku. Boleh aku jelaskan sisanya?” Kalau kamu ingin kabur: “Aku butuh setengah jam, habis itu kita lanjut ya.” Sebut waktunya, supaya dia tahu kamu akan balik.',
-          'Kalau dia yang sedang meledak, coba ulangi dulu yang kamu tangkap. “Jadi kamu kesal karena aku tidak kasih kabar, betul?” Kadang yang dia butuhkan cuma tahu bahwa kamu mendengar.',
-          'Lalu buat kesepakatan kecil yang bisa dicoba seminggu. Bukan “kamu harus lebih rapi”, tapi “handuk digantung sebelum berangkat kerja”. Minggu depan, lihat lagi berhasil atau tidak.',
+          'Pas lagi emosi, susah banget cari kata yang enak. Jadi siapin dari sekarang. Kalau kamu mulai membela diri: “Oke, bagian itu memang salahku. Boleh aku jelasin sisanya?” Kalau kamu pengin kabur: “Aku butuh setengah jam, habis itu kita lanjut ya.” Sebut waktunya, biar dia tahu kamu bakal balik.',
+          'Kalau dia yang lagi meledak, ulangi dulu yang kamu tangkap. “Jadi kamu kesal karena aku nggak ngabarin, gitu ya?” Kadang yang dia butuhkan cuma tahu kalau kamu dengerin.',
+          'Habis itu, bikin kesepakatan kecil buat dicoba seminggu. Bukan “kamu harus lebih rapi”, tapi “handuk digantung dulu sebelum berangkat kerja”. Minggu depan tinggal dicek, jalan atau nggak.',
         ],
       },
       {
-        title: 'Sebelum menikah, obrolkan ini',
+        title: 'Sebelum nikah, obrolin ini dulu',
         text: [
-          'Pilih satu perbedaan yang paling sering muncul. Jangan dicari siapa yang benar. Cukup tanyakan, “kenapa ini penting buat kamu?” Sering kali jawabannya soal rasa aman, kebiasaan di rumah dulu, atau takut tidak dianggap.',
-          'Catatan penting: semua ini untuk pertengkaran biasa. Kalau ada kekerasan, ancaman, atau kamu takut pada pasanganmu, itu bukan beda sifat. Ceritakan ke orang yang kamu percaya dan cari bantuan.',
+          'Pilih satu perbedaan yang paling sering muncul. Nggak usah cari siapa yang benar. Cukup tanya, “kenapa sih ini penting buat kamu?” Jawabannya sering soal rasa aman, kebiasaan di rumah dulu, atau takut nggak dianggap.',
+          'Satu hal yang penting: semua ini buat ribut yang biasa. Kalau ada kekerasan, ancaman, atau kamu takut sama pasanganmu, itu bukan beda sifat. Cerita ke orang yang kamu percaya dan cari bantuan, ya.',
         ],
       },
     ],
@@ -75,44 +75,44 @@ export const ARTICLES: Article[] = [
   {
     slug: 'kenapa-hubungan-terasa-membosankan',
     topic: 'Psikologi',
-    title: 'Hubungan Mulai Terasa Membosankan, Wajar Tidak?',
-    description: 'Bosan dalam hubungan bukan berarti cintanya habis. Ini penjelasan psikologi kenapa rasa bosan muncul, dan kegiatan sederhana yang bisa dicoba berdua.',
-    short: 'Wajar. Rasa bosan sering muncul karena tidak ada lagi hal baru yang dialami berdua. Melakukan sesuatu yang baru dan agak menantang bareng-bareng terbukti membantu, setidaknya dalam jangka pendek.',
+    title: 'Hubungan Mulai Ngebosenin, Wajar Nggak Sih?',
+    description: 'Bosan sama hubungan bukan berarti cintanya habis. Ini alasan kenapa rasa bosan muncul, plus kegiatan simpel yang bisa dicoba berdua.',
+    short: 'Wajar kok. Biasanya karena udah jarang ngalamin hal baru berdua. Nyobain sesuatu yang baru dan agak menantang bareng-bareng terbukti membantu, minimal buat jangka pendek.',
     sections: [
       {
-        title: 'Dulu semuanya baru',
+        title: 'Dulu semuanya masih baru',
         text: [
-          'Waktu baru dekat, hal kecil saja seru. Makanan kesukaannya, cerita masa kecilnya, cara dia ketawa. Setiap ketemu, ada yang kamu pelajari.',
-          'Lama-lama kamu sudah hafal. Dia akan pesan apa, akan cerita apa, akan ketiduran di menit ke berapa waktu nonton film. Nyaman, tapi kejutannya berkurang. Di situ biasanya rasa bosan masuk.',
+          'Waktu baru dekat, hal kecil aja seru. Makanan favoritnya, cerita masa kecilnya, cara dia ketawa. Tiap ketemu, ada aja yang baru kamu tahu.',
+          'Lama-lama kamu hafal. Dia bakal pesan apa, bakal cerita apa, bakal ketiduran di menit ke berapa pas nonton film. Nyaman sih, tapi kejutannya berkurang. Nah, di situ biasanya bosan masuk.',
         ],
       },
       {
-        title: 'Eksperimen tujuh menit',
+        title: 'Percobaan tujuh menit',
         text: [
-          'Arthur Aron dan rekan-rekannya pernah menguji hal ini. Sebagian pasangan diberi tugas yang baru dan bikin semangat selama sekitar tujuh menit, sebagian lagi diberi tugas yang biasa saja. Setelahnya, pasangan di kelompok pertama menilai hubungan mereka lebih baik daripada kelompok kedua [1].',
-          'Di penelitian yang sama, pasangan yang sering melakukan hal seru berdua juga cenderung lebih puas, dan salah satu penjelasannya karena mereka lebih jarang merasa bosan [1].',
-          'Tentu tujuh menit di laboratorium tidak sama dengan tujuh tahun menikah. Efek yang diukur di situ efek sesaat. Tapi arahnya masuk akal dan mudah dicoba.',
+          'Arthur Aron dan timnya pernah ngetes ini. Sebagian pasangan dikasih tugas yang baru dan bikin semangat, kira-kira tujuh menit. Sebagian lagi dikasih tugas yang biasa aja. Habis itu, kelompok pertama menilai hubungannya lebih baik daripada kelompok kedua [1].',
+          'Masih di penelitian yang sama, pasangan yang sering ngelakuin hal seru berdua juga cenderung lebih puas. Salah satu alasannya, mereka lebih jarang bosan [1].',
+          'Ya, tujuh menit di lab jelas beda sama tujuh tahun nikah. Yang diukur juga cuma efek sesaat. Tapi masuk akal, dan gampang banget dicoba.',
         ],
       },
       {
-        title: 'Tidak harus liburan mahal',
+        title: 'Nggak harus liburan mahal',
         text: [
-          'Kuncinya di kata baru, bukan mahal. Masak resep yang belum pernah kalian coba. Naik bus ke arah yang belum pernah dituju. Ikut kelas menari walau sama-sama kaku. Main gim yang dua-duanya belum bisa.',
-          'Kalau sedang menyiapkan pernikahan, kalian sebenarnya punya banyak bahan. Cicip katering, belajar langkah adat, atau memilih lagu bisa jadi kencan, asal tidak semuanya dikerjakan sambil panik.',
+          'Kuncinya di kata “baru”, bukan “mahal”. Masak resep yang belum pernah kalian coba. Naik bus ke arah yang belum pernah dituju. Ikut kelas nari walau sama-sama kaku. Main gim yang dua-duanya belum bisa.',
+          'Kalau lagi nyiapin nikahan, bahannya malah banyak. Cicip katering, belajar langkah adat, atau milih lagu bisa jadi kencan, asal nggak semuanya dikerjain sambil panik.',
         ],
       },
       {
-        title: 'Cara mulai tanpa ribet',
+        title: 'Cara mulai yang nggak ribet',
         text: [
-          'Masing-masing tulis lima hal yang ingin dicoba, tanpa saling melihat. Setelah itu tukar. Biasanya ada satu yang sama, mulai dari situ. Kalau tidak ada, pilih satu dari daftarnya dan satu dari daftarmu, bergantian tiap dua minggu.',
-          'Pilih yang sedikit di luar kebiasaan, tapi tidak bikin salah satunya tersiksa. Kalau dia takut ketinggian, jangan langsung diajak paralayang.',
-          'Obrolan juga bisa dibuat baru. Ganti “gimana kerjaan?” dengan “hari ini ada yang bikin kamu ketawa tidak?” atau “kalau tahun depan kita boleh libur sebulan, kamu mau ke mana?” Kamu mungkin kaget masih ada jawaban yang belum pernah kamu dengar.',
+          'Masing-masing tulis lima hal yang pengin dicoba, jangan saling ngintip. Habis itu tukar. Biasanya ada satu yang sama, mulai dari situ. Kalau nggak ada, ambil satu dari daftarnya dan satu dari daftarmu, gantian tiap dua minggu.',
+          'Pilih yang sedikit di luar kebiasaan, tapi jangan sampai ada yang tersiksa. Kalau dia takut ketinggian, jangan langsung diajak paralayang, dong.',
+          'Obrolan juga bisa dibikin baru. Ganti “gimana kerjaan?” jadi “hari ini ada yang bikin kamu ketawa nggak?” atau “kalau tahun depan boleh libur sebulan, kamu mau ke mana?” Siap-siap kaget, ternyata masih ada jawaban yang belum pernah kamu dengar.',
         ],
       },
       {
-        title: 'Bosan dan tidak bahagia itu beda',
+        title: 'Bosan sama nggak bahagia itu beda',
         text: [
-          'Bosan biasanya terasa datar. Kalau yang kamu rasakan adalah sedih terus, tidak dihargai, atau lega waktu dia pergi, mungkin yang dibutuhkan bukan kegiatan baru, tapi obrolan yang jujur. Konselor pasangan bisa membantu kalau obrolannya selalu buntu.',
+          'Bosan itu rasanya datar. Kalau yang kamu rasain sedih terus, nggak dihargai, atau malah lega pas dia pergi, mungkin yang kamu butuhkan bukan kegiatan baru, tapi ngobrol jujur. Kalau obrolannya mentok melulu, konselor pasangan bisa bantu.',
         ],
       },
     ],
@@ -123,45 +123,45 @@ export const ARTICLES: Article[] = [
   {
     slug: 'cara-menanggapi-kabar-baik-pasangan',
     topic: 'Psikologi',
-    title: 'Cara Kamu Menanggapi Kabar Baiknya Itu Penting',
-    description: 'Kita sering diajari menemani pasangan saat susah. Riset menunjukkan cara menanggapi kabar baiknya juga berpengaruh pada keintiman dan kepuasan hubungan.',
-    short: 'Ada di saat susah memang penting. Tapi ikut antusias waktu pasangan membawa kabar baik juga berkaitan dengan hubungan yang lebih dekat dan memuaskan.',
+    title: 'Dia Bawa Kabar Baik, Kamu Jawab Apa?',
+    description: 'Kita sering diajarin nemenin pasangan pas lagi susah. Padahal cara kamu menanggapi kabar baiknya juga ngaruh ke hubungan kalian.',
+    short: 'Ada pas dia susah itu penting. Tapi ikut heboh pas dia bawa kabar baik juga nyambung sama hubungan yang lebih dekat dan lebih puas.',
     sections: [
       {
         title: '“Oh, bagus dong”',
         text: [
-          'Bayangkan dia pulang dengan muka cerah. “Presentasiku tadi dipuji bos!” Kamu sedang membalas chat, lalu menjawab, “Oh, bagus dong,” tanpa melihat.',
-          'Tidak ada yang salah dengan kalimatnya. Tapi semangatnya langsung turun. Besok-besok, mungkin dia cerita ke teman kantornya saja.',
+          'Bayangin dia pulang dengan muka cerah. “Presentasiku tadi dipuji bos!” Kamu lagi balas chat, terus jawab, “Oh, bagus dong,” tanpa nengok.',
+          'Kalimatnya sih nggak salah. Tapi semangatnya langsung turun. Besok-besok, bisa jadi dia cerita ke teman kantornya aja.',
         ],
       },
       {
-        title: 'Yang ditemukan penelitian',
+        title: 'Kata penelitian',
         text: [
-          'Shelly Gable dan timnya meneliti apa yang terjadi waktu orang membagikan kabar baik. Dari empat studi, mereka menemukan bahwa menceritakan hal baik ke orang lain berkaitan dengan perasaan yang lebih positif di hari itu, di luar efek kabar baiknya sendiri. Manfaatnya lebih besar lagi kalau yang mendengar menanggapi dengan aktif dan mendukung [1].',
-          'Pada pasangan, mereka yang biasanya ditanggapi dengan antusias juga melaporkan hubungan yang lebih intim dan lebih puas sehari-hari [1].',
-          'Ini kaitan, bukan bukti sebab-akibat yang mutlak. Bisa juga pasangan yang sudah bahagia memang lebih gampang antusias. Mungkin dua-duanya benar.',
+          'Shelly Gable dan timnya pernah meneliti apa yang terjadi pas orang cerita kabar baik. Dari empat studi, ternyata cerita hal baik ke orang lain nyambung sama perasaan yang lebih positif di hari itu, di luar efek kabar baiknya sendiri. Manfaatnya makin besar kalau yang dengerin menanggapi dengan aktif dan mendukung [1].',
+          'Di pasangan juga begitu. Yang biasanya ditanggapi dengan antusias merasa hubungannya lebih dekat dan lebih puas sehari-hari [1].',
+          'Tapi ini baru hubungan, belum tentu sebab-akibat. Bisa juga pasangan yang udah bahagia memang lebih gampang heboh. Mungkin dua-duanya benar.',
         ],
       },
       {
         title: 'Empat macam tanggapan',
         text: [
-          'Coba ambil contoh kabar “aku keterima kerja!”.',
-          'Aktif dan mendukung: “Serius? Ceritain dong, tadi mereka bilang apa?” Mendukung tapi pasif: “Oh, selamat ya.” Mengalihkan: “Eh, kita makan apa malam ini?” Mematahkan: “Nanti pulangnya malam terus, dong?”',
-          'Pertanyaan soal jam pulang itu boleh dan penting. Cuma waktunya bisa nanti, setelah dia selesai senang dulu.',
+          'Misalnya dia bilang, “aku keterima kerja!”',
+          'Ikut heboh: “Serius? Ceritain dong, tadi mereka bilang apa?” Mendukung tapi datar: “Oh, selamat ya.” Ganti topik: “Eh, malam ini makan apa?” Bikin patah semangat: “Nanti pulangnya malam terus, dong?”',
+          'Nanya soal jam pulang itu boleh, penting malah. Cuma nanti aja, habis dia puas senang dulu.',
         ],
       },
       {
-        title: 'Kalau kabar baiknya bikin kamu khawatir',
+        title: 'Kalau kabar baiknya bikin kamu kepikiran',
         text: [
-          'Kadang kabar baiknya memang rumit. Dia dapat promosi, tapi harus pindah kota. Dia lolos beasiswa, tapi tanggal nikahnya jadi mundur. Kamu boleh senang dan cemas sekaligus.',
-          'Coba pisahkan jadi dua obrolan. Yang pertama untuk merayakan: “Aku bangga sama kamu. Ceritain dari awal.” Yang kedua, malamnya atau besok: “Aku ikut senang, dan aku juga kepikiran soal pindahnya. Kita bahas bareng ya.”',
-          'Dengan begitu, dia tidak merasa mimpinya dipatahkan, dan kekhawatiranmu tetap punya tempat. Kalau kamu sedang benar-benar capek, bilang saja: “Aku mau dengar semuanya, tapi kasih aku sepuluh menit buat mandi dulu.” Itu jauh lebih enak daripada mengangguk sambil lihat HP.',
+          'Kadang kabar baiknya memang rumit. Dia naik jabatan, tapi harus pindah kota. Dia lolos beasiswa, tapi tanggal nikahnya jadi mundur. Kamu boleh kok senang dan cemas barengan.',
+          'Coba bagi jadi dua obrolan. Yang pertama buat ngerayain: “Aku bangga sama kamu. Ceritain dari awal.” Yang kedua, malamnya atau besok: “Aku ikut senang, tapi aku juga kepikiran soal pindahnya. Kita bahas bareng ya.”',
+          'Jadi dia nggak merasa mimpinya dipatahin, dan rasa khawatirmu tetap kebagian tempat. Kalau kamu lagi capek banget, bilang aja: “Aku mau dengar semuanya, tapi kasih aku sepuluh menit buat mandi dulu.” Itu jauh lebih enak daripada ngangguk sambil lihat HP.',
         ],
       },
       {
-        title: 'Cukup satu pertanyaan',
+        title: 'Satu pertanyaan aja udah cukup',
         text: [
-          'Kamu tidak perlu pura-pura heboh kalau memang bukan orangnya. Letakkan HP, lihat wajahnya, lalu tanya satu hal lanjutan. “Terus gimana?” sudah cukup untuk bilang bahwa kabarnya penting buat kamu juga.',
+          'Nggak perlu pura-pura heboh kalau memang bukan orangnya. Taruh HP, lihat mukanya, terus tanya satu hal lagi. “Terus gimana?” udah cukup buat bilang kalau kabarnya penting buat kamu juga.',
         ],
       },
     ],
@@ -172,45 +172,45 @@ export const ARTICLES: Article[] = [
   {
     slug: 'ragu-sebelum-menikah-wajar-atau-tidak',
     topic: 'Psikologi',
-    title: 'Ragu Sebelum Menikah: Wajar atau Pertanda?',
-    description: 'Ragu menjelang hari H dialami banyak orang. Kapan itu cuma gugup, kapan perlu dibicarakan serius? Ini hasil penelitian tentang ragu sebelum menikah.',
-    short: 'Ragu itu umum, tapi jangan langsung diabaikan. Cari tahu dulu kamu ragu soal acaranya, soal hidup baru, atau soal orangnya.',
+    title: 'Ragu Sebelum Nikah: Wajar atau Pertanda?',
+    description: 'Banyak lho yang ragu menjelang hari H. Kapan itu cuma gugup, kapan perlu diobrolin serius? Yuk, lihat bedanya.',
+    short: 'Ragu itu umum, tapi jangan langsung dicuekin. Cari tahu dulu kamu ragunya soal acaranya, soal hidup barunya, atau soal orangnya.',
     sections: [
       {
-        title: 'Kamu tidak sendirian',
+        title: 'Kamu nggak sendirian',
         text: [
-          'Undangan sudah mau disebar, tapi jam dua pagi kamu masih menatap langit-langit. “Ini benar tidak, ya?”',
-          'Peneliti dari UCLA bertanya kepada 464 orang yang baru menikah apakah mereka pernah ragu sebelum hari H. Ternyata di dua dari tiga pasangan, setidaknya salah satunya pernah ragu [1]. Jadi kalau kamu merasa begitu, kamu termasuk kebanyakan orang.',
+          'Undangan udah mau disebar, tapi jam dua pagi kamu masih melototin langit-langit. “Ini benar nggak, ya?”',
+          'Peneliti dari UCLA pernah nanya ke 464 orang yang baru nikah, pernah ragu nggak sebelum hari H. Ternyata di dua dari tiga pasangan, minimal salah satunya pernah ragu [1]. Jadi kalau kamu ngerasain itu, temanmu banyak.',
         ],
       },
       {
-        title: 'Umum bukan berarti boleh dicuekin',
+        title: 'Umum, tapi jangan dicuekin',
         text: [
-          'Setelah empat tahun, para peneliti melihat lagi kabar mereka. Angka perceraian lebih tinggi pada perempuan yang dulu pernah ragu, bahkan setelah faktor lain seperti orang tua yang bercerai dan sulitnya masa tunangan ikut dihitung. Di antara yang tetap bersama, keraguan dari pihak mana pun berkaitan dengan kepuasan yang lebih rendah [1].',
-          'Ini soal kecenderungan, bukan ramalan. Banyak yang pernah ragu lalu baik-baik saja. Penelitiannya juga dilakukan di Amerika, jadi belum tentu persis sama di sini. Pesan yang bisa diambil: ragu itu layak didengarkan.',
+          'Empat tahun kemudian, para peneliti ngecek kabar mereka lagi. Angka cerainya lebih tinggi di perempuan yang dulu pernah ragu, bahkan setelah hal lain kayak orang tua yang cerai dan susahnya masa tunangan ikut dihitung. Di antara yang masih bareng, ragu dari pihak mana pun nyambung sama rasa puas yang lebih rendah [1].',
+          'Ini soal kecenderungan ya, bukan ramalan. Banyak yang dulu ragu terus baik-baik aja. Penelitiannya juga di Amerika, jadi belum tentu persis sama di sini. Intinya, rasa ragu itu layak didengerin.',
         ],
       },
       {
-        title: 'Ragu soal apa, tepatnya?',
+        title: 'Ragunya soal apa, sih?',
         text: [
-          'Coba tulis di kertas. Kalau isinya katering, biaya, tamu, atau takut salah ucap waktu akad, kemungkinan besar kamu lelah dan gugup.',
-          'Kalau isinya pindah kota, tinggal dengan mertua, atau urusan uang, itu bahan obrolan berdua. Lebih enak dibahas sekarang daripada nanti.',
-          'Kalau isinya tentang dia, misalnya cara dia marah, kebohongan yang berulang, atau kamu merasa harus jadi orang lain di dekatnya, beri perhatian lebih. Jangan ditutup dengan “nanti juga berubah”.',
+          'Coba tulis di kertas. Kalau isinya katering, biaya, tamu, atau takut salah ucap pas akad, kemungkinan besar kamu capek dan gugup aja.',
+          'Kalau isinya pindah kota, tinggal sama mertua, atau urusan uang, itu bahan obrolan berdua. Lebih enak dibahas sekarang daripada nanti.',
+          'Kalau isinya soal dia, misalnya cara dia marah, bohong yang berulang, atau kamu merasa harus jadi orang lain di dekatnya, nah, ini perlu perhatian lebih. Jangan ditutup pakai “nanti juga berubah”.',
         ],
       },
       {
-        title: 'Lima hal yang sebaiknya sudah dibahas',
+        title: 'Lima hal yang sebaiknya udah dibahas',
         text: [
-          'Banyak rasa ragu muncul karena ada hal yang belum pernah dibicarakan. Cek apakah kalian sudah membahas yang ini: uang, termasuk utang dan siapa yang mengatur. Tempat tinggal, dan seberapa dekat dengan orang tua. Anak, mau atau tidak, dan kapan. Pekerjaan, kalau suatu hari salah satu harus pindah atau berhenti. Ibadah dan kebiasaan keluarga masing-masing.',
-          'Jawabannya tidak harus sama semua. Yang perlu dilihat adalah bagaimana rasanya waktu berbeda pendapat. Apakah kamu bisa bicara terus terang? Apakah dia mendengarkan?',
-          'Cicil saja, satu topik untuk satu kali makan malam. Kalau dibahas semuanya sekaligus, yang ada malah seperti sidang.',
+          'Rasa ragu sering muncul karena ada yang belum pernah diobrolin. Coba cek, lima ini udah belum? Uang, termasuk utang dan siapa yang ngatur. Tempat tinggal, dan seberapa dekat sama orang tua. Anak, mau atau nggak, dan kapan. Kerjaan, kalau suatu hari salah satu harus pindah atau berhenti. Terakhir, ibadah dan kebiasaan keluarga masing-masing.',
+          'Jawabannya nggak harus sama semua. Yang perlu dilihat, gimana rasanya pas kalian beda pendapat. Kamu bisa ngomong terus terang nggak? Dia dengerin nggak?',
+          'Cicil aja, satu topik buat satu kali makan malam. Kalau dibahas semua sekaligus, jadinya kayak sidang.',
         ],
       },
       {
-        title: 'Cara membicarakannya',
+        title: 'Cara ngomonginnya',
         text: [
-          'Mulai dari perasaanmu, bukan tuduhan. “Aku kepikiran soal kita tinggal di mana, dan aku takut belum siap. Boleh kita bahas?” terdengar jauh berbeda dari “kamu sih tidak pernah mikir”.',
-          'Konseling pranikah juga pilihan yang bagus, entah lewat psikolog, KUA, atau gereja. Menunda sebentar untuk bicara jujur tidak memalukan. Kalau ada kekerasan atau ancaman, utamakan keselamatanmu dulu dan minta bantuan orang yang kamu percaya.',
+          'Mulai dari perasaanmu, bukan tuduhan. “Aku kepikiran soal kita tinggal di mana, dan aku takut belum siap. Boleh kita bahas?” rasanya beda jauh sama “kamu sih nggak pernah mikir”.',
+          'Konseling pranikah juga oke banget, bisa lewat psikolog, KUA, atau gereja. Nunda sebentar buat ngobrol jujur itu nggak memalukan. Tapi kalau ada kekerasan atau ancaman, utamakan keselamatanmu dulu dan minta bantuan orang yang kamu percaya.',
         ],
       },
     ],
@@ -221,44 +221,44 @@ export const ARTICLES: Article[] = [
   {
     slug: 'pesta-mahal-bikin-pernikahan-langgeng',
     topic: 'Psikologi',
-    title: 'Pesta Mahal Bikin Pernikahan Lebih Langgeng?',
-    description: 'Penelitian pada lebih dari 3.000 orang melihat kaitan biaya pesta nikah dan lamanya pernikahan. Hasilnya menarik, asal dibaca dengan hati-hati.',
-    short: 'Tidak ada bukti ke arah sana. Di satu penelitian Amerika, biaya pesta yang lebih besar malah berkaitan dengan pernikahan yang lebih pendek. Tapi itu kaitan, bukan sebab.',
+    title: 'Pesta Mahal Bikin Nikahnya Lebih Langgeng?',
+    description: 'Ada yang pernah nanya ke lebih dari 3.000 orang soal biaya nikah dan awetnya pernikahan. Hasilnya lucu, tapi jangan ditelan mentah-mentah.',
+    short: 'Nggak ada buktinya. Di satu penelitian Amerika, yang pestanya lebih mahal malah cenderung nikahnya lebih singkat. Tapi itu belum tentu gara-gara pestanya, ya.',
     sections: [
       {
-        title: 'Yang diteliti',
+        title: 'Apa yang diteliti?',
         text: [
-          'Dua ekonom, Andrew Francis-Tan dan Hugo Mialon, menyurvei lebih dari 3.000 orang di Amerika yang pernah menikah. Mereka menanyakan biaya cincin, biaya pesta, jumlah tamu, sampai bulan madu, lalu membandingkannya dengan lamanya pernikahan [1].',
-          'Secara umum, makin besar uang yang keluar untuk cincin dan pesta, makin pendek umur pernikahannya [1]. Menurut liputan PBS, pasangan yang menghabiskan lebih dari 20.000 dolar punya kemungkinan bercerai sekitar 3,5 kali dibanding yang habis 5.000 sampai 10.000 dolar [2].',
+          'Dua ekonom, Andrew Francis-Tan dan Hugo Mialon, nanya ke lebih dari 3.000 orang di Amerika yang pernah nikah. Berapa harga cincinnya, berapa biaya pestanya, berapa tamunya, sampai bulan madunya. Terus semuanya dibandingin sama lamanya pernikahan [1].',
+          'Secara umum, makin besar uang buat cincin dan pesta, makin pendek umur pernikahannya [1]. Menurut liputan PBS, pasangan yang habis lebih dari 20.000 dolar punya kemungkinan cerai sekitar 3,5 kali dibanding yang habis 5.000 sampai 10.000 dolar [2].',
         ],
       },
       {
-        title: 'Tunggu, jangan langsung batal sewa gedung',
+        title: 'Eits, jangan langsung batalin gedung',
         text: [
-          'Penelitian ini tidak membuktikan bahwa pesta mahal merusak pernikahan. Bisa saja ada hal lain di baliknya. Salah satu dugaan penelitinya adalah utang setelah pesta yang bikin rumah tangga tegang [2].',
-          'Datanya juga dari Amerika. Di sini, pesta sering dibiayai keluarga besar dan jadi urusan banyak orang. Angkanya tidak bisa dipindahkan begitu saja ke rupiah.',
+          'Penelitian ini nggak membuktikan kalau pesta mahal itu merusak pernikahan. Bisa aja ada hal lain di baliknya. Salah satu dugaan penelitinya: utang habis pesta yang bikin rumah tangga tegang [2].',
+          'Datanya juga dari Amerika. Di sini, pesta sering dibiayai keluarga besar dan jadi urusan banyak orang. Jadi angkanya nggak bisa asal dipindah ke rupiah.',
         ],
       },
       {
-        title: 'Yang justru berkaitan dengan langgeng',
+        title: 'Yang justru nyambung sama langgeng',
         text: [
-          'Bagian ini yang jarang dibahas. Di penelitian yang sama, tamu yang banyak dan adanya bulan madu, berapa pun biayanya, berkaitan dengan pernikahan yang lebih lama [2][3].',
-          'Kenapa begitu? Belum ada jawaban pasti. Mungkin karena pasangan itu punya banyak orang yang mendukung, dan menyempatkan waktu untuk berdua.',
+          'Nah, bagian ini yang jarang dibahas. Di penelitian yang sama, tamu yang banyak dan adanya bulan madu, berapa pun biayanya, nyambung sama pernikahan yang lebih awet [2][3].',
+          'Kenapa? Belum ada yang tahu pasti. Mungkin karena mereka punya banyak orang yang mendukung, dan nyempetin waktu buat berdua.',
         ],
       },
       {
-        title: 'Cara membagi anggaran berdua',
+        title: 'Cara bagi anggaran berdua',
         text: [
-          'Mulai dari uang yang benar-benar ada, bukan dari harga paket gedung. Kurangi dulu untuk dana darurat dan biaya hidup beberapa bulan setelah menikah. Sisanya baru jadi anggaran pesta.',
-          'Lalu masing-masing pilih tiga hal yang paling penting. Mungkin kamu ingin makanannya enak, dia ingin fotonya bagus. Enam hal itu dapat jatah duluan. Dekorasi tambahan, suvenir, atau mobil pengantin ikut sisa uangnya.',
-          'Hitung juga tamu dengan jujur, karena katering biasanya mengikuti jumlah orang. Konfirmasi kehadiran sejak awal sangat membantu di sini. Terakhir, sisihkan sedikit untuk hal yang tidak terduga, dan sepakati siapa yang boleh bilang “cukup” kalau belanjanya mulai melebar.',
+          'Mulai dari uang yang beneran ada, bukan dari harga paket gedung. Sisihin dulu buat dana darurat dan biaya hidup beberapa bulan habis nikah. Sisanya baru buat pesta.',
+          'Terus masing-masing pilih tiga hal yang paling penting. Mungkin kamu pengin makanannya enak, dia pengin fotonya bagus. Enam hal itu dapat jatah duluan. Dekorasi tambahan, suvenir, atau mobil pengantin ikut sisa uangnya aja.',
+          'Hitung tamunya jujur-jujuran, soalnya katering biasanya ngikutin jumlah orang. Konfirmasi kehadiran dari awal ngebantu banget di sini. Terakhir, simpan sedikit buat hal yang nggak terduga, dan sepakati siapa yang boleh bilang “cukup” kalau belanjanya mulai melebar.',
         ],
       },
       {
-        title: 'Buat kalian yang sedang menghitung',
+        title: 'Buat kalian yang lagi ngitung',
         text: [
-          'Tentukan dulu angka yang tidak bikin kalian berutang untuk gengsi. Lalu tanya satu sama lain, “bagian mana yang paling ingin kita ingat?” Uangnya taruh di situ. Sisanya boleh sederhana.',
-          'Kalau ingin mencatatnya, di JanjiKita ada planner acara untuk anggaran dan daftar tugas, jadi kalian melihat angka yang sama.',
+          'Tentuin dulu angka yang nggak bikin kalian ngutang demi gengsi. Terus saling tanya, “bagian mana yang paling pengin kita ingat?” Uangnya taruh di situ. Sisanya sederhana juga nggak apa-apa.',
+          'Kalau mau dicatat, di JanjiKita ada planner acara buat anggaran dan daftar tugas. Jadi kalian lihat angka yang sama.',
         ],
       },
     ],
@@ -272,43 +272,43 @@ export const ARTICLES: Article[] = [
     slug: 'kenapa-jatuh-cinta-bikin-susah-fokus',
     topic: 'Biologi',
     title: 'Kenapa Jatuh Cinta Bikin Susah Fokus?',
-    description: 'Kepikiran dia terus waktu kerja? Ini yang terjadi di otak saat jatuh cinta, mulai dari dopamin sampai serotonin, dijelaskan dengan bahasa sederhana.',
-    short: 'Waktu jatuh cinta, bagian otak yang mengurus rasa ingin dan hadiah ikut aktif. Dia terasa seperti sesuatu yang harus dikejar, jadi pikiranmu balik lagi ke sana.',
+    description: 'Kepikiran dia terus pas lagi kerja? Ini yang lagi terjadi di otakmu, dari dopamin sampai serotonin, tanpa bahasa yang bikin pusing.',
+    short: 'Pas jatuh cinta, bagian otak yang ngurusin rasa pengin dan hadiah ikut nyala. Dia jadi terasa kayak sesuatu yang harus dikejar, makanya pikiranmu balik ke situ terus.',
     sections: [
       {
-        title: 'Otakmu sedang mengejar hadiah',
+        title: 'Otakmu lagi ngejar hadiah',
         text: [
-          'Baru buka laptop, sudah cek HP. Belum ada pesan. Lima menit kemudian, cek lagi. Kalau kamu sedang di fase ini, otakmu memang sedang sibuk.',
-          'Dalam sebuah penelitian, 17 orang yang sedang jatuh cinta dimasukkan ke alat pemindai otak sambil melihat foto pacarnya. Yang aktif antara lain bagian otak yang kaya dopamin, yaitu bagian yang berurusan dengan hadiah dan motivasi [1].',
-          'Para penelitinya menduga cinta romantis berkembang dari dorongan untuk mengejar pasangan yang kita pilih [1], jadi bukan cuma satu jenis emosi. Masuk akal, kan? Orang yang jatuh cinta bisa senang, cemas, dan cemburu dalam satu sore.',
+          'Baru buka laptop, udah cek HP. Belum ada pesan. Lima menit kemudian, cek lagi. Kalau kamu lagi di fase ini, otakmu memang lagi sibuk.',
+          'Pernah ada penelitian yang masukin 17 orang yang lagi jatuh cinta ke alat pemindai otak sambil lihat foto pacarnya. Yang nyala antara lain bagian otak yang kaya dopamin, yaitu bagian yang ngurusin hadiah dan motivasi [1].',
+          'Dugaan penelitinya, cinta romantis itu berkembang dari dorongan buat ngejar pasangan yang kita pilih [1]. Jadi bukan cuma satu jenis emosi. Masuk akal, kan? Orang jatuh cinta bisa senang, cemas, dan cemburu dalam satu sore.',
         ],
       },
       {
         title: 'Kenapa kepikiran terus',
         text: [
-          'Peneliti di Italia pernah membandingkan darah 20 orang yang baru jatuh cinta, 20 orang dengan gangguan obsesif-kompulsif, dan 20 orang lain sebagai pembanding. Pada dua kelompok pertama, penanda yang berkaitan dengan serotonin sama-sama lebih rendah [2].',
-          'Jangan dibaca sebagai “cinta itu penyakit”. Pesertanya sedikit, dan yang diukur sel darah, bukan otak langsung. Tapi temuan ini jadi petunjuk menarik kenapa pikiran soal si dia bisa datang berulang-ulang tanpa diundang.',
+          'Peneliti di Italia pernah bandingin darah 20 orang yang baru jatuh cinta, 20 orang dengan gangguan obsesif-kompulsif, dan 20 orang lain buat pembanding. Di dua kelompok pertama, penanda yang nyambung ke serotonin sama-sama lebih rendah [2].',
+          'Jangan dibaca “cinta itu penyakit”, ya. Pesertanya sedikit, dan yang diukur sel darah, bukan otaknya langsung. Tapi lumayan jadi petunjuk kenapa si dia bisa nongol di kepala berkali-kali tanpa diundang.',
         ],
       },
       {
-        title: 'Apakah rasanya akan hilang?',
+        title: 'Nanti rasanya bakal hilang?',
         text: [
-          'Deg-degannya biasanya mereda, dan itu melegakan. Susah juga kalau bertahun-tahun tidak bisa kerja.',
-          'Tapi mereda tidak selalu berarti habis. Waktu peneliti memindai otak 17 orang yang sudah menikah rata-rata 21 tahun dan mengaku masih sangat cinta, bagian hadiahnya tetap aktif saat melihat foto pasangan. Bedanya, bagian yang berkaitan dengan kelekatan ikut aktif [3]. Mereka memang dipilih karena masih sangat cinta, jadi hasilnya menunjukkan bahwa itu mungkin, bukan bahwa semua orang begitu.',
+          'Deg-degannya biasanya mereda, dan syukurlah. Repot juga kalau bertahun-tahun nggak bisa kerja.',
+          'Tapi mereda bukan berarti habis. Peneliti pernah memindai otak 17 orang yang rata-rata udah nikah 21 tahun dan ngaku masih cinta banget. Bagian hadiahnya tetap nyala pas lihat foto pasangan. Bedanya, bagian yang ngurusin rasa lekat ikut nyala [3]. Mereka memang dipilih karena masih cinta banget, jadi artinya “bisa”, bukan “semua orang pasti begitu”.',
         ],
       },
       {
-        title: 'Kalau pikirannya mulai mengganggu',
+        title: 'Kalau udah mulai ganggu',
         text: [
-          'Coba beri jadwal. Balas chat waktu istirahat makan siang dan setelah pulang, lalu matikan notifikasi di antaranya. Kasih tahu dia juga, supaya dia tidak menunggu sambil menebak-nebak.',
-          'Kalau dia muncul di kepala waktu sedang kerja, tulis saja satu baris di kertas, misalnya “nanti cerita soal kucing tadi”. Setelah ditulis, biasanya lebih gampang balik ke pekerjaan.',
-          'Jaga juga hal yang sudah kamu punya sebelum ada dia: tidur, teman, olahraga, hobi. Kalau kamu sampai tidak bisa makan, tidak bisa tidur, atau cemasnya tidak berhenti berminggu-minggu, itu layak dibicarakan dengan psikolog atau dokter.',
+          'Coba dijadwal. Balas chat pas istirahat makan siang dan habis pulang, terus matiin notifikasi di antaranya. Kasih tahu dia juga, biar dia nggak nunggu sambil nebak-nebak.',
+          'Kalau dia nongol di kepala pas kamu kerja, tulis aja sebaris di kertas, misalnya “nanti cerita soal kucing tadi”. Habis ditulis, biasanya lebih gampang balik kerja.',
+          'Jaga juga hal yang udah kamu punya sebelum ada dia: tidur, teman, olahraga, hobi. Kalau sampai nggak bisa makan, nggak bisa tidur, atau cemas berminggu-minggu, coba obrolin sama psikolog atau dokter, ya.',
         ],
       },
       {
-        title: 'Jadi, harus bagaimana?',
+        title: 'Jadi, harus gimana?',
         text: [
-          'Nikmati saja, tapi tunda keputusan besar yang dibuat dalam keadaan melayang. Kalau sedang harus fokus, taruh HP di ruangan lain. Dan kalau dia belum membalas, kemungkinan besar dia sedang kerja.',
+          'Nikmatin aja, tapi tunda dulu keputusan besar selagi masih melayang. Kalau harus fokus, taruh HP di ruangan lain. Dan kalau dia belum balas, kemungkinan besar dia lagi kerja, kok.',
         ],
       },
     ],
@@ -321,43 +321,43 @@ export const ARTICLES: Article[] = [
   {
     slug: 'kenapa-digandeng-pasangan-menenangkan',
     topic: 'Biologi',
-    title: 'Kenapa Digandeng Pasangan Rasanya Menenangkan?',
-    description: 'Tangan dingin sebelum akad, lalu digandeng dan agak lega. Peneliti pernah mengujinya dengan pemindai otak. Ini yang mereka temukan dan batasannya.',
-    short: 'Di beberapa penelitian, otak bereaksi lebih tenang terhadap ancaman waktu tangan kita digenggam orang yang dekat. Hasilnya tidak selalu sama, tapi arahnya cukup sering terlihat.',
+    title: 'Kenapa Digandeng Dia Bikin Tenang?',
+    description: 'Tangan dingin sebelum akad, terus digandeng dan langsung agak lega. Ternyata ini pernah diuji pakai pemindai otak, lho.',
+    short: 'Di beberapa penelitian, otak lebih tenang menghadapi ancaman pas tangan kita digenggam orang dekat. Hasilnya nggak selalu sama, tapi lumayan sering kelihatan.',
     sections: [
       {
-        title: 'Percobaan dengan setrum kecil',
+        title: 'Percobaan pakai setrum kecil',
         text: [
-          'James Coan dan timnya mengajak 16 perempuan yang sudah menikah masuk ke pemindai otak. Mereka diberi tahu bahwa akan ada kemungkinan disetrum ringan. Kadang mereka menggenggam tangan suami, kadang tangan orang asing, kadang tidak menggenggam siapa-siapa [1].',
-          'Waktu digenggam suami, bagian otak yang bereaksi terhadap ancaman jadi lebih tenang. Digenggam orang asing ada pengaruhnya juga, tapi lebih sedikit. Dan pada mereka yang pernikahannya lebih baik, efek menenangkannya lebih terasa [1].',
+          'James Coan dan timnya ngajak 16 perempuan yang udah nikah masuk ke pemindai otak. Mereka dikasih tahu kalau bakal ada kemungkinan disetrum ringan. Kadang sambil genggam tangan suami, kadang tangan orang asing, kadang nggak genggam siapa-siapa [1].',
+          'Pas digenggam suami, bagian otak yang bereaksi ke ancaman jadi lebih tenang. Digenggam orang asing ada pengaruhnya juga, tapi lebih kecil. Dan makin baik pernikahannya, makin terasa efek tenangnya [1].',
         ],
       },
       {
         title: 'Harus suami atau istri?',
         text: [
-          'Ternyata tidak. Penelitian lanjutan pada 110 orang menemukan hal serupa pada pasangan menikah, pacar, yang tinggal bersama, dan sahabat. Status hubungannya tidak membuat beda. Yang penting orangnya dekat. Kali ini tangan orang asing malah tidak berpengaruh [2].',
-          'Jadi kalau sahabatmu menggenggam tanganmu di ruang rias, itu juga berarti.',
+          'Ternyata nggak. Penelitian lanjutannya, kali ini ke 110 orang, nemuin hal serupa di pasangan nikah, pacar, yang tinggal bareng, sampai sahabat. Statusnya nggak ngaruh, yang penting orangnya dekat. Malah kali ini tangan orang asing nggak ada efeknya [2].',
+          'Jadi kalau sahabatmu genggam tanganmu di ruang rias, itu juga berarti banget.',
         ],
       },
       {
-        title: 'Ilmunya belum selesai',
+        title: 'Ilmunya belum kelar',
         text: [
-          'Pada penelitian lain terhadap 60 orang yang sudah menikah, efek ini justru tidak muncul di salah satu kelompok, dan penelitinya sendiri kaget [3]. Itu biasa dalam sains. Artinya genggaman tangan bukan tombol ajaib, dan cara kerjanya di tubuh masih dicari.',
-          'Oksitosin sering disebut sebagai jawabannya. Sebagian besar dasar pengetahuan soal hormon ini dan ikatan pasangan berasal dari penelitian pada hewan pengerat [4], jadi jangan terlalu cepat menyamakannya dengan manusia.',
+          'Di penelitian lain ke 60 orang yang udah nikah, efek ini malah nggak muncul di salah satu kelompok. Penelitinya sendiri sampai kaget [3]. Di dunia penelitian, itu biasa. Artinya, genggaman tangan bukan tombol ajaib, dan cara kerjanya di badan masih dicari.',
+          'Oksitosin sering disebut-sebut sebagai jawabannya. Padahal sebagian besar yang kita tahu soal hormon ini dan ikatan pasangan datangnya dari penelitian ke hewan pengerat [4]. Jadi jangan buru-buru disamain sama manusia.',
         ],
       },
       {
-        title: 'Setiap orang punya cara tenang yang beda',
+        title: 'Cara tenang tiap orang beda',
         text: [
-          'Ada yang langsung lega begitu dipeluk. Ada juga yang kalau panik malah ingin diberi ruang dulu. Dua-duanya wajar. Jadi lebih baik tanya waktu keadaan sedang santai: “Kalau kamu lagi cemas, kamu maunya dipegang, ditemani diam, atau ditinggal sebentar?”',
-          'Jawabannya bisa jadi kode kecil berdua. Misalnya, meremas tangan dua kali artinya “aku deg-degan”, dan dibalas dua kali artinya “aku di sini”. Berguna sekali waktu kalian duduk di pelaminan dan tidak bisa mengobrol.',
-          'Di luar hari besar, genggaman juga bisa muncul di momen biasa: menunggu hasil dokter, naik pesawat, atau sebelum menelepon orang tua untuk kabar yang berat.',
+          'Ada yang langsung lega begitu dipeluk. Ada juga yang kalau panik malah pengin sendiri dulu. Dua-duanya wajar. Jadi mending tanya pas lagi santai: “Kalau kamu lagi cemas, maunya dipegang, ditemenin diam, atau ditinggal sebentar?”',
+          'Jawabannya bisa jadi kode kecil berdua. Misalnya, remas tangan dua kali artinya “aku deg-degan”, dibalas dua kali artinya “aku di sini”. Kepakai banget pas kalian duduk di pelaminan dan nggak bisa ngobrol.',
+          'Di luar hari besar, genggaman juga pas buat momen biasa: nunggu hasil dokter, naik pesawat, atau sebelum nelepon orang tua soal kabar yang berat.',
         ],
       },
       {
-        title: 'Buat hari H',
+        title: 'Buat hari H nanti',
         text: [
-          'Sebelum acara dimulai, minta waktu semenit berdua tanpa fotografer dan keluarga. Kalau adat atau agamamu belum membolehkan bersentuhan sebelum akad, minta ibu, ayah, atau sahabat yang menggenggam tanganmu. Di penelitian tadi, yang penting adalah rasa dekatnya.',
+          'Sebelum acara mulai, minta waktu semenit berdua, tanpa fotografer dan keluarga. Kalau adat atau agamamu belum bolehin sentuhan sebelum akad, minta ibu, ayah, atau sahabat yang genggam tanganmu. Di penelitian tadi, yang penting kan rasa dekatnya.',
         ],
       },
     ],
@@ -371,44 +371,44 @@ export const ARTICLES: Article[] = [
   {
     slug: 'apakah-menikah-bikin-lebih-sehat',
     topic: 'Biologi',
-    title: 'Benarkah Menikah Bikin Lebih Sehat?',
-    description: 'Katanya orang menikah lebih sehat dan panjang umur. Riset menunjukkan yang lebih berperan adalah kualitas hubungannya, dan pengaruhnya tidak besar.',
-    short: 'Bukan status menikahnya yang perlu dikejar. Hubungan yang baik memang berkaitan dengan badan yang lebih sehat, tapi kaitannya kecil dan bukan jaminan.',
+    title: 'Masa Sih Nikah Bikin Lebih Sehat?',
+    description: 'Katanya orang nikah lebih sehat dan panjang umur. Ternyata yang lebih ngaruh itu kualitas hubungannya, dan efeknya juga nggak segede itu.',
+    short: 'Bukan status nikahnya yang perlu dikejar. Hubungan yang baik memang nyambung sama badan yang lebih sehat, tapi kecil aja dan bukan jaminan.',
     sections: [
       {
-        title: 'Yang dihitung kualitasnya',
+        title: 'Yang dihitung itu kualitasnya',
         text: [
-          'Theodore Robles dan timnya mengumpulkan 126 penelitian dengan total lebih dari 72.000 orang. Hasilnya, pernikahan yang lebih berkualitas berkaitan dengan kesehatan yang lebih baik, termasuk risiko meninggal yang lebih rendah [1].',
-          'Ukuran kaitannya kecil, kurang lebih setara dengan kaitan antara kebiasaan sehat seperti pola makan dan kesehatan. Penelitinya juga mengingatkan bahwa data seperti ini tidak cukup untuk memastikan mana sebab dan mana akibat [1]. Orang yang sehat mungkin juga lebih mudah punya hubungan yang baik.',
+          'Theodore Robles dan timnya ngumpulin 126 penelitian, totalnya lebih dari 72.000 orang. Hasilnya, pernikahan yang lebih berkualitas nyambung sama badan yang lebih sehat, termasuk risiko meninggal yang lebih rendah [1].',
+          'Tapi kaitannya kecil, kurang lebih setara sama kaitan antara kebiasaan sehat kayak pola makan dan kesehatan. Penelitinya juga ngingetin, data begini belum cukup buat mastiin mana sebab mana akibat [1]. Bisa aja orang yang sehat memang lebih gampang punya hubungan yang baik.',
         ],
       },
       {
-        title: 'Bertengkar dan luka yang lama sembuh',
+        title: 'Habis ribut, luka sembuhnya lebih lama',
         text: [
-          'Ada satu penelitian yang susah dilupakan. Sebanyak 42 pasangan suami istri dibuatkan luka lepuh kecil di kulitnya. Di satu kunjungan, mereka diajak mengobrol saling mendukung. Di kunjungan lain, mereka membahas hal yang sering diributkan.',
-          'Setelah obrolan yang isinya konflik, lukanya sembuh lebih lambat [2]. Badan rupanya ikut mendengarkan nada bicara kita.',
+          'Ada satu penelitian yang susah dilupain. 42 pasangan suami istri dibikinin luka lepuh kecil di kulitnya. Di satu kunjungan, mereka diajak ngobrol yang saling mendukung. Di kunjungan lain, mereka bahas hal yang sering diributin.',
+          'Habis ngobrolin yang bikin ribut, lukanya sembuh lebih lambat [2]. Kayaknya badan ikut dengerin nada bicara kita.',
         ],
       },
       {
-        title: 'Tidak cuma soal pasangan',
+        title: 'Bukan cuma soal pasangan',
         text: [
-          'Tinjauan atas 148 penelitian dengan lebih dari 300.000 orang menemukan bahwa mereka yang hubungan sosialnya kuat punya peluang bertahan hidup 50% lebih besar selama masa penelitian [3]. Hubungan sosial di sini luas: keluarga, teman, tetangga, komunitas.',
-          'Jadi menikah bukan satu-satunya jalan, dan yang belum atau tidak menikah tidak otomatis lebih rugi. Setelah menikah pun, teman-teman lama tetap perlu dijaga.',
+          'Ada juga yang ngumpulin 148 penelitian dengan lebih dari 300.000 orang. Ternyata yang hubungan sosialnya kuat punya peluang bertahan hidup 50% lebih besar selama masa penelitian [3]. Hubungan sosial di sini luas: keluarga, teman, tetangga, komunitas.',
+          'Jadi nikah bukan satu-satunya jalan. Yang belum atau nggak nikah juga nggak otomatis rugi. Dan habis nikah pun, teman-teman lama tetap perlu dijaga.',
         ],
       },
       {
-        title: 'Kebiasaan kecil yang layak dicoba',
+        title: 'Kebiasaan kecil yang boleh dicoba',
         text: [
-          'Ini saran sehari-hari dari kami, bukan resep dari penelitian di atas. Tidur di jam yang mirip, supaya ada waktu mengobrol sebelum lampu mati. Jalan kaki berdua setelah makan malam, walau cuma keliling kompleks. Saling mengingatkan periksa kesehatan tanpa nada mengomel.',
-          'Kalau bertengkar, usahakan ada tanda selesai. Bisa pelukan, bisa “kita lanjut besok ya, aku tetap sayang”. Masalahnya boleh belum beres, tapi kalian tidak tidur sambil merasa bermusuhan.',
-          'Dan simpan satu malam dalam sebulan untuk teman masing-masing. Pasangan tidak harus jadi satu-satunya tempat cerita, dan itu beban yang terlalu berat untuk satu orang.',
+          'Ini saran sehari-hari dari kami ya, bukan resep dari penelitian tadi. Tidur di jam yang mirip, biar sempat ngobrol sebelum lampu mati. Jalan kaki berdua habis makan malam, walau cuma keliling kompleks. Saling ngingetin periksa kesehatan, tanpa nada ngomel.',
+          'Kalau ribut, usahain ada tanda selesainya. Bisa pelukan, bisa “kita lanjut besok ya, aku tetap sayang”. Masalahnya boleh belum beres, tapi kalian nggak tidur sambil musuhan.',
+          'Terus, sisain satu malam dalam sebulan buat teman masing-masing. Pasangan nggak harus jadi satu-satunya tempat cerita. Berat juga kalau semuanya ditanggung satu orang.',
         ],
       },
       {
-        title: 'Yang bisa dibawa pulang',
+        title: 'Jadi, intinya?',
         text: [
-          'Jangan bertahan di hubungan yang menyakiti dengan alasan menikah itu sehat. Yang berkaitan dengan kesehatan adalah hubungan yang baik.',
-          'Dan kalau malam ini ada yang mau diributkan, coba tanya dulu, “ini harus sekarang, atau kita makan dulu?” Tulisan ini bukan nasihat medis. Untuk keluhan badan, tetap ke dokter.',
+          'Jangan bertahan di hubungan yang nyakitin dengan alasan nikah itu sehat. Yang nyambung sama kesehatan itu hubungan yang baik.',
+          'Dan kalau malam ini ada yang mau diributin, coba tanya dulu, “ini harus sekarang, atau kita makan dulu?” Oh iya, tulisan ini bukan nasihat medis. Kalau ada keluhan di badan, tetap ke dokter, ya.',
         ],
       },
     ],
@@ -421,51 +421,51 @@ export const ARTICLES: Article[] = [
   {
     slug: 'kenapa-menikah-pakai-janji',
     topic: 'Filsafat',
-    title: 'Kenapa Menikah Harus Pakai Janji?',
-    description: 'Kalau sudah saling cinta, buat apa berjanji di depan banyak orang? Filsuf Hannah Arendt punya jawaban yang pas soal janji, masa depan, dan memaafkan.',
-    short: 'Karena tidak ada yang tahu masa depan. Janji tidak membuat masa depan jadi pasti, tapi memberi kalian pegangan waktu keadaannya berubah.',
+    title: 'Kenapa Nikah Harus Pakai Janji?',
+    description: 'Udah saling cinta, buat apa lagi janji di depan banyak orang? Filsuf Hannah Arendt punya jawaban yang pas banget soal janji dan memaafkan.',
+    short: 'Karena nggak ada yang tahu nanti bakal gimana. Janji nggak bikin masa depan jadi pasti, tapi ngasih kalian pegangan pas keadaannya berubah.',
     sections: [
       {
-        title: 'Masa depan tidak bisa ditebak',
+        title: 'Masa depan nggak bisa ditebak',
         text: [
-          'Waktu kamu bilang “aku mau”, kamu belum tahu nanti akan tinggal di mana, kerja apa, sakit atau sehat. Kamu bahkan belum tahu akan jadi orang seperti apa sepuluh tahun lagi. Dia juga.',
-          'Kalau dipikir begitu, menikah terdengar nekat. Justru di situ gunanya janji.',
+          'Pas kamu bilang “aku mau”, kamu belum tahu nanti tinggal di mana, kerja apa, sakit atau sehat. Kamu bahkan belum tahu bakal jadi orang kayak apa sepuluh tahun lagi. Dia juga.',
+          'Kalau dipikir-pikir, nikah itu nekat, ya. Nah, justru di situ gunanya janji.',
         ],
       },
       {
         title: 'Pulau kecil di tengah laut',
         text: [
-          'Hannah Arendt, filsuf abad ke-20, melihat dua kesulitan dalam semua tindakan manusia. Akibatnya tidak bisa ditebak, dan yang sudah terjadi tidak bisa ditarik kembali. Menurutnya manusia punya dua obat: berjanji untuk menghadapi masa depan, dan memaafkan untuk menghadapi masa lalu [1].',
-          'Ia menggambarkan janji sebagai pulau-pulau kepastian di tengah lautan yang tidak pasti [1]. Lautnya tetap luas dan kadang berombak. Tapi ada tempat berpijak, karena kalian sudah sepakat akan ada di sana.',
-          'Arendt sebenarnya sedang membahas kehidupan politik, bukan rumah tangga. Membawanya ke pernikahan adalah tafsiran kami. Tapi rasanya pas.',
+          'Hannah Arendt, filsuf abad ke-20, bilang ada dua hal yang bikin hidup manusia susah. Akibat dari yang kita lakukan nggak bisa ditebak, dan yang udah terjadi nggak bisa ditarik lagi. Menurutnya, obatnya juga dua: janji buat ngadepin masa depan, maaf buat ngadepin masa lalu [1].',
+          'Dia menggambarkan janji kayak pulau-pulau kepastian di tengah lautan yang nggak pasti [1]. Lautnya tetap luas, kadang berombak. Tapi ada tempat berpijak, karena kalian udah sepakat bakal ada di sana.',
+          'Sebenarnya Arendt lagi ngomongin politik, bukan rumah tangga. Bawa-bawa ke pernikahan itu tafsiran kami. Tapi kok ya pas.',
         ],
       },
       {
-        title: 'Kenapa harus ada yang mendengar',
+        title: 'Kenapa harus ada yang dengar',
         text: [
-          'Masih menurut Arendt, tidak ada orang yang bisa terikat oleh janji yang hanya dibuat untuk dirinya sendiri. Janji, juga maaf, butuh kehadiran orang lain [1].',
-          'Mungkin itu sebabnya hampir semua cara menikah melibatkan saksi. Ijab kabul ada saksinya, pemberkatan ada jemaatnya, upacara adat ada keluarganya. Tamu yang datang tidak cuma makan. Mereka ikut mendengar.',
+          'Masih kata Arendt, nggak ada orang yang bisa terikat sama janji yang dibuat cuma buat dirinya sendiri. Janji, juga maaf, butuh orang lain [1].',
+          'Mungkin itu sebabnya hampir semua cara nikah ada saksinya. Ijab kabul ada saksi, pemberkatan ada jemaat, upacara adat ada keluarga. Jadi tamu yang datang itu bukan cuma numpang makan. Mereka ikut dengar.',
         ],
       },
       {
-        title: 'Janji perlu ditemani maaf',
+        title: 'Janji perlu ditemenin maaf',
         text: [
-          'Janji sebaik apa pun suatu hari akan kepeleset. Lupa, capek, salah bicara. Kalau yang ada cuma janji, satu kesalahan rasanya seperti semuanya gagal. Maaf memberi kesempatan untuk mulai lagi.',
-          'Memaafkan tidak sama dengan membiarkan diri disakiti terus. Maaf membuka jalan, tapi yang berjanji tetap harus berjalan.',
+          'Sebagus apa pun janjinya, suatu hari pasti ada yang kepeleset. Lupa, capek, salah ngomong. Kalau modalnya cuma janji, satu kesalahan rasanya kayak semuanya gagal. Maaf ngasih kesempatan buat mulai lagi.',
+          'Tapi memaafkan bukan berarti membiarkan diri disakiti terus, ya. Maaf itu buka jalan, yang janji tetap harus jalan.',
         ],
       },
       {
-        title: 'Kalau orangnya berubah, janjinya bagaimana?',
+        title: 'Kalau orangnya berubah, janjinya gimana?',
         text: [
-          'Ini pertanyaan yang sulit. Orang yang kamu nikahi di umur 27 tidak akan persis sama di umur 45. Kamu juga tidak. Jadi kepada siapa sebenarnya kamu berjanji?',
-          'Salah satu cara melihatnya: kamu tidak berjanji bahwa kalian akan tetap sama. Kamu berjanji akan terus berkenalan lagi. Waktu dia ganti pekerjaan, kehilangan orang tua, atau tiba-tiba suka berkebun, kamu ikut belajar mengenal dia yang baru.',
-          'Karena itu janji bukan sesuatu yang selesai diucapkan di hari pernikahan. Ia lebih mirip tanaman di teras. Kalau tidak pernah ditengok, ia layu pelan-pelan tanpa ada yang merasa bersalah.',
+          'Ini pertanyaan yang susah. Orang yang kamu nikahi di umur 27 nggak akan persis sama di umur 45. Kamu juga nggak. Jadi sebenarnya kamu janji ke siapa?',
+          'Coba lihat begini: kamu nggak janji kalau kalian bakal sama terus. Kamu janji mau terus kenalan lagi. Pas dia ganti kerjaan, kehilangan orang tua, atau tiba-tiba suka berkebun, kamu ikut belajar kenal dia yang baru.',
+          'Makanya janji nggak selesai di hari nikahan. Dia lebih mirip tanaman di teras. Kalau nggak pernah ditengok, layunya pelan-pelan, dan nggak ada yang merasa salah.',
         ],
       },
       {
         title: 'Coba tulis janji kalian',
         text: [
-          'Di luar janji resmi, tulis satu janji kecil yang bisa ditepati minggu depan. Misalnya, “aku akan bilang kalau sedang kesal, bukan diam.” Janji kecil yang ditepati lebih terasa daripada janji besar yang cuma diingat waktu anniversary.',
+          'Di luar janji resmi, tulis satu janji kecil yang bisa ditepati minggu depan. Misalnya, “aku bakal bilang kalau lagi kesal, bukan diam.” Janji kecil yang ditepati lebih terasa daripada janji besar yang cuma diingat pas anniversary.',
         ],
       },
     ],
@@ -476,46 +476,46 @@ export const ARTICLES: Article[] = [
   {
     slug: 'cinta-itu-perasaan-atau-keterampilan',
     topic: 'Filsafat',
-    title: 'Cinta Itu Perasaan atau Keterampilan?',
-    description: 'Erich Fromm bilang cinta perlu dilatih seperti seni. Frankfurt melihatnya soal kehendak. Ini pandangan para filsuf tentang cinta dalam bahasa sehari-hari.',
-    short: 'Perasaan biasanya yang memulai. Tapi beberapa filsuf berpendapat cinta bertahan karena ada kepedulian yang terus dijalankan, dan itu bisa dilatih.',
+    title: 'Cinta Itu Perasaan atau Bisa Dilatih?',
+    description: 'Erich Fromm bilang cinta itu perlu dilatih, kayak main musik. Filsuf lain punya jawaban yang beda. Ini versi gampangnya.',
+    short: 'Mulainya memang dari perasaan. Tapi kata beberapa filsuf, cinta awet karena ada rasa peduli yang terus dijalanin, dan itu bisa dilatih.',
     sections: [
       {
         title: 'Jatuh cinta itu kejadian, mencintai itu kegiatan',
         text: [
-          'Kita bilang “jatuh” cinta, seolah-olah kepeleset. Tidak perlu usaha. Lalu waktu rasanya berkurang, kita bingung, karena dari awal tidak merasa pernah melakukan apa-apa.',
-          'Erich Fromm membahas ini dalam buku The Art of Loving yang terbit tahun 1956. Menurutnya cinta itu seni. Seperti main musik, cinta perlu dipelajari dan dilatih, bukan cuma ditunggu datangnya [1][2].',
+          'Kita bilangnya “jatuh” cinta, kayak kepeleset aja. Nggak perlu usaha. Terus pas rasanya berkurang, kita bingung, soalnya dari awal nggak merasa pernah ngapa-ngapain.',
+          'Erich Fromm bahas ini di buku The Art of Loving yang terbit tahun 1956. Kata dia, cinta itu seni. Sama kayak main musik, perlu dipelajari dan dilatih, bukan cuma ditungguin [1][2].',
         ],
       },
       {
         title: 'Empat bahan dari Fromm',
         text: [
-          'Fromm menyebut empat hal yang selalu ada dalam cinta: peduli, tanggung jawab, hormat, dan mengenal [2][3].',
-          'Dalam keseharian bentuknya sederhana. Peduli itu ingat dia belum makan. Tanggung jawab itu menanggapi waktu dia butuh. Hormat itu membiarkan dia jadi dirinya, bukan versi yang kamu mau. Mengenal itu masih bertanya, walau sudah merasa hafal.',
-          'Keempatnya saling butuh. Peduli tanpa hormat, misalnya, gampang berubah jadi mengatur.',
+          'Menurut Fromm, ada empat hal yang selalu ada dalam cinta: peduli, tanggung jawab, hormat, dan mengenal [2][3].',
+          'Sehari-hari bentuknya sederhana. Peduli itu ingat dia belum makan. Tanggung jawab itu ada pas dia butuh. Hormat itu ngebiarin dia jadi dirinya sendiri, bukan versi yang kamu mau. Mengenal itu masih nanya, walau udah merasa hafal.',
+          'Keempatnya saling butuh. Peduli tanpa hormat, misalnya, gampang banget berubah jadi ngatur.',
         ],
       },
       {
         title: 'Kata filsuf lain',
         text: [
-          'Harry Frankfurt punya pandangan yang mirip. Baginya, inti cinta bukan perasaan dan bukan juga pendapat, tapi kehendak: kita terdorong untuk peduli pada kebaikan orang itu, demi dia sendiri [4].',
-          'Ada juga yang melihat cinta sebagai dua orang yang membentuk “kita”. Robert Nozick termasuk di sini [4]. Keputusanmu bukan lagi cuma urusanmu, dan kabar buruknya terasa kabar burukmu juga.',
-          'Jauh sebelum mereka, Aristoteles membagi persahabatan jadi tiga: karena menyenangkan, karena berguna, dan karena menghargai kebaikan orangnya. Yang ketiga yang paling utuh [5]. Pertanyaan yang enak dibahas berdua: kalau serunya sedang hilang dan gunanya sedang sedikit, apa yang masih kita hargai dari satu sama lain?',
+          'Harry Frankfurt mirip-mirip. Buat dia, inti cinta bukan perasaan dan bukan juga pendapat, tapi kehendak: kita terdorong buat peduli sama kebaikan orang itu, demi dia sendiri [4].',
+          'Ada juga yang melihat cinta sebagai dua orang yang jadi “kita”. Robert Nozick salah satunya [4]. Keputusanmu bukan lagi cuma urusanmu, dan kabar buruknya terasa jadi kabar burukmu juga.',
+          'Jauh sebelum mereka, Aristoteles bagi pertemanan jadi tiga: karena seru, karena berguna, dan karena menghargai kebaikan orangnya. Yang ketiga yang paling utuh [5]. Enak nih buat bahan obrolan: kalau serunya lagi hilang dan gunanya lagi sedikit, apa yang masih kita hargai dari satu sama lain?',
         ],
       },
       {
-        title: 'Cara melatihnya di rumah',
+        title: 'Cara latihan di rumah',
         text: [
-          'Kalau cinta mirip main musik, berarti ada latihannya. Ambil satu dari empat bahan tadi untuk satu minggu. Minggu mengenal, misalnya: setiap hari tanyakan satu hal yang belum kamu tahu. “Waktu kecil kamu paling takut apa?” “Kapan terakhir kali kamu merasa dihargai?”',
-          'Minggu hormat bisa lebih susah. Tahan satu komentar soal caranya melipat baju atau menyetir, kalau memang tidak berbahaya. Lihat apa yang terjadi kalau dia dibiarkan melakukannya dengan caranya sendiri.',
-          'Jangan dijadikan lomba atau catatan nilai. Tujuannya supaya kamu lebih sadar, bukan supaya bisa bilang “aku sudah, kamu belum”. Dan seperti latihan apa pun, akan ada hari yang fals.',
+          'Kalau cinta mirip main musik, berarti ada latihannya. Ambil satu dari empat bahan tadi buat satu minggu. Minggu mengenal, misalnya: tiap hari tanya satu hal yang belum kamu tahu. “Waktu kecil kamu paling takut apa?” “Kapan terakhir kali kamu merasa dihargai?”',
+          'Minggu hormat bisa lebih susah. Tahan satu komentar soal cara dia lipat baju atau nyetir, selama nggak bahaya. Lihat deh apa yang terjadi kalau dia dibiarin pakai caranya sendiri.',
+          'Jangan dijadiin lomba atau catatan nilai, ya. Tujuannya biar kamu lebih sadar, bukan biar bisa bilang “aku udah, kamu belum”. Dan kayak latihan apa pun, pasti ada hari yang fals.',
         ],
       },
       {
-        title: 'Lalu perasaan tidak penting?',
+        title: 'Terus, perasaan nggak penting dong?',
         text: [
-          'Penting. Tidak ada yang mau dicintai cuma sebagai tugas. Tapi perasaan naik turun, tergantung tidur cukup atau tidak. Kalau cinta hanya perasaan, ia ikut hilang setiap kali kamu kesal.',
-          'Kalau cinta juga keterampilan, hari yang buruk jadi hari latihan. Kamu boleh sedang tidak berbunga-bunga, dan tetap membuatkan dia teh. Sering kali perasaannya menyusul.',
+          'Penting. Nggak ada yang mau dicintai cuma karena tugas. Tapi perasaan kan naik turun, tergantung tidurnya cukup atau nggak. Kalau cinta cuma perasaan, dia ikut hilang tiap kali kamu kesal.',
+          'Kalau cinta juga bisa dilatih, hari yang jelek jadi hari latihan. Kamu boleh lagi nggak berbunga-bunga, tapi tetap bikinin dia teh. Sering kali, perasaannya nyusul.',
         ],
       },
     ],

@@ -35,7 +35,7 @@ const merriweather = Merriweather({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: 'JanjiKita - Undangan Digital & Buku Tamu QR', template: '%s | JanjiKita' },
+  title: { default: 'JanjiKita - Buat Undangan Digital Sendiri', template: '%s | JanjiKita' },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
   icons: { icon: '/icon-96.png', apple: '/logo.png' },

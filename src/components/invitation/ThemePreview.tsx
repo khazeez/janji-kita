@@ -1,8 +1,9 @@
 'use client';
 
 import React from 'react';
-import { getTheme } from '@/theme/registry';
-import { scrollToTarget } from '@/lib/canvasHit';
+import ThemeCover from '@/components/catalogue/ThemeCover';
+import { temaUntuk } from '@/theme/registry';
+import { useContoh } from '@/lib/templat/muat';
 import type { AllInvitationData } from '@/types/interface';
 
 const SCREEN_W = 360;
@@ -84,40 +85,21 @@ function DevicePreview({ children, zoom = 1, fill = false }: DeviceProps) {
   );
 }
 
-export type PreviewPart = 'top' | 'event' | 'gallery' | 'story' | 'gift';
-
 interface Props extends Omit<DeviceProps, 'children'> {
   data: AllInvitationData;
   startOpen?: boolean;
-  /** Bagian yang sedang diedit; pratinjau bergulir ke sana */
-  part?: PreviewPart;
 }
 
 /** Undangan di dalam bingkai HP. Ukurannya mengikuti wadahnya, jadi wadah harus punya tinggi. */
-export default function ThemePreview({ data, startOpen = true, part, zoom, fill }: Props) {
-  const Theme = getTheme(data.product?.productName) || getTheme('Glasses')!;
-  const ref = React.useRef<HTMLDivElement>(null);
-
-  React.useEffect(() => {
-    if (!part || !startOpen) return;
-    const timer = setTimeout(() => {
-      const screen = ref.current?.querySelector('[data-layar]');
-      if (!screen) return;
-      if (part === 'top') {
-        screen.querySelectorAll<HTMLElement>('*').forEach((el) => el.scrollTop > 0 && el.scrollTo({ top: 0, behavior: 'smooth' }));
-      } else {
-        const target = screen.querySelector(`[data-bagian='${part}']`);
-        if (target) scrollToTarget(screen, target, 'start');
-      }
-    }, 150);
-    return () => clearTimeout(timer);
-  }, [part, startOpen]);
+export default function ThemePreview({ data: asli, startOpen = true, zoom, fill }: Props) {
+  const { data, memuat } = useContoh(asli);
+  const Theme = temaUntuk(data);
 
   return (
-    <div ref={ref} className='h-full w-full'>
+    <div className='h-full w-full'>
       <DevicePreview zoom={zoom} fill={fill}>
         {/* key: tema menyimpan posisi pembukanya sendiri, jadi dipasang ulang saat mode berganti */}
-        <Theme key={String(startOpen)} data={data} isEditorMode startOpen={startOpen} />
+        {memuat ? <ThemeCover src={asli.product?.coverImage} name={asli.product?.productName || ''} sizes='360px' /> : <Theme key={String(startOpen)} data={data} isEditorMode startOpen={startOpen} />}
       </DevicePreview>
     </div>
   );

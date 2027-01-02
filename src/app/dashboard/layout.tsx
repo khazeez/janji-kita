@@ -1,271 +1,124 @@
-// app/dashboard/layout.tsx
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
-import {
-  Palette,
-  CreditCard,
-  Users,
-  LogOut,
-  ChevronDown,
-  LayoutDashboard,
-  Loader2,
-  MessageCircle,
-  ClipboardList,
-} from 'lucide-react';
-import { toast } from 'sonner';
-import supabase from '@/lib/supabase/client';
+import { ClipboardList, Coins, Globe, House, LayoutTemplate, Loader2, Menu, MessagesSquare, PanelLeftClose, PanelLeftOpen, PanelsTopLeft, Plus, Receipt, Settings, Users, type LucideIcon } from 'lucide-react';
+import { Avatar } from '@/components/dashboard/Lencana';
 import ModeSwitch from '@/components/layout/ModeSwitch';
-import { appFont } from '@/lib/siteFont';
-import type { User as SupabaseUser } from '@supabase/supabase-js';
+import { useAkun, useCurrentUser } from '@/hooks/useData';
+import { appFont } from '@/lib/appFont';
+import { NAMA_TINGKAT } from '@/lib/tingkat';
 
-export default function DashboardLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+interface Menu { label: string; icon: LucideIcon; href: string; also?: string[] }
+const BERANDA: Menu = { label: 'Beranda', icon: House, href: '/dashboard' };
+const DESAIN: Menu = { label: 'Desain saya', icon: PanelsTopLeft, href: '/dashboard/designs' };
+const TEMPLATE: Menu = { label: 'Template', icon: LayoutTemplate, href: '/dashboard/catalogue', also: ['/dashboard/favorite'] };
+const KUNCI_CIUT = 'janjikita-sidebar';
+/** Di bawah, dekat akun, bersama sisa kreditnya */
+const KREDIT: Menu = { label: 'Sisa kredit', icon: Coins, href: '/dashboard/credits' };
+const TRANSAKSI: Menu = { label: 'Transaksi', icon: Receipt, href: '/dashboard/transaction' };
+const AKUN: Menu = { label: 'Akun dan pengaturan', icon: Settings, href: '/dashboard/settings' };
+const KELOMPOK: [string, Menu[]][] = [
+  ['Studio', [
+    BERANDA, DESAIN, TEMPLATE,
+    { label: 'Undangan aktif', icon: Globe, href: '/dashboard/published' },
+  ]],
+  ['Acara', [
+    { label: 'Tamu', icon: Users, href: '/dashboard/guests' },
+    { label: 'Ucapan', icon: MessagesSquare, href: '/dashboard/attendance' },
+    { label: 'Planner', icon: ClipboardList, href: '/dashboard/planner' },
+  ]],
+];
+/** Di HP, yang sudah ada di bar bawah tidak diulang */
+const LACI = KELOMPOK.map(([nama, isi]): [string, Menu[]] => [nama, isi.filter((m) => ![BERANDA, DESAIN, TEMPLATE].includes(m))]);
+
+export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
-  const [user, setUser] = useState<SupabaseUser | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
-
-  // Get user data
-  useEffect(() => {
-    const getUserData = async () => {
-      setLoading(true);
-      const {
-        data: { session },
-        error,
-      } = await supabase.auth.getSession();
-
-      if (error) {
-        console.error('Error fetching session:', error);
-        setUser(null);
-      } else {
-        setUser(session?.user || null);
-      }
-      setLoading(false);
-    };
-
-    getUserData();
-  }, []);
-
-  useEffect(() => {
-    if (!loading && !user) {
-      const here = window.location.pathname + window.location.search;
-      router.replace(`/sign-in?next=${encodeURIComponent(here)}`);
-    }
-  }, [loading, user, router]);
-
-  // Close dropdown when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      // Tombol profil punya toggle sendiri; tanpa ini klik kedua malah membuka lagi
-      if ((event.target as Element).closest?.('[data-profile-toggle]')) return;
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node)
-      ) {
-        setProfileDropdownOpen(false);
-      }
-    };
-
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setProfileDropdownOpen(false);
-    };
-
-    document.addEventListener('mousedown', handleClickOutside);
-    document.addEventListener('keydown', handleEscape);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-      document.removeEventListener('keydown', handleEscape);
-    };
-  }, []);
-
-  const handleLogout = async () => {
-    try {
-      const { error } = await supabase.auth.signOut();
-      if (error) {
-        console.error('Error logging out:', error);
-        toast.error('Gagal logout. Silakan coba lagi.');
-      } else {
-        router.replace('/sign-in');
-      }
-    } catch (err) {
-      console.error('Logout error:', err);
-      toast.error('Terjadi kesalahan saat logout.');
-    }
+  const { data: user, isLoading } = useCurrentUser();
+  const { data: akun } = useAkun(!!user);
+  const laci = useRef<HTMLDialogElement>(null);
+  // Sidebar baru digambar setelah akunnya dimuat di browser, jadi pilihan tersimpan boleh langsung dibaca
+  const [ciut, setCiut] = useState(() => {
+    try { return localStorage.getItem(KUNCI_CIUT) === 'ciut'; } catch { return false; }
+  });
+  const gantiCiut = () => {
+    setCiut(!ciut);
+    try { localStorage.setItem(KUNCI_CIUT, ciut ? 'buka' : 'ciut'); } catch {}
   };
 
-  const getFirstName = () => {
-    if (!user) return 'User';
-    const fullName =
-      user.user_metadata?.full_name || user.email?.split('@')[0] || 'User';
-    return fullName.split(' ')[0];
-  };
+  useEffect(() => {
+    if (!isLoading && !user) router.replace(`/sign-in?next=${encodeURIComponent(window.location.pathname + window.location.search)}`);
+  }, [isLoading, user, router]);
+  useEffect(() => laci.current?.close(), [pathname]);
 
-  // `also`: halaman lain yang masih bagian dari menu ini
-  const menuItems = [
-    { label: 'Undangan', icon: LayoutDashboard, href: '/dashboard', also: [] },
-    { label: 'Tamu', icon: Users, href: '/dashboard/guests', also: ['/dashboard/attendance'] },
-    { label: 'Planner', icon: ClipboardList, href: '/dashboard/planner', also: [] },
-    { label: 'Tema', icon: Palette, href: '/dashboard/catalogue', also: ['/dashboard/favorite'] },
-    { label: 'Transaksi', icon: CreditCard, href: '/dashboard/transaction', also: [] },
-  ];
-  const isActiveMenu = (item: (typeof menuItems)[number]) =>
-    pathname === item.href ||
-    (item.href !== '/dashboard' && pathname.startsWith(`${item.href}/`)) ||
-    item.also.some((path) => pathname.startsWith(path));
-
-  if (loading) {
-    return (
-      <div className={`${appFont} flex min-h-dvh items-center justify-center bg-gray-900`}>
-        <Loader2 aria-label='Memuat dashboard' className='w-8 h-8 text-pink-500 animate-spin' />
-      </div>
-    );
-  }
-
+  const aktif = (m: Menu) => pathname === m.href || (m.href !== '/dashboard' && pathname.startsWith(`${m.href}/`)) || !!m.also?.some((p) => pathname.startsWith(p));
   if (!user) {
-    return null;
+    return isLoading ? <div className={`${appFont} flex min-h-dvh items-center justify-center bg-gray-900`}><Loader2 aria-label='Memuat dashboard' className='h-8 w-8 animate-spin text-pink-500' /></div> : null;
   }
+
+  const butir = 'flex min-h-11 w-full items-center gap-3 whitespace-nowrap rounded-lg px-3 text-sm transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-pink-600';
+  const gaya = (m: Menu) => `${butir} ${aktif(m) ? 'bg-(--sage-muda) font-semibold' : 'text-gray-300 hover:bg-gray-700'}`;
+  // Saat diciutkan tinggal ikonnya; namanya tetap dibacakan dan muncul saat ditunjuk
+  const daftar = (c: boolean, kelompok = KELOMPOK) => kelompok.map(([nama, isi], i) => (
+    <div key={nama} className={i ? (c ? 'mt-2 border-t border-(--garis) pt-2' : 'mt-5') : ''}>
+      {!c && <p className='mb-1 px-3 text-xs text-gray-400'>{nama}</p>}
+      <ul>
+        {isi.map((m) => <li key={m.href}><Link href={m.href} title={c ? m.label : undefined} aria-current={aktif(m) ? 'page' : undefined} className={gaya(m)}><m.icon size={18} aria-hidden='true' className='flex-shrink-0' /> <span className={c ? 'sr-only' : ''}>{m.label}</span></Link></li>)}
+      </ul>
+    </div>
+  ));
+  const nama = String(user.user_metadata?.full_name || user.email?.split('@')[0] || 'Akun');
+  const sisa = akun ? akun.kredit.gratis + akun.kredit.berbayar : '…';
+  const akunku = (c: boolean) => (
+    <div className='space-y-1'>
+      <Link href={KREDIT.href} title={c ? `${KREDIT.label}: ${sisa}` : undefined} aria-current={aktif(KREDIT) ? 'page' : undefined} className={`${gaya(KREDIT)} ${c ? 'flex-col justify-center gap-0! px-0! py-1.5' : ''}`}>
+        <KREDIT.icon size={18} aria-hidden='true' className='flex-shrink-0' /> <span className={c ? 'sr-only' : ''}>{KREDIT.label}</span>
+        <span className={`font-semibold tabular-nums text-white ${c ? 'text-xs' : 'ml-auto'}`}>{sisa}</span>
+      </Link>
+      <Link href={TRANSAKSI.href} title={c ? TRANSAKSI.label : undefined} aria-current={aktif(TRANSAKSI) ? 'page' : undefined} className={gaya(TRANSAKSI)}><TRANSAKSI.icon size={18} aria-hidden='true' className='flex-shrink-0' /> <span className={c ? 'sr-only' : ''}>{TRANSAKSI.label}</span></Link>
+      <Link href={AKUN.href} title={c ? AKUN.label : undefined} aria-label={`${AKUN.label}, ${nama}`} aria-current={aktif(AKUN) ? 'page' : undefined} className={`${gaya(AKUN)} min-h-14 ${c ? 'justify-center px-0!' : 'px-2!'}`}>
+        <Avatar nama={nama} foto={user.user_metadata?.avatar_url} />
+        {!c && <><span className='min-w-0 flex-1 leading-snug'><span className='block truncate font-semibold text-white'>{nama}</span><span className='block truncate text-xs font-normal text-gray-400'>{akun ? NAMA_TINGKAT[akun.tingkat] : 'Memuat…'}</span></span><Settings size={18} aria-hidden='true' className='mr-1 flex-shrink-0' /></>}
+      </Link>
+    </div>
+  );
+  const logo = <Link className='flex min-h-11 items-center' href='/'><img src='/janjiKitaPutih.webp' alt='JanjiKita' width={2000} height={917} className='logo h-9 w-auto' /></Link>;
+  const Lipat = ciut ? PanelLeftOpen : PanelLeftClose;
+  const namaLipat = ciut ? 'Buka sidebar' : 'Tutup sidebar';
+  const bawah = 'flex min-h-16 min-w-0 flex-col items-center justify-center gap-1 text-xs';
 
   return (
-    <div className={`${appFont} flex h-dvh flex-col overflow-hidden bg-gray-900 text-white`}>
-      {/* Header Desktop & Mobile */}
-      <header className='border-b-2 border-(--tinta) bg-gray-900 flex-shrink-0 relative'>
-        {/* Mobile row: logo + account */}
-        <div className='flex items-center justify-between px-4 py-3 lg:hidden'>
-          <Link className='flex min-h-11 flex-shrink-0 items-center' href='/'>
-            <img src='/janjiKitaPutih.webp' alt='JanjiKita' width={2000} height={917} className='logo h-10 w-auto' />
-          </Link>
-          <div className='relative flex items-center gap-1'>
-            <ModeSwitch />
-            <button
-              data-profile-toggle
-              aria-label='Menu profil'
-              aria-expanded={profileDropdownOpen}
-              onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
-              className='flex items-center gap-2 px-2 min-h-11 rounded-lg hover:bg-gray-700 transition-colors'
-            >
-              <div className='w-7 h-7 rounded-full bg-pink-600 flex items-center justify-center text-xs font-bold'>
-                {getFirstName()[0]}
-              </div>
-              <ChevronDown size={14} className={`text-gray-400 transition-transform ${profileDropdownOpen ? 'rotate-180' : ''}`} />
-            </button>
-          </div>
+    <div className={`${appFont} flex h-dvh flex-col overflow-hidden bg-gray-900 text-white lg:flex-row`}>
+      <aside className={`hidden flex-shrink-0 flex-col border-r border-(--garis) transition-[width] duration-200 lg:flex ${ciut ? 'w-[4.25rem]' : 'w-60'}`}>
+        <div className='flex items-center px-3 py-4'>
+          {!ciut && <><div className='mr-auto pl-3'>{logo}</div><ModeSwitch /></>}
+          <button type='button' onClick={gantiCiut} aria-label={namaLipat} title={namaLipat} aria-expanded={!ciut} className='flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg text-gray-300 hover:bg-gray-700 focus-visible:outline-2 focus-visible:outline-pink-600'><Lipat size={20} aria-hidden='true' /></button>
         </div>
+        <nav aria-label='Menu utama' className='min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-3 pb-4'>{daftar(ciut)}</nav>
+        <div className='border-t border-(--garis) p-3'>{akunku(ciut)}</div>
+      </aside>
 
-        {/* Desktop row: logo + nav + account */}
-        <div className='hidden lg:flex items-center justify-between px-8 py-3'>
-          <Link className='flex min-h-11 flex-shrink-0 items-center' href='/'>
-            <img src='/janjiKitaPutih.webp' alt='JanjiKita' width={2000} height={917} className='logo h-10 w-auto' />
-          </Link>
-          <nav aria-label='Menu utama' className='flex items-center gap-1'>
-            {menuItems.map((item) => {
-              const Icon = item.icon;
-              const isActive = isActiveMenu(item);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  prefetch={true}
-                  aria-current={isActive ? 'page' : undefined}
-                  className={`flex items-center gap-2 px-4 py-2.5 rounded-xl transition-colors text-sm font-medium ${
-                    isActive
-                      ? 'bg-pink-600 text-white'
-                      : 'text-gray-300 hover:bg-gray-700 hover:text-white'
-                  }`}
-                >
-                  <Icon size={18} />
-                  <span>{item.label}</span>
-                </Link>
-              );
-            })}
-          </nav>
-          <div className='relative flex flex-shrink-0 items-center gap-1'>
-            <ModeSwitch />
-            <button
-              data-profile-toggle
-              aria-label='Menu profil'
-              aria-expanded={profileDropdownOpen}
-              onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
-              className='flex items-center gap-2 px-2 min-h-11 rounded-lg hover:bg-gray-700 transition-colors'
-            >
-              <div className='w-7 h-7 rounded-full bg-pink-600 flex items-center justify-center text-xs font-bold'>
-                {getFirstName()[0]}
-              </div>
-              <div className='hidden sm:block text-left'>
-                <p className='text-sm font-medium text-white leading-tight'>{getFirstName()}</p>
-                <p className='text-xs text-gray-400 leading-tight truncate max-w-[160px]'>{user?.email}</p>
-              </div>
-              <ChevronDown size={14} className={`text-gray-400 transition-transform ${profileDropdownOpen ? 'rotate-180' : ''}`} />
-            </button>
-          </div>
-        </div>
+      <header className='flex flex-shrink-0 items-center justify-between border-b border-(--garis) px-4 py-1.5 lg:hidden'>{logo}<ModeSwitch /></header>
 
-        {/* Profile Dropdown */}
-        {profileDropdownOpen && (
-          <div
-            ref={dropdownRef}
-            className='absolute right-4 lg:right-6 top-full mt-1 w-56 coret bg-(--lembar) shadow-xl py-2 z-50'
-          >
-            <div className='px-4 py-3 border-b border-gray-700'>
-              <p className='text-sm font-medium text-white'>{user?.user_metadata?.full_name || 'User'}</p>
-              <p className='text-xs text-gray-400 truncate'>{user?.email}</p>
-            </div>
-            <a
-              href='https://wa.me/6282123436617'
-              target='_blank'
-              rel='noopener noreferrer'
-              className='flex items-center gap-3 px-4 py-3 text-gray-200 hover:bg-gray-700 transition-colors text-sm'
-            >
-              <MessageCircle size={16} />
-              Bantuan WhatsApp
-            </a>
-            <button
-              onClick={handleLogout}
-              className='w-full flex items-center gap-3 px-4 py-3 text-red-400 hover:bg-gray-700 transition-colors text-sm'
-            >
-              <LogOut size={16} />
-              Keluar
-            </button>
-          </div>
-        )}
-      </header>
-
-      {/* Main Content */}
-      <main className='flex-1 overflow-y-auto'>
-        <div className='w-full max-w-6xl mx-auto px-4 lg:px-8 py-6 lg:py-8'>{children}</div>
+      <main className='min-h-0 flex-1 overflow-y-auto'>
+        <div className='mx-auto w-full max-w-6xl px-4 py-6 lg:px-10 lg:py-10'>{children}</div>
       </main>
 
-      {/* Bottom Nav Mobile */}
-      <nav aria-label='Menu utama' className='lg:hidden flex-shrink-0 border-t-2 border-(--tinta) bg-gray-900 px-2 pb-[env(safe-area-inset-bottom)] z-40'>
-        <div className='grid grid-cols-5'>
-          {menuItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = isActiveMenu(item);
-
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={isActive ? 'page' : undefined}
-                className={`flex flex-col items-center justify-center gap-1 min-h-16 text-xs ${
-                  isActive ? 'text-pink-400 font-semibold' : 'text-gray-300'
-                }`}
-              >
-                <Icon size={22} />
-                {item.label}
-              </Link>
-            );
-          })}
-        </div>
+      <nav aria-label='Menu utama' className='z-40 grid flex-shrink-0 grid-cols-5 border-t border-(--garis) bg-gray-900 px-1 pb-[env(safe-area-inset-bottom)] lg:hidden'>
+        {[BERANDA, DESAIN, { label: 'Buat', icon: Plus, href: '/create' }, TEMPLATE].map((m) => (
+          <Link key={m.href} href={m.href} aria-current={aktif(m) ? 'page' : undefined} className={`${bawah} ${aktif(m) ? 'font-semibold text-pink-400' : 'text-gray-300'}`}>
+            {m.href === '/create' ? <span className='flex h-7 w-10 items-center justify-center rounded-lg bg-pink-600'><Plus size={20} aria-hidden='true' /></span> : <m.icon size={22} aria-hidden='true' />}
+            {m === DESAIN ? 'Desain' : m.label}
+          </Link>
+        ))}
+        <button onClick={() => laci.current?.showModal()} className={`${bawah} text-gray-300`}><Menu size={22} aria-hidden='true' /> Lainnya</button>
       </nav>
-
+      {/* Klik di luar isinya menutup laci */}
+      <dialog ref={laci} aria-label='Menu lainnya' onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }} className='mx-0 mb-0 mt-auto max-h-[80dvh] w-full max-w-none rounded-t-2xl bg-(--lembar) text-white backdrop:bg-black/50 lg:hidden'>
+        <div className='px-3 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-5'>{daftar(false, LACI)}<div className='mt-4 border-t border-(--garis) pt-3'>{akunku(false)}</div></div>
+      </dialog>
     </div>
   );
 }

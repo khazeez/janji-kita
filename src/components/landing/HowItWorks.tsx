@@ -1,214 +1,26 @@
-'use client';
-
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import Link from 'next/link';
-import { preload } from 'react-dom';
-import { Pause, Play, RotateCcw, Send } from 'lucide-react';
-import ThemeCover from '@/components/catalogue/ThemeCover';
-import { LOWEST_PRICE, PACKAGES } from '@/lib/packages';
-import { formatPrice } from '@/lib/price';
-import QrDoodle from './QrDoodle';
+import type { CSSProperties } from 'react';
+import { KEBIJAKAN } from '@/lib/kebijakan';
 import SectionHead from './SectionHead';
-import './HowItWorks.css';
 
-const STEPS = [
-  { title: 'Tulis acaranya', text: 'Nama, tanggal, dan tempat. Itu saja dulu, fotonya bisa menyusul.' },
-  { title: 'Pilih temanya', text: 'Nama berdua langsung tampil di contohnya. Berubah pikiran? Tinggal ganti.' },
-  { title: 'Bayar kalau sudah cocok', text: `Mulai ${LOWEST_PRICE} lewat QRIS, undangannya langsung aktif.` },
-  { title: 'Sebar, tunggu kabarnya', text: 'Kirim lewat WhatsApp. Siapa yang datang, terhitung sendiri.' },
+const LANGKAH = [
+  ['Create', 'Pilih template yang kamu suka, atau mulai dari halaman kosong. Nama dan tanggalnya langsung terpasang.', ''],
+  ['Customize', 'Ganti foto, warna, huruf, sampai animasinya. Belum selesai? Lanjut besok juga bisa.', 'stabilo-hijau'],
+  ['Celebrate', `Aktifkan, kirim link-nya lewat WhatsApp, tinggal tunggu tamunya. Undangannya bisa dibuka ${KEBIJAKAN.bulanTerbit} bulan.`, 'stabilo-pink'],
 ];
 
-/** Animasi masuk satu elemen: nama keyframe, jeda, dan lamanya (detik) */
-const play = (name: string, delay = 0, duration?: number): CSSProperties => ({
-  animationName: `ck-${name}`, animationDelay: `${delay}s`, ...(duration && { animationDuration: `${duration}s` }),
-});
-
-const paper = 'kertas-asli border-2 border-(--tinta) bg-(--lembar) text-(--tinta)';
-
-function WriteScene() {
-  const rows = [
-    { text: 'Kinan & Baskara', style: 'top-16 text-[1.35rem]', delay: 0.5 },
-    { text: 'Minggu, 11 Juli 2027', style: 'top-[7.25rem] text-xl', delay: 1.72 },
-    { text: 'Gedung Melati', style: 'top-[9.75rem] text-xl', delay: 2.95 },
-  ];
-  return (
-    <div className={`absolute left-10 top-8 h-56 w-50 -rotate-2 ${paper}`} style={play('muncul')}>
-      <p className='absolute left-6 top-6 text-xs text-(--redup)'>Undangan</p>
-      {rows.map((row) => (
-        <p key={row.text} className={`judul absolute left-6 whitespace-nowrap leading-none ${row.style}`}>
-          {row.text}
-          <span className='ck-a ck-tutup absolute -inset-1.5 bg-(--lembar)' style={{ animationDelay: `${row.delay}s` }} />
-        </p>
-      ))}
-      <svg viewBox='0 0 32 32' className='ck-a ck-pena absolute left-6 top-12 h-9 w-9' fill='#ffe75e' stroke='#1d2b6b' strokeWidth='2' strokeLinejoin='round'>
-        <path d='M3 29 6 20 23 3l6 6-17 17z' /><path d='m19 7 6 6M3 29l4-1.5L4.5 25z' fill='#1d2b6b' />
-      </svg>
-    </div>
-  );
-}
-
-function ThemeScene() {
-  const others = [
-    { name: 'Jawa', src: '/images/tema-kecil/jawa.webp', move: 'translate(-86px, 12px) rotate(-10deg)', peek: true },
-    { name: 'Aurora', src: '/images/tema-kecil/aurora.webp', move: 'translate(86px, 12px) rotate(10deg)', peek: false },
-  ];
-  const card = 'h-42 w-28 overflow-hidden border-4 border-[#fff] bg-[#fff] shadow-md';
-  return (
-    <>
-      {others.map((theme) => (
-        <div key={theme.name} className='absolute left-21 top-15' style={{ transform: theme.move, ...play('kipas', 0.2) }}>
-          <div className='ck-a' style={theme.peek ? play('lirik', 1.3, 0.7) : undefined}>
-            <div className={`ck-a opacity-50 ${card}`} style={play('redup', 3.3)}><ThemeCover name={theme.name} src={theme.src} /></div>
-          </div>
-        </div>
-      ))}
-      <div className='absolute left-21 top-15' style={{ transform: 'translateY(-6px) scale(1.12)', ...play('terpilih', 3.2) }}>
-        <div className={card}><ThemeCover name='Beludru' src='/images/tema-kecil/beludru.webp' /></div>
-        <svg viewBox='0 0 140 196' className='absolute -inset-3.5 h-49 w-35' fill='none' stroke='#e60076' strokeWidth='4'>
-          <path className='ck-a' pathLength={1} strokeDasharray={1} style={play('lingkar', 3.5, 0.8)} d='M22 14C62 2 108 4 128 16c9 40 8 120 0 164-34 12-84 11-116 2C2 132 3 58 14 10' />
-        </svg>
-      </div>
-      <div className='ck-jari absolute left-31 top-32 h-10 w-10 rounded-full border-2 border-(--tinta) bg-pink-600/40' />
-    </>
-  );
-}
-
-function PayScene() {
-  return (
-    <>
-      <div className='absolute left-3 top-11' style={play('geser-kiri', 0.1)}>
-        <div className='ck-a' style={play('goyang', 3.1, 0.35)}>
-          <div className='h-48 w-32 -rotate-3 overflow-hidden border-4 border-[#fff] bg-[#fff] shadow-md'>
-            <ThemeCover name='Beludru' src='/images/tema-kecil/beludru.webp' />
-          </div>
-        </div>
-        <p
-          className='ck-a judul absolute -left-1 top-28 whitespace-nowrap border-4 border-pink-600 bg-[#fffefa] px-3 pb-1 pt-2 text-4xl leading-none text-pink-600'
-          style={{ transform: 'rotate(-12deg)', ...play('cap', 2.8, 0.4) }}
-        >
-          Aktif!
-        </p>
-      </div>
-      <div className={`absolute right-2 top-9 w-30 p-3 text-center ${paper}`} style={{ transform: 'rotate(4deg)', ...play('struk', 0.4, 0.7) }}>
-        <p className='text-sm font-bold'>QRIS</p>
-        <div className='relative mx-auto mt-2 w-22'>
-          <QrDoodle className='h-22 w-22' />
-          <span className='ck-a ck-pindai absolute -inset-x-2 top-0 h-1 rounded-full bg-pink-600' />
-        </div>
-        <p className='judul mt-3 text-xl leading-none'>{formatPrice(PACKAGES.gold.price)}</p>
-      </div>
-    </>
-  );
-}
-
-function SendScene() {
-  const replies = [
-    { name: 'Bu Rina', text: 'Datang berdua ya!', place: 'left-0 top-7 -rotate-3', x: '-90px', y: '-125px', delay: 1.1 },
-    { name: 'Pak Ahmad', text: 'Siap, saya hadir', place: 'right-0 top-2 rotate-2', x: '85px', y: '-145px', delay: 1.5 },
-    { name: 'Dewi', text: 'Yah, lagi di luar kota', place: 'right-0 top-21 -rotate-1', x: '80px', y: '-70px', delay: 1.9 },
-  ];
-  return (
-    <>
-      <div className='absolute left-19 top-37 h-28 w-32 overflow-hidden border-2 border-(--tinta) bg-[#fff]' style={play('masuk-amplop', 0, 1)}>
-        <ThemeCover name='Beludru' src='/images/tema-kecil/beludru.webp' />
-      </div>
-      <svg viewBox='0 0 176 104' className='absolute left-13 top-43 h-26 w-44' fill='#ffdce7' stroke='#1d2b6b' strokeWidth='2.5' strokeLinejoin='round' strokeLinecap='round'>
-        <path d='M2 2 85 46q3 2 6 0L174 2l-1 99q-85 2-170 0Z' /><path d='M4 100 60 34M172 100 116 34' fill='none' />
-      </svg>
-      {replies.map((reply) => (
-        <div key={reply.name}>
-          <Send
-            size={26} className='ck-a ck-terbang absolute left-32 top-44 fill-(--lembar) text-(--tinta)'
-            style={{ '--x': reply.x, '--y': reply.y, animationDelay: `${reply.delay}s` } as CSSProperties}
-          />
-          <div className={`absolute ${reply.place}`}>
-            <p className={`ck-a coret px-3 py-1.5 text-xs ${paper}`} style={play('muncul', reply.delay + 0.85, 0.45)}>
-              <span className='block font-semibold text-pink-600'>{reply.name}</span>{reply.text}
-            </p>
-          </div>
-        </div>
-      ))}
-      <p
-        className='judul absolute left-15 top-58 w-40 whitespace-nowrap border-2 border-[#1d2b6b] bg-[#ffe75e] pb-1 pt-2 text-center text-2xl leading-none text-[#1d2b6b]'
-        style={{ transform: 'rotate(-4deg)', ...play('cap', 3.5, 0.4) }}
-      >
-        3 orang datang
-      </p>
-    </>
-  );
-}
-
-const SCENES = [WriteScene, ThemeScene, PayScene, SendScene];
-
-/** Tutorial singkat: empat adegan yang berjalan sendiri, bisa dijeda atau dipilih */
 export default function HowItWorks() {
-  const [step, setStep] = useState(0);
-  const [run, setRun] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [done, setDone] = useState(false);
-  const [seen, setSeen] = useState(false);
-  const stage = useRef<HTMLDivElement>(null);
-  const Scene = SCENES[step];
-
-  // Baru diputar saat terlihat, jadi tidak ada adegan yang terlewat di bawah layar
-  useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      observer.disconnect();
-      for (const name of ['beludru', 'jawa', 'aurora']) preload(`/images/tema-kecil/${name}.webp`, { as: 'image' });
-      setSeen(true);
-    }, { threshold: 0.4 });
-    observer.observe(stage.current!);
-    return () => observer.disconnect();
-  }, []);
-
-  const go = (next: number) => {
-    setStep(next);
-    setRun((n) => n + 1);
-    setPaused(false);
-    setDone(false);
-  };
-  const finish = () => (step < STEPS.length - 1 ? go(step + 1) : setDone(true));
-  const [ControlIcon, control] = done ? [RotateCcw, 'Putar lagi'] : paused ? [Play, 'Lanjutkan'] : [Pause, 'Jeda'];
-
   return (
-    <section id='cara' className={`menyusul kertas-teduh scroll-mt-16 overflow-hidden px-5 py-16 sm:px-8 lg:py-24 ${paused || !seen ? 'ck-jeda' : ''}`}>
+    <section id='cara' className='menyusul kertas-teduh scroll-mt-16 px-5 py-16 sm:px-8 lg:py-24'>
       <div className='mx-auto max-w-6xl'>
-      <SectionHead title='Cuma empat langkah'>
-        Semuanya bisa dikerjakan dari HP.
-      </SectionHead>
-      <div className='mt-10 grid gap-5 md:grid-cols-[1fr_19rem] md:items-center md:gap-10 lg:grid-cols-[1fr_24rem]'>
-        <div ref={stage} className='bg-(--lembar) relative h-74 overflow-hidden coret md:h-96'>
-          <div key={run} aria-hidden='true' className='ck absolute left-1/2 top-1 -ml-35 h-72 w-70 md:top-11 md:scale-125'>
-            <Scene />
-          </div>
-          <button
-            onClick={() => (done ? go(0) : setPaused(!paused))} aria-label={control} title={control}
-            className='absolute bottom-3 left-3 flex h-11 w-11 items-center justify-center rounded-full text-(--redup) hover:text-(--tinta) focus-visible:outline-2 focus-visible:outline-pink-600 motion-reduce:hidden'
-          >
-            <ControlIcon size={18} aria-hidden='true' />
-          </button>
-        </div>
-        <ol>
-          {STEPS.map((item, i) => (
-            <li key={item.title}>
-              <button
-                onClick={() => go(i)} aria-current={i === step ? 'step' : undefined}
-                className='relative w-full py-3 text-left focus-visible:outline-2 focus-visible:outline-pink-600'
-              >
-                <span className={`judul block text-2xl leading-tight transition-colors ${i === step ? 'text-pink-700' : ''}`}>
-                  {i + 1}. {item.title}
-                </span>
-                <span className={`mt-1 text-(--redup) md:block ${i === step ? 'block' : 'hidden'}`}>{item.text}</span>
-                <span className='absolute inset-x-0 bottom-0 h-0.5 bg-(--garis)'>
-                  {i === step && <span key={run} onAnimationEnd={finish} className='ck-waktu block h-full bg-pink-600' />}
-                </span>
-              </button>
+        <SectionHead title='Cuma tiga langkah'>Semuanya bisa dari HP, sambil rebahan juga jadi.</SectionHead>
+        <ol className='mt-10 grid gap-x-12 gap-y-10 md:grid-cols-3 lg:mt-14'>
+          {LANGKAH.map(([judul, isi, warna], i) => (
+            <li key={judul} className='g-muncul' style={{ '--i': i } as CSSProperties}>
+              <h3 className='judul text-5xl leading-tight'><span className={`stabilo ${warna}`}>{i + 1}. {judul}</span></h3>
+              <p className='mt-4 max-w-sm text-lg leading-relaxed text-(--redup)'>{isi}</p>
             </li>
           ))}
         </ol>
-      </div>
-      <Link href='/create' className='tombol mt-8 inline-flex min-h-14 items-center bg-pink-600 px-8 text-lg font-semibold text-white'>Bikin undangan</Link>
       </div>
     </section>
   );

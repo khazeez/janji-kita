@@ -13,7 +13,7 @@ import WhatsAppFloating from '@/components/WhatsAppFloating';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Buku Tamu Digital dengan QR & Layar Sapa | JanjiKita',
-  description: 'Buku tamu digital untuk pernikahan dan acara lain. Tamu menunjukkan QR lalu masuk, namanya tampil di layar, dan rekapnya jadi Excel. Sudah termasuk di undangan.',
+  description: 'Buku tamu digital untuk pernikahan dan acara lain. Tamu menunjukkan QR lalu masuk, namanya tampil di layar, dan rekapnya jadi Excel. Untuk undangan JanjiKita.',
   path: '/buku-tamu',
 });
 
@@ -59,7 +59,7 @@ const QUESTIONS = [
 
 export default async function GuestbookPage() {
   const guests = await Promise.all(
-    GUESTS.map(async (g) => ({ ...g, qr: await QRCode.toString(g.code, { type: 'svg', margin: 0, color: { dark: '#1d2b6b', light: '#0000' } }) }))
+    GUESTS.map(async (g) => ({ ...g, qr: await QRCode.toString(g.code, { type: 'svg', margin: 0, color: { dark: '#2f332b', light: '#0000' } }) }))
   );
   return (
     <div className={siteFont}>
@@ -73,10 +73,10 @@ export default async function GuestbookPage() {
                 Rina baru sampai, QR-nya sudah siap di HP. Coba kamu yang jaga meja tamunya: pindai, isi datang berapa orang, lalu persilakan masuk.
               </p>
               <Link href='/create' className='mt-8 inline-flex min-h-14 items-center tombol bg-pink-600 px-8 text-lg font-semibold text-white transition-colors hover:bg-pink-700'>
-                Bikin undangan gratis
+                Mulai buat undangan
               </Link>
               <p className='mt-4 max-w-md text-(--redup)'>
-                Buku tamu digital ini sudah termasuk di undangan. <strong className='stabilo font-semibold text-(--tinta)'>Nggak ada biaya tambahan.</strong>
+                Termasuk di tiap undangan yang memakai kredit berbayar.
               </p>
             </div>
             <CheckinDemo guests={guests} />
@@ -88,7 +88,7 @@ export default async function GuestbookPage() {
             <h2 className='judul max-w-3xl text-balance text-4xl leading-[1.1] md:text-6xl'>Kamu urus bahagianya, daftar tamunya biar kami</h2>
             <div className='mt-12 grid gap-8 md:grid-cols-3'>
               {STAGES.map((stage) => (
-                <div key={stage.title} className='coret bg-(--lembar) p-6 even:rotate-1 odd:-rotate-1'>
+                <div key={stage.title} className=''>
                   <h3 className='judul text-3xl text-pink-700'>{stage.title}</h3>
                   <ul className='mt-4 space-y-3 leading-relaxed text-(--redup)'>
                     {stage.points.map((point) => <li key={point}>{point}</li>)}
@@ -120,14 +120,13 @@ export default async function GuestbookPage() {
               </p>
             </div>
             <div className='relative'>
-              <div aria-hidden='true' className='absolute inset-0 translate-y-3 rotate-2 border-2 border-(--tinta)/50 bg-(--lembar)' />
-              <div className='kertas-asli relative overflow-hidden border-2 border-(--tinta) bg-(--lembar)'>
+              <div className='kertas-asli relative overflow-hidden rounded-xl border border-(--garis) bg-(--lembar)'>
                 <table className='w-full text-left text-sm sm:text-base'>
                   <caption className='sr-only'>Contoh rekap tamu</caption>
-                  <thead className='bg-[#cdebc9]'>
+                  <thead className='bg-(--sage-muda)'>
                     <tr>{['Nama', 'Grup', 'Orang', 'Jam'].map((h) => <th key={h} scope='col' className='px-3 py-3 font-semibold sm:px-5'>{h}</th>)}</tr>
                   </thead>
-                  <tbody className='divide-y divide-(--tinta)/30'>
+                  <tbody className='divide-y divide-(--garis)'>
                     {REPORT.map((row) => (
                       <tr key={row[0]}>{row.map((cell, i) => <td key={i} className={`px-3 py-4 tabular-nums sm:px-5 ${i ? 'text-(--redup)' : 'font-semibold'}`}>{cell}</td>)}</tr>
                     ))}

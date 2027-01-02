@@ -1,41 +1,20 @@
 import { Plus } from 'lucide-react';
 import SectionHead from '@/components/landing/SectionHead';
 import JsonLd from '@/components/seo/JsonLd';
+import { KEBIJAKAN } from '@/lib/kebijakan';
+import { PACKAGES } from '@/lib/packages';
 
 const faqs = [
-  {
-    question: 'Tamunya harus pasang aplikasi?',
-    answer: 'Nggak perlu. Undangannya tinggal diketuk dan terbuka di browser HP. Menjawab undangan dan membuka QR juga di situ.',
-  },
-  {
-    question: 'Kalau ada yang lupa bawa QR?',
-    answer: 'Pasti ada, dan itu nggak masalah. Cari saja namanya. Yang datang tanpa ada di daftar juga bisa dicatat di tempat.',
-  },
-  {
-    question: 'Kalau sinyal di gedung jelek?',
-    answer:
-      'Tamu yang ada di daftar tetap bisa check-in. Catatannya disimpan di HP, lalu terkirim begitu sinyal balik. Yang penting, buka halaman check-in sebelum acara mulai.',
-  },
-  {
-    question: 'Angka porsinya bisa dipercaya?',
-    answer:
-      'Seakurat jawaban tamumu. Namanya juga manusia, ada saja yang berubah pikiran, jadi siapkan sedikit lebih. Yang belum menjawab kelihatan, tinggal kamu ingatkan.',
-  },
-  {
-    question: 'Daftar tamunya bisa dilihat siapa saja?',
-    answer:
-      'Cuma kamu lewat akunmu, dan penerima tamu yang kamu kasih link check-in. Mereka nggak bisa lihat nomor telepon tamu, dan link-nya bisa kamu ganti kapan saja.',
-  },
-  {
-    question: 'Bedanya tiap kelas apa?',
-    answer:
-      'Temanya, jumlah tamunya, dan masa aktifnya. Santai cukup untuk acara sampai 100 tamu. Kalau mau check-in QR dan rekap Excel, ambil Seru atau Spesial.',
-  },
-  {
-    question: 'Kapan harus bayar?',
-    answer: 'Nanti saja, kalau undangannya sudah pas dan mau disebar. Bikin undangan dan mencatat tamu gratis.',
-  },
-];
+  ['Bisa nggak kalau nggak beli apa-apa?', 'Bisa banget. Halaman kosong dan semua template Free langsung bisa dipakai begitu kamu masuk.'],
+  ['Apa aja yang gratis?', `Halaman kosong, template Free, hiasan dan animasi Free, plus ${KEBIJAKAN.kreditGratis} kredit buat mengaktifkan undangan. Tamunya sampai ${PACKAGES.silver.maxGuests} orang${KEBIJAKAN.merekDiGratis ? ', dan ada tulisan kecil Dibuat dengan JanjiKita' : ''}.`],
+  ['Kredit itu apa?', `Kredit dipakai buat mengaktifkan undangan, supaya link-nya bisa dibuka tamu. Satu kredit untuk satu undangan, selama ${KEBIJAKAN.bulanTerbit} bulan. Selama masih bikin dan utak-atik, kreditnya nggak berkurang.`],
+  ['Beli satu template, yang lain ikut kebuka?', 'Template lainnya nggak. Yang ikut kebuka itu hiasan dan animasinya: semua yang ada di paket itu dan paket di bawahnya.'],
+  ['Boleh bikin lebih dari satu?', 'Boleh. Bikin beberapa versi, simpan semuanya, pilih yang paling cocok.'],
+  ['Udah aktif, masih bisa diubah?', 'Masih. Ubah isinya, lalu tekan Perbarui. Link-nya tetap sama dan nggak kena kredit lagi.'],
+  ['Undangannya aktif berapa lama?', `${KEBIJAKAN.bulanTerbit} bulan sejak diaktifkan. Habis itu link-nya mati, tapi desainnya tetap tersimpan di akunmu.`],
+  ['Tamunya harus pasang aplikasi?', 'Nggak perlu. Tinggal ketuk link-nya, undangannya kebuka di browser HP. Jawab hadir dan kirim ucapan juga di situ.'],
+  ['Boleh buat jualan undangan?', 'Belum boleh. Untuk sekarang pakainya buat acaramu sendiri, keluarga, atau teman.'],
+].map(([question, answer]) => ({ question, answer }));
 
 export default function FAQ({ items = faqs }: { items?: typeof faqs }) {
   return (
@@ -47,8 +26,8 @@ export default function FAQ({ items = faqs }: { items?: typeof faqs }) {
         }}
       />
       <div className='mx-auto grid max-w-6xl gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-20'>
-        <SectionHead title='Yang sering ditanyakan' />
-        <div className='baris coret bg-(--lembar) px-5 py-1 sm:px-8'>
+        <SectionHead title='Yang sering ditanyain' />
+        <div className='baris'>
           {items.map((f) => (
             <details key={f.question} className='group'>
               <summary className='flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-lg font-semibold [&::-webkit-details-marker]:hidden'>

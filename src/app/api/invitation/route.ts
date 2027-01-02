@@ -6,9 +6,11 @@ import { fromWibInput } from '@/lib/eventTime';
 import { fail, toText } from '@/lib/guests';
 import { slugify, slugProblem } from '@/lib/slug';
 import { getDataInvitationUserByUserId } from '@/models/invitationDetail';
-import { createProfile, getProfileByUserId } from '@/models/profiles';
-
-const MAX_DRAFTS = 3;
+import { bacaHak, siapkanAkun } from '@/lib/hak';
+import { isKanvas } from '@/lib/kanvas';
+import { KEBIJAKAN } from '@/lib/kebijakan';
+import { templatBaru } from '@/lib/templat';
+import { bolehPakai } from '@/lib/tingkat';
 
 /** Semua undangan milik akun yang sedang login */
 export async function GET() {
@@ -44,25 +46,25 @@ export async function POST(req: NextRequest) {
   const person = isWedding || info.titleFor ? name : '';
   const admin = getAdminClient();
 
-  const [product, drafts] = await Promise.all([
-    admin.from('PRODUCT').select('PRODUCT_ID').eq('PRODUCT_ID', toText(body.productId, 36))
-      .eq('IS_ACTIVE', true).eq('IS_DELETED', false).maybeSingle(),
-    admin.from('INVITATION').select('INVITATION_ID,INVITATION_URL').eq('USER_ID', user.id)
-      .eq('INVITATION_STATUS', 'draft').eq('IS_DELETED', false),
+  const [product, designs] = await Promise.all([
+    // Kanvas kosong tidak ada di katalog, jadi dicari lewat namanya
+    (body.kosong === true ? admin.from('PRODUCT').select('PRODUCT_ID,PRODUCT_NAME,TIER').eq('PRODUCT_NAME', 'Kosong')
+      : admin.from('PRODUCT').select('PRODUCT_ID,PRODUCT_NAME,TIER').eq('PRODUCT_ID', toText(body.productId, 36)).eq('IS_ACTIVE', true))
+      .eq('IS_DELETED', false).maybeSingle(),
+    admin.from('INVITATION').select('INVITATION_ID', { count: 'exact', head: true }).eq('USER_ID', user.id).eq('IS_DELETED', false),
   ]);
-  if (drafts.error) {
-    console.error('Error counting drafts:', drafts.error);
+  if (designs.error) {
+    console.error('Error counting designs:', designs.error);
     return fail('Undangan gagal dibuat. Silakan coba lagi.', 500);
   }
   if (!product.data) return fail('Tema tidak ditemukan. Pilih tema lain.', 400);
-  if (drafts.data.length >= MAX_DRAFTS) {
-    return fail(`Anda sudah punya ${drafts.data.length} undangan yang belum aktif. Aktifkan salah satu dulu.`, 409);
-  }
+  if ((designs.count ?? 0) >= KEBIJAKAN.maksDesain) return fail(`Desainmu sudah ${KEBIJAKAN.maksDesain}. Hapus yang tidak dipakai dulu.`, 409);
 
   try {
     // INVITATION mengacu ke PROFILE, dan beberapa akun lama belum punya profil
-    if (!(await getProfileByUserId(user.id))) {
-      await createProfile(user.id, user.email || '', user.user_metadata?.full_name || user.email || 'User');
+    await siapkanAkun(user);
+    if (!bolehPakai({ productId: product.data.PRODUCT_ID, tier: product.data.TIER }, await bacaHak(user.id))) {
+      return fail(`Template ${product.data.PRODUCT_NAME} belum kamu miliki. Beli dulu dari halaman Template.`, 403);
     }
 
     let base = slugify(title || `${name}-${partnerName}`);
@@ -105,6 +107,7 @@ export async function POST(req: NextRequest) {
         END_TIME: startTime, // sama dengan jam mulai = "selesai" belum ditentukan
       }),
       admin.from('INVITATION_GIFT').insert({ INVITATION_ID: invitationId, ADDRESS: '' }),
+      ...(isKanvas(product.data.PRODUCT_NAME) ? [admin.from('INVITATION_DOCUMENT').insert({ INVITATION_ID: invitationId, DRAFT: templatBaru(product.data.PRODUCT_NAME) })] : []),
     ]);
     const failed = results.find((r) => r.error);
     if (failed) {

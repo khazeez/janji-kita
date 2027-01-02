@@ -8,6 +8,7 @@ import { AllInvitationData, Product, GuestBook } from '@/types/interface';
 import type { Guest } from '@/types/guest';
 import type { PlanItem } from '@/types/plan';
 import { requestJson } from '@/lib/requestJson';
+import type { Hak } from '@/lib/tingkat';
 
 export function useProducts() {
   return useSWR<Product[]>('products', async () => (await getProductInvitation()).filter((p: Product) => p.isActive && !p.isDeleted), {
@@ -95,6 +96,18 @@ export function useCurrentUser() {
     dedupingInterval: 300000,
   });
 }
+
+export interface Akun extends Hak {
+  riwayat: { entryId: string; delta: number; source: 'free' | 'paid'; reason: 'signup' | 'purchase' | 'publish' | 'bonus' | 'refund'; invitationId: string | null; createdAt: string }[];
+  toko: { itemId: string; kind: 'credit' | 'renewal'; quantity: number; price: number }[];
+}
+/** Template yang dimiliki, tingkat aset, dan saldo kredit */
+export const useAkun = (masuk = true) => useSWR<Akun, Error>(masuk ? 'akun' : null, async () => (await requestJson<{ data: Akun }>('/api/akun')).data, { revalidateOnFocus: false, dedupingInterval: 15000 });
+export const segarkanAkun = () => mutate('akun');
+
+export interface FotoPustaka { id: string; src: string; nama: string; lebar: number; tinggi: number; ukuran: number; dibuat: string }
+export const usePustaka = () => useSWR<FotoPustaka[], Error>('pustaka', async () => (await requestJson<{ data: FotoPustaka[] }>('/api/media')).data, { revalidateOnFocus: false });
+export const ubahPustaka = (ubah: (lama: FotoPustaka[]) => FotoPustaka[]) => mutate<FotoPustaka[]>('pustaka', (lama) => ubah(lama || []), { revalidate: false });
 
 // ============================================
 // Favorites Hooks

@@ -1,20 +1,22 @@
 import Link from 'next/link';
-import { appFont } from '@/lib/siteFont';
+import { appFont } from '@/lib/appFont';
 import { notFound, redirect } from 'next/navigation';
-import InvitationCustomer from '@/components/layout/dashboard-ui/InvitationCustomer';
 import { getInvitationRole } from '@/lib/guests';
-import { getDataInvitationUserById } from '@/models/invitationDetail';
+import BukaStudio from '@/components/studio/BukaStudio';
+import { hakDesain } from '@/lib/hak';
+import { invitationState } from '@/lib/invitationState';
+import { getUntukTerbit } from '@/models/invitationDetail';
 
 interface PageProps {
   params: Promise<{ invitationId: string }>;
-  searchParams: Promise<{ baru?: string }>;
 }
 
-export default async function InvitationEditorPage({ params, searchParams }: PageProps) {
-  const [{ invitationId }, { baru }] = await Promise.all([params, searchParams]);
-  const [{ user, role }, data] = await Promise.all([getInvitationRole(invitationId), getDataInvitationUserById(invitationId)]);
+export default async function InvitationEditorPage({ params }: PageProps) {
+  const { invitationId } = await params;
+  const [{ user, role }, undangan] = await Promise.all([getInvitationRole(invitationId), getUntukTerbit(invitationId).catch(() => null)]);
+  const data = undangan?.data;
   if (!user) redirect(`/sign-in?next=${encodeURIComponent(`/invitation/${invitationId}/preview`)}`);
-  if (!data) notFound();
+  if (!undangan || !data) notFound();
   if (!role) {
     return (
       <div className={`${appFont} flex min-h-dvh flex-col items-center justify-center gap-5 bg-gray-900 px-6 text-center text-white`}>
@@ -26,5 +28,8 @@ export default async function InvitationEditorPage({ params, searchParams }: Pag
       </div>
     );
   }
-  return <InvitationCustomer data={data} isNew={baru === '1'} isOwner={role === 'owner'} />;
+  // Undangan aktif yang baru pertama masuk kanvas: tampilan lamanya dibekukan untuk tamu begitu ada yang diubah
+  const pindah = !data.invitationDocument?.draft && invitationState(data) !== 'draft';
+  const terbit = { punyaSalinan: undangan.punyaSalinan || pindah, berubah: undangan.berubah };
+  return <BukaStudio data={data} isOwner={role === 'owner'} tingkat={(await hakDesain(invitationId)).tingkat} terbit={terbit} />;
 }

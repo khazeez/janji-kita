@@ -65,8 +65,7 @@ export default function LoginPage() {
 
       <main className='flex flex-1 items-center justify-center px-5 pb-24 pt-8'>
         <div className='relative w-full max-w-md'>
-          <div aria-hidden='true' className='absolute inset-0 translate-y-2 rotate-2 border-2 border-(--tinta)/50 bg-(--lembar)' />
-          <div className='relative -rotate-1 border-2 border-(--tinta) bg-(--lembar) p-7 sm:p-10'>
+          <div className='relative coret bg-(--lembar) p-7 sm:p-10'>
             <h1 className='judul text-5xl leading-none sm:text-6xl'>
               Masuk dulu, <span className='relative inline-block'>yuk<Doodle name='sorak' className='absolute -right-9 -top-4 h-8 w-9 text-pink-600' /></span>
             </h1>

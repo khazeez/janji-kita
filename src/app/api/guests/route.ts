@@ -80,7 +80,7 @@ export async function POST(req: NextRequest) {
     }
     const left = paid.maxGuests - data.length;
     if (rows.length > left) {
-      return fail(`Kelas ${paid.name} untuk ${paid.maxGuests} tamu, ${left ? `sisa ${left} lagi` : 'dan daftarnya sudah penuh'}. Naik kelas supaya tanpa batas.`, 409);
+      return fail(`Undangan dari kredit gratis untuk ${paid.maxGuests} tamu, ${left ? `sisa ${left} lagi` : 'dan daftarnya sudah penuh'}. Undangan dari kredit berbayar tanpa batas.`, 409);
     }
   }
 

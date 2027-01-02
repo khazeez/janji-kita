@@ -15,7 +15,7 @@ const POLL = 2500;
 const SHOW = 8000;
 const SHOW_BUSY = 4000; // masih ada tamu lain yang menunggu disapa
 const arrivalKey = (a: Arrival) => `${a.guestId}@${a.checkedInAt}`;
-const button = 'flex min-h-12 items-center gap-2 rounded-full bg-white px-5 font-semibold text-[#1d2b6b] shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white';
+const button = 'flex min-h-12 items-center gap-2 rounded-full bg-white px-5 font-semibold text-[#2f3a2a] shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white';
 
 /** Layar sapa di pintu masuk: menyapa tamu begitu check-in-nya tersimpan */
 export default function GreetingScreen({ greetingKey, title, isWedding }: { greetingKey: string; title: string; isWedding: boolean }) {
@@ -109,7 +109,7 @@ export default function GreetingScreen({ greetingKey, title, isWedding }: { gree
 
   if (state === 'invalid') {
     return (
-      <div role='alert' className='kertas-asli flex h-dvh flex-col items-center justify-center gap-3 bg-[#1d2b6b] p-6 text-center text-[#fffdf6]'>
+      <div role='alert' className='kertas-asli flex h-dvh flex-col items-center justify-center gap-3 bg-[#2f3a2a] p-6 text-center text-[#fffdf8]'>
         <p className='judul text-4xl'>Link layar sapa sudah diganti</p>
         <p className='max-w-md text-lg'>Buka link terbaru dari halaman Tamu di dashboard, bagian Check-in QR.</p>
       </div>
@@ -121,7 +121,7 @@ export default function GreetingScreen({ greetingKey, title, isWedding }: { gree
       <p role='status' className='sr-only'>{current ? `Selamat datang, ${current.name}` : ''}</p>
       <GreetingView title={title} isWedding={isWedding} guest={current} recent={recent.slice(0, 4).map((a) => a.guestName)} />
       {state === 'offline' && (
-        <p role='alert' className='absolute left-5 top-5 z-10 flex items-center gap-2 rounded-full bg-[#ffc93c] px-4 py-2 font-medium text-[#1d2b6b]'>
+        <p role='alert' className='absolute left-5 top-5 z-10 flex items-center gap-2 rounded-full bg-[#e3c98f] px-4 py-2 font-medium text-[#2f3a2a]'>
           <WifiOff size={18} aria-hidden='true' /> Menunggu koneksi
         </p>
       )}

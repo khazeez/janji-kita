@@ -73,7 +73,8 @@ export default async function ArticlePage({ params }: Props) {
           ))}
 
           <section className='mt-14'>
-            <h2 className='judul text-2xl leading-tight'>Sumber</h2>
+            <h2 className='judul text-2xl leading-tight'>Mau baca lebih jauh?</h2>
+            <p className='mt-2 text-sm text-(--redup)'>Ini penelitian dan buku yang kami pakai buat tulisan ini.</p>
             <ol className='mt-4 list-decimal space-y-3 pl-5 text-sm leading-relaxed text-(--redup)'>
               {article.sources.map((source, i) => (
                 <li key={source.url} id={`sumber-${i + 1}`} className='scroll-mt-28 target:text-(--tinta)'>
@@ -85,7 +86,7 @@ export default async function ArticlePage({ params }: Props) {
           </section>
 
           <p className='garis-atas mt-14 pt-8 leading-relaxed'>
-            Sedang menyiapkan hari besarnya? <Link href='/undangan/pernikahan' className='font-semibold text-pink-700 underline underline-offset-4'>Bikin undangan digitalnya di sini</Link>, gratis dicoba dulu.
+            Lagi nyiapin hari besarnya? <Link href='/undangan/pernikahan' className='font-semibold text-pink-700 underline underline-offset-4'>Bikin undangan digitalnya di sini</Link>, coba dulu gratis.
           </p>
         </article>
 

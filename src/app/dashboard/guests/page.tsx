@@ -310,7 +310,7 @@ function Guests() {
   const activeCheckin = checkinUrl?.invitationId === invitationId ? checkinUrl : null;
 
   return (
-    <div className='mx-auto max-w-4xl space-y-8 pb-8'>
+    <div className='space-y-8 pb-8'>
       <div className='flex flex-col sm:flex-row sm:items-center justify-between gap-3'>
         <div>
           <h1 className='text-xl lg:text-2xl font-bold'>Tamu</h1>
@@ -327,7 +327,7 @@ function Guests() {
       </div>
 
       {!published && (
-        <div role='note' className='coret flex items-start gap-3 border-yellow-500! bg-[#ffd21f]/30 px-4 py-3.5 sm:px-5'>
+        <div role='note' className='coret flex items-start gap-3 border-yellow-500! bg-yellow-500/15 px-4 py-3.5 sm:px-5'>
           <TriangleAlert size={22} aria-hidden='true' className='mt-0.5 flex-shrink-0 text-yellow-400' />
           <div>
             <p className='font-semibold text-yellow-300'>Undangan belum aktif</p>
@@ -382,8 +382,7 @@ function Guests() {
           </p>
           {!hasCheckin ? (
             <p className='rounded-xl bg-yellow-500/10 p-4 text-sm text-yellow-300'>
-              Check-in QR, layar sapa, dan rekap Excel ada di kelas Seru dan Spesial.{' '}
-              <Link href='/dashboard' className='font-semibold underline underline-offset-4'>Naik kelas</Link>, cukup bayar selisihnya.
+              Undangan ini memakai kredit gratis. Check-in QR, layar sapa, dan rekap Excel tersedia untuk undangan yang memakai kredit berbayar.
             </p>
           ) : activeCheckin ? (
             <>

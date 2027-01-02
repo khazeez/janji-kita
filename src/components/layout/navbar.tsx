@@ -12,28 +12,26 @@ import {
   Home,
   User,
   LayoutDashboard,
-  LogOut,
+  Settings,
   LayoutDashboardIcon
 } from 'lucide-react';
 import Link from 'next/link';
 import ModeSwitch from './ModeSwitch';
 import clsx from 'clsx';
 import type { User as SupabaseUser } from '@supabase/supabase-js';
-import { useRouter } from 'next/navigation';
 
 // Dimuat setelah halaman tampil supaya beranda tidak menunggu pustaka Supabase
 const loadSupabase = () => import('@/lib/supabase/client').then((m) => m.default);
 
 export default function Navbar() {
-  const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [user, setUser] = useState<SupabaseUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
 
   const navigation = [
-    { name: 'Home', href: '/', icon: Home },
-    { name: 'Tema', href: '/catalogue', icon: BookOpen },
+    { name: 'Beranda', href: '/', icon: Home },
+    { name: 'Template', href: '/catalogue', icon: BookOpen },
     { name: 'Buku tamu', href: '/buku-tamu', icon: ListChecks },
     { name: 'Harga', href: '/#harga', icon: Tag },
     { name: 'FAQ', href: '/#faq', icon: CircleHelp },
@@ -70,20 +68,6 @@ export default function Navbar() {
 
   const toggleSidebar = () => setIsOpen(!isOpen);
   const closeSidebar = () => setIsOpen(false);
-
-  const handleLogout = async () => {
-    const supabase = await loadSupabase();
-    await supabase.auth.signOut();
-    setProfileDropdownOpen(false);
-    router.push('/');
-  };
-
-  const getFirstName = () => {
-    if (!user) return 'User';
-    const fullName =
-      user.user_metadata?.full_name || user.email?.split('@')[0] || 'User';
-    return fullName.split(' ')[0];
-  };
 
   const DonerIcon = ({ size = 70, className = '' }) => (
     <svg
@@ -126,7 +110,7 @@ export default function Navbar() {
   return (
     <>
       {/* Navbar */}
-      <header className='fixed top-0 left-0 w-full z-50 border-b-2 border-(--tinta) bg-(--kertas) text-(--tinta)'>
+      <header className='fixed top-0 left-0 w-full z-50 border-b border-(--garis) bg-(--kertas) text-(--tinta)'>
         <div className='max-w-6xl mx-auto px-5 sm:px-8 xl:px-0 py-3 flex items-center justify-between'>
           <Link
             href='/'
@@ -209,13 +193,9 @@ export default function Navbar() {
                           </p>
                         </div>
                       
-                        <button
-                          onClick={handleLogout}
-                          className='w-full flex items-center gap-3 px-4 py-2 text-red-600 hover:bg-red-500/10 transition-colors'
-                        >
-                          <LogOut size={18} />
-                          <span className='text-sm'>Logout</span>
-                        </button>
+                        <Link href='/dashboard/settings' className='flex min-h-11 items-center gap-3 px-4 text-sm transition-colors hover:bg-(--tinta)/5'>
+                          <Settings size={18} aria-hidden='true' /> Akun dan pengaturan
+                        </Link>
                       </div>
                     </>
                   )}
@@ -234,7 +214,7 @@ export default function Navbar() {
                   href='/create'
                   className='px-5 py-2.5 tombol bg-pink-600 text-white hover:bg-pink-700 font-semibold'
                 >
-                  Coba gratis
+                  Mulai gratis
                 </Link>
               </>
             )}
@@ -360,16 +340,10 @@ export default function Navbar() {
                   <span className='font-medium'>Dashboard</span>
                 </Link>
 
-                <button
-                  onClick={() => {
-                    handleLogout();
-                    closeSidebar();
-                  }}
-                  className='w-full flex items-center space-x-4 p-3 border border-red-200 text-red-600 rounded-xl hover:bg-red-500/10 transition-all duration-200'
-                >
-                  <LogOut className='w-5 h-5' />
-                  <span className='font-medium'>Logout</span>
-                </button>
+                <Link href='/dashboard/settings' onClick={closeSidebar} className='flex items-center space-x-4 rounded-xl p-3 transition-colors hover:bg-(--tinta)/5'>
+                  <Settings className='h-5 w-5 text-(--redup)' aria-hidden='true' />
+                  <span className='font-medium'>Akun dan pengaturan</span>
+                </Link>
               </div>
             ) : (
               // Not logged in state - Mobile
@@ -390,7 +364,7 @@ export default function Navbar() {
                   className='flex items-center space-x-4 p-3 bg-pink-600 text-white rounded-xl hover:bg-pink-700 transition-all duration-200 shadow-lg group'
                 >
                   <UserPlus className='w-5 h-5 text-white transition-colors duration-200' />
-                  <span className='font-medium'>Daftar</span>
+                  <span className='font-medium'>Mulai gratis</span>
                 </Link>
               </div>
             )}

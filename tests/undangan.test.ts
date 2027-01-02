@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { formatEventTime, fromWibInput, toWibInput } from '@/lib/eventTime';
 import { isTooMany, senderHash } from '@/lib/guestBookLimit';
 import { invitationState } from '@/lib/invitationState';
-import { activeTier, PACKAGES, themePackage } from '@/lib/packages';
+import { activeTier, PACKAGES } from '@/lib/packages';
 import { safeNext } from '@/lib/safeNext';
 import { slugify, slugProblem } from '@/lib/slug';
 
@@ -21,9 +21,9 @@ describe('masa aktif', () => {
     expect(invitationState({ invitationStatus: 'expired', packageTier: 'gold' })).toBe('expired');
     expect(activeTier({ invitationStatus: 'published', packageTier: 'gold', expiredAt: day(1) })).toBe('gold');
   });
-  it('hanya kelas Spesial yang aktif selamanya', () => {
-    expect(Object.values(PACKAGES).filter((p) => !p.activeMonths).map((p) => p.tier)).toEqual(['platinum']);
-    expect(themePackage('bronze').tier).toBe('silver');
+  it('kredit gratis dibatasi, kredit berbayar tidak', () => {
+    expect(PACKAGES.silver).toMatchObject({ maxGuests: 100, hasCheckin: false });
+    for (const tier of ['gold', 'platinum'] as const) expect(PACKAGES[tier]).toMatchObject({ maxGuests: null, hasCheckin: true });
   });
 });
 
@@ -65,6 +65,6 @@ describe('link', () => {
   });
   it('tujuan setelah login tidak bisa keluar dari situs', () => {
     for (const bad of ['//jahat.com', 'https://jahat.com', '/\\jahat.com', null]) expect(safeNext(bad)).toBe('/dashboard');
-    expect(safeNext('/dashboard?aktifkan=1')).toBe('/dashboard?aktifkan=1');
+    expect(safeNext('/dashboard/guests?inv=1')).toBe('/dashboard/guests?inv=1');
   });
 });

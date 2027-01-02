@@ -1,7 +1,7 @@
 // Undangan tampil di /<slug>, jadi nama halaman aplikasi tidak boleh dipakai
 const RESERVED = [
   'about', 'api', 'auth', 'blog', 'buku-tamu', 'catalogue', 'checkin', 'contoh', 'create', 'dashboard', 'foto', 'invitation', 'payment', 'sapa',
-  'sign-in', 'sign-up', 'undangan', 'audio', 'images', 'fonts', 'admin',
+  'sign-in', 'sign-up', 'undangan', 'audio', 'images', 'fonts', 'admin', 'syarat', 'privasi', 'lisensi', 'harga', 'bantuan', 'template', 'aset', 'studio', 'akun',
 ];
 
 export function slugify(text: string) {
@@ -19,6 +19,6 @@ export function slugify(text: string) {
 export function slugProblem(slug: string) {
   if (slug.length < 3) return 'Link minimal 3 karakter.';
   if (slug !== slugify(slug)) return 'Link hanya boleh berisi huruf kecil, angka, dan tanda strip.';
-  if (RESERVED.includes(slug)) return 'Link ini dipakai oleh Janji Kita. Coba nama lain.';
+  if (RESERVED.includes(slug)) return 'Link ini dipakai oleh JanjiKita. Coba nama lain.';
   return null;
 }

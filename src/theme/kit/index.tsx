@@ -1,7 +1,7 @@
 'use client';
 
 // Bagian yang sama di semua tema baru. Tampilannya diatur CSS masing-masing tema lewat kelas `k-…`.
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { createContext, use, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Check, Copy, MapPin } from 'lucide-react';
 import type { AllInvitationData, InvitationEvent, InvitationGift } from '@/types/interface';
 import { getInvitationView, type InvitationView } from '@/lib/invitation';
@@ -43,9 +43,11 @@ interface ShellProps extends ThemeProps {
   openMs?: number;
   cover: (ctx: ThemeContext) => ReactNode;
   children: (ctx: ThemeContext) => ReactNode;
+  /** Bagian yang ada di navigasi bawah; kosong = menurut isi undangannya */
+  tujuan?: string[];
 }
 
-export function ThemeShell({ data, isEditorMode = false, startOpen = false, name, fonts, openMs = 900, cover, children }: ShellProps) {
+export function ThemeShell({ data, isEditorMode = false, startOpen = false, name, fonts, openMs = 900, cover, children, tujuan }: ShellProps) {
   const [phase, setPhase] = useState<'cover' | 'opening' | 'open'>(startOpen ? 'open' : 'cover');
   const [isPlaying, setIsPlaying] = useState(false);
   const [guestName, setGuestName] = useState('');
@@ -93,8 +95,8 @@ export function ThemeShell({ data, isEditorMode = false, startOpen = false, name
       </div>
       {phase === 'open' && (
         <>
-          <Navigasi ctx={ctx} belumDibaca={belumDibaca} musik={isPlaying} gantiMusik={() => setIsPlaying(!isPlaying)} />
-          {!dilepas(data, 'rsvp') && <GuestChat invitationId={data.invitationId} isDemo={ctx.isDemo} guestName={guestName} onUnread={setBelumDibaca} />}
+          <Navigasi ctx={ctx} hanya={tujuan} belumDibaca={belumDibaca} musik={isPlaying} gantiMusik={() => setIsPlaying(!isPlaying)} />
+          {(tujuan ? tujuan.includes('rsvp') : !dilepas(data, 'rsvp')) && <GuestChat invitationId={data.invitationId} isDemo={ctx.isDemo} guestName={guestName} onUnread={setBelumDibaca} />}
         </>
       )}
       <audio ref={audioRef} src={data.invitationDataUser.audioUrl || '/audio/anugerah-terindah.mp3'} preload='none' loop />
@@ -237,9 +239,7 @@ function CopyRow({ el, title, number, owner }: { el: string; title: string; numb
   );
 }
 
-export function hasGifts(gift?: InvitationGift) {
-  return !!(gift?.address || gift?.invitationGiftBank?.length || gift?.invitationGiftWallet?.length);
-}
+export { hasGifts } from '@/lib/invitation';
 
 export function Gifts({ gift }: { gift: InvitationGift }) {
   const tanda = useEl('hadiah');
@@ -254,6 +254,10 @@ export function Gifts({ gift }: { gift: InvitationGift }) {
   );
 }
 
+const Merek = createContext(true);
+/** Undangan dari kredit berbayar tidak menampilkan nama JanjiKita */
+export const MerekProvider = Merek.Provider;
+/** Ruang kosongnya tetap ada karena tertutup navigasi bawah */
 export function MadeBy() {
-  return <p className='k-made'>Dibuat dengan <a href='/'>Janji Kita</a></p>;
+  return use(Merek) ? <p className='k-made'>Dibuat dengan <a href='/'>JanjiKita</a></p> : <div className='k-made' />;
 }

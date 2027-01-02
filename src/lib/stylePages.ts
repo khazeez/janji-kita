@@ -1,4 +1,4 @@
-import { EVENT_PAGES, type EventPage } from './eventPages';
+import { EVENT_PAGES, HARGA_TEMPLATE, type EventPage } from './eventPages';
 
 /** Halaman per adat dan gaya di /undangan/<slug>, dengan contoh kata-kata yang bisa disalin */
 export const STYLE_PAGES: EventPage[] = [
@@ -10,7 +10,6 @@ export const STYLE_PAGES: EventPage[] = [
     description: 'Undangan digital adat Jawa dengan wayang, gunungan, batik, dan melati. Akad, panggih, dan resepsi dalam satu undangan, plus contoh kata-kata bahasa Jawa.',
     heading: ['Undangan digital adat Jawa,', 'gunungannya ikut terangkat'],
     intro: 'Tamu mengetuk undangan, gunungan terangkat, lalu Arjuna dan Sembadra bertemu di tengah. Batik dan melatinya sudah di tempatnya, kamu tinggal mengisi nama.',
-    price: 'Rp249.000',
     example: 'Jawa',
     story: [
       { title: 'Akad, panggih, lalu resepsi', text: 'Rangkaian adatnya panjang, jadi tiap acara punya jam dan tempat sendiri. Keluarga yang ikut panggih dan teman yang datang ke resepsi nggak tertukar.' },
@@ -26,7 +25,7 @@ export const STYLE_PAGES: EventPage[] = [
     questions: [
       { question: 'Tulisannya bisa pakai bahasa Jawa?', answer: 'Bisa. Hampir semua tulisan di undangan boleh kamu ganti sendiri, termasuk salam dan kalimat pembukanya.' },
       { question: 'Bisa menambah siraman atau midodareni?', answer: 'Bisa. Tambahkan sebagai acara baru dengan tanggal, jam, dan alamatnya sendiri.' },
-      { question: 'Berapa harga undangan digital adat Jawa?', answer: 'Tema Jawa dan Jawa Gadung Rp249.000 sekali bayar. Jumlah tamunya tanpa batas dan undangannya aktif selamanya. Bikinnya gratis, bayar saat mau disebar.' },
+      { question: 'Berapa harga undangan digital adat Jawa?', answer: HARGA_TEMPLATE },
     ],
   },
   {
@@ -37,7 +36,6 @@ export const STYLE_PAGES: EventPage[] = [
     description: 'Undangan digital adat Minang dengan rumah gadang, ukiran, dan warna merah emas. Atur akad dan baralek dalam satu link, lengkap dengan contoh kata-katanya.',
     heading: ['Undangan digital adat Minang,', 'tamunya masuk rumah gadang'],
     intro: 'Undangannya dibuka seperti masuk ke rumah gadang. Merah, emas, dan ukirannya langsung terasa, bahkan sebelum tamu sampai di tempat baralek.',
-    price: 'Rp149.000',
     example: 'Minang',
     story: [
       { title: 'Baralek di kampung, resepsi di kota', text: 'Dua tempat, dua tanggal, tetap satu undangan. Dunsanak di kampung dan teman kantor melihat jadwal yang sama, tinggal datang ke yang terdekat.' },
@@ -53,7 +51,7 @@ export const STYLE_PAGES: EventPage[] = [
     questions: [
       { question: 'Bisa menuliskan gelar adat atau datuak?', answer: 'Bisa. Nama lengkap dan nama orang tua kamu ketik sendiri, jadi gelarnya tinggal ikut ditulis.' },
       { question: 'Baraleknya dua hari di dua tempat, bisa?', answer: 'Bisa. Tiap acara punya tanggal, jam, alamat, dan tombol peta sendiri.' },
-      { question: 'Berapa harganya?', answer: 'Tema Minang dan Minang Hitam Rp149.000 sekali bayar, aktif 1 tahun, dengan jumlah tamu tanpa batas. Mencobanya gratis.' },
+      { question: 'Berapa harganya?', answer: HARGA_TEMPLATE },
     ],
   },
   {
@@ -64,7 +62,6 @@ export const STYLE_PAGES: EventPage[] = [
     description: 'Undangan digital adat Bali dengan gapura dan bunga kamboja, dibuka dengan Om Swastiastu. Cocok untuk pawiwahan, lengkap dengan contoh kata-kata undangannya.',
     heading: ['Undangan digital adat Bali,', 'dibuka lewat gapura'],
     intro: 'Gapuranya membuka, kamboja berjatuhan, lalu salam Om Swastiastu menyambut tamu. Pawiwahan dan resepsinya ada di satu undangan.',
-    price: 'Rp149.000',
     example: 'Bali',
     story: [
       { title: 'Pawiwahan untuk keluarga, resepsi untuk semua', text: 'Tulis keduanya dengan jam masing-masing. Kalau upacaranya hanya untuk keluarga, kamu bisa menampilkan resepsinya saja.' },
@@ -80,7 +77,7 @@ export const STYLE_PAGES: EventPage[] = [
     questions: [
       { question: 'Nikahnya di Bali tapi kami bukan Hindu, bisa pakai tema ini?', answer: 'Bisa. Salam dan kutipannya boleh diganti, jadi tamu tetap mendapat suasana Bali dengan kalimat kalian sendiri.' },
       { question: 'Bisa menulis upacara lain, misalnya mepamit?', answer: 'Bisa. Tambahkan sebagai acara baru dan tulis namanya sesuai rangkaian kalian.' },
-      { question: 'Berapa harganya?', answer: 'Tema Bali dan Bali Senja Rp149.000 sekali bayar, aktif 1 tahun, dengan jumlah tamu tanpa batas. Bikinnya gratis.' },
+      { question: 'Berapa harganya?', answer: HARGA_TEMPLATE },
     ],
   },
   {
@@ -91,7 +88,6 @@ export const STYLE_PAGES: EventPage[] = [
     description: 'Undangan digital islami dengan basmalah, Taj Mahal, dan ranting berbunga. Cocok untuk akad dan walimatul ursy, lengkap dengan contoh kata-kata undangan islami.',
     heading: ['Undangan digital islami,', 'tenang dan penuh cinta'],
     intro: 'Dibuka dengan basmalah dan taman berbunga di depan Taj Mahal. Nuansanya kisah cinta yang tenang, bukan hiasan hari raya.',
-    price: 'Rp149.000',
     example: 'Islami',
     story: [
       { title: 'Akad di masjid, walimah di gedung', text: 'Dua acara dengan jam dan peta sendiri. Keluarga tahu kapan harus sampai di masjid, teman tahu kapan walimahnya mulai.' },
@@ -107,7 +103,7 @@ export const STYLE_PAGES: EventPage[] = [
     questions: [
       { question: 'Ayatnya bisa diganti?', answer: 'Bisa. Ketuk tulisannya di halaman edit, lalu ganti dengan ayat atau doa pilihanmu.' },
       { question: 'Bisa untuk aqiqah dan khitanan juga?', answer: 'Bisa. Pilih jenis acaranya saat mulai membuat undangan, nanti salam dan kalimatnya ikut menyesuaikan.' },
-      { question: 'Berapa harganya?', answer: 'Tema Islami dan Islami Zamrud Rp149.000 sekali bayar, aktif 1 tahun, dengan jumlah tamu tanpa batas.' },
+      { question: 'Berapa harganya?', answer: HARGA_TEMPLATE },
     ],
   },
   {
@@ -115,10 +111,9 @@ export const STYLE_PAGES: EventPage[] = [
     category: 'wedding',
     label: 'Undangan elegan',
     title: 'Undangan Digital Elegan dan Mewah | JanjiKita',
-    description: 'Undangan digital elegan: tirai beludru, lampu gantung, dan kaca bening di atas fotomu. Mulai Rp79.000, lengkap dengan contoh kata-kata undangan elegan.',
+    description: 'Undangan digital elegan: tirai beludru, lampu gantung, dan kaca bening di atas fotomu. Lengkap dengan contoh kata-kata undangan elegan.',
     heading: ['Undangan digital elegan,', 'nggak perlu ramai'],
     intro: 'Satu foto yang bagus, huruf yang tenang, dan ruang kosong yang cukup. Undangannya terasa mahal tanpa harus penuh hiasan.',
-    price: 'mulai Rp79.000',
     example: 'Beludru',
     story: [
       { title: 'Tirainya terbuka untuk kalian', text: 'Di tema Beludru, tamu membuka tirai teater dan kalian muncul sebagai pemeran utama. Ada versi merah tua dan hijau zamrud.' },
@@ -134,7 +129,7 @@ export const STYLE_PAGES: EventPage[] = [
     questions: [
       { question: 'Warnanya bisa disesuaikan dengan dekorasi?', answer: 'Bisa. Warna tulisan, latar, dan tiap bagian undangan boleh diganti di halaman edit.' },
       { question: 'Lebih elegan pakai banyak foto atau sedikit?', answer: 'Sedikit. Satu foto utama dan empat sampai enam foto galeri biasanya sudah cukup. Pilih yang pencahayaannya mirip.' },
-      { question: 'Berapa harga undangan digital yang elegan?', answer: 'Glasses dan Aurora Malam Rp79.000. Beludru, Katolik Putih, Hindu Merak, dan Minang Hitam Rp149.000. Semuanya sekali bayar.' },
+      { question: 'Berapa harga undangan digital yang elegan?', answer: HARGA_TEMPLATE },
     ],
   },
   {
@@ -145,7 +140,6 @@ export const STYLE_PAGES: EventPage[] = [
     description: 'Undangan digital Gen Z yang bisa dimainkan, mirip poster konser, sampai spanduk pecel lele. Lengkap dengan kata-kata undangan Gen Z yang lucu dan santai.',
     heading: ['Undangan digital Gen\u00a0Z,', 'yang bakal di-screenshot'],
     intro: 'Undangan yang harus dimainkan dulu, yang mirip poster konser, sampai yang bentuknya spanduk pecel lele. Temanmu buka, ketawa, lalu kirim ke grup.',
-    price: 'mulai Rp79.000',
     example: 'Pecel Lele',
     story: [
       { title: 'Kumpulkan bintang dulu, baru kebuka', text: 'Di tema Petualangan, tamu main gim kecil sebelum melihat undangannya. Om dan Tante yang buru-buru tetap bisa langsung lewat.' },
@@ -162,7 +156,7 @@ export const STYLE_PAGES: EventPage[] = [
     questions: [
       { question: 'Orang tua bakal setuju nggak?', answer: 'Buka contohnya bareng-bareng dulu, gratis. Kalau mereka maunya yang resmi, tulisannya bisa kamu buat lebih sopan tanpa ganti tema.' },
       { question: 'Gimnya bikin HP lama jadi lemot?', answer: 'Temanya dibuat ringan, dan tamu selalu bisa melewati gimnya untuk langsung melihat undangan.' },
-      { question: 'Yang paling murah yang mana?', answer: 'Poster, Poster Merah, dan Coretan, Rp79.000 sekali bayar. Pecel Lele Rp149.000, sedangkan Petualangan, Manga, dan Kinetik Rp249.000.' },
+      { question: 'Berapa harganya?', answer: HARGA_TEMPLATE },
     ],
   },
   {
@@ -170,15 +164,14 @@ export const STYLE_PAGES: EventPage[] = [
     category: 'wedding',
     label: 'Undangan minimalis',
     title: 'Undangan Digital Minimalis dan Simpel | JanjiKita',
-    description: 'Undangan digital minimalis yang bersih dan gampang dibaca. Semua temanya Rp79.000 sekali bayar, lengkap dengan contoh kata-kata undangan yang singkat.',
+    description: 'Undangan digital minimalis yang bersih dan gampang dibaca, lengkap dengan contoh kata-kata undangan yang singkat.',
     heading: ['Undangan digital minimalis,', 'langsung ke intinya'],
     intro: 'Siapa, kapan, di mana. Selebihnya boleh ada, boleh nggak. Tema minimalis cocok buat kamu yang nggak suka undangan penuh hiasan.',
-    price: 'Rp79.000',
     example: 'Monokrom',
     story: [
       { title: 'Bagian yang nggak perlu, buang', text: 'Nggak mau ada galeri atau cerita cinta? Sembunyikan. Undangan tiga bagian pun tetap terlihat selesai.' },
       { title: 'Sepuluh menit juga jadi', text: 'Isi nama, tanggal, dan tempat. Karena desainnya sederhana, kamu nggak perlu menyiapkan puluhan foto dulu.' },
-      { title: 'Cocok buat acara kecil', text: 'Nikah di KUA lalu makan bareng keluarga? Kelas Santai cukup untuk daftar sampai 100 tamu.' },
+      { title: 'Cocok buat acara kecil', text: 'Nikah di KUA lalu makan bareng keluarga? Kredit gratis cukup untuk daftar sampai 100 tamu.' },
     ],
     words: [
       { title: 'Paling singkat', text: 'Kami menikah. Kami senang kalau kamu datang.' },
@@ -188,8 +181,7 @@ export const STYLE_PAGES: EventPage[] = [
     themes: ['Monokrom', 'Origami', 'Glasses Putih', 'Aurora', 'Glasses', 'Origami Malam', 'Poster', 'Coretan'],
     questions: [
       { question: 'Tanpa foto sama sekali, bisa?', answer: 'Bisa. Kosongkan saja, bagian fotonya nggak akan tampil.' },
-      { question: 'Apa bedanya dengan tema yang lebih mahal?', answer: 'Tema minimalis masuk kelas Santai: daftar sampai 100 tamu dan aktif 1 tahun. Check-in QR dan rekap Excel ada di kelas Seru dan Spesial.' },
-      { question: 'Berapa harganya?', answer: 'Semua tema di halaman ini Rp79.000 sekali bayar. Bikinnya gratis, bayarnya saat undangan mau disebar.' },
+      { question: 'Berapa harganya?', answer: HARGA_TEMPLATE },
     ],
   },
   {
@@ -200,7 +192,6 @@ export const STYLE_PAGES: EventPage[] = [
     description: 'Undangan digital tema anime: komik hitam putih, ninja di bawah bulan merah, sampai pahlawan super. Gambarnya orisinal, lengkap dengan contoh kata-katanya.',
     heading: ['Undangan digital tema anime,', 'kalian tokoh utamanya'],
     intro: 'Panel komik, garis cepat, dan balon kata yang isinya undangan kalian. Tokohnya orisinal, jadi ceritanya memang milik kalian.',
-    price: 'mulai Rp149.000',
     example: 'Manga',
     story: [
       { title: 'Komik hitam putih', text: 'Tema Manga menyusun acara kalian menjadi panel komik, lengkap dengan tatapan dramatis sebelum bertemu.' },
@@ -216,7 +207,7 @@ export const STYLE_PAGES: EventPage[] = [
     questions: [
       { question: 'Bisa pakai tokoh anime favorit kami?', answer: 'Tema kami memakai gambar orisinal, bukan tokoh dari anime tertentu. Foto kalian sendiri bisa dipasang di dalamnya.' },
       { question: 'Bisa untuk ulang tahun?', answer: 'Bisa. Pilih jenis acara Ulang tahun saat mulai, nanti tulisannya ikut berubah.' },
-      { question: 'Berapa harganya?', answer: 'Shinobi, Shinobi Fajar, dan Pahlawan Rp149.000. Manga Rp249.000. Semuanya sekali bayar.' },
+      { question: 'Berapa harganya?', answer: HARGA_TEMPLATE },
     ],
   },
 ];

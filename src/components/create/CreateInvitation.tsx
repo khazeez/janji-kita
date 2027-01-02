@@ -9,13 +9,16 @@ import CategoryPicker from './CategoryPicker';
 import ThemeStep from './ThemeStep';
 import LoadError from '@/components/layout/dashboard-ui/LoadError';
 import ModeSwitch from '@/components/layout/ModeSwitch';
-import { appFont } from '@/lib/siteFont';
-import { useCurrentUser, useProducts, useUserInvitations } from '@/hooks/useData';
+import { appFont } from '@/lib/appFont';
+import { useAkun, useCurrentUser, useProducts } from '@/hooks/useData';
+import { bolehPakai, menurutTingkat } from '@/lib/tingkat';
 import { CATEGORY_INFO, EVENT_CATEGORIES, type EventCategory } from '@/lib/eventCategory';
 import { fromWibInput, toWibInput } from '@/lib/eventTime';
 import { DRAFT_ID } from '@/lib/invitation';
 import type { AllInvitationData, Product } from '@/types/interface';
 
+/** Kanvas kosong tidak ada di katalog, jadi kartunya dibuat di sini */
+const KOSONG = { productId: 'kosong', productName: 'Kosong', coverImage: '', segmentation: 'minimalis', tier: 'bronze' } as Product;
 const STORAGE_KEY = 'undangan-baru';
 const EMPTY = { name: '', partnerName: '', date: '', time: '', location: '' };
 type Fields = typeof EMPTY;
@@ -87,7 +90,7 @@ export default function CreateInvitation() {
   const router = useRouter();
   const params = useSearchParams();
   const { data: user, isLoading: loadingUser } = useCurrentUser();
-  const { data: invitations, isLoading: loadingInvitations } = useUserInvitations(user?.id);
+  const { data: akun } = useAkun(!!user);
   const products = useProducts();
 
   const [fields, setFields] = useState<Fields | null>(null); // null = isian tersimpan belum dibaca
@@ -151,8 +154,12 @@ export default function CreateInvitation() {
     else goTo({ step: 'tema' });
   };
 
-  const themes = products.data || [];
-  const pickedTheme = themes.find((p) => p.productId === themeParam || p.productName === themeParam);
+  const semua = [KOSONG, ...(products.data || [])];
+  const themes = semua.filter((p) => bolehPakai(p, akun)).sort(menurutTingkat);
+  const dicari = semua.find((p) => p.productId === themeParam || p.productName === themeParam);
+  const pickedTheme = themes.find((p) => p === dicari);
+  /** Dipilih dari katalog, tapi belum dibeli */
+  const terkunci = akun && dicari && !pickedTheme ? dicari : undefined;
   const theme = pickedTheme || themes[0];
   const showThemes = choosingTheme || !pickedTheme;
   const chooseTheme = (id: string) => {
@@ -170,7 +177,7 @@ export default function CreateInvitation() {
       const res = await fetch('/api/invitation', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ category, ...fields, productId: theme.productId }),
+        body: JSON.stringify({ category, ...fields, ...(theme === KOSONG ? { kosong: true } : { productId: theme.productId }) }),
       });
       const result = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(result.error || 'Undangan gagal dibuat. Silakan coba lagi.');
@@ -187,7 +194,7 @@ export default function CreateInvitation() {
     }
   };
 
-  if (loadingUser || !user || !fields || loadingInvitations) {
+  if (loadingUser || !user || !fields) {
     return (
       <div className={`${appFont} flex min-h-dvh items-center justify-center bg-gray-900`}>
         <Loader2 aria-label='Memuat' className='h-8 w-8 animate-spin text-pink-500' />
@@ -195,20 +202,19 @@ export default function CreateInvitation() {
     );
   }
 
-  const drafts = (invitations || []).filter((i) => i.invitationStatus === 'draft').length;
-  const isThemeStep = step === 3 && drafts < 3; // setinggi layar: pratinjau diam, hanya daftar temanya yang digulir
+  const isThemeStep = step === 3; // setinggi layar: pratinjau diam, hanya daftar temanya yang digulir
   const info = category && CATEGORY_INFO[category];
-  const titles = ['Mau bikin acara apa?', isWedding ? 'Siapa yang mau nikah?' : 'Ceritakan acaranya', showThemes ? 'Pilih tema' : 'Ini dia undanganmu'];
+  const titles = ['Mau bikin acara apa?', isWedding ? 'Siapa yang mau nikah?' : 'Isi dasarnya dulu', showThemes ? 'Mulai dari mana?' : 'Siap disusun'];
 
   return (
     <div className={`${appFont} kertas-polos text-white ${isThemeStep ? 'flex h-dvh flex-col overflow-hidden' : 'min-h-dvh'}`}>
       <header className={`mx-auto flex w-full max-w-5xl flex-shrink-0 items-center justify-between px-4 ${isThemeStep ? 'py-2' : 'py-4'}`}>
         {step === 1 ? (
           <Link
-            href={pickedTheme ? `/dashboard/catalogue/${encodeURIComponent(pickedTheme.productName)}` : '/dashboard'}
+            href={pickedTheme && pickedTheme !== KOSONG ? `/dashboard/catalogue/${encodeURIComponent(pickedTheme.productName)}` : '/dashboard'}
             className='flex min-h-11 items-center gap-2 text-sm text-gray-300 hover:text-white'
           >
-            <ArrowLeft size={18} /> {pickedTheme ? `Tema ${pickedTheme.productName}` : 'Dashboard'}
+            <ArrowLeft size={18} /> {pickedTheme && pickedTheme !== KOSONG ? pickedTheme.productName : 'Dashboard'}
           </Link>
         ) : (
           <button
@@ -229,19 +235,15 @@ export default function CreateInvitation() {
           <h1 className='text-balance'>{titles[step - 1]}</h1>
           {pickedTheme && !showThemes && step < 3 && (
             <p className='mt-2 flex items-center gap-2 text-gray-300'>
-              <Palette size={18} className='text-pink-400' aria-hidden='true' /> Memakai tema {pickedTheme.productName}
+              <Palette size={18} className='text-pink-400' aria-hidden='true' /> {pickedTheme === KOSONG ? 'Mulai dari halaman kosong' : `Memakai template ${pickedTheme.productName}`}
             </p>
           )}
         </div>
 
-        {drafts >= 3 ? (
-          <div className='max-w-lg rounded-2xl border border-gray-700 bg-gray-800 p-5'>
-            <p className='text-gray-200'>
-              Kamu sudah punya {drafts} undangan yang belum aktif. Aktifkan salah satu dulu, baru bikin yang baru.
-            </p>
-            <Link href='/dashboard' className={`${mainButton} mt-5`}>Lihat undangan saya</Link>
-          </div>
-        ) : step === 1 ? (
+        {terkunci && !isThemeStep && (
+          <p className='mb-6 max-w-lg text-gray-300'>Template {terkunci.productName} belum kamu miliki. <Link href={`/dashboard/catalogue/${encodeURIComponent(terkunci.productName)}`} className='font-semibold text-pink-400 underline underline-offset-4'>Lihat dulu</Link>, atau lanjut dengan template lain.</p>
+        )}
+        {step === 1 ? (
           <CategoryPicker theme={themeParam} />
         ) : step === 2 ? (
           <form ref={formRef} onSubmit={submitFields} noValidate className='space-y-6'>
@@ -263,13 +265,13 @@ export default function CreateInvitation() {
               id='location' label='Lokasi (boleh diisi nanti)' placeholder='Gedung Serbaguna Melati' maxLength={200}
               value={fields.location} onChange={change('location')}
             />
-            <button type='submit' className={mainButton}>{showThemes ? 'Lanjut pilih tema' : 'Lihat undangan'}</button>
-            <p className='text-center text-sm text-gray-400'>Foto, peta, dan info kado bisa menyusul setelah undangannya jadi.</p>
+            <button type='submit' className={mainButton}>Lanjut</button>
+            <p className='text-center text-sm text-gray-400'>Sisanya bisa diisi sambil menyusun desainnya.</p>
           </form>
-        ) : products.isLoading ? (
-          <Loader2 aria-label='Memuat tema' className='mx-auto my-24 h-8 w-8 animate-spin text-pink-500' />
+        ) : products.isLoading || !akun ? (
+          <Loader2 aria-label='Memuat template' className='mx-auto my-24 h-8 w-8 animate-spin text-pink-500' />
         ) : !theme ? (
-          <LoadError message='Tema gagal dimuat.' busy={products.isValidating} onRetry={() => products.mutate()} />
+          <LoadError message='Template gagal dimuat.' busy={products.isValidating} onRetry={() => products.mutate()} />
         ) : (
           <ThemeStep
             themes={themes} theme={theme} choosing={showThemes} onChoosing={() => setChoosingTheme(true)} onChoose={chooseTheme}

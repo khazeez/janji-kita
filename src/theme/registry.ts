@@ -1,6 +1,8 @@
 import dynamic from 'next/dynamic';
 import type { ComponentType } from 'react';
 import type { ThemeProps } from './kit';
+import { KANVAS } from '@/lib/kanvas';
+import type { AllInvitationData } from '@/types/interface';
 import { VARIAN } from './varian';
 
 /** Nama produk di database → kode temanya. Tiap tema diunduh hanya kalau dipakai. */
@@ -31,6 +33,10 @@ const THEMES: Record<string, ComponentType<ThemeProps>> = {
   Kinetik: dynamic(() => import('./kinetik/main')),
 };
 THEMES.Adat = THEMES.Traditional;
+const Kanvas = dynamic(() => import('@/kanvas/KanvasTema'));
+for (const nama of KANVAS) THEMES[nama] = Kanvas;
 for (const [nama, { dasar }] of Object.entries(VARIAN)) THEMES[nama] = THEMES[dasar];
 
 export const getTheme = (productName?: string) => THEMES[productName || ''] as ComponentType<ThemeProps> | undefined;
+/** Undangan yang sudah punya desain kanvas digambar dari desainnya. Yang aktif sebelum ada kanvas tetap memakai tema lamanya. */
+export const temaUntuk = (data: AllInvitationData): ComponentType<ThemeProps> => (data.invitationDocument?.draft ? Kanvas as ComponentType<ThemeProps> : getTheme(data.product?.productName) || THEMES.Glasses);

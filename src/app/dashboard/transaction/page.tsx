@@ -3,20 +3,20 @@
 import { useState, useEffect, type ReactNode } from 'react';
 import Link from 'next/link';
 import { toast } from 'sonner';
-import { usePayment } from '@/hooks/usePayment';
-import { useCurrentUser, useUserInvitations } from '@/hooks/useData';
-import { isTier, PACKAGES } from '@/lib/packages';
-import { AlertCircle, AlertTriangle, CheckCircle, Clock, Loader2, Receipt, RefreshCw, Search, XCircle } from 'lucide-react';
+import { usePayment, type JenisBeli } from '@/hooks/usePayment';
+import { segarkanAkun, useCurrentUser, useProducts, useUserInvitations } from '@/hooks/useData';
+import { AlertCircle, AlertTriangle, CheckCircle, Clock, Coins, LayoutTemplate, Loader2, Receipt, RefreshCw, Search, XCircle } from 'lucide-react';
 import ThemeCover from '@/components/catalogue/ThemeCover';
-import { field, primaryButton, quietButton, rows, tab, tabs } from '@/components/layout/dashboard-ui/styles';
-import { invitationTitle } from '@/lib/invitation';
+import { field, primaryButton, quietButton, rows, secondaryButton, tab, tabs } from '@/components/layout/dashboard-ui/styles';
+import { namaDesain } from '@/lib/desain';
 import { formatPrice } from '@/lib/price';
+import { keTingkat, NAMA_TINGKAT } from '@/lib/tingkat';
 
 interface TransactionData {
   TRANSACTION_ID: string;
   USER_ID: string;
-  INVITATION_ID: string;
-  PRODUCT_ID: string;
+  INVITATION_ID: string | null;
+  PRODUCT_ID: string | null;
   PROMO_ID: string | null;
   ORIGINAL_AMOUNT: number;
   DISCOUNT_AMOUNT: number;
@@ -25,6 +25,10 @@ interface TransactionData {
   PAYMENT_METHOD: string | null;
   GATEWAY_ORDER_ID: string;
   PACKAGE_TIER: string | null;
+  /** package = pembayaran dari masa paket, sebelum ada kredit */
+  KIND: 'package' | 'template' | 'credit' | 'renewal';
+  ITEM_ID: string | null;
+  QUANTITY: number | null;
   GATEWAY_TRANSACTION_ID: string | null;
   PAYMENT_PROOF_URL: string | null;
   PAID_AT: string | null;
@@ -36,13 +40,22 @@ interface TransactionData {
   PRODUCT: { PRODUCT_NAME: string } | null;
 }
 
-/** Tagihan yang masih terbuka: halaman bayarnya bisa dibuka lagi */
-const isOpen = (t: TransactionData) => t.PAYMENT_STATUS === 'PENDING' || t.PAYMENT_STATUS === 'INITIATED';
+/** Tagihan yang masih terbuka: halaman bayarnya bisa dibuka lagi. Paket lama sudah tidak dijual, jadi tagihannya masuk riwayat. */
+const isOpen = (t: TransactionData) => t.KIND !== 'package' && (t.PAYMENT_STATUS === 'PENDING' || t.PAYMENT_STATUS === 'INITIATED');
+/** Dua jenis belanja: paket (beserta templatenya) dan kredit. Perpanjangan hanya muncul kalau pernah ada. */
+const JENIS = { semua: 'Semua', paket: 'Paket', kredit: 'Kredit', perpanjangan: 'Perpanjangan' } as const;
+type Jenis = keyof typeof JENIS;
+const jenisDari = (t: TransactionData): Jenis => (t.KIND === 'credit' ? 'kredit' : t.KIND === 'renewal' ? 'perpanjangan' : 'paket');
+/** Cara membayar lagi tagihan ini */
+const bayarLagi = (t: TransactionData): [JenisBeli, string] => (t.KIND === 'template' ? ['template', t.PRODUCT_ID!] : t.KIND === 'credit' ? ['kredit', t.ITEM_ID!] : ['perpanjang', t.INVITATION_ID!]);
+const DITERIMA = { package: 'Pembayaran diterima.', template: 'Pembayaran diterima. Template sudah jadi milikmu.', credit: 'Pembayaran diterima. Kreditmu sudah bertambah.', renewal: 'Pembayaran diterima. Masa aktif undanganmu diperpanjang.' };
 
 export default function TransactionPage() {
   const { data: user, isLoading: loadingUser } = useCurrentUser();
   const { data: invitations } = useUserInvitations(user?.id);
   const [searchQuery, setSearchQuery] = useState('');
+  const { data: produk } = useProducts();
+  const [jenis, setJenis] = useState<Jenis>('semua');
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [loading, setLoading] = useState(true);
   const [transactions, setTransactions] = useState<TransactionData[]>([]);
@@ -67,7 +80,8 @@ export default function TransactionPage() {
       if (result.error) {
         throw new Error(result.error);
       }
-      setTransactions(result.data || []);
+      // Tagihan paket lama yang belum dibayar sudah tidak bisa dibayar
+      setTransactions((result.data || []).map((t: TransactionData) => (t.KIND === 'package' && /^(PENDING|INITIATED)$/.test(t.PAYMENT_STATUS) ? { ...t, PAYMENT_STATUS: 'EXPIRED' } : t)));
     } catch (error) {
       console.error('Failed to fetch transactions:', error);
       setError(error instanceof Error ? error.message : 'Gagal memuat transaksi');
@@ -97,7 +111,10 @@ export default function TransactionPage() {
     if (!confirming || transactions.length === 0) return;
     if (awaitedStatus !== 'PENDING' && awaitedStatus !== 'INITIATED') {
       setConfirming(null);
-      if (awaitedStatus === 'PAID') toast.success('Pembayaran diterima. Undangan sudah aktif.');
+      if (awaitedStatus === 'PAID') {
+        toast.success(DITERIMA[awaited!.KIND]);
+        segarkanAkun();
+      }
       return;
     }
     const poll = setInterval(() => loadTransactions(true), 3000);
@@ -119,7 +136,7 @@ export default function TransactionPage() {
       case 'FAILED':
         return { label: 'Gagal', color: 'text-red-400', icon: XCircle };
       case 'EXPIRED':
-        return { label: 'Kadaluarsa', color: 'text-gray-400', icon: AlertTriangle };
+        return { label: 'Kedaluwarsa', color: 'text-gray-400', icon: AlertTriangle };
       case 'CANCELLED':
         return { label: 'Dibatalkan', color: 'text-orange-400', icon: XCircle };
       case 'REFUNDED':
@@ -145,41 +162,52 @@ export default function TransactionPage() {
   const statuses = [...new Set(history.map((t) => t.PAYMENT_STATUS))];
   const titleOf = (trx: TransactionData) => {
     const invitation = invitations?.find((i) => i.invitationId === trx.INVITATION_ID);
-    return invitation ? invitationTitle(invitation) : 'Undangan yang sudah dihapus';
+    if (trx.KIND === 'template') {
+      const tier = produk?.find((p) => p.productId === trx.PRODUCT_ID)?.tier;
+      return tier ? `Paket ${NAMA_TINGKAT[keTingkat(tier)]}` : `Template ${trx.PRODUCT?.PRODUCT_NAME || ''}`;
+    }
+    if (trx.KIND === 'credit') return `${trx.QUANTITY} kredit`;
+    return invitation ? namaDesain(invitation) : 'Undangan yang sudah dihapus';
   };
   const query = searchQuery.trim().toLowerCase();
   const shown = history.filter((t) =>
+    (jenis === 'semua' || jenisDari(t) === jenis) &&
     (statusFilter === 'ALL' || t.PAYMENT_STATUS === statusFilter) &&
     `${titleOf(t)} ${t.PRODUCT?.PRODUCT_NAME || ''} ${t.GATEWAY_ORDER_ID}`.toLowerCase().includes(query)
+  );
+  const jenisAda = (Object.keys(JENIS) as Jenis[]).filter((j) => j !== 'perpanjangan' || history.some((t) => jenisDari(t) === j));
+  const belanja = (
+    <div className="flex flex-wrap gap-2">
+      <Link href="/dashboard/catalogue" className={secondaryButton}><LayoutTemplate size={17} aria-hidden="true" /> Beli paket</Link>
+      <Link href="/dashboard/credits" className={secondaryButton}><Coins size={17} aria-hidden="true" /> Beli kredit</Link>
+    </div>
   );
   const paid = history.filter((t) => t.PAYMENT_STATUS === 'PAID');
 
   const row = (trx: TransactionData, below?: ReactNode) => {
     const { label, color, icon: StatusIcon } = getStatusConfig(trx.PAYMENT_STATUS);
-    // Tagihan sebelum ada kelas harganya sudah tidak berlaku, jadi tidak ditampilkan
-    const showAmount = !isOpen(trx) || isTier(trx.PACKAGE_TIER);
     return (
       <li key={trx.TRANSACTION_ID} className="flex gap-4 py-5 sm:gap-6">
         <div className="aspect-[7/10] w-14 flex-shrink-0 self-start overflow-hidden rounded-md sm:w-16" aria-hidden="true">
-          <ThemeCover name={trx.PRODUCT?.PRODUCT_NAME || 'Glasses'} />
+          {trx.PRODUCT?.PRODUCT_NAME ? <ThemeCover name={trx.PRODUCT.PRODUCT_NAME} /> : <span className="flex h-full items-center justify-center bg-(--sage-muda)"><Coins size={22} /></span>}
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
-              <h3 className="judul text-2xl leading-tight">{titleOf(trx)}</h3>
+              <h3 className="judul text-xl leading-tight sm:text-2xl">{titleOf(trx)}</h3>
               <p className="mt-0.5 text-sm text-gray-300">
-                {[isTier(trx.PACKAGE_TIER) && `Kelas ${PACKAGES[trx.PACKAGE_TIER].name}`, trx.PRODUCT && `Tema ${trx.PRODUCT.PRODUCT_NAME}`].filter(Boolean).join(' · ')}
+                {trx.KIND === 'package' ? 'Paket undangan' : trx.KIND === 'renewal' ? `Perpanjangan ${trx.QUANTITY} bulan` : trx.KIND === 'credit' ? 'Kredit undangan' : `Template ${trx.PRODUCT?.PRODUCT_NAME || ''}`}
               </p>
             </div>
             <div className="flex-shrink-0 text-right">
-              {showAmount && <p className={`judul whitespace-nowrap text-2xl leading-tight ${isOpen(trx) || trx.PAYMENT_STATUS === 'PAID' ? '' : 'text-gray-400 line-through'}`}>{formatPrice(trx.FINAL_AMOUNT)}</p>}
+              {<p className={`judul whitespace-nowrap text-xl sm:text-2xl leading-tight ${isOpen(trx) || trx.PAYMENT_STATUS === 'PAID' ? '' : 'text-gray-400 line-through'}`}>{formatPrice(trx.FINAL_AMOUNT)}</p>}
               <p className={`mt-0.5 flex items-center justify-end gap-1.5 text-sm font-medium ${color}`}><StatusIcon size={15} aria-hidden="true" /> {label}</p>
             </div>
           </div>
           <p className="mt-1.5 text-xs leading-relaxed text-gray-400">
             {new Date(trx.PAID_AT || trx.CREATED_AT).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
             {trx.PAYMENT_METHOD && `, ${formatPaymentMethod(trx.PAYMENT_METHOD)}`}
-            <span className="block break-all sm:inline sm:before:content-['_·_']">{trx.GATEWAY_ORDER_ID}</span>
+            <span className="block break-all sm:inline sm:before:content-[',_']">{trx.GATEWAY_ORDER_ID}</span>
           </p>
           {below}
         </div>
@@ -220,19 +248,17 @@ export default function TransactionPage() {
       <div className="py-24 text-center">
         <Receipt className="w-12 h-12 mx-auto text-gray-400" aria-hidden="true" />
         <h1 className="mt-4 text-xl font-bold">Belum ada transaksi</h1>
-        <p className="mt-2 text-sm text-gray-400">Pembayaran akan muncul di sini setelah kamu mengaktifkan undangan.</p>
-        <Link href="/dashboard" className="mt-6 inline-flex items-center min-h-11 px-6 rounded-xl bg-pink-600 hover:bg-pink-500 text-sm font-semibold transition-colors">
-          Lihat undangan saya
-        </Link>
+        <p className="mt-2 text-sm text-gray-400">Pembelian paket dan kredit muncul di sini.</p>
+        <div className="mt-6 flex justify-center">{belanja}</div>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-10 pb-8">
+    <div className="space-y-10 pb-8">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-lg sm:text-xl lg:text-2xl font-bold">Transaksi</h1>
+          <h1>Transaksi</h1>
           <p className="mt-1 text-sm text-gray-400">
             {paid.length > 0 ? `${paid.length} pembayaran berhasil, total ${formatPrice(paid.reduce((sum, t) => sum + Number(t.FINAL_AMOUNT), 0))}.` : 'Belum ada pembayaran yang berhasil.'}
           </p>
@@ -241,6 +267,8 @@ export default function TransactionPage() {
           <RefreshCw size={16} aria-hidden="true" /> <span className="hidden sm:inline">Muat ulang</span>
         </button>
       </div>
+
+      {belanja}
 
       {confirming && (
         <p role="status" className="flex items-center gap-3 text-sm font-medium">
@@ -254,20 +282,13 @@ export default function TransactionPage() {
           <ul className={rows}>
             {open.map((trx) => row(trx, (
               <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-                {isTier(trx.PACKAGE_TIER) ? (
-                  <button
-                    onClick={() => isTier(trx.PACKAGE_TIER) && pay(trx.INVITATION_ID, trx.PACKAGE_TIER, Number(trx.FINAL_AMOUNT))}
-                    disabled={payingId === trx.INVITATION_ID} aria-label={`Bayar ${titleOf(trx)}`} className={primaryButton}
-                  >
-                    {payingId === trx.INVITATION_ID && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}
-                    {payingId === trx.INVITATION_ID ? 'Membuka…' : 'Bayar sekarang'}
-                  </button>
-                ) : (
-                  <>
-                    <Link href="/dashboard" className={primaryButton}>Pilih kelas</Link>
-                    <p className="text-sm text-gray-300">Harganya sudah berubah.</p>
-                  </>
-                )}
+                <button
+                  onClick={() => pay(...bayarLagi(trx), Number(trx.FINAL_AMOUNT))}
+                  disabled={!!payingId} aria-label={`Bayar ${titleOf(trx)}`} className={primaryButton}
+                >
+                  {payingId === bayarLagi(trx)[1] && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}
+                  {payingId === bayarLagi(trx)[1] ? 'Membuka…' : 'Bayar sekarang'}
+                </button>
               </div>
             )))}
           </ul>
@@ -277,23 +298,31 @@ export default function TransactionPage() {
       {history.length > 0 && (
         <section aria-labelledby="riwayat">
           <h2 id="riwayat" className="judul mb-1 text-3xl leading-tight">Riwayat</h2>
-          {(statuses.length > 1 || history.length > 5) && (
-            <div className="mb-2 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-              <div role="group" aria-label="Status pembayaran" className={tabs}>
-                {['ALL', ...statuses].map((status) => (
-                  <button key={status} onClick={() => setStatusFilter(status)} aria-pressed={statusFilter === status} className={tab(statusFilter === status)}>
-                    {status === 'ALL' ? 'Semua' : getStatusConfig(status).label} ({status === 'ALL' ? history.length : history.filter((t) => t.PAYMENT_STATUS === status).length})
-                  </button>
-                ))}
-              </div>
-              {history.length > 5 && (
-                <div className="relative lg:w-72">
-                  <Search size={16} aria-hidden="true" className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
-                  <input type="text" placeholder="Cari undangan atau nomor" aria-label="Cari transaksi" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className={`${field} w-full pl-10`} />
-                </div>
-              )}
+          <div className="mb-2 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <div role="group" aria-label="Jenis transaksi" className={tabs}>
+              {jenisAda.map((j) => (
+                <button key={j} onClick={() => setJenis(j)} aria-pressed={jenis === j} className={tab(jenis === j)}>
+                  {JENIS[j]} ({history.filter((t) => j === 'semua' || jenisDari(t) === j).length})
+                </button>
+              ))}
             </div>
-          )}
+            {(statuses.length > 1 || history.length > 5) && (
+              <div className="flex gap-2">
+                {history.length > 5 && (
+                  <div className="relative min-w-0 flex-1 lg:w-56">
+                    <Search size={16} aria-hidden="true" className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
+                    <input type="text" placeholder="Cari nama atau nomor" aria-label="Cari transaksi" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className={`${field} w-full pl-10`} />
+                  </div>
+                )}
+                {statuses.length > 1 && (
+                  <select aria-label="Status pembayaran" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className={`${field} min-w-0 px-3!`}>
+                    <option value="ALL">Semua status</option>
+                    {statuses.map((s) => <option key={s} value={s}>{getStatusConfig(s).label}</option>)}
+                  </select>
+                )}
+              </div>
+            )}
+          </div>
           {shown.length === 0 ? (
             <p role="status" className="py-12 text-center text-gray-400">Tidak ada transaksi yang cocok.</p>
           ) : (

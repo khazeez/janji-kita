@@ -1,25 +1,23 @@
 import type { Metadata } from 'next';
 import { pageMetadata } from '@/lib/site';
-import { PACKAGE_LIST } from '@/lib/packages';
+import { dariSlug } from '@/lib/tingkat';
 import ThemeBrowser from '@/components/catalogue/ThemeBrowser';
 
 export const metadata: Metadata = pageMetadata({
-  title: 'Tema Undangan Digital: Adat, Islami, Modern | JanjiKita',
-  description: 'Lihat semua tema undangan digital JanjiKita langsung di layar HP: adat Jawa, Minang, Bali, islami, minimalis, sampai yang bisa dimainkan. Coba gratis.',
+  title: 'Template Undangan Digital: Adat, Islami, Modern | JanjiKita',
+  description: 'Jelajahi template undangan digital JanjiKita: adat Jawa, Minang, Bali, islami, minimalis, dan lainnya. Susun sendiri, mulai dari template gratis.',
   path: '/catalogue',
 });
 
-export default async function Catalogue({ searchParams }: { searchParams: Promise<{ gaya?: string | string[]; kelas?: string | string[] }> }) {
-  const { gaya, kelas } = await searchParams;
-  const tier = PACKAGE_LIST.find((p) => p.name.toLowerCase() === kelas)?.tier || '';
+export default async function Catalogue({ searchParams }: { searchParams: Promise<{ gaya?: string | string[]; tingkat?: string | string[] }> }) {
+  const { gaya, tingkat } = await searchParams;
+  const tier = dariSlug(tingkat);
   const segment = typeof gaya === 'string' ? gaya : '';
   return (
     <div className='mx-auto max-w-6xl'>
-      <h1 className='judul text-balance text-5xl leading-[1.05] sm:text-7xl'>Pilih yang <span className='stabilo'>kalian banget</span></h1>
-      <p className='mb-4 mt-4 max-w-xl text-lg leading-relaxed text-(--redup)'>
-        Tema undangan digital di sini nggak ada yang kembar. Coba semuanya dulu, bayarnya nanti kalau sudah ketemu yang cocok.
-      </p>
-      <ThemeBrowser key={`${segment}-${tier}`} light basePath='/catalogue' initialSegment={segment} initialTier={tier} />
+      <h1 className='judul text-balance text-4xl leading-tight sm:text-5xl'>Template undangan</h1>
+      <p className='mb-8 mt-3 max-w-xl text-lg leading-relaxed text-(--redup)'>Lihat contohnya sampai habis, lalu susun dengan isi dan gayamu sendiri.</p>
+      <ThemeBrowser key={`${segment}-${tier}`} basePath='/catalogue' initialSegment={segment} initialTier={tier} />
     </div>
   );
 }

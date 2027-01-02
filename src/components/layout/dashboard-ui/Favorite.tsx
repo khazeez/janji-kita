@@ -20,8 +20,8 @@ export default function Saved() {
   return (
     <div className='space-y-6'>
       <div>
-        <Link href='/dashboard/catalogue' className={`${quietButton} -ml-2 w-fit`}><ArrowLeft size={16} aria-hidden='true' /> Tema</Link>
-        <h1>Tema favorit</h1>
+        <Link href='/dashboard/catalogue' className={`${quietButton} -ml-2 w-fit`}><ArrowLeft size={16} aria-hidden='true' /> Template</Link>
+        <h1>Template favorit</h1>
       </div>
       {failed ? (
         <LoadError message='Favorit gagal dimuat.' busy={favorites.isValidating || products.isValidating} onRetry={() => { favorites.mutate(); products.mutate(); }} />
@@ -31,8 +31,8 @@ export default function Saved() {
         <div className='py-12 text-center'>
           <Heart size={40} className='mx-auto text-pink-500' aria-hidden='true' />
           <p className='judul mt-4 text-3xl leading-tight'>Belum ada yang disimpan</p>
-          <p className='mb-6 mt-2 text-sm text-gray-400'>Ketuk hati di tema yang kamu suka, nanti kumpul di sini.</p>
-          <Link href='/dashboard/catalogue' className={`${primaryButton} mx-auto w-fit`}>Lihat tema</Link>
+          <p className='mb-6 mt-2 text-sm text-gray-400'>Ketuk hati di template yang kamu suka untuk menyimpannya di sini.</p>
+          <Link href='/dashboard/catalogue' className={`${primaryButton} mx-auto w-fit`}>Lihat template</Link>
         </div>
       ) : (
         <ul className='grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-3 sm:gap-x-7 lg:grid-cols-4'>

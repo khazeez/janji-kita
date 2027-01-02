@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Loader2, Trash2, Upload } from 'lucide-react';
 import { toast } from 'sonner';
 import { convertToWebP } from '@/lib/imageConverter';
-import { kunciFoto } from '@/lib/foto';
+import { kunciFoto, pemilikBerkas } from '@/lib/foto';
 import { deleteFromR2, uploadToR2 } from '@/lib/uploadToR2';
 import { EmptyTag, emptyClass, fieldId } from './fields';
 
@@ -23,7 +23,8 @@ export function deleteDiscardedPhotos(inUse: (string | undefined)[]) {
   for (const url of discarded) {
     if (inUse.includes(url)) continue;
     const key = kunciFoto(url);
-    if (key) deleteFromR2(key).catch(() => {});
+    // Foto dari pustaka akun hanya dihapus lewat pustakanya
+    if (key && pemilikBerkas(key)) deleteFromR2(key).catch(() => {});
   }
   discarded.clear();
 }

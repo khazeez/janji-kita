@@ -100,7 +100,7 @@ function Greetings() {
   };
 
   return (
-    <div className='mx-auto max-w-4xl space-y-8 pb-8'>
+    <div className='space-y-8 pb-8'>
       <div>
         <Link href={`/dashboard/guests?inv=${invitation.invitationId}`} className={`${quietButton} -ml-2 mb-1 w-fit`}><ArrowLeft size={16} aria-hidden='true' /> Tamu</Link>
         <div className='flex flex-col justify-between gap-3 sm:flex-row sm:items-center'>

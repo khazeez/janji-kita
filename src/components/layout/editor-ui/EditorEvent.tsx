@@ -3,9 +3,16 @@
 import { Plus, Trash2 } from 'lucide-react';
 import type { InvitationEvent } from '@/types/interface';
 import { eventName } from '@/lib/invitation';
-import { moveStart } from '@/lib/editorFields';
 import { hasEndTime } from '@/lib/eventTime';
 import { TextField, TimeField } from './fields';
+
+/** Jam mulai digeser, lamanya acara tetap sama */
+function moveStart(event: InvitationEvent, startTime: string): InvitationEvent {
+  if (!startTime) return event;
+  const duration = hasEndTime(event.startTime, event.endTime)
+    ? new Date(event.endTime).getTime() - new Date(event.startTime).getTime() : 0;
+  return { ...event, startTime, endTime: new Date(new Date(startTime).getTime() + duration).toISOString() };
+}
 
 interface Props {
   events: InvitationEvent[];

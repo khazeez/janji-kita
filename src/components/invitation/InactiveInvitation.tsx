@@ -4,7 +4,7 @@ import { siteFont } from '@/lib/siteFont';
 const TEXT = {
   draft: {
     guest: ['Undangannya', 'belum dibuka', 'Yang punya acara masih menyiapkannya. Coba buka lagi nanti, ya.'],
-    host: ['Undanganmu', 'belum aktif', 'Tamu belum bisa melihat isinya. Aktifkan dulu, lalu link ini siap disebar.'],
+    host: ['Undanganmu', 'belum aktif', 'Tamu belum bisa melihat isinya. Aktifkan dulu, lalu link ini siap dibagikan.'],
   },
   expired: {
     guest: ['Undangannya', 'sudah ditutup', 'Masa tayangnya sudah selesai. Kalau masih perlu infonya, hubungi yang mengundang.'],
@@ -27,8 +27,8 @@ export default function InactiveInvitation({ state, role, invitationId }: {
       <h1 className='judul text-balance text-4xl leading-[1.1] sm:text-6xl'>{start} <span className='stabilo'>{mark}</span></h1>
       <p className='mt-5 max-w-md text-lg leading-relaxed text-(--redup)'>{body}</p>
       <div className='mt-8 flex flex-wrap items-center justify-center gap-4'>
-        {role === 'owner' && <Link href={`/dashboard?aktifkan=${invitationId}`} className={main}>{state === 'draft' ? 'Aktifkan undangan' : 'Perpanjang undangan'}</Link>}
-        {role && state === 'draft' && <Link href={`/invitation/${invitationId}/preview`} className={role === 'owner' ? second : main}>Lanjut mengedit</Link>}
+        {role === 'owner' && state === 'expired' && <Link href='/dashboard/published' className={main}>Perpanjang undangan</Link>}
+        {role && state === 'draft' && <Link href={`/invitation/${invitationId}/preview`} className={main}>Buka di editor</Link>}
         {!role && <Link href='/sign-in?next=/dashboard' className={second}>Ini undanganmu? Masuk</Link>}
       </div>
     </main>
