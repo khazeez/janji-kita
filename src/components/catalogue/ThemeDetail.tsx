@@ -167,7 +167,7 @@ export default function ThemeDetail({ productName, backTo, publik = false, initi
         </div>
       </div>
 
-      <div className={`sticky z-30 -mx-4 mt-8 border-t border-(--garis) bg-(--kertas) px-4 py-4 lg:hidden ${publik ? 'bottom-0' : 'bottom-16'}`}>
+      <div className='sticky bottom-0 z-30 -mx-4 mt-8 border-t border-(--garis) bg-(--kertas) px-4 py-4 lg:hidden'>
         {buy}
       </div>
 
