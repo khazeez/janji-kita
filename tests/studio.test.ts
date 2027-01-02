@@ -6,11 +6,30 @@ import { tingkatAset } from '@/lib/asetHiasan';
 import { transformKeys } from '@/lib/utils';
 import { templat, templatBaru } from '@/lib/templat';
 import { bolehPakai, terbuka } from '@/lib/tingkat';
-import { batas, denganGrup, pindahBagian, pindahLapis, putarkan, ratakan, sebar, skalakan, tempel, ubahUkuran } from '@/lib/studio';
+import { batas, denganGrup, pindahBagian, pindahLapis, putarkan, ratakan, sebar, sisipkanBagian, skalakan, tempel, ubahUkuran } from '@/lib/studio';
 import { geserTurun, tambahanTinggi } from '@/kanvas/geser';
 
 const kotak = (id: string, x = 0, y = 0, l = 10, t = 10, lain = {}) => ({ id, jenis: 'bentuk', bentuk: 'kotak', x, y, l, t, ...lain }) as Elemen;
 const pusat = (k: { x: number; y: number; l: number; t: number }) => [k.x + k.l / 2, k.y + k.t / 2];
+
+describe('menambah bagian', () => {
+  const [awal] = DOKUMEN_KOSONG.bagian;
+  const isi = { ...awal, id: 'isi', elemen: [kotak('a')] };
+  const id = (d: typeof DOKUMEN_KOSONG) => d.bagian.map((b) => b.id);
+  it('bagian yang masih kosong digantikan', () => {
+    expect(id(sisipkanBagian(DOKUMEN_KOSONG, 'b1', isi))).toEqual(['isi']);
+    expect(sisipkanBagian({ versi: 1, bagian: [{ ...awal, pembuka: true }] }, 'b1', isi).bagian[0].pembuka).toBe(true);
+  });
+  it('bagian yang sudah ada isi atau latarnya tetap ada', () => {
+    expect(id(sisipkanBagian({ versi: 1, bagian: [isi] }, 'isi', { ...isi, id: 'dua' }))).toEqual(['isi', 'dua']);
+    expect(id(sisipkanBagian({ versi: 1, bagian: [{ ...awal, latar: { warna: '#ffffff', gambar: 'x' } }] }, 'b1', isi))).toEqual(['b1', 'isi']);
+  });
+  it('bagian yang dikunci tidak digantikan, dan kuncinya tersimpan', () => {
+    expect(id(sisipkanBagian({ versi: 1, bagian: [{ ...awal, kunci: true }] }, 'b1', isi))).toEqual(['b1', 'isi']);
+    expect(bacaDokumen({ bagian: [{ ...awal, kunci: true }] }).bagian[0].kunci).toBe(true);
+  });
+  it('menambah bagian kosong tidak menggantikan apa pun', () => expect(id(sisipkanBagian(DOKUMEN_KOSONG, 'b1', { ...awal, id: 'b2' }))).toEqual(['b1', 'b2']));
+});
 
 describe('ukuran dan putaran', () => {
   it('sisi seberang gagang tetap diam', () => {

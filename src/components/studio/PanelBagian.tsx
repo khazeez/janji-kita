@@ -1,9 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { ArrowDown, ArrowUp, CopyPlus, Eye, EyeOff, Pencil, Plus, Trash2 } from 'lucide-react';
-import { toast } from 'sonner';
-import { idBaru, MAKS_BAGIAN, salin, TINGGI_LAYAR, type BagianKanvas } from '@/lib/dokumen';
+import { ArrowDown, ArrowUp, CopyPlus, Eye, EyeOff, Lock, LockOpen, Pencil, Plus, Trash2 } from 'lucide-react';
+import { idBaru, MAKS_BAGIAN, TINGGI_LAYAR, type BagianKanvas } from '@/lib/dokumen';
 import { LATAR } from '@/lib/latar';
 import { ubahBagian } from '@/lib/studio';
 import { templatBaru } from '@/lib/templat';
@@ -15,12 +14,14 @@ import { DaftarAnimasi } from '../layout/editor-ui/PilihAnimasi';
 import { IkonTombol, Penggeser, PilihWarna } from '../layout/editor-ui/kontrol';
 import { inputClass } from '../layout/editor-ui/fields';
 import { MiniBagian } from './Mini';
+import { bagianBaru, useAksiBagian } from './aksiBagian';
 import { useStudio } from './konteks';
 
 /** Pengaturan bagian aktif, tampil saat tidak ada elemen terpilih */
 export function AturBagian() {
   const { aktif, dok, tingkat, ubah, bukaPanel } = useStudio();
   const ganti = (f: Partial<BagianKanvas>, kunci = '') => ubah((d) => ubahBagian(d, aktif.id, (b) => ({ ...b, ...f })), kunci);
+  if (aktif.kunci) return <BagianTerkunci />;
   return (
     <div className='space-y-3'>
       <PilihWarna label='Warna latar' nilai={aktif.latar.warna} wajib dipakai={warnaDesain(dok)} onUbah={(warna) => ganti({ latar: { ...aktif.latar, warna: warna! } }, 'latar')} />
@@ -49,25 +50,24 @@ export function AturBagian() {
   );
 }
 
-const bagianBaru = (b: BagianKanvas): BagianKanvas => ({ ...b, id: idBaru(), pembuka: undefined, sembunyi: undefined, elemen: salin(b.elemen) });
+/** Pengganti pengaturan selama bagiannya dikunci */
+export function BagianTerkunci() {
+  const { aktif } = useStudio();
+  const { kunci } = useAksiBagian();
+  return (
+    <div>
+      <p className='text-sm text-gray-400'>{aktif.nama} dikunci, jadi isinya tidak bisa diubah.</p>
+      <button type='button' onClick={() => kunci(aktif)} className='flex min-h-11 items-center gap-2 text-sm font-semibold text-pink-400'><LockOpen size={17} aria-hidden='true' /> Buka kunci</button>
+    </div>
+  );
+}
 
 export default function PanelBagian() {
   const { dok, aktif, isi, ubah, pilih, lihatBagian } = useStudio();
+  const { sisipkan, gandakan, pindah, kunci, sembunyikan, bisaHapus, hapus } = useAksiBagian();
   const [namai, setNamai] = useState<string>();
   const [pustaka, setPustaka] = useState(false);
   const penuh = dok.bagian.length >= MAKS_BAGIAN;
-
-  const sisipkan = (b: BagianKanvas) => {
-    if (penuh) return void toast.info(`Paling banyak ${MAKS_BAGIAN} bagian.`);
-    ubah((d) => { const i = d.bagian.findIndex((x) => x.id === aktif.id); return { ...d, bagian: [...d.bagian.slice(0, i + 1), b, ...d.bagian.slice(i + 1)] }; });
-    pilih([], b.id);
-    lihatBagian(b.id);
-  };
-  const pindah = (id: string, ke: number) => ubah((d) => {
-    const b = d.bagian.find((x) => x.id === id)!;
-    const sisa = d.bagian.filter((x) => x.id !== id);
-    return { ...d, bagian: [...sisa.slice(0, ke), b, ...sisa.slice(ke)] };
-  });
 
   if (pustaka) {
     return (
@@ -125,13 +125,10 @@ export default function PanelBagian() {
                     <IkonTombol ikon={ArrowUp} label='Naikkan' mati={!i} onClick={() => { pindah(b.id, i - 1); lihatBagian(b.id); }} />
                     <IkonTombol ikon={ArrowDown} label='Turunkan' mati={i === dok.bagian.length - 1} onClick={() => { pindah(b.id, i + 1); lihatBagian(b.id); }} />
                     <IkonTombol ikon={Pencil} label='Ganti nama' onClick={() => setNamai(b.id)} />
-                    <IkonTombol ikon={CopyPlus} label='Gandakan bagian' onClick={() => sisipkan(bagianBaru({ ...b, nama: `${b.nama} (salinan)`.slice(0, 60) }))} />
-                    <IkonTombol ikon={b.sembunyi ? EyeOff : Eye} label={b.sembunyi ? 'Tampilkan bagian' : 'Sembunyikan bagian'} aktif={!!b.sembunyi} onClick={() => ubah((d) => ubahBagian(d, b.id, (x) => ({ ...x, sembunyi: !x.sembunyi || undefined })))} />
-                    <IkonTombol ikon={Trash2} label='Hapus bagian' merah mati={dok.bagian.length === 1} onClick={() => {
-                      ubah((d) => ({ ...d, bagian: d.bagian.filter((x) => x.id !== b.id) }));
-                      pilih([], (dok.bagian[i + 1] || dok.bagian[i - 1]).id);
-                      toast(`${b.nama} dihapus. Tekan Urungkan untuk mengembalikan.`);
-                    }} />
+                    <IkonTombol ikon={CopyPlus} label='Gandakan bagian' onClick={() => gandakan(b)} />
+                    <IkonTombol ikon={b.kunci ? Lock : LockOpen} label={b.kunci ? 'Buka kunci bagian' : 'Kunci bagian'} aktif={!!b.kunci} onClick={() => kunci(b)} />
+                    <IkonTombol ikon={b.sembunyi ? EyeOff : Eye} label={b.sembunyi ? 'Tampilkan bagian' : 'Sembunyikan bagian'} aktif={!!b.sembunyi} onClick={() => sembunyikan(b)} />
+                    <IkonTombol ikon={Trash2} label='Hapus bagian' merah mati={!bisaHapus(b)} onClick={() => hapus(b)} />
                   </div>
                 </div>
               )}

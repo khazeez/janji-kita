@@ -3,6 +3,7 @@
 import { memo, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as Tekan, type ReactNode, type Ref } from 'react';
 import { Minus, MousePointerSquareDashed, Plus } from 'lucide-react';
 import { flushSync } from 'react-dom';
+import { toast } from 'sonner';
 import type { BagianKanvas, Dokumen, Elemen, Foto } from '@/lib/dokumen';
 import { batas, bulat, denganGrup, gabung, pindahBagian, putaran, putarkan, skalakan, tempel, tepi, ubahBagian, ubahElemen, ubahUkuran, type Kotak } from '@/lib/studio';
 import Bagian from '@/kanvas/Bagian';
@@ -10,6 +11,7 @@ import { lb } from '@/kanvas/bentuk';
 import { tinggiIkutIsi } from '@/kanvas/Elemen';
 import { geserTurun, tambahanTinggi } from '@/kanvas/geser';
 import type { IsiKanvas } from '@/kanvas/Fungsi';
+import BilahCepat from './BilahCepat';
 import { SERET_ELEMEN, SERET_FOTO, useStudio, type ElemenBaru, type FotoDipilih, type Titik } from './konteks';
 import './studio.css';
 
@@ -105,6 +107,8 @@ export default function Panggung({ ref, onTekanBagian, onDuaKali, onBerkas, kaki
   const [ketikId, setKetikId] = useState<string>();
   const [banyak, setBanyak] = useState(false);
   const [tuju, setTuju] = useState<string>();
+  /** Bagian yang baru diklik, supaya pilihannya muncul */
+  const [diketuk, setDiketuk] = useState<string>();
   const skala = (pas || 1) * zoom;
   const satuan = (LEBAR * skala) / 100;
   const tampil = hidup || dok;
@@ -247,6 +251,11 @@ export default function Panggung({ ref, onTekanBagian, onDuaKali, onBerkas, kaki
         if (ke === b.id) return;
         const [a, c] = [seksi(b.id), seksi(ke)];
         if (!a || !c) return;
+        if (kini.current.dok.bagian.find((x) => x.id === ke)?.kunci) {
+          toast.info('Bagian tujuannya dikunci. Buka kuncinya dulu.');
+          const semula = new Map(bisa.map((x) => [x.id, { x: x.x, y: x.y }]));
+          return ubah((d) => ubahElemen(d, id, (x) => semula.get(x.id)!));
+        }
         const dy = (a.getBoundingClientRect().top - c.getBoundingClientRect().top) / kini.current.satuan;
         ubah((d) => pindahBagian(d, id, ke, dy), 'pindah-bagian');
         pilih(id, ke);
@@ -352,10 +361,13 @@ export default function Panggung({ ref, onTekanBagian, onDuaKali, onBerkas, kaki
   };
   const ketuk = (ev: PointerEvent) => {
     const kena = diTitik(ev.clientX, ev.clientY, ev.altKey);
-    if (!kena) {
-      onTekanBagian(titikDi(ev.clientX, ev.clientY).bagian);
+    if (!kena || kena.b.kunci) {
+      const id = kena?.b.id || titikDi(ev.clientX, ev.clientY).bagian;
+      onTekanBagian(id);
+      setDiketuk(id);
       return;
     }
+    setDiketuk(undefined);
     const { b, e } = kena;
     const dua = ketukan.current.id === e.id && Date.now() - ketukan.current.at < 400;
     ketukan.current = { id: e.id, at: Date.now() };
@@ -387,12 +399,13 @@ export default function Panggung({ ref, onTekanBagian, onDuaKali, onBerkas, kaki
     if (!tetikus) return mulai(ev, 'lain', () => {}, { ketuk });
     const tambahan = ev.shiftKey || ev.ctrlKey || ev.metaKey || ev.altKey || banyak;
     const kena = !tambahan && diTitik(ev.clientX, ev.clientY, false);
-    if (kena && !kena.e.kunci) {
+    if (kena && !kena.e.kunci && !kena.b.kunci) {
+      setDiketuk(undefined);
       const id = denganGrup(kena.b.elemen, [kena.e.id]);
       pilih(id, kena.b.id);
       return seret(ev, kena.b, kena.b.elemen.filter((e) => id.includes(e.id)), ketuk);
     }
-    if (!kertas.current.contains(sasaran)) return mulai(ev, 'lain', () => {}, { ketuk: () => pilih([]) });
+    if (!kertas.current.contains(sasaran)) return mulai(ev, 'lain', () => {}, { ketuk: () => { pilih([]); setDiketuk(undefined); } });
     // Dari tempat kosong: menarik kotak untuk memilih beberapa sekaligus
     const a = titikDi(ev.clientX, ev.clientY);
     const b = kini.current.dok.bagian.find((i) => i.id === a.bagian)!;
@@ -517,7 +530,7 @@ export default function Panggung({ ref, onTekanBagian, onDuaKali, onBerkas, kaki
         {marka && <div className='st-marka' style={gaya(marka)} />}
         {info && utama && <div className='st-angka' style={{ left: lb(utama.x + utama.l / 2), top: `calc(${lb(batas(utama).y)} - 30px * var(--s))` }}>{info}</div>}
         {info && !utama && <div className='st-angka' style={{ left: '50%', bottom: 'calc(22px * var(--s))' }}>{info}</div>}
-        {!el.length && <div className='st-tinggi' data-gagang='tinggi' title='Tarik untuk mengubah tinggi bagian' onPointerDown={ubahTinggi} />}
+        {!el.length && !b.kunci && <div className='st-tinggi' data-gagang='tinggi' title='Tarik untuk mengubah tinggi bagian' onPointerDown={ubahTinggi} />}
       </div>
     );
   };
@@ -557,6 +570,9 @@ export default function Panggung({ ref, onTekanBagian, onDuaKali, onBerkas, kaki
         </div>
         <div className='flex justify-center px-4 pb-24 pt-8'>{kaki}</div>
       </div>
+      {!gerak && !potong && !(ketikId && !isDesktop) && (terpilih.length > 0 || diketuk === aktif.id) && (
+        <BilahCepat wadah={wadah} sasaran={`[data-seksi="${aktif.id}"]${terpilih.length && !ketikId ? ' .st-lapis > .st-kotak' : ketikId ? ` [data-el="${ketikId}"]` : ''}`} />
+      )}
       <div className='pointer-events-none absolute inset-x-0 bottom-3 flex justify-center gap-2 px-3'>
         <div className='pointer-events-auto flex items-center rounded-xl bg-gray-900 shadow-md'>
           {!isDesktop && <button type='button' aria-pressed={banyak} onClick={() => setBanyak(!banyak)} className={`flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold ${banyak ? 'bg-pink-500/15 text-pink-400' : ''}`}><MousePointerSquareDashed size={18} aria-hidden='true' /> Pilih beberapa</button>}

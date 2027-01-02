@@ -82,7 +82,7 @@ export interface ElFungsi extends Dasar { jenis: 'fungsi'; fungsi: Fungsi; huruf
 export type Elemen = ElTeks | ElBingkai | ElGambar | ElBentuk | ElAset | ElFungsi;
 
 export interface LatarBagian { warna: string; warna2?: string; gambar?: string; tutup?: number }
-export interface BagianKanvas { id: string; nama: string; tinggi: number; latar: LatarBagian; elemen: Elemen[]; pembuka?: boolean; buka?: CaraBuka; sembunyi?: boolean }
+export interface BagianKanvas { id: string; nama: string; tinggi: number; latar: LatarBagian; elemen: Elemen[]; pembuka?: boolean; buka?: CaraBuka; sembunyi?: boolean; /** Isinya tidak bisa dipilih, digeser, atau dihapus di editor */ kunci?: boolean }
 export interface Dokumen { versi: 1; bagian: BagianKanvas[] }
 
 export const MAKS_BAGIAN = 30;
@@ -169,7 +169,7 @@ export function bacaDokumen(raw: unknown): Dokumen {
         tutup: l.tutup === undefined ? undefined : angka(l.tutup, 0, 0.95, 0),
       }),
       elemen: daftar(b.elemen).slice(0, MAKS_ELEMEN).flatMap((e) => { const el = bacaElemen(e); return el && unik(el.id) ? [el] : []; }),
-      pembuka: buka, buka: bacaBuka(b.buka), sembunyi: b.sembunyi === true,
+      pembuka: buka, buka: bacaBuka(b.buka), sembunyi: b.sembunyi === true, kunci: b.kunci === true,
     })];
   });
   return bagian.length ? { versi: 1, bagian } : DOKUMEN_KOSONG;

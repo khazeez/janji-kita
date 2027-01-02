@@ -35,7 +35,7 @@ import { MasalahSimpan, StatusSimpan } from '../layout/editor-ui/StatusSimpan';
 import '../layout/editor-ui/editor.css';
 import { StudioContext, type ElemenBaru, type FotoDipilih, type Panel, type PanelData, type Studio as Konteks, type Titik } from './konteks';
 import PanelAtur from './PanelAtur';
-import PanelBagian from './PanelBagian';
+import PanelBagian, { BagianTerkunci } from './PanelBagian';
 import { PanelBingkai, PanelBlok, PanelFoto, PanelHiasan, PanelLapisan, PanelLatar, PanelTeks } from './PanelIsi';
 import Panggung, { type PegangPanggung } from './Panggung';
 import Terbit from './Terbit';
@@ -70,7 +70,7 @@ export default function Studio({ data: awal, isOwner, tingkat, terbit, belumAda 
   const [idAktif, setIdAktif] = useState((dok.bagian.find((b) => !b.sembunyi) || dok.bagian[0]).id);
   const [idPilih, setIdPilih] = useState<string[]>([]);
   const aktif = dok.bagian.find((b) => b.id === idAktif) || dok.bagian[0];
-  const terpilih = useMemo(() => aktif.elemen.filter((e) => idPilih.includes(e.id)), [aktif, idPilih]);
+  const terpilih = useMemo(() => (aktif.kunci ? [] : aktif.elemen.filter((e) => idPilih.includes(e.id))), [aktif, idPilih]);
   const [potong, setPotong] = useState<string>();
   const [panel, setPanel] = useState<Panel | undefined>(dok.bagian.some((b) => b.elemen.length) ? 'bagian' : 'teks');
   const [panelData, setPanelData] = useState<PanelData>('nama');
@@ -119,6 +119,7 @@ export default function Studio({ data: awal, isOwner, tingkat, terbit, belumAda 
   }, [ubah]);
 
   const muat = (jumlah: number, bagian = kini.current.aktif) => {
+    if (bagian.kunci) { toast.info(`${bagian.nama} dikunci. Buka kuncinya dulu.`); return false; }
     if (bagian.elemen.length + jumlah <= MAKS_ELEMEN) return true;
     toast.info(`Satu bagian paling banyak ${MAKS_ELEMEN} elemen.`);
     return false;
@@ -140,8 +141,9 @@ export default function Studio({ data: awal, isOwner, tingkat, terbit, belumAda 
     const satu = kini.current.terpilih.length === 1 ? kini.current.terpilih[0] : undefined;
     const tujuan = bingkai || (!titik && satu && (satu.jenis === 'bingkai' || satu.jenis === 'gambar') ? satu.id : undefined);
     if (tujuan) {
-      ubah((d) => ubahElemen(d, [tujuan], () => ({ foto }) as Partial<Elemen>));
       const b = kini.current.dok.bagian.find((x) => x.elemen.some((e) => e.id === tujuan))!;
+      if (!muat(0, b)) return;
+      ubah((d) => ubahElemen(d, [tujuan], () => ({ foto }) as Partial<Elemen>));
       return pilih([tujuan], b.id);
     }
     const r = f.tinggi / f.lebar || 1;
@@ -161,7 +163,7 @@ export default function Studio({ data: awal, isOwner, tingkat, terbit, belumAda 
     ubah((d) => ubahBagian(d, b.id, (x) => ({ ...x, elemen: [...x.elemen, ...elemen] })));
     pilih(elemen.map((e) => e.id), b.id);
   }, [ubah, pilih]);
-  const gandakan = useCallback(() => tempelkan(salin(kini.current.terpilih, 4)), [tempelkan]);
+  const gandakan = useCallback(() => tempelkan(salin(kini.current.terpilih, 4).map((e) => ({ ...e, kunci: undefined }))), [tempelkan]);
 
   const lihatBagian = useCallback((id: string) => setTimeout(() => panggung.current?.gulirKe(id), 60), []);
   const bukaPanel = useCallback<Konteks['bukaPanel']>((p, d) => {
@@ -243,8 +245,8 @@ export default function Studio({ data: awal, isOwner, tingkat, terbit, belumAda 
       case 'foto': return <PanelFoto />;
       case 'hiasan': return <PanelHiasan />;
       case 'blok': return <PanelBlok />;
-      case 'latar': return <PanelLatar />;
-      case 'lapisan': return <PanelLapisan />;
+      case 'latar': return aktif.kunci ? <BagianTerkunci /> : <PanelLatar />;
+      case 'lapisan': return aktif.kunci ? <BagianTerkunci /> : <PanelLapisan />;
       case 'bagikan': return isOwner && <EditorShare data={data} onSlugSaved={setUrl} onTerbit={() => setMenerbitkan(true)} />;
       case 'data': return (
         <>

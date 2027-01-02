@@ -103,6 +103,13 @@ export function pindahLapis(elemen: Elemen[], id: string[], ke: Lapis): Elemen[]
 }
 
 export const ubahBagian = (d: Dokumen, id: string, ubah: (b: BagianKanvas) => BagianKanvas): Dokumen => ({ ...d, bagian: d.bagian.map((b) => (b.id === id ? ubah(b) : b)) });
+/** Bagian baru masuk sesudah bagian aktif. Kalau yang aktif masih kosong dan yang baru ada isinya, yang kosong digantikan. */
+export function sisipkanBagian(d: Dokumen, idAktif: string, b: BagianKanvas): Dokumen {
+  const i = d.bagian.findIndex((x) => x.id === idAktif), lama = d.bagian[i];
+  const ganti = !!lama && !lama.kunci && !lama.elemen.length && !lama.latar.gambar && !lama.latar.warna2 && b.elemen.length > 0;
+  const baru = ganti && lama.pembuka ? { ...b, pembuka: true, buka: lama.buka } : b;
+  return { ...d, bagian: [...d.bagian.slice(0, ganti ? i : i + 1), baru, ...d.bagian.slice(i + 1)] };
+}
 /** `undefined` menghapus pengaturannya */
 export const ubahElemen = (d: Dokumen, id: string[], ubah: (e: Elemen) => Ubahan): Dokumen => ({
   ...d, bagian: d.bagian.map((b) => (b.elemen.some((e) => id.includes(e.id)) ? { ...b, elemen: b.elemen.map((e) => (id.includes(e.id) ? ({ ...e, ...ubah(e) } as Elemen) : e)) } : b)),

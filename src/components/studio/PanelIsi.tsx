@@ -293,7 +293,7 @@ export function PanelLatar() {
         <Judul>Foto sendiri</Judul>
         {foto ? <Pustaka onPilih={(f) => ganti({ gambar: f.src })} /> : <button onClick={() => setFoto(true)} className='min-h-11 text-sm font-semibold text-pink-400'>Pilih dari fotomu</button>}
       </section>
-      {dok.bagian.length > 1 && <button onClick={() => { ubah((d) => ({ ...d, bagian: d.bagian.map((b) => ({ ...b, latar: l })) })); toast.success('Dipakai di semua bagian'); }} className='min-h-11 text-sm font-semibold text-pink-400'>Pakai latar ini di semua bagian</button>}
+      {dok.bagian.length > 1 && <button onClick={() => { ubah((d) => ({ ...d, bagian: d.bagian.map((b) => (b.kunci ? b : { ...b, latar: l })) })); toast.success('Dipakai di semua bagian'); }} className='min-h-11 text-sm font-semibold text-pink-400'>Pakai latar ini di semua bagian</button>}
     </div>
   );
 }
