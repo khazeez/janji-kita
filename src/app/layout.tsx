@@ -49,6 +49,8 @@ export default function RootLayout({
   return (
     <html lang='id' suppressHydrationWarning>
       <head>
+        {/* Verifikasi domain di Meta Business */}
+        <meta name='facebook-domain-verification' content='g2436v9ijqe7us5xuuet875gf837ko' />
         {/* Sebelum halaman digambar, supaya mode gelap tidak didahului kilatan terang */}
         <script dangerouslySetInnerHTML={{ __html: MODE_SCRIPT }} />
         <Script
